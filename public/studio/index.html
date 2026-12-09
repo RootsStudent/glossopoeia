@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Glossopoeia Studio</title>
-<meta name="description" content="Build constructed languages: dictionaries, sound changes, language families, grammar, word histories and lessons, saved to your Glossopoeia account.">
+<title>Glossarium Studio</title>
+<meta name="description" content="Build constructed languages: dictionaries, sound changes, language families, grammar, word histories and lessons, saved to your Glossarium account.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#1d5b68">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Glossopoeia">
+<meta name="apple-mobile-web-app-title" content="Glossarium">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta property="og:title" content="Glossopoeia Studio">
+<meta property="og:title" content="Glossarium Studio">
 <meta property="og:description" content="Dictionaries, sound changes, language families, grammar and lessons for constructed languages.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon-64.png">
@@ -29,8 +29,8 @@
     <span id="g-sync" class="gsync" role="status" aria-live="polite" hidden></span>
     <a class="iconbtn" id="g-share" href="/dashboard" aria-label="Share and members" title="Share and members" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.4.1 4 1.6 4.5 4.3"/></svg></a>
     <a class="iconbtn" id="g-view" href="" aria-label="View mode: see what viewers see" title="View mode" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></a>
-    <a class="iconbtn" href="#/guide" aria-label="Guide" title="Guide"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2 1-1.2 1.9v.6"/><circle cx="12" cy="17.3" r=".6" class="dot"/></svg></a>
-    <a class="iconbtn" href="#/more" aria-label="Settings and data" title="Settings and data"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></a>
+    <a class="iconbtn" id="g-guide" href="#/guide" aria-label="Guide" title="Guide"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2 1-1.2 1.9v.6"/><circle cx="12" cy="17.3" r=".6" class="dot"/></svg></a>
+    <a class="iconbtn" id="g-more" href="#/more" aria-label="Settings and data" title="Settings and data"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></a>
   </div>
 </header>
 
@@ -52,7 +52,7 @@
     <div id="w-generic">
       <div class="hero">
         <img src="icons/icon-512.png" alt="" width="72" height="72">
-        <h1>Glossopoeia</h1>
+        <h1>Glossarium</h1>
         <p>Build languages the way real ones grow: write a dictionary, run it through centuries of sound changes, split it into a family, borrow between languages, document the grammar and learn it with lessons.</p>
       </div>
       <ul class="features">
@@ -287,7 +287,7 @@ person-PL
 
     <h3 id="g-data">Your data and sharing</h3>
     <ul>
-      <li>Everything is saved to your Glossopoeia account as you work: the badge in the header shows Saving…, Saved or Offline. Sign in on any device to carry on.</li>
+      <li>Everything is saved to your Glossarium account as you work: the badge in the header shows Saving…, Saved or Offline. Sign in on any device to carry on.</li>
       <li>A copy stays on this device, so the project opens without a connection. Changes made offline are saved when you reconnect. If someone else changed the project meanwhile, you choose whose version to keep.</li>
       <li><b>Share</b> with the people button in the header: invite editors or viewers, or turn on a share link. Viewers can browse, learn and export, but not change anything.</li>
       <li><b>Spreadsheets</b>: under Settings and data, download every language as an .xlsx file (dictionary, sound changes, tables, every inflected form and grammar), or one language as .xlsx or CSV.</li>
@@ -300,15 +300,17 @@ person-PL
   <!-- SEARCH -->
   <section id="v-search" class="view" hidden>
     <input id="q" class="search" type="search" placeholder="Search a meaning, word or root…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search">
-    <div class="chips" id="scopeChips" role="group" aria-label="Which languages"></div>
-    <div class="chips" id="fieldChips" role="group" aria-label="Search in"></div>
     <div class="chips" id="posChips" role="group" aria-label="Part of speech"></div>
-    <div class="controls">
-      <select id="how" aria-label="Formation"></select>
-      <select id="prop" aria-label="Property" hidden></select>
+    <details class="filters" id="filters">
+      <summary><span>More filters</span><span class="fcount" id="fcount"></span><span class="count" id="count" aria-live="polite"></span></summary>
+      <div class="chips" id="scopeChips" role="group" aria-label="Which languages"></div>
+      <div class="chips" id="fieldChips" role="group" aria-label="Search in"></div>
+      <div class="controls">
+        <select id="how" aria-label="Formation"></select>
+        <select id="prop" aria-label="Property" hidden></select>
       <select id="sort" aria-label="Sort"><option value="rel">Best match</option><option value="now" id="o-now">Latest A–Z</option><option value="proto" id="o-proto">Earliest A–Z</option><option value="gloss">Meaning A–Z</option><option value="new">Newest first</option></select>
-      <span class="count" id="count" aria-live="polite"></span>
-    </div>
+      </div>
+    </details>
     <div id="list"></div>
     <button class="btn more" id="more" type="button" hidden>Show more</button>
   </section>
@@ -504,9 +506,10 @@ person-PL
       <select id="m-mode" class="inp"><option value="merge">Merge: add what is missing, keep what I have</option><option value="replace">Replace everything in this project</option></select>
       <label class="lab" for="m-import">Import a backup or shared language file</label>
       <input id="m-import" type="file" accept="application/json,.json" class="inp">
-      <label class="lab" for="m-paste">Or paste backup text</label>
-      <textarea id="m-paste" class="inp mono" rows="3" spellcheck="false"></textarea>
-      <button class="btn" id="m-pasteimport" type="button">Import pasted text</button>
+      <details class="box"><summary>Paste backup text instead</summary>
+        <textarea id="m-paste" class="inp mono" rows="3" spellcheck="false" aria-label="Backup text"></textarea>
+        <button class="btn" id="m-pasteimport" type="button">Import pasted text</button>
+      </details>
     </div>
     <div class="card" id="m-csvbox">
       <h3>Spreadsheets</h3>
@@ -522,7 +525,6 @@ person-PL
     <div class="card">
       <h3>Install</h3>
       <p class="hint" id="m-privacy">Install the studio as an app: on iPhone tap Share, then Add to Home Screen; on Android or a computer choose Install app from the browser menu. Your work stays in your account; a copy on this device lets it open offline.</p>
-      <p class="hint"><a href="#/guide">Read the guide</a></p>
     </div>
     <div hidden><button id="m-erase" type="button"></button></div>
     <p class="hint center" id="m-ver"></p>

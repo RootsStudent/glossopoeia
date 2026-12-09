@@ -1,6 +1,6 @@
-# Glossopoeia — architecture
+# Glossarium — architecture
 
-Glossopoeia is a studio for constructed languages and their histories, with accounts and sharing.
+Glossarium is a studio for constructed languages and their histories, with accounts and sharing.
 
 ## Pieces
 

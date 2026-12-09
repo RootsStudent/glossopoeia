@@ -61,7 +61,6 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         </div>
         <div className="flex gap-2">
           <Link href="/projects/new" className="btn-primary">New project</Link>
-          <form action="/auth/signout" method="post"><button className="btn-outline">Sign out</button></form>
         </div>
       </header>
       {error && <p role="alert" className="rounded-xl border border-danger/30 bg-danger/5 px-4 py-3 text-danger">{error}</p>}

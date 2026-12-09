@@ -1,4 +1,4 @@
-# Glossopoeia
+# Glossarium
 
 A studio for constructed languages and their histories. Create a proto-language, evolve it through
 centuries of sound changes into a family of daughter languages, and document every word, form and rule.

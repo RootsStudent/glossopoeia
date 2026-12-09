@@ -1,4 +1,4 @@
-/* Glossopoeia translator.
+/* Glossarium translator.
    English → conlang with word-order rules that it learns from your corrections,
    and conlang → English word-by-word glosses.
    The core (reading English, ordering, learning) has no DOM and is tested in Node. */

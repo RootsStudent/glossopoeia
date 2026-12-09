@@ -34,7 +34,7 @@ img { max-width: 100%; }
 /* ---- app bar ---- */
 .appbar { position: sticky; top: 0; z-index: 40; background: var(--teal); color: #fff; padding-top: env(safe-area-inset-top, 0px); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .appbar { background: #10343c; } }
-/* the theme chosen in Glossopoeia (light / dark / system) wins over the system setting */
+/* the theme chosen in Glossarium (light / dark / system) wins over the system setting */
 :root[data-theme="dark"] {
     --bg: #0d181c; --surface: #142328; --surface-2: #182a30; --ink: #e4eef1; --muted: #93a9b0; --line: #26393f; --line-2: #33494f;
     --accent: #eb9d6c; --accent-soft: #3a2619; --teal: #6cbccb; --teal-2: #84cad7; --teal-soft: #173840; --on-teal: #0d181c;
@@ -421,7 +421,7 @@ button.startcard:hover, a.startcard:hover { border-color: var(--teal); }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
 
-/* ---- Glossopoeia additions ---- */
+/* ---- Glossarium additions ---- */
 .gsync { font-size: 12px; color: rgba(255,255,255,.85); white-space: nowrap; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.12); }
 .gsync.ok { background: rgba(116,214,160,.25); }
 .gsync.warn { background: rgba(240,189,79,.3); }
@@ -538,3 +538,18 @@ button.iconbtn#g-menu { background: transparent; border: 0; color: #fff; padding
 .emptyhead p { color: var(--muted); margin: 0; }
 .startcard.primary { border-color: var(--teal); background: var(--teal-soft); }
 .startcard.primary b { color: var(--teal); }
+.tocsel { margin: 4px 0 14px; }
+.linkrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 10px 0 0; font-size: 15px; }
+.linkrow a { color: var(--teal); font-weight: 600; text-decoration: none; }
+.linkrow a:hover { text-decoration: underline; }
+.linkrow .dot { display: none; }
+/* dictionary: less-used filters fold away */
+.filters { margin: 8px 0 10px; }
+.filters > summary { display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; font-size: 14px; font-weight: 600; color: var(--teal); padding: 6px 0; }
+.filters > summary::-webkit-details-marker { display: none; }
+.filters > summary::before { content: "▸"; font-size: 12px; transition: transform .15s; }
+.filters[open] > summary::before { transform: rotate(90deg); }
+.filters .fcount { font-size: 12px; font-weight: 700; color: #fff; background: var(--teal); border-radius: 999px; padding: 1px 8px; }
+.filters .fcount:empty { display: none; }
+.filters > summary .count { margin-left: auto; font-weight: 400; }
+.filters[open] { padding-bottom: 4px; border-bottom: 1px solid var(--line); }

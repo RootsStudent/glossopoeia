@@ -1,6 +1,6 @@
-# Glossopoeia Studio
+# Glossarium Studio
 
-The language workspace that Glossopoeia opens for each project at `/studio/index.html?p=<project id>`.
+The language workspace that Glossarium opens for each project at `/studio/index.html?p=<project id>`.
 It is plain JavaScript with no build step. The website around it (accounts, projects, sharing) is the Next.js app in `src/`.
 
 - **Dictionary**: roots, compounds and same-form words, linked to the words built from them. Search by meaning, form, IPA or any inflected form.

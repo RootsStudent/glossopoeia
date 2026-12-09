@@ -1,4 +1,4 @@
-/* Glossopoeia: saves the studio workspace to the signed-in account, keeps a copy on this device for
+/* Glossarium: saves the studio workspace to the signed-in account, keeps a copy on this device for
    offline use, and syncs when the connection comes back. Loaded before app.js, which uses
    window.GlossoCloud as its storage when it exists. */
 (function () {
@@ -42,41 +42,16 @@
 
   function setupPage(name, role) {
     function go() {
-      if (name) document.title = name + " · Glossopoeia";
-      var share = document.getElementById("g-share");
-      if (share) { share.href = "/p/" + pid + "/settings"; share.hidden = false; }
+      if (name) document.title = name + " · Glossarium";
+      // the ☰ menu has sharing, view mode, the guide and settings, so the header only keeps the language picker
       var menu = document.getElementById("g-menu");
       if (menu) { menu.hidden = false; menu.onclick = function () { openMenu(name, role); }; }
+      ["g-share", "g-guide", "g-more"].forEach(function (id) { var x = document.getElementById(id); if (x) x.hidden = true; });
       var eye = document.getElementById("g-view");
-      if (eye && role !== "viewer") {
-        eye.hidden = false;
-        eye.href = location.pathname + "?p=" + pid + (role === "preview" ? "" : "&view=1");
-        eye.title = role === "preview" ? "Exit view mode" : "View mode: see what viewers see";
-        eye.setAttribute("aria-label", eye.title);
-        if (role === "preview") eye.classList.add("on");
-      }
-      var more = document.getElementById("v-more");
-      if (more && !document.getElementById("g-projcard")) {
-        var card = document.createElement("div"); card.className = "card"; card.id = "g-projcard";
-        card.innerHTML = '<h3></h3><p class="hint"></p><div class="inline">' +
-          '<a class="btn primary" href="/p/' + pid + '/settings">Share and members</a>' +
-          (role === "preview" || role === "viewer" ? '' : '<a class="btn" id="g-preview" href="">View mode</a>') +
-          '<button class="btn" id="g-theme" type="button"></button></div>';
-        card.querySelector("h3").textContent = name || "This project";
-        var pv = card.querySelector("#g-preview"); if (pv) pv.href = location.pathname + "?p=" + pid + "&view=1" + (location.hash || "");
-        card.querySelector("p").textContent = role === "preview" ? "View mode: this is what viewers see." : role === "viewer" ? "You can view this project. Ask the owner to make you an editor to change it." : "Saved to your Glossopoeia account as you work. Your projects, account and sign out are in the ☰ menu.";
-        var head = more.querySelector("h2"); more.insertBefore(card, head ? head.nextSibling : more.firstChild);
-        // appearance: one button that cycles Auto → Light → Dark
-        var th = card.querySelector("#g-theme");
-        function showTheme() { var c = "system"; try { c = localStorage.getItem("theme") || "system"; } catch (e) {} th.textContent = "Appearance: " + ({ system: "Auto", light: "Light", dark: "Dark" }[c] || "Auto"); }
-        th.onclick = function () {
-          var c = "system"; try { c = localStorage.getItem("theme") || "system"; } catch (e) {}
-          var nx = { system: "light", light: "dark", dark: "system" }[c] || "light";
-          try { localStorage.setItem("theme", nx); } catch (e) {}
-          if (nx === "system") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", nx);
-          showTheme();
-        };
-        showTheme();
+      if (eye) {
+        eye.hidden = role !== "preview";   // only while previewing, as the way back out
+        eye.href = location.pathname + "?p=" + pid;
+        eye.title = "Exit view mode"; eye.setAttribute("aria-label", eye.title); eye.classList.add("on");
       }
       if (role === "viewer") status("View only", "ro");
       if (role === "preview") {
@@ -125,7 +100,7 @@
     function btnRow(k, text, extra, fn) { var b = row("button", k, text, extra); b.type = "button"; b.onclick = fn; return b; }
     function sec(text) { return el("p", "gd-sec", text); }
 
-    var head = el("div", "gd-head"); head.appendChild(el("div", "gd-title", "Glossopoeia")); var who = el("div", "gd-who", ""); head.appendChild(who); panel.appendChild(head);
+    var head = el("div", "gd-head"); head.appendChild(el("div", "gd-title", "Glossarium")); var who = el("div", "gd-who", ""); head.appendChild(who); panel.appendChild(head);
     var body = el("nav", "gd-body");
 
     body.appendChild(sec(name || "This project"));

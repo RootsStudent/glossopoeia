@@ -95,7 +95,7 @@ export function DangerZone({ projectId, projectName, isOwner, userId }: { projec
           <p className="mt-1 text-sm text-muted">Deletes every language, word, rule and stage in this project for all members. This cannot be undone. Type <strong>{projectName}</strong> to confirm.</p>
           <div className="mt-3 flex gap-2">
             <input value={typed} onChange={e => setTyped(e.target.value)} className="input" aria-label="Type the project name to confirm" />
-            <button className="btn-danger border border-danger/40" disabled={pending || typed !== projectName} onClick={() => run(async () => { await deleteProject(projectId); router.push('/dashboard'); })}>Delete forever</button>
+            <button className="btn-danger border border-danger/40" disabled={pending || typed !== projectName} onClick={() => run(async () => { await deleteProject(projectId); window.location.assign('/dashboard'); })}>Delete forever</button>
           </div>
         </>
       ) : (

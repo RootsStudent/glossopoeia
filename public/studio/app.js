@@ -321,7 +321,7 @@
   function total() { var n = 0; WS.langs.forEach(function (L) { n += RT[L.id].entries.length; }); return n; }
   function renderHeader() {
     var sel = clear($("langSel")), groups = {}, order = [];
-    if (!WS.langs.length) { sel.appendChild(opt("", "No languages yet", true)); sel.disabled = true; $("sub").textContent = ""; document.title = "Glossopoeia Studio"; return; }
+    if (!WS.langs.length) { sel.appendChild(opt("", "No languages yet", true)); sel.disabled = true; $("sub").textContent = ""; document.title = "Glossarium Studio"; return; }
     sel.disabled = false;
     WS.langs.forEach(function (L) { var k = getFam(L.fam) ? L.fam : ""; if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(L); });
     order.forEach(function (k) {
@@ -332,7 +332,7 @@
     sel.value = WS.active;
     var rt = RT[WS.active], n = rt ? rt.entries.length : 0;
     $("sub").textContent = n.toLocaleString() + (n === 1 ? " word" : " words");
-    document.title = activeL().name + " · Glossopoeia";
+    document.title = activeL().name + " · Glossarium";
   }
   function primary(rt, proto) {
     var a = rt.byProto.get(proto); if (!a) return null;
@@ -441,6 +441,8 @@
     var r = results(), box = clear($("list")), sl = st.scope === "all";
     r.list.slice(0, st.shown).forEach(function (e) { box.appendChild(row(e, r.q, sl)); });
     $("count").textContent = r.list.length.toLocaleString() + (r.list.length === 1 ? " entry" : " entries") + (r.pending ? " · searching forms…" : "");
+    var nf = (st.scope === "all" ? 1 : 0) + (st.field && st.field !== "any" ? 1 : 0) + (st.how && st.how !== "all" ? 1 : 0) + (st.prop ? 1 : 0) + (st.sort && st.sort !== "rel" && st.sort !== "now" ? 1 : 0);
+    $("fcount").textContent = nf ? nf + " on" : "";
     if (!r.list.length) box.appendChild(h("div", { class: "empty", text: pool().length ? "Nothing matches. Try the meaning, or part of a form." : "This language has no words yet. Use Add to create the first one." }));
     $("more").hidden = r.list.length <= st.shown;
     $("more").textContent = "Show more (" + (r.list.length - st.shown).toLocaleString() + " left)";
@@ -572,8 +574,13 @@
     v.appendChild(h("div", { class: "dhead" }, h("div", { class: "l1" }, h("span", { class: "was", text: e.was }), h("span", { class: "ipa", text: e.ipa }), h("span", { class: "pos", text: posName(langOf(e), e.pos) }), e.how === "loan" ? h("span", { class: "mine", text: "loan" }) : null, e.inh ? h("span", { class: "tag", text: "inherited" }) : null),
       h("div", { class: "dgloss", text: e.glossNow }),
       h("div", { class: "l3" }, h("a", { class: "proto", href: "#/root/" + L.id + "/" + enc(e.proto), text: protoShow(e) }), h("span", { text: HOW_LABEL[e.how] || e.how }), link("#/lang/" + L.id, L.name))));
-    v.appendChild(h("div", { class: "inline" }, h("a", { class: "btn primary", href: "#/ety/" + e.id, text: "Word history" }), h("a", { class: "btn primary", href: "#/forms/" + e.id, text: "All forms" }), L.pub ? null : h("a", { class: "btn", href: "#/add?from=" + e.id, text: "Build a word from this" }), ownLangs().length ? h("a", { class: "btn", href: "#/borrow?from=" + e.id, text: "Lend to another language" }) : null));
-    if (e.mine && !L.pub) v.lastChild.appendChild(h("a", { class: "btn", href: "#/edit/" + e.id, text: "Edit" }));
+    // main actions as buttons; the occasional ones as quieter links
+    v.appendChild(h("div", { class: "inline" }, e.mine && !L.pub ? h("a", { class: "btn primary", href: "#/edit/" + e.id, text: "Edit" }) : null,
+      h("a", { class: "btn", href: "#/ety/" + e.id, text: "Word history" }), h("a", { class: "btn", href: "#/forms/" + e.id, text: "All forms" })));
+    var more = [];
+    if (!L.pub) more.push(h("a", { href: "#/add?from=" + e.id, text: "Build a word from this" }));
+    if (ownLangs().length) more.push(h("a", { href: "#/borrow?from=" + e.id, text: "Lend to another language" }));
+    if (more.length) v.appendChild(h("p", { class: "linkrow" }, more.map(function (x, k) { return [k ? h("span", { class: "dot", text: "·" }) : null, x]; })));
     if (e.now.obsolete != null) v.appendChild(h("p", { class: "note", text: "No longer in use since year " + yr(e.now.obsolete) + "." }));
     if ((e.hist || []).length) {
       var mh = h("ol", { class: "senses" });
@@ -613,8 +620,8 @@
     var tm = timeMachine(e, L, eng);
     if (tm) v.appendChild(h("div", { class: "sect" }, h("h3", { text: "Time machine" }), tm));
     if (e.mine && !L.pub) {
-      var act = h("div", { class: "inline" }, h("a", { class: "btn", href: "#/edit/" + e.id, text: "Edit" }));
-      var del = h("button", { class: "btn danger", type: "button", text: "Delete" });
+      var act = h("div", { class: "inline" });
+      var del = h("button", { class: "btn danger", type: "button", text: "Delete this word" });
       del.onclick = function () {
         if (del.getAttribute("data-c") !== "1") { del.setAttribute("data-c", "1"); del.textContent = "Tap again to delete"; return; }
         L.words = L.words.filter(function (m) { return L.id + ".m" + m.uid !== e.id; }); saveWS(); rebuildOne(L); toast("Deleted"); location.hash = "#/";
@@ -1167,12 +1174,13 @@
     if (L.note) v.appendChild(h("p", { class: "hint", text: L.note }));
     v.appendChild(h("div", { class: "inline" },
       h("button", { class: "btn primary", type: "button", text: "Work in this language", onclick: function () { setActive(L.id); location.hash = "#/"; } }),
-      h("button", { class: "btn", type: "button", text: "Sound changes", onclick: function () { setActive(L.id); location.hash = "#/sc"; } }),
-      L.pub ? (window.GlossoCloud ? null : h("button", { class: "btn primary", type: "button", text: "Make my own copy", onclick: function () { copyLang(L); } })) : h("a", { class: "btn", href: "#/editlang/" + L.id, text: "Edit" })));
-    v.appendChild(h("div", { class: "inline" }, h("button", { class: "btn", type: "button", text: "Grammar", onclick: function () { setActive(L.id); location.hash = "#/grammar"; } }), h("button", { class: "btn", type: "button", text: "Learn", onclick: function () { setActive(L.id); location.hash = "#/learn"; } })));
+      L.pub ? (window.GlossoCloud ? null : h("button", { class: "btn", type: "button", text: "Make my own copy", onclick: function () { copyLang(L); } })) : h("a", { class: "btn", href: "#/editlang/" + L.id, text: "Edit" }),
+      h("button", { class: "btn", type: "button", text: "Sound changes", onclick: function () { setActive(L.id); location.hash = "#/sc"; } })));
     if (L.pub) v.appendChild(h("p", { class: "hint", text: window.GlossoCloud ? "You can view this project: browse, learn and export it. To change it, ask the owner to make you an editor." : "This language is published on this site. You can browse it, learn it and borrow from it. To change it, make your own copy." }));
-    v.appendChild(h("div", { class: "inline" }, h("a", { class: "btn", href: "#/newlang?parent=" + L.id, text: "New language from this" }), h("a", { class: "btn", href: "#/borrow?to=" + L.id, text: "Borrow into this" }), h("a", { class: "btn", href: "#/borrow?fromlang=" + L.id, text: "Lend from this" })));
-    v.appendChild(h("div", { class: "inline" }, h("button", { class: "btn", type: "button", text: "Share this language (file)", onclick: function () { shareLang(L); } }), h("button", { class: "btn", type: "button", text: "Spreadsheet (.xlsx)", onclick: function () { exportXLSX([L], L.name); } }), h("button", { class: "btn", type: "button", text: "CSV", onclick: function () { exportCSV(L); } })));
+    var lk = [];
+    if (!L.pub) lk.push(h("a", { href: "#/newlang?parent=" + L.id, text: "New language from this" }), h("a", { href: "#/borrow?to=" + L.id, text: "Borrow into this" }));
+    lk.push(h("a", { href: "#/borrow?from=" + L.id, text: "Lend from this" }), h("a", { href: "#/lang/" + L.id, text: "Share as a file", onclick: function (ev) { ev.preventDefault(); shareLang(L); } }));
+    v.appendChild(h("p", { class: "linkrow" }, lk.map(function (x, k) { return [k ? h("span", { class: "dot", text: "·" }) : null, x]; })));
     var kids = WS.langs.filter(function (c) { return c.parent && c.parent.id === L.id; }).sort(function (a, b) { return a.parent.rule - b.parent.rule; });
     if (kids.length) {
       var kb = h("div");
@@ -1182,16 +1190,13 @@
     var loans = rt.entries.filter(function (e) { return e.how === "loan"; });
     if (loans.length) v.appendChild(h("div", { class: "sect" }, h("h3", { text: "Borrowed words (" + loans.length + ")" }), list(rt, loans, 6, "#/", "Search all words")));
     v.appendChild(structureSection(L));
-    v.appendChild(h("div", { class: "sect", id: "forms-sect" }, h("h3", { text: "Forms (paradigms)" }),
-      h("p", { class: "hint" }, "Inflection tables are part of the grammar now: ", link("#/grammar?lang=" + enc(L.id) + "&sec=forms", "open them on the Grammar tab"), ".")));
     if (L.pub) return;
     var del = h("button", { class: "btn danger", type: "button", text: "Delete this language" });
     del.onclick = function () {
-      if (WS.langs.length < 2) { toast("You need at least one language"); return; }
       if (del.getAttribute("data-c") !== "1") { del.setAttribute("data-c", "1"); del.textContent = "Tap again. Its words are deleted."; return; }
       WS.langs.forEach(function (c) { if (c.parent && c.parent.id === L.id) c.parent = null; });
       WS.langs = WS.langs.filter(function (x) { return x !== L; });
-      if (WS.active === L.id) WS.active = WS.langs[0].id; draft = null; saveWS(); rebuildAll(); renderSearch(true); toast("Language deleted"); location.hash = "#/langs";
+      if (WS.active === L.id) WS.active = WS.langs.length ? WS.langs[0].id : ""; draft = null; saveWS(); rebuildAll(); renderSearch(true); toast("Language deleted"); location.hash = "#/langs";
     };
     v.appendChild(h("div", { class: "sect" }, del));
   }
@@ -1596,7 +1601,7 @@
   function importObj(o, mode) {
     var inc;
     if (o && o.app === "conlang-workbench" && o.ws && Array.isArray(o.ws.langs)) inc = clone(o.ws);
-    else { toast("That file is not a Glossopoeia or Conlang Workbench backup."); return Promise.resolve(); }
+    else { toast("That file is not a Glossarium or Conlang Workbench backup."); return Promise.resolve(); }
     return upgrade(inc).then(function (w) {
       if (!w.langs.length) { toast("That backup has no languages in it."); return; }
       var msg;
@@ -1619,13 +1624,13 @@
   }
   function renderMore() {
     var words = 0, rules = 0; WS.langs.forEach(function (L) { words += L.words.length; rules += RT[L.id] ? RT[L.id].eng.ruleCount : 0; });
-    $("more-stats").textContent = WS.langs.length ? WS.langs.length + " language" + (WS.langs.length === 1 ? "" : "s") + " in " + WS.families.length + " famil" + (WS.families.length === 1 ? "y" : "ies") + ", " + words.toLocaleString() + " words and " + rules + " sound changes are stored on this device." : "Nothing is stored on this device yet.";
+    $("more-stats").textContent = WS.langs.length ? WS.langs.length + " language" + (WS.langs.length === 1 ? "" : "s") + " in " + WS.families.length + " famil" + (WS.families.length === 1 ? "y" : "ies") + ", " + words.toLocaleString() + " words and " + rules + " sound changes in this project." : "Nothing is stored on this device yet.";
     var sel = clear($("m-csvlang")); WS.langs.forEach(function (L) { sel.appendChild(opt(L.id, L.name, L.id === WS.active)); });
     $("m-csvbox").hidden = !WS.langs.length;
     if ($("m-pubbox")) $("m-pubbox").hidden = !ownLangs().length;
     soundCard();
     $("m-example").textContent = exampleLang() ? "Open the Examplish example" : "Add the Examplish example";
-    $("m-ver").textContent = "Glossopoeia Studio " + VERSION + " · based on Conlang Workbench";
+    $("m-ver").textContent = "Glossarium Studio " + VERSION + " · based on Conlang Workbench";
   }
   function initMore() {
     $("m-export").onclick = function () { saveFile(JSON.stringify(backupObj()), "conlang-backup-" + stamp() + ".json", "application/json"); };
@@ -2130,9 +2135,13 @@
       return;
     }
     if (L.grammar.length + (L.paradigms || []).length > 2) {
-      var toc = h("nav", { class: "toc noprint", "aria-label": "Sections" });
-      L.grammar.forEach(function (s, i) { toc.appendChild(h("button", { type: "button", class: "tocitem", text: (i + 1) + ". " + s.title, onclick: function () { var el = $("gs-" + s.id); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); } }));
-      (L.paradigms || []).forEach(function (p, j) { toc.appendChild(h("button", { type: "button", class: "tocitem", text: (L.grammar.length + j + 1) + ". " + p.name, onclick: function () { var el = $("gp-" + p.id); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); } })); }); });
+      // one compact "jump to" menu instead of a button per section
+      var targets = L.grammar.map(function (s2, i2) { return [(i2 + 1) + ". " + s2.title, "gs-" + s2.id]; })
+        .concat((L.paradigms || []).map(function (p, j2) { return [(L.grammar.length + j2 + 1) + ". " + p.name, "gp-" + p.id]; }));
+      var toc = h("select", { class: "inp tocsel noprint", "aria-label": "Jump to a section" });
+      toc.appendChild(h("option", { value: "", text: "Jump to a section (" + targets.length + ")" }));
+      targets.forEach(function (t) { toc.appendChild(h("option", { value: t[1], text: t[0] })); });
+      toc.onchange = function () { var el = $(toc.value); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); toc.value = ""; };
       v.appendChild(toc);
     }
     L.grammar.forEach(function (s, i) {
@@ -2303,9 +2312,8 @@
     function sync() { groups.hidden = volrow.hidden = !p.on; }
     box.appendChild(check("on", "Sound effects"));
     box.appendChild(volrow); box.appendChild(groups);
-    box.appendChild(h("div", { class: "inline" }, ["correct", "wrong", "perfect", "learned"].map(function (n) {
-      return h("button", { class: "btn small", type: "button", text: { correct: "Play: right", wrong: "Play: wrong", perfect: "Play: lesson done", learned: "Play: learned" }[n], onclick: function () { S.play(n, true); } });
-    })));
+    var demo = ["correct", "wrong", "perfect", "learned"], di = 0;
+    box.appendChild(h("button", { class: "btn small", type: "button", text: "Play a sample", onclick: function () { S.play(demo[di++ % demo.length], true); } }));
     sync();
   }
   function drawExercise() {

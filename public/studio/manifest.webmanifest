@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Glossopoeia Studio",
-  "short_name": "Glossopoeia",
+  "name": "Glossarium Studio",
+  "short_name": "Glossarium",
   "description": "Dictionaries, sound changes, language families, grammar and lessons for constructed languages.",
   "lang": "en",
   "start_url": "./index.html",
