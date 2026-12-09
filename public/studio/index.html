@@ -64,10 +64,14 @@
         <li><b>Saved to your account</b>: on every device you sign in on, shareable with collaborators, and usable offline.</li>
       </ul>
     </div>
+    <div id="w-emptyhead" class="emptyhead" hidden>
+      <h2>This project is empty</h2>
+      <p></p>
+    </div>
     <div id="w-own">
       <h2 class="small">Get started</h2>
       <div class="startgrid">
-        <a class="card startcard" href="#/newlang"><b>Create a language</b><span>Start from nothing, with your own sounds and rules.</span></a>
+        <a class="card startcard primary" id="w-new" href="#/newlang"><b>Create the first language</b><span>Start from nothing, with your own sounds and rules.</span></a>
         <button class="card startcard" id="w-example" type="button"><b>Explore an example</b><span>Examplish: a family of five languages, from simple to complex, that uses every feature.</span></button>
         <a class="card startcard" href="#/more"><b>Import a backup</b><span>Open a backup or a language file someone shared.</span></a>
         <a class="card startcard" href="#/guide"><b>Read the guide</b><span>How everything works, with examples.</span></a>
@@ -122,7 +126,7 @@
     <p>Stress comes from the setting (first, second-to-last, last or third-to-last syllable). During the rules the stressed vowel is a capital, so:</p>
     <ul>
       <li><code>a</code> in a rule matches only <b>unstressed</b> a, <code>A</code> matches only <b>stressed</b> A, and the class <code>V</code> matches both. To list both in a set, write <code>{a A}</code>.</li>
-      <li>In feature brackets, use <code>[stressed]</code> and <code>[unstressed]</code>: <code>[unstressed vowel] &gt; ∅ / _ #</code>.</li>
+      <li>In feature brackets, use <code>[stressed]</code> and <code>[unstressed]</code>: <code>[unstressed vowel] &gt; * / _ #</code>.</li>
       <li>Move the stress partway through history with a built-in command such as <code>stress initial</code> or <code>stress weight</code> (below). Later rules see the new stress.</li>
       <li>If a vowel is deleted, the stress stays with whatever capital is left; if the stressed vowel itself is deleted, the word simply has no stressed vowel until a <code>stress …</code> command puts one back.</li>
     </ul>
@@ -143,8 +147,8 @@
       <tbody>
         <tr><td><code>p &gt; b / V _ V</code></td><td>p becomes b between vowels. <code>_</code> marks where the sound is</td></tr>
         <tr><td><code>{p t k} &gt; {b d g}</code></td><td>sets change item by item</td></tr>
-        <tr><td><code>t &gt; ∅ / _ #</code></td><td>delete (∅ or 0); <code>#</code> is the edge of the word</td></tr>
-        <tr><td><code>∅ &gt; ə / s _ t</code></td><td>insert a sound</td></tr>
+        <tr><td><code>t &gt; * / _ #</code></td><td>delete: <code>*</code> means nothing (older rules may use ∅ or 0, which still work); <code>#</code> is the edge of the word</td></tr>
+        <tr><td><code>* &gt; ə / s _ t</code></td><td>insert a sound</td></tr>
         <tr><td><code>s k &gt; k s</code></td><td>metathesis: swap neighbours</td></tr>
         <tr><td><code>C V &gt; %2 %1 / _ #</code></td><td><code>%1</code>, <code>%2</code> copy what each part of the target matched</td></tr>
         <tr><td><code>C &gt; %1%1 / V _ V</code></td><td>gemination (doubling)</td></tr>
@@ -156,7 +160,7 @@
         <tr><td><code>k &gt; c / _ i else k &gt; g</code></td><td><code>else</code>: only the first part that changes the word applies</td></tr>
         <tr><td><code>[voiceless stop] &gt; [voiced] / V _ V</code></td><td>feature matrices (see above)</td></tr>
         <tr><td><code>[stop] &gt; [fricative] / [vowel] _ [vowel]</code></td><td>matrices work in environments too</td></tr>
-        <tr><td><code>[!voiced] &gt; ∅ / _ #</code></td><td><code>!</code> inside brackets means not</td></tr>
+        <tr><td><code>[!voiced] &gt; * / _ #</code></td><td><code>!</code> inside brackets means not</td></tr>
         <tr><td><code>[+long] &gt; [-long] / _ C C</code></td><td>long vowels shorten before two consonants</td></tr>
         <tr><td><code>k &gt; h / _ $</code></td><td><code>$</code> is a syllable break (see below)</td></tr>
         <tr><td><code>re /pattern/ &gt; $1</code></td><td>a regular expression, for anything else</td></tr>
@@ -172,7 +176,7 @@
         <tr><td><code>ltr: a &gt; i / i C _</code></td><td>one match at a time from the left, so each change can trigger the next: <i>sirakaba</i> → <i>sirikibi</i></td></tr>
         <tr><td><code>rtl: o &gt; a / _ C o</code></td><td>the same from the right</td></tr>
         <tr><td><code>propagate: e &gt; i / _ C i</code></td><td>repeat until nothing changes: <i>ekekiki</i> → <i>ikikiki</i></td></tr>
-        <tr><td><code>cleanup: h &gt; ∅ / _ #</code></td><td>keeps applying after every later rule, so it stays true for the rest of history</td></tr>
+        <tr><td><code>cleanup: h &gt; * / _ #</code></td><td>keeps applying after every later rule, so it stays true for the rest of history</td></tr>
         <tr><td><code>propagate ltr: …</code></td><td>options can be combined</td></tr>
       </tbody>
     </table></div>
@@ -210,13 +214,13 @@
       <thead><tr><th>Change</th><th>Rule</th></tr></thead>
       <tbody>
         <tr><td>Stops become fricatives (p t k → f s x)</td><td><code>[voiceless stop] &gt; [fricative]</code></td></tr>
-        <tr><td>Final vowels lost after the stress</td><td><code>[unstressed vowel] &gt; ∅ / [stressed] C* _ #</code></td></tr>
-        <tr><td>Compensatory lengthening (h lost, vowel lengthens)</td><td><code>{a e i o u A E I O U} &gt; {ā ē ī ō ū Ā Ē Ī Ō Ū} / _ h C ; h &gt; ∅ / V _ C</code></td></tr>
+        <tr><td>Final vowels lost after the stress</td><td><code>[unstressed vowel] &gt; * / [stressed] C* _ #</code></td></tr>
+        <tr><td>Compensatory lengthening (h lost, vowel lengthens)</td><td><code>{a e i o u A E I O U} &gt; {ā ē ī ō ū Ā Ē Ī Ō Ū} / _ h C ; h &gt; * / V _ C</code></td></tr>
         <tr><td>Vowel harmony</td><td><code>propagate: [back vowel] &gt; [front] / [front vowel] C* _</code></td></tr>
         <tr><td>Long vowels shorten in closed syllables</td><td><code>[+long] &gt; [-long] / _ C $</code></td></tr>
-        <tr><td>Nasal vowels (final n absorbed)</td><td><code>{a o A O} n &gt; {ã õ Ã Õ} ∅ / _ #</code></td></tr>
-        <tr><td>Word-final stops disappear</td><td><code>[stop] &gt; ∅ / _ #</code></td></tr>
-        <tr><td>s → h → nothing</td><td><code>s &gt; h / V _ V</code>, then a later rule <code>h &gt; ∅ / V _ V</code></td></tr>
+        <tr><td>Nasal vowels (final n absorbed)</td><td><code>{a o A O} n &gt; {ã õ Ã Õ} * / _ #</code></td></tr>
+        <tr><td>Word-final stops disappear</td><td><code>[stop] &gt; * / _ #</code></td></tr>
+        <tr><td>s → h → nothing</td><td><code>s &gt; h / V _ V</code>, then a later rule <code>h &gt; * / V _ V</code></td></tr>
       </tbody>
     </table></div>
 
@@ -374,7 +378,7 @@ person-PL
         <ul>
           <li><code>A &gt; B / L _ R</code>: A becomes B between L and R. Separate symbols with spaces.</li>
           <li><code>{p t k} &gt; {b d g}</code> sets; <code>V</code>, <code>C</code> classes; <code>C+</code>, <code>C*</code>, <code>(C)</code>.</li>
-          <li><code>#</code> word edge, <code>∅</code> nothing (insert or delete), <code>!x</code> not x.</li>
+          <li><code>#</code> word edge, <code>*</code> nothing (insert or delete), <code>!x</code> not x.</li>
           <li><code>%1 %2</code> copy target parts (metathesis, doubling). <code>|</code> more environments. <code>//</code> exceptions.</li>
           <li>Capitals are stressed vowels while deriving. <code>stress initial</code> moves stress.</li>
           <li><code>[voiceless stop] &gt; [voiced] / V _ V</code> feature matrices; <code>[!stressed]</code> not; see the feature table under Sounds, stress and spelling.</li>

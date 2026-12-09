@@ -1,6 +1,6 @@
 /* Glossopoeia sound-change engine.
    A rule set is an ordered list of rules and stage markers. Rules are written as
-     A > B / L _ R        notation rule (sets {a b}, classes V C, # = word edge, !x = not x, ∅ = nothing)
+     A > B / L _ R        notation rule (sets {a b}, classes V C, # = word edge, !x = not x, * = nothing; ∅ and 0 also work)
      re /pattern/ > repl  regular-expression rule (JS regex, $1 in the replacement)
      built-in commands    syncope, glides, apocope, aphaeresis, degeminate, hiatus, stress …,
                           and shortcuts such as "final devoicing" (see MACROS)
@@ -49,7 +49,7 @@
       if (/\s\/\s/.test(l)) { try { out.push(compileNotation(l, PAIR_CLASSES)); } catch (e) { PAIR_ERRORS.push("“" + l + "”: " + (e.message || e)); } return; }
       var i = l.indexOf(">"); if (i < 1) return;
       var a = l.slice(0, i).trim(), b = l.slice(i + 1).trim();
-      if (b === "∅") b = "";
+      if (b === "∅" || b === "*") b = "";
       if (a) out.push([a, b]);
     });
     return out;
@@ -218,9 +218,11 @@
 
   /* A notation rule:  TARGET > REPLACEMENT / ENVIRONMENT // EXCEPTION
      - several environments or exceptions can be given, separated by " | "
-     - TARGET ∅ inserts; REPLACEMENT ∅ deletes
+     - TARGET * inserts; REPLACEMENT * deletes (∅ and 0 are accepted too)
      - %1, %2 … in the replacement copy what the 1st, 2nd … target token matched (metathesis, gemination)
      All matches are found on the input word first and then replaced at once (simultaneous application). */
+  /* "nothing": * (preferred, never a sound), or the older ∅ and 0 */
+  function NOTHING(t) { return t === "*" || t === "∅" || t === "0"; }
   function compileNotation(src, classes) {
     src = src.replace(/\s+(?:→|->|=>)\s+/g, " > ");
     var exc = "", ei = src.indexOf(" // ");
@@ -231,11 +233,11 @@
     var si = rest.indexOf(" / ");
     if (si >= 0) { repl = rest.slice(0, si); env = rest.slice(si + 3); }
     else if (/^\s*\/\s/.test(" " + rest.trim().slice(0, 2))) { repl = ""; env = rest.trim().slice(1); }
-    var insert = tgt === "∅" || tgt === "0";
+    var insert = NOTHING(tgt);
     var T = insert ? [] : tokenize(tgt).map(function (t) { return parseTok(t, classes); });
     if (!insert && !T.length) throw new Error("Nothing to change");
     if (T.some(function (t) { return t.type === "bound" || t.neg; })) throw new Error("The target must be sounds, not # or !");
-    if (insert && !env.trim()) throw new Error("Say where to insert, e.g.  ∅ > ə / s _ t");
+    if (insert && !env.trim()) throw new Error("Say where to insert, e.g.  * > ə / s _ t");
     var vi = -1;
     T.forEach(function (t, k) { if (vi < 0 && (t.type === "set" || t.type === "class") && t.items.length > 1) vi = k; });
     var tReg = T.map(function (t) { return "(" + frag(t) + ")"; }).join("");
@@ -253,8 +255,8 @@
     var excs = exc.trim() ? exc.split(/\s+\|\s+/).map(envRe) : [];
     var varItems = vi >= 0 ? T[vi].items : null;
     if (vi < 0) T.forEach(function (t, k) { if (vi < 0 && t.matrix) vi = k; });
-    var rr = repl.trim(), Rt = rr === "∅" || rr === "0" || rr === "" ? [] : tokenize(repl).map(function (t) {
-      if (t === "∅" || t === "0") return { type: "ref", text: "" };   // ∅ inside a longer result deletes that sound
+    var rr = repl.trim(), Rt = NOTHING(rr) || rr === "" ? [] : tokenize(repl).map(function (t) {
+      if (NOTHING(t)) return { type: "ref", text: "" };   // * inside a longer result deletes that sound
       if (/%\d/.test(t)) return { type: "ref", text: t };
       if (t[0] === "[") { var mm = t.match(/^\[([^\]]*)\]$/); if (!mm) throw new Error("Bad feature matrix " + t); return { type: "fmx", vals: mm[1].trim().split(/[\s,]+/).filter(Boolean) }; }
       return parseTok(t, classes);
@@ -330,7 +332,7 @@
     var m = src.match(/^re\s+\/(.*)\/([a-z]*)\s*>\s*(.*)$/);
     if (!m) throw new Error("Write it as  re /pattern/ > replacement");
     var flags = Array.from(new Set(("g" + m[2]).split(""))).join("");
-    var re = new RegExp(m[1], flags), rep = m[3].trim() === "∅" ? "" : m[3];
+    var re = new RegExp(m[1], flags), rep = NOTHING(m[3].trim()) ? "" : m[3];
     return function (w) { return w.replace(re, rep); };
   }
 

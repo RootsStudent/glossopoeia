@@ -314,9 +314,10 @@
     });
   }
   function rebuildAll() {
-    RT = {}; WS.langs.forEach(rebuildLang); relink(); renderHeader(); renderSearchChips();
+    RT = {}; WS.langs.forEach(rebuildLang); relink(); renderHeader(); renderSearchChips(); DATA_REV++;
   }
-  function rebuildOne(L) { rebuildLang(L); relink(); renderHeader(); }
+  var DATA_REV = 0, SEARCH_REV = -1;   // the dictionary list redraws when words have changed since it was drawn
+  function rebuildOne(L) { rebuildLang(L); relink(); renderHeader(); DATA_REV++; }
   function total() { var n = 0; WS.langs.forEach(function (L) { n += RT[L.id].entries.length; }); return n; }
   function renderHeader() {
     var sel = clear($("langSel")), groups = {}, order = [];
@@ -435,6 +436,7 @@
       h("div", { class: "l3" }, pr, h("span", { text: HOW_LABEL[e.how] || e.how })));
   }
   function renderSearch(reset) {
+    SEARCH_REV = DATA_REV;
     if (reset) st.shown = PAGE;
     var r = results(), box = clear($("list")), sl = st.scope === "all";
     r.list.slice(0, st.shown).forEach(function (e) { box.appendChild(row(e, r.q, sl)); });
@@ -2480,6 +2482,12 @@
   function renderWelcome() {
     var box = clear($("w-site"));
     $("w-own").hidden = false;
+    // inside an account the visitor has already signed up: show what to do, not the pitch
+    var inAccount = !!window.GlossoCloud, ro0 = inAccount && window.GlossoCloud.readOnly;
+    $("w-emptyhead").hidden = !inAccount;
+    $("w-emptyhead").querySelector("p").textContent = ro0 ? "The owner hasn't added a language to this project yet." : "Start by creating its first language. You can add more later, split them into families, and borrow between them.";
+    $("w-new").hidden = !!ro0; $("w-example").hidden = !!ro0;
+    if (inAccount) { $("w-generic").hidden = true; return; }
     if (!SITE || !SITE.ws.langs.length) { $("w-generic").hidden = false; return; }
     $("w-generic").hidden = true;
     if (SITE.site.title) box.appendChild(h("h2", { class: "sitetitle", text: SITE.site.title }));
@@ -2539,11 +2547,16 @@
       var hash = location.hash || "#/", qi = hash.indexOf("?"), path = (qi >= 0 ? hash.slice(1, qi) : hash.slice(1)).split("/").filter(Boolean), query = {};
       if (qi >= 0) hash.slice(qi + 1).split("&").forEach(function (kv) { var p = kv.split("="); try { query[p[0]] = decodeURIComponent(p[1] || ""); } catch (x) {} });
       var r = path[0] || "";
-      if (!WS.langs.length && NEEDS_LANG[r]) { renderWelcome(); show("welcome"); return; }
+      if (!WS.langs.length && NEEDS_LANG[r]) {
+        // an empty project: the tabs lead to creating its first language
+        var ro0 = window.GlossoCloud && window.GlossoCloud.readOnly;
+        if (r && !ro0) { toast("Create this project's first language to start"); location.replace("#/newlang"); return; }
+        renderWelcome(); show("welcome"); return;
+      }
       if (r === "" && SITE && !ownLangs().length) { renderWelcome(); show("welcome"); return; }
       if ((r === "add" || r === "edit") && activeL() && activeL().pub && !(r === "add" && query.from && GLOB.get(query.from) && !langOf(GLOB.get(query.from)).pub)) { toast("This language is published on this site and can't be changed. Make your own copy from its page."); location.replace("#/lang/" + activeL().id); return; }
       if (r === "welcome") { renderWelcome(); show("welcome"); }
-      else if (r === "dict") show("search");
+      else if (r === "dict") { if (SEARCH_REV !== DATA_REV) renderSearch(false); show("search"); }
       else if (r === "grammar") {
         if (query.lang && getLang(query.lang) && WS.active !== query.lang) { WS.active = query.lang; renderHeader(); }
         renderGrammar(); show("grammar");

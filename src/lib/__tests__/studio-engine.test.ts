@@ -101,3 +101,12 @@ test('∅ inside a longer result deletes that sound', () => {
   const e = W.makeEngine({ classes: 'V = a o ã õ A O Ã Õ\nC = p k l n', stress: 'penult', input: '', roman: '', ipa: '', features: '', items: [{ t: 'r', text: '{a o A O} n > {ã õ Ã Õ} ∅ / _ #', on: true }] });
   assert.equal(e.derive('kalon').was, 'kalõ');
 });
+test('* means nothing, ∅ and 0 still work, and ø is an ordinary vowel', () => {
+  const run = (rule: string, w: string) => { const e = W.makeEngine({ classes: 'V = a e o ø A E O Ø\nC = p t k s n l', stress: 'penult', input: '', roman: '', ipa: '', features: '', items: [{ t: 'r', text: rule, on: true }] }); assert.deepEqual(e.errors, [], rule); return e.derive(w).was; };
+  assert.equal(run('t > * / _ #', 'kat'), 'ka');
+  assert.equal(run('* > e / s _ t', 'asta'), 'aseta');
+  assert.equal(run('t > ∅ / _ #', 'kat'), 'ka');
+  assert.equal(run('t > 0 / _ #', 'kat'), 'ka');
+  assert.equal(run('o > ø / _ #', 'kalo'), 'kalø');
+  assert.equal(run('{ø Ø} > {e E}', 'pøt'), 'pet');
+});
