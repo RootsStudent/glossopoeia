@@ -24,7 +24,7 @@ It is plain JavaScript with no build step. The website around it (accounts, proj
 | `translate.js` | the translator |
 | `xlsx.js`, `chart.js` | spreadsheet and chart exports |
 | `cloud.js`, `theme.js` | account sync, view mode, appearance |
-| `examplish.json` | the Examplish example family (also copied into each new account) |
+| `example.json` | the Latin to Italian example (also copied into each new account) |
 | `sw.js`, `manifest.webmanifest`, `icons/` | offline use and installing |
 
 If you change any file here, change the `CACHE` name at the top of `sw.js` so devices pick up the update.

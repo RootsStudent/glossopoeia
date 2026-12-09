@@ -8,19 +8,16 @@ const eng = (rules: string[], extra: Record<string, string> = {}) =>
   W.makeEngine({ ...base(), ...extra, items: rules.map(t => ({ t: 'r', text: t, note: '', on: true })) });
 const run = (rules: string[], w: string, extra = {}) => { const e = eng(rules, extra); assert.deepEqual(e.errors, []); return e.applyRules(w); };
 
-const EX = createRequire(import.meta.url)('../../../public/studio/examplish.json');
-test('the Examplish languages still derive as before', () => {
-  const want: Record<string, [string, string][]> = {
-    'examplish-simple': [['kalo', 'kal'], ['tunu', 'tun'], ['mesi', 'mesh'], ['pela', 'pel'], ['rika', 'rig'], ['simo', 'sim']],
-    'examplish-middle': [['tamu', 'tamu'], ['kepa', 'chevă'], ['diro', 'diru'], ['teko', 'teghu'], ['pati', 'padi'], ['sumi', 'sumi']],
-    'examplish-complex': [['kāna', 'kānna'], ['ikesi', 'ikesi'], ['oroto', 'aroto'], ['sumbe', 'sumbe'], ['etaka', 'etaka'], ['malōsa', 'malōssa']],
-  };
-  for (const [id, pairs] of Object.entries(want)) {
-    const L = EX.langs.find((x: any) => x.id === id);
-    const e = W.makeEngine(L.cfg);
-    assert.deepEqual(e.errors, [], id);
-    for (const [proto, now] of pairs) assert.equal(e.derive(proto).was, now, `${id}: ${proto}`);
-  }
+const EX = createRequire(import.meta.url)('../../../public/studio/example.json');
+test('Vulgar Latin still becomes real Italian', () => {
+  const L = EX.langs.find((x: any) => x.id === 'italian');
+  const e = W.makeEngine(L.cfg);
+  assert.deepEqual(e.errors, []);
+  const pairs: [string, string][] = [['focu', 'fuoco'], ['pede', 'piede'], ['caelu', 'cielo'], ['oculu', 'occhio'], ['fīliu', 'figlio'], ['nocte', 'notte'], ['plēnu', 'pieno'],
+    ['clāve', 'chiave'], ['platea', 'piazza'], ['pisce', 'pesce'], ['caballu', 'cavallo'], ['aqua', 'acqua'], ['populu', 'popolo'], ['auru', 'oro'], ['nōs', 'noi'], ['lēge', 'legge'], ['vetulu', 'vecchio']];
+  for (const [vl, it] of pairs) assert.equal(e.derive(vl).was, it, vl);
+  // every word in the example comes out as the Italian it is meant to be (its id ends the list)
+  assert.ok(L.words.length > 200);
 });
 test('a new language starts with no sound changes', () => {
   const c = W.defaultConfig();

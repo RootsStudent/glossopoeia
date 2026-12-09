@@ -72,7 +72,7 @@
       <h2 class="small">Get started</h2>
       <div class="startgrid">
         <a class="card startcard primary" id="w-new" href="#/newlang"><b>Create the first language</b><span>Start from nothing, with your own sounds and rules.</span></a>
-        <button class="card startcard" id="w-example" type="button"><b>Explore an example</b><span>Examplish: a family of five languages, from simple to complex, that uses every feature.</span></button>
+        <button class="card startcard" id="w-example" type="button"><b>Explore an example</b><span>Latin to Italian: Vulgar Latin evolving into Italian through real sound changes.</span></button>
         <a class="card startcard" href="#/more"><b>Import a backup</b><span>Open a backup or a language file someone shared.</span></a>
         <a class="card startcard" href="#/guide"><b>Read the guide</b><span>How everything works, with examples.</span></a>
       </div>
@@ -96,7 +96,7 @@
 
     <h3 id="g-start">Getting started</h3>
     <p>Everything belongs to a <b>language</b>. Choose the current language from the menu at the top. A language has an <b>earliest form</b> (for example a proto-language) and a <b>latest form</b>. You write words in the earliest form, and the sound changes work out the latest form automatically.</p>
-    <p>Create a language under <b>Languages → New language</b>, or add the Examplish example from the home screen to see finished ones.</p>
+    <p>Create a language under <b>Languages → New language</b>, or add the Latin to Italian example from the home screen to see a finished one.</p>
 
     <h3 id="g-words">Words</h3>
     <ul>
@@ -226,7 +226,7 @@
 
     <h3 id="g-fam">Families and borrowing</h3>
     <ul>
-      <li><b>Split a language</b>: tap ⑂ on any rule, or use <b>Split into several languages</b> with lines like <code>26 Middle Examplish</code>. The new language starts with every word as it stood at that rule and has its own later rules.</li>
+      <li><b>Split a language</b>: tap ⑂ on any rule, or use <b>Split into several languages</b> with lines like <code>26 Old Tuscan</code>. The new language starts with every word as it stood at that rule and has its own later rules.</li>
       <li><b>Descends from</b>: under New language, pick a parent and the rule where it splits off. You can move, copy or leave out the parent's later rules.</li>
       <li><b>Borrow</b> a word at a year: it enters in the form the source had that year, you adapt its sounds, and the receiving language's later rules change it from there.</li>
       <li>The <b>timeline</b> on the Languages page shows what stage each language is in at any year.</li>
@@ -396,8 +396,8 @@ person-PL
       <div class="inline"><input id="sc-ranges" class="inp mono" placeholder="1-2, 3-7, 8-12, 13-19" autocomplete="off" aria-label="Stage ranges"><button class="btn" id="sc-setranges" type="button">Set stages</button></div>
     </details>
     <details class="box"><summary>Split into several languages by rule number</summary>
-      <p class="hint">One language per line: the number of its <b>first rule</b>, then its name. With 100 rules, <code>26 Middle Examplish</code> and <code>71 Late Examplish</code> leave rules 1–25 here, give 26–70 to Middle Examplish and 71–100 to Late Examplish. Each new language starts with the words as they stood at that point.</p>
-      <textarea id="sc-split" class="inp mono" rows="3" spellcheck="false" placeholder="26 Middle Examplish&#10;71 Late Examplish" aria-label="Languages to split into"></textarea>
+      <p class="hint">One language per line: the number of its <b>first rule</b>, then its name. With 100 rules, <code>26 Old Tuscan</code> and <code>71 Modern Tuscan</code> leave rules 1–25 here, give 26–70 to Old Tuscan and 71–100 to Modern Tuscan. Each new language starts with the words as they stood at that point.</p>
+      <textarea id="sc-split" class="inp mono" rows="3" spellcheck="false" placeholder="26 Old Tuscan&#10;71 Modern Tuscan" aria-label="Languages to split into"></textarea>
       <button class="btn" id="sc-dosplit" type="button">Split into languages</button>
     </details>
     <details class="box"><summary>Paste several rules</summary>
@@ -435,13 +435,13 @@ person-PL
     <button class="back" id="n-back" type="button">&larr; Back</button>
     <h2 id="n-title">New language</h2>
     <label class="lab" for="n-name">Name</label>
-    <input id="n-name" class="inp" autocomplete="off" placeholder="e.g. Middle Examplish">
+    <input id="n-name" class="inp" autocomplete="off" placeholder="e.g. Old Tuscan">
     <label class="lab" for="n-fam">Family</label>
     <select id="n-fam" class="inp"></select>
     <input id="n-famnew" class="inp" autocomplete="off" placeholder="New family name" aria-label="New family name" hidden>
     <div class="row2">
-      <div><label class="lab" for="n-lblA">Name of its earliest form</label><input id="n-lblA" class="inp" autocomplete="off" placeholder="e.g. Old Examplish"></div>
-      <div><label class="lab" for="n-lblB">Name of its latest form</label><input id="n-lblB" class="inp" autocomplete="off" placeholder="e.g. Examplish"></div>
+      <div><label class="lab" for="n-lblA">Name of its earliest form</label><input id="n-lblA" class="inp" autocomplete="off" placeholder="e.g. Vulgar Latin"></div>
+      <div><label class="lab" for="n-lblB">Name of its latest form</label><input id="n-lblB" class="inp" autocomplete="off" placeholder="e.g. Italian"></div>
     </div>
     <div class="seg" id="n-kind" role="group" aria-label="Kind"><button data-k="fresh" type="button">Starts fresh</button><button data-k="child" type="button">Descends from a language</button></div>
     <div id="n-fresh">
@@ -519,8 +519,8 @@ person-PL
     </div>
     <div class="card">
       <h3>Example language</h3>
-      <p class="hint">Examplish: five example languages, from simple to complex, with sound changes, forms tables, grammar, lessons and translator rules.</p>
-      <button class="btn" id="m-example" type="button">Add the Examplish example</button>
+      <p class="hint">Latin to Italian: Vulgar Latin evolving into Italian, with 24 sound changes, forms tables, grammar and lessons.</p>
+      <button class="btn" id="m-example" type="button">Add the Latin to Italian example</button>
     </div>
     <div class="card">
       <h3>Install</h3>

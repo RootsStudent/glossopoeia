@@ -39,7 +39,7 @@ project exactly as a viewer sees it.
 - `$` syllable breaks; `else` alternatives; per-rule options `ltr:`, `rtl:`, `propagate:`, `cleanup:`.
 - Spelling and IPA tables may contain rules with environments.
 
-Tests: `npm test` (engine, with the Examplish languages as a regression check, and the translator) and `npm run test:db`.
+Tests: `npm test` (engine, with the Latin to Italian example as a regression check, and the translator) and `npm run test:db`.
 
 ## Exports
 

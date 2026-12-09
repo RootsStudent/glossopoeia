@@ -551,7 +551,11 @@
       var d = RT[XL.id].eng.derive(x.proto, dopts(x, { until: y - XL.start })), sn = sensesAt(x, latest ? null : y);
       clear(val).appendChild(h("div", { class: "l1" }, h("span", { class: "was", text: d.was }), h("span", { class: "ipa", text: d.ipa })));
       val.appendChild(h("div", { class: "gloss", text: sn.obsolete != null ? "(no longer used)" : sn.list.map(function (s2) { return s2.g; }).join("; ") }));
-      val.appendChild(h("div", { class: "l3" }, h("span", { text: "Year " + yr(y) + " · " + (latest ? "latest, " : "") + "in " + XL.name }), h("span", { class: "proto", text: "*" + d.form })));
+      // which stage of the language that year falls in
+      var rel = y - XL.start, stg = null, lbx = lab(XL);
+      RT[XL.id].eng.items.forEach(function (it) { if (it.t === "s" && it.start != null && rel >= it.start && rel <= it.end && !stg) stg = it.name; });
+      var where = latest ? lbx.b : stg ? stg : rel <= 0 ? lbx.a : lbx.b;
+      val.appendChild(h("div", { class: "l3" }, h("span", { text: "Year " + yr(y) + " · " + where + (XL.name !== where ? " (" + XL.name + ")" : "") }), h("span", { class: "proto", text: "*" + d.form })));
       if (sg !== segs[segs.length - 1]) { var nx = segs[segs.indexOf(sg) + 1]; val.appendChild(h("div", { class: "hint", text: "Later " + nx.how + " into " + nx.L.name + " in year " + yr(nx.since) + "." })); }
     }
     rg.oninput = draw; draw();
@@ -1610,16 +1614,16 @@
       saveWS(); draft = null; rebuildAll(); renderSearch(true); renderMore(); toast(msg);
     }, function () { toast("Could not read that backup."); });
   }
-  /* the Examplish family, added to this project as a ready-made example */
+  /* the Latin to Italian example, added to this project as a ready-made language */
   function exampleLang() { return WS.langs.filter(function (L) { return L.sample; })[0] || null; }
   function addExample() {
     var ex = exampleLang();
     if (ex) { setActive(ex.id); location.hash = "#/dict"; return; }
     toast("Loading the example…");
-    fetch("examplish.json").then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function (d) { return upgrade(d); }).then(function (w) {
+    fetch("example.json").then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function (d) { return upgrade(d); }).then(function (w) {
       w.langs.forEach(function (L) { L.sample = true; });
       mergeWS(w); WS.active = (exampleLang() || WS.langs[0]).id; saveWS(); draft = null; rebuildAll(); renderSearch(true);
-      toast("Added the Examplish example family"); location.hash = "#/dict";
+      toast("Added the Latin to Italian example"); location.hash = "#/dict";
     }).catch(function () { toast("Could not load the example. Check your connection and try again."); });
   }
   function renderMore() {
@@ -1629,7 +1633,7 @@
     $("m-csvbox").hidden = !WS.langs.length;
     if ($("m-pubbox")) $("m-pubbox").hidden = !ownLangs().length;
     soundCard();
-    $("m-example").textContent = exampleLang() ? "Open the Examplish example" : "Add the Examplish example";
+    $("m-example").textContent = exampleLang() ? "Open the Latin to Italian example" : "Add the Latin to Italian example";
     $("m-ver").textContent = "Glossarium Studio " + VERSION + " · based on Conlang Workbench";
   }
   function initMore() {

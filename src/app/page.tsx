@@ -32,9 +32,9 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
           A studio for constructed languages: invent a proto-language, evolve it through centuries of sound changes into a family of daughters, and document every word, form and rule along the way.
         </p>
         <div className="card mt-8 max-w-2xl px-5 py-4">
-          <p className="flex flex-wrap items-baseline gap-x-3"><span className="h-serif text-3xl">tamghevă</span><span className="ling text-xl text-muted">[ˈtamɣeβə]</span><span className="badge">noun</span></p>
-          <p className="mt-1 text-lg">leader</p>
-          <p className="mt-1"><span className="recon text-lg">tamukepa</span> <span className="text-muted">compound of *tamu ‘person’ + *kepa ‘head’</span></p>
+          <p className="flex flex-wrap items-baseline gap-x-3"><span className="h-serif text-3xl">fuoco</span><span className="ling text-xl text-muted">[ˈfwɔko]</span><span className="badge">noun</span></p>
+          <p className="mt-1 text-lg">fire</p>
+          <p className="mt-1"><span className="recon text-lg">focu</span> <span className="text-muted">Vulgar Latin, from Latin *focus* ‘hearth’</span></p>
         </div>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/signup" className="btn-primary px-6">Create a free account</Link>

@@ -12,7 +12,7 @@ centuries of sound changes into a family of daughter languages, and document eve
 - **Accounts and sharing**: projects saved to your account, shared with editors and viewers, with a view mode
 - **Exports**: spreadsheets, CSV, chart images and backups
 
-Every new account gets its own copy of **Examplish**, an example family that uses every feature.
+Every new account gets its own copy of **Latin to Italian**, an example where Vulgar Latin evolves into Italian through real sound changes.
 The studio lives in `public/studio`; the website around it (accounts, projects, sharing) is the Next.js app in `src`.
 See **ARCHITECTURE.md** for the design and data model.
 

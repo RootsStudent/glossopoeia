@@ -127,7 +127,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             {mine.length === 0 ? (
               <div className="card space-y-3 p-8 text-center">
                 <p className="h-serif text-2xl">{own.length ? 'Everything is in folders' : 'Start your first language'}</p>
-                <p className="text-muted">{own.length ? 'Open a folder above to see its projects.' : 'Create a project, then build its proto-language, sound changes and daughters in the studio. Your Examplish copy shows how everything works.'}</p>
+                <p className="text-muted">{own.length ? 'Open a folder above to see its projects.' : 'Create a project, then build its proto-language, sound changes and daughters in the studio. Your Latin to Italian example shows how everything works.'}</p>
                 {!own.length && <Link href="/projects/new" className="btn-primary">New project</Link>}
               </div>
             ) : <ul className="grid gap-4 sm:grid-cols-2">{mine.map(p => card(p, true))}</ul>}
@@ -149,8 +149,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <button className="btn-outline">Join</button>
         </form>
         <form action={freshExampleCopy} className="card space-y-3 p-5">
-          <p className="font-semibold">Examplish, the example family</p>
-          <p className="text-sm text-muted">Three languages from simple to complex that use every feature. Get a fresh copy any time; it&rsquo;s yours alone.</p>
+          <p className="font-semibold">Latin to Italian, the example</p>
+          <p className="text-sm text-muted">Vulgar Latin becoming Italian through real sound changes, with grammar and lessons. Get a fresh copy any time; it&rsquo;s yours alone.</p>
           <button className="btn-outline">Get a fresh copy</button>
         </form>
       </section>
