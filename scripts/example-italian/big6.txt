@@ -1,0 +1,553 @@
+# ---- more nouns
+abitante|habitante|inhabitant|N|l|m
+accordo|accordo|agreement|N|n|n:From accordare.
+acqua|aqua|water|N|i|
+affetto|affectu|affection|N|l|
+agosto|augustu|August|N|i|p=agustu
+aiuola|āreola|flowerbed|N|i|p=arjola
+allievo|allievo|pupil|N|n|n:From allevare ‘to raise’.
+alba|alba|dawn|N|i|
+altezza|altezza|height|N|n|n:From alto.
+ambiente|ambiente|environment|N|l|m
+amicizia|amīcitia|friendship|N|l|
+anello|ānellu|ring|N|i|
+angolo|angulu|corner|N|i|p=ˈangulu
+aprile|aprīle|April|N|i|m
+arancia|nāranj|orange|N|a|
+argomento|argūmentu|topic; argument|N|l|
+aria|aera|air|N|i|p=ˈarja
+armadio|armārium|wardrobe|N|l|arˈmadio
+arrivo|arrivo|arrival|N|n|n:From arrivare.
+articolo|articulus|article|N|l|arˈticolo
+ascensore|ascēnsōre|lift; elevator|N|n|m;n:From Latin ascēnsus ‘climb’.
+aspetto|aspectu|look; aspect|N|l|
+assenza|absentia|absence|N|l|
+atto|āctu|act|N|i|
+attore|āctōre|actor|N|l|m
+attrice|āctrīce|actress|N|l|f
+auto|auto|car|N|n|f;inv;n:Short for automobile.
+autobus|autobus|bus|N|f|m;inv
+autostrada|autostrada|motorway|N|n|n:From auto + strada.
+avventura|adventūra|adventure|N|i|p=aventūra
+avvenimento|avvenimento|event|N|n|n:From avvenire.
+azione|āctiōne|action|N|l|f
+bagno|balneu|bath; bathroom|N|i|p=balnju
+balcone|balko|balcony|N|g|m;p=balcōne
+bambola|bambola|doll|N|n|ˈbambola;n:From bambo ‘baby’.
+banco|bank|bench; desk|N|g|p=bancu;hard
+bandiera|bandiera|flag|N|f|n:From Provençal bandiera.
+bar|bar|bar; café|N|e|m;inv
+barba|barba|beard|N|i|
+base|basis|base|N|k|f
+battaglia|battuālia|battle|N|i|p=battālja
+bellezza|bellezza|beauty|N|n|n:From bello.
+benzina|benzina|petrol|N|n|n:From benzoe ‘benzoin’, an Arabic word.
+bestia|bēstia|beast|N|l|ˈbestia
+biblioteca|bibliothēca|library|N|k|
+bicicletta|bicyclette|bicycle|N|f|
+biglietto|billet|ticket; note|N|f|
+bisogno|bisogno|need|N|g|p=bisonju
+bistecca|beefsteak|steak|N|e|
+borsa|bursa|bag; stock exchange|N|k|
+braccio|brachiu|arm|N|i|
+brodo|brod|broth|N|g|p=brodu
+buco|būcu|hole|N|i|p=būcu;hard
+burro|burre|butter|N|f|
+busta|busta|envelope|N|n|n:Of uncertain origin.
+cacciatore|cacciatore|hunter|N|n|m;n:From cacciare.
+calcio|calce|football; kick|N|i|p=calcju
+calza|calcea|sock; stocking|N|i|p=calceja
+calma|cauma|calm|N|k|
+cambio|cambiu|change; exchange|N|i|p=cambju
+camicia|camīsia|shirt|N|i|p=camīsja
+cammino|cammino|path; way|N|n|n:From a Celtic word, Latin cammīnus.
+campanello|campanello|doorbell|N|n|n:From campana ‘bell’.
+campana|campāna|bell|N|i|
+canale|canāle|canal; channel|N|i|m
+candela|candēla|candle|N|i|
+capitolo|capitulu|chapter|N|l|caˈpitolo
+cappotto|cappotto|coat|N|n|n:From cappa ‘cloak’.
+carattere|charactēr|character|N|k|m;caˈrattere
+carriera|carrière|career|N|f|
+carta|charta|paper|N|i|p=carta
+casa|casa|house|N|i|
+cassa|capsa|box; till|N|i|
+catena|catēna|chain|N|i|
+cavolo|caulu|cabbage|N|i|p=cˈaulu
+cena|cēna|dinner|N|i|
+centimetro|centimètre|centimetre|N|f|cenˈtimetro
+cerchio|circulu|circle|N|i|p=circlu
+cervello|cerebellu|brain|N|i|p=cerebellu
+chilometro|kilomètre|kilometre|N|f|chiˈlometro
+chitarra|kithara|guitar|N|k|
+cielo|caelu|sky|N|i|
+cinema|cinéma|cinema|N|f|m;inv;ˈcinema
+cintura|cinctūra|belt|N|i|
+coda|cōda|tail; queue|N|i|
+cognome|cognōmen|surname|N|l|m
+collega|collēga|colleague|N|l|m
+colpo|colaphu|blow; hit|N|i|p=colpu
+coltello|cultellu|knife|N|i|
+comodità|commoditāte|comfort|N|l|f
+compito|compitu|task; homework|N|n|ˈcompito;n:From compiere.
+compleanno|compleanno|birthday|N|n|n:From compiere + anno.
+comportamento|comportamento|behaviour|N|n|n:From comportare.
+concerto|concerto|concert|N|n|n:From concertare.
+confronto|confronto|comparison|N|n|n:From confrontare.
+congresso|congressu|congress|N|l|
+coniglio|cunīculu|rabbit|N|i|p=conīclu
+consiglio|cōnsiliu|advice; council|N|i|p=consilju
+contatto|contāctu|contact|N|l|
+conto|computu|bill|N|i|p=comptu
+coperta|coperta|blanket|N|n|n:From coprire.
+coppia|cōpula|couple; pair|N|i|p=cˈoppula
+corridoio|corridoio|corridor|N|n|n:From correre.
+corte|corte|court; courtyard|N|i|f
+costa|costa|coast|N|i|
+cotone|quṭn|cotton|N|a|m
+cravatta|cravate|tie|N|f|
+crisi|crisis|crisis|N|k|f;ˈcrisi
+cucchiaio|cochleāriu|spoon|N|i|p=coclearju
+cuoio|coriu|leather|N|i|p=corju
+cuscino|coussin|pillow|N|f|
+danno|damnu|damage|N|i|
+debito|dēbitu|debt|N|l|ˈdebito
+dicembre|decembre|December|N|i|m
+dieta|diaeta|diet|N|k|diˈeta
+difetto|dēfectu|defect|N|l|
+dimensione|dīmēnsiōne|size; dimension|N|l|f
+direttore|dīrēctōre|director; manager|N|l|m
+direzione|dīrēctiōne|direction|N|l|f
+discussione|discussiōne|discussion|N|l|f
+disegno|disegno|drawing; design|N|n|n:From disegnare.
+distanza|distantia|distance|N|l|
+ditta|ditta|firm|N|n|n:From detta ‘said’.
+divano|dīwān|sofa|N|a|
+documento|documentu|document|N|l|
+dolce|dulce|dessert; sweet|N|i|m
+domanda|domanda|question; application|N|n|n:From domandare.
+donna|domna|woman|N|i|
+dottore|doctōre|doctor|N|l|m
+dramma|drama|drama|N|k|m
+droga|droga|drug|N|f|n:Of uncertain origin, through French drogue.
+educazione|ēducātiōne|upbringing; manners|N|l|f
+elemento|elementu|element|N|l|
+energia|energīa|energy|N|k|enerˈgia
+entrata|entrata|entrance|N|n|n:From entrare.
+erba|herba|grass|N|i|
+errore|errōre|mistake|N|i|m
+esperienza|experientia|experience|N|l|
+esperto|expertu|expert|N|l|
+estero|exteru|abroad|N|l|ˈestero
+fabbrica|fabrica|factory|N|i|p=fˈabbrica;hard
+faccenda|facienda|matter; chore|N|i|p=facenda
+fantasma|phantasma|ghost|N|k|m
+farmacia|pharmacia|pharmacy|N|k|farmaˈcia
+fatica|fatīga|effort; tiredness|N|n|n:From faticare.
+fattore|factōre|factor|N|l|m
+favola|fābula|fable; fairy tale|N|i|p=fˈavula
+favore|favōre|favour|N|i|m
+febbraio|februāriu|February|N|i|p=febbrarju
+febbre|febre|fever|N|i|f
+fenomeno|phaenomenon|phenomenon|N|k|feˈnomeno
+ferita|ferita|wound|N|n|n:From ferire.
+festa|festa|party|N|i|
+fetta|fetta|slice|N|n|n:Of uncertain origin.
+fiamma|flamma|flame|N|i|
+fianco|flanc|side; hip|N|g|p=flancu;hard
+fiducia|fīdūcia|trust|N|l|fiˈducia
+filo|fīlu|thread; wire|N|i|
+finestra|fenestra|window|N|i|p=fenestra
+fiore|flōre|flower|N|i|m
+firma|firma|signature|N|n|n:From firmare.
+fiume|flūmen|river|N|i|m;p=flūme
+foglio|foliu|sheet of paper|N|i|p=folju
+folla|folla|crowd|N|n|n:From follare ‘to press’.
+fondo|fundu|bottom|N|i|
+fontana|fontāna|fountain|N|i|
+forchetta|forchetta|fork|N|n|n:From forca.
+foresta|forest|forest|N|f|
+formica|formīca|ant|N|i|
+forno|furnu|oven|N|i|
+fortuna|fortūna|luck; fortune|N|l|
+fragola|fragula|strawberry|N|i|p=frˈagula
+francobollo|francobollo|stamp|N|n|n:From franco ‘free’ + bollo ‘seal’.
+frigorifero|frigorifero|fridge|N|n|frigoˈrifero;n:Formed from Latin frīgus ‘cold’ + -fero ‘carrying’.
+fronte|fronte|forehead; front|N|i|f
+frontiera|frontière|border|N|f|
+frutto|frūctu|fruit|N|i|
+fucile|fucile|rifle|N|n|m;n:From focile ‘flint’.
+fumo|fūmu|smoke|N|i|
+fungo|fungu|mushroom|N|i|hard
+futuro|futūru|future|N|l|
+gabinetto|cabinet|toilet; cabinet|N|f|
+galleria|galleria|tunnel; gallery|N|n|galleˈria;n:Of uncertain origin.
+gallina|gallīna|hen|N|i|
+gallo|gallu|rooster|N|i|
+gamba|gamba|leg|N|i|
+gara|gara|race; competition|N|a|n:Perhaps from Arabic ġāra ‘raid’.
+gatto|cattu|cat|N|i|
+gelato|gelātu|ice cream|N|i|
+gennaio|jānuāriu|January|N|i|p=jenarju
+gesto|gestu|gesture|N|l|
+ghiaccio|glaciu|ice|N|i|p=glacju
+giacca|jaque|jacket|N|f|
+giardino|jardin|garden|N|f|
+ginocchio|genuculu|knee|N|i|p=jenuclu
+giocattolo|giocattolo|toy|N|n|gioˈcattolo;n:From giocare.
+gioiello|joiel|jewel|N|f|
+giornalista|giornalista|journalist|N|n|m;n:From giornale.
+giornata|giornata|day (its length)|N|n|n:From giorno.
+giovane|juvene|young person|N|i|m;p=jˈovane
+giovedì|jovis diē|Thursday|N|i|m;inv;p=jovedī
+gioventù|juventūte|youth|N|i|f;p=jovintūte
+giugno|jūniu|June|N|i|p=jūnju
+luglio|jūliu|July|N|i|p=lūlju
+gola|gula|throat|N|i|
+gomma|gumma|rubber; tyre|N|l|
+gonna|gunna|skirt|N|i|
+grano|grānu|wheat; grain|N|i|
+grazia|grātia|grace|N|l|ˈgrazia
+grido|grido|shout|N|n|n:From gridare.
+guaio|guaio|trouble|N|n|n:From guai ‘woe’, an interjection.
+guancia|guancia|cheek|N|g|n:Of Germanic origin.
+guanto|want|glove|N|g|p=gwantu
+gusto|gustu|taste|N|i|
+immagine|imāgine|image|N|l|f;imˈmagine
+impegno|impegno|commitment|N|n|n:From impegnare.
+impiegato|impiegato|clerk; employee|N|n|n:From impiegare.
+impresa|impresa|enterprise; feat|N|n|n:From imprendere.
+incidente|incidente|accident|N|l|m
+incontro|incontro|meeting|N|n|n:From incontrare.
+indirizzo|indirizzo|address|N|n|n:From indirizzare.
+industria|industria|industry|N|l|inˈdustria
+infermiere|infirmāriu|nurse|N|n|m;n:From infermo ‘sick’.
+informazione|īnfōrmātiōne|information|N|l|f
+ingresso|ingressu|entrance|N|l|
+insalata|insalata|salad|N|n|n:From in + salare ‘to salt’.
+insegnante|insegnante|teacher|N|n|m;n:From insegnare.
+intenzione|intentiōne|intention|N|l|f
+interno|internu|inside|N|l|
+invito|invito|invitation|N|n|n:From invitare.
+isola|īnsula|island|N|i|p=ˈisula
+istante|īnstante|instant|N|l|m
+labbro|labru|lip|N|i|pl=labbra
+lacrima|lacrima|tear|N|l|ˈlacrima
+lampo|lampo|flash of lightning|N|n|n:From lampare ‘to shine’.
+lana|lāna|wool|N|i|
+lato|latu|side|N|i|
+latte|lacte|milk|N|i|m
+lavagna|lavagna|blackboard|N|n|n:Named after Lavagna, the town whose slate was used.
+lavandino|lavandino|sink|N|n|n:From lavare.
+legge|lēge|law|N|i|f
+lenzuolo|linteolu|sheet|N|i|pl=lenzuola;p=lintjolu
+lepre|lepore|hare|N|i|f;p=lepre
+libreria|libreria|bookshop|N|n|libreˈria;n:From libro.
+limite|līmite|limit|N|l|m;ˈlimite
+limone|līmūn|lemon|N|a|m
+linea|līnea|line|N|l|ˈlinea
+lingua|lingua|language|N|i|
+lista|lista|list|N|g|n:Of Germanic origin.
+livello|livello|level|N|n|n:From Latin lībella ‘balance’.
+lotta|lotta|fight; struggle|N|n|n:From lottare.
+luce|lūce|light|N|i|f
+luglio|jūliu|July|N|i|p=lūlju
+maggio|maiu|May|N|i|p=majju
+maglia|macula|sweater; mesh|N|i|p=maclja
+maglione|maglione|sweater|N|n|m;n:From maglia.
+manica|manica|sleeve|N|i|p=mˈanica
+mappa|mappa|map|N|l|
+marzo|martiu|March|N|i|p=martju
+massa|massa|mass|N|l|
+matita|haematītēs|pencil|N|k|
+matrimonio|mātrimōnium|marriage|N|l|
+mattone|mattone|brick|N|n|m;n:Of uncertain origin.
+medicina|medicīna|medicine|N|l|
+memoria|memoria|memory|N|l|meˈmoria
+mercato|mercātu|market|N|i|
+merce|merce|goods|N|i|f
+messa|missa|mass (church)|N|i|
+mestiere|ministeriu|trade|N|i|m;p=mestjere
+metro|mètre|metre|N|f|ˈmetro
+mezzanotte|mezzanotte|midnight|N|n|f;n:From mezza + notte.
+mezzogiorno|mezzogiorno|midday|N|n|n:From mezzo + giorno.
+miele|mel|honey|N|i|m;p=mele
+militare|mīlitāre|soldier; military|N|l|m
+minestra|minestra|soup|N|n|n:From minestrare ‘to serve’.
+misura|mēnsūra|measure; size|N|i|p=mensūra
+moda|mode|fashion|N|f|
+modello|modello|model|N|n|n:From Latin modulus.
+moneta|monēta|coin|N|i|
+montagna|montānea|mountain|N|i|p=montanja
+monumento|monumentu|monument|N|l|
+motivo|motivo|reason|N|n|n:From Late Latin mōtīvus ‘moving’.
+moto|motocicletta|motorbike|N|n|f;inv;ˈmoto;n:Short for motocicletta.
+motore|mōtōre|engine|N|l|m
+movimento|movimento|movement|N|n|n:From muovere.
+museo|mūsēum|museum|N|k|muˈseo
+naso|nāsu|nose|N|i|
+natale|nātāle|Christmas|N|i|m
+nave|nāve|ship|N|i|f
+neve|nive|snow|N|i|f
+nido|nīdu|nest|N|i|
+nipote|nepōte|grandchild; nephew|N|i|m
+nodo|nōdu|knot|N|i|
+noia|inodiu|boredom|N|f|n:From Provençal enoja.
+nord|nord|north|N|e|m;inv
+norma|nōrma|rule; norm|N|l|
+notizia|nōtitia|piece of news|N|l|
+novembre|novembre|November|N|i|m
+nuvola|nūbila|cloud|N|i|p=nˈubila
+occasione|occāsiōne|opportunity|N|l|f
+ombrello|ombrello|umbrella|N|n|n:From ombra.
+onda|unda|wave|N|i|
+onore|honōre|honour|N|i|m
+opera|opera|work; opera|N|l|ˈopera
+orario|hōrāriu|timetable|N|l|oˈrario
+ordine|ordine|order|N|i|m;p=ˈordine
+orecchio|auriculu|ear|N|i|p=oriclu
+orizzonte|horizonte|horizon|N|k|m
+orologio|hōrologiu|clock; watch|N|l|oroˈlogio
+orto|hortu|vegetable garden|N|i|
+ottobre|octōbre|October|N|i|m
+pacco|pacco|parcel|N|n|n:Of Dutch origin, pak.;hard
+padrone|patrōne|owner; master|N|i|m
+paesaggio|paysage|landscape|N|f|
+paglia|palea|straw|N|i|p=palja
+palla|palla|ball|N|g|n:From Lombard palla.
+pallone|pallone|ball|N|n|m;n:From palla.
+pane|pāne|bread|N|i|m
+panino|panino|sandwich; roll|N|n|n:From pane.
+panna|panna|cream|N|n|n:Of uncertain origin.
+pantaloni|pantalon|trousers|N|f|m;inv
+papà|papa|dad|N|f|m
+paragone|paragone|comparison|N|n|m;n:From Greek parakonē ‘whetstone’.
+parco|parc|park|N|f|hard
+parente|parente|relative|N|i|m
+parete|pariete|wall|N|i|f;p=parēte
+partenza|partenza|departure|N|n|n:From partire.
+passaporto|passeport|passport|N|f|
+passeggiata|passeggiata|walk; stroll|N|n|n:From passeggiare.
+pasta|pasta|pasta; dough|N|i|
+pasto|pāstu|meal|N|i|
+patata|patata|potato|N|s|n:From Spanish patata (Taíno batata).
+pazienza|patientia|patience|N|l|
+peccato|peccātu|sin; pity|N|i|
+pelle|pelle|skin|N|i|f
+pena|poena|pain; punishment|N|i|p=pēna
+penna|penna|pen; feather|N|i|
+pensione|pēnsiōne|pension; guesthouse|N|l|f
+pepe|piper|pepper|N|i|m;p=pipere
+pera|pira|pear|N|i|
+percorso|percorso|route|N|n|n:From percorrere.
+pericolo|perīculu|danger|N|i|p=perˈiculu
+periodo|periodus|period|N|k|peˈriodo
+permesso|permissu|permission|N|i|
+personaggio|personnage|character (in a story)|N|f|
+pesca|persica|peach|N|i|p=pessica
+peso|pēnsu|weight|N|i|p=pēsu
+petto|pectu|chest|N|i|
+pezzo|pettia|piece|N|i|p=pettju
+pianeta|planēta|planet|N|k|m
+pianoforte|pianoforte|piano|N|n|m;n:From piano ‘soft’ + forte ‘loud’.
+pianta|planta|plant|N|i|
+piatto|plattu|plate|N|i|
+piede|pede|foot|N|i|m
+pietà|pietāte|pity|N|i|f
+pioggia|plovia|rain|N|i|p=plodja
+pittura|pictūra|painting|N|i|
+pizza|pizza|pizza|N|n|n:Of uncertain origin.
+polizia|polītīa|police|N|k|poliˈzia
+pollo|pullu|chicken|N|i|
+poltrona|poltrona|armchair|N|n|n:From poltro ‘lazy’.
+polvere|pulvere|dust|N|i|f;p=pˈulvere
+pomeriggio|pōst merīdiem|afternoon|N|n|n:From Latin post merīdiem.
+pomodoro|pomodoro|tomato|N|n|n:From pomo d'oro ‘golden apple’.
+ponte|ponte|bridge|N|i|m
+porta|porta|door|N|i|
+portafoglio|portafoglio|wallet|N|n|n:From portare + foglio.
+porto|portu|port|N|i|
+posta|posita|post; mail|N|i|p=posta
+potenza|potentia|power|N|l|
+pozzo|puteu|well|N|i|
+pranzo|prandiu|lunch|N|i|p=prandju
+prato|prātu|meadow|N|i|
+premio|praemiu|prize|N|l|ˈpremio
+presenza|praesentia|presence|N|l|
+pressione|pressiōne|pressure|N|l|f
+prezzo|pretiu|price|N|i|p=pretju
+principio|prīncipiu|principle; beginning|N|l|prinˈcipio
+processo|prōcessu|trial; process|N|l|
+prodotto|prōductu|product|N|l|
+professione|professiōne|profession|N|l|f
+profumo|profumo|perfume|N|n|n:From profumare.
+proposta|proposta|proposal|N|n|n:From proporre.
+prova|prova|test; proof|N|n|n:From provare.
+pubblico|pūblicu|audience; public|N|l|ˈpubblico;soft
+pugno|pugnu|fist|N|i|
+pulizia|pulizia|cleaning|N|n|puliˈzia;n:From pulire.
+punta|puncta|tip; point|N|i|
+qualità|quālitāte|quality|N|l|f
+quartiere|quartier|district|N|f|m
+quota|quota|share; height|N|l|
+racconto|racconto|story|N|n|n:From raccontare.
+radice|rādīce|root|N|i|f
+radio|radio|radio|N|n|f;inv;ˈradio;n:Short for radiotelegrafia.
+rana|rāna|frog|N|i|
+reazione|reazione|reaction|N|n|f;n:From re- + azione.
+regalo|regalo|gift|N|s|
+regola|rēgula|rule|N|i|p=rˈegula
+resto|resto|rest; change|N|n|n:From restare.
+rete|rēte|net; network|N|i|f
+ricordo|ricordo|memory|N|n|n:From ricordare.
+riga|riga|line; ruler|N|g|n:From Lombard riga.
+rischio|rischio|risk|N|n|n:Of uncertain origin.
+riso|rīsu|laugh; rice|N|i|
+risposta|risposta|answer|N|n|n:From rispondere.
+ritardo|ritardo|delay|N|n|n:From ritardare.
+ritorno|ritorno|return|N|n|n:From ritornare.
+riunione|riunione|meeting|N|n|f;n:From riunire.
+riva|rīpa|bank; shore|N|i|
+rivista|rivista|magazine|N|n|n:From rivedere.
+roba|rauba|stuff; things|N|g|p=rauba
+rosa|rosa|rose|N|l|ˈrosa
+ruolo|rôle|role|N|f|
+ruota|rota|wheel|N|i|
+sacco|saccu|sack|N|i|hard
+sala|sala|hall; room|N|g|n:From Lombard sala ‘hall’.
+salsa|salsa|sauce|N|i|
+salute|salūte|health|N|i|f
+sangue|sanguine|blood|N|i|m;p=sangue
+santo|sanctu|saint|N|i|
+sapone|sāpōne|soap|N|i|m
+scaffale|scaffale|shelf|N|n|m;n:From Lombard skafa.
+scala|scāla|stairs|N|i|
+scarpa|scarpa|shoe|N|g|
+scatola|scatola|box|N|n|ˈscatola;n:Of uncertain origin.
+scena|scaena|scene; stage|N|l|
+schermo|schermo|screen|N|g|n:Of Germanic origin.
+scherzo|scherzo|joke|N|n|n:From scherzare.
+sciarpa|écharpe|scarf|N|f|
+sciopero|sciopero|strike|N|n|ˈsciopero;n:From scioperare.
+scrivania|scrivania|desk|N|n|scrivaˈnia;n:From scrivano ‘clerk’.
+scuola|schola|school|N|i|p=scōla
+secolo|saeculu|century|N|i|p=sˈeculu
+sede|sēde|seat; headquarters|N|i|f
+segretario|sēcrētāriu|secretary|N|l|segreˈtario
+segreto|sēcrētu|secret|N|i|
+seme|sēmen|seed|N|i|m;p=sēme
+sentiero|sentier|path|N|f|
+sentimento|sentimento|feeling|N|n|n:From sentire.
+servizio|servitium|service|N|l|serˈvizio
+sesso|sexus|sex|N|l|
+settembre|septembre|September|N|i|m
+sguardo|sguardo|look|N|n|n:From sguardare.
+sigaretta|cigarette|cigarette|N|f|
+silenzio|silentium|silence|N|l|siˈlenzio
+simbolo|symbolum|symbol|N|k|ˈsimbolo
+soffitto|soffitto|ceiling|N|n|n:From Latin suffīctus.
+soggiorno|soggiorno|living room; stay|N|n|n:From soggiornare.
+sole|sōle|sun|N|i|m
+soluzione|solūtiōne|solution|N|l|f
+somma|summa|sum|N|i|
+sonno|somnu|sleep|N|i|
+sorpresa|sorpresa|surprise|N|n|n:From sorprendere.
+sorte|sorte|fate|N|i|f
+spada|spatha|sword|N|i|p=spata
+spago|spacu|string|N|i|hard
+spalla|spatula|shoulder|N|i|p=spalla
+specchio|speculu|mirror|N|i|p=speclu
+specie|speciēs|kind; species|N|l|f;ˈspecie
+spesa|expēnsa|shopping; expense|N|i|p=spēsa
+spettacolo|spectāculu|show|N|l|spetˈtacolo
+spiaggia|plagia|beach|N|i|p=plagja
+spirito|spīritu|spirit|N|l|ˈspirito
+sponda|sponda|bank; edge|N|i|
+sport|sport|sport|N|e|m;inv
+sposa|spōnsa|bride|N|i|p=spōsa
+sposo|spōnsu|groom|N|i|p=spōsu
+squadra|squadra|team|N|n|n:From squadrare.
+stagione|statiōne|season|N|i|f;p=statjōne
+stampa|stampa|press; printing|N|n|n:From stampare.
+stato|status|state|N|l|
+stazione|statiōne|station|N|l|f
+stella|stella|star|N|i|
+stile|stilus|style|N|l|m
+stipendio|stīpendiu|salary|N|l|stiˈpendio
+stoffa|étoffe|fabric|N|f|
+strumento|īnstrūmentu|instrument; tool|N|l|
+studente|studente|student|N|l|m
+successo|successu|success|N|l|
+sud|sud|south|N|e|m;inv
+suolo|solu|soil; ground|N|i|
+supermercato|supermercato|supermarket|N|n|n:From super + mercato.
+svantaggio|svantaggio|disadvantage|N|n|n:From s- + vantaggio.
+tabella|tabella|table; chart|N|l|
+tappeto|tapēte|carpet|N|i|p=tapētu
+tasca|tasca|pocket|N|g|n:Of Germanic origin.
+tassa|taxa|tax|N|l|
+tavolo|tabulu|table|N|i|p=taulu
+tazza|ṭāsa|cup|N|a|
+teatro|theātrum|theatre|N|l|
+tecnica|technica|technique|N|k|ˈtecnica
+tela|tēla|cloth; canvas|N|i|
+telefono|tēlephōnum|telephone|N|k|ˈtelefono
+televisione|televisione|television|N|n|f;n:From Greek tēle ‘far’ + visione.
+tema|thema|theme; essay|N|k|m
+temperatura|temperātūra|temperature|N|l|
+tempesta|tempesta|storm|N|i|p=tempesta
+tenda|tenda|tent; curtain|N|i|
+teoria|theōria|theory|N|k|teoˈria
+terra|terra|earth|N|i|
+territorio|territōrium|territory|N|l|terriˈtorio
+tesoro|thēsauru|treasure|N|k|
+testimone|testimōnium|witness|N|l|m
+tetto|tēctu|roof|N|i|
+tigre|tigris|tiger|N|k|f
+titolo|titulu|title|N|l|ˈtitolo
+tondo|rotundu|round|N|i|p=tondu
+torta|torta|cake|N|i|
+tradizione|trāditiōne|tradition|N|l|f
+traffico|traffico|traffic|N|n|ˈtraffico;hard;n:From trafficare.
+tramonto|tramonto|sunset|N|n|n:From tramontare.
+tranquillità|tranquillitāte|calm|N|l|f
+treno|train|train|N|f|
+tribunale|tribūnāle|court|N|l|m
+truppa|troupe|troop|N|f|
+tubo|tubu|pipe; tube|N|l|
+turista|turista|tourist|N|n|m;n:From English tourist.
+uccello|aucellu|bird|N|i|p=ucellu
+ufficio|officium|office|N|l|ufˈficio
+uniforme|uniforme|uniform|N|n|f;n:From Latin ūniformis.
+unità|ūnitāte|unity; unit|N|l|f
+uscita|uscita|exit|N|n|n:From uscire.
+vacanza|vacantia|holiday|N|l|
+vaglia|vaglia|money order|N|n|m;inv;n:From valere.
+valigia|valise|suitcase|N|f|
+valle|valle|valley|N|i|f
+vaso|vāsu|vase; pot|N|i|
+vela|vēla|sail|N|i|
+veleno|venēnu|poison|N|i|
+vena|vēna|vein|N|i|
+vento|ventu|wind|N|i|
+verbo|verbu|verb|N|l|
+vergogna|verēcundia|shame|N|i|p=vergonja
+vestito|vestītu|dress|N|i|
+vetrina|vetrina|shop window|N|n|n:From vetro.
+via|via|way|N|l|ˈvia
+viaggiatore|viaggiatore|traveller|N|n|m;n:From viaggiare.
+viale|viale|avenue|N|n|m;n:From via.
+vigile|vigile|traffic warden|N|l|m;ˈvigile
+vino|vīnu|wine|N|i|
+viola|viola|violet|N|l|ˈviola
+virtù|virtūte|virtue|N|i|
+visita|visita|visit|N|n|ˈvisita;n:From visitare.
+vista|vista|view; sight|N|n|n:From vedere.
+vita|vīta|life|N|i|
+vittima|victima|victim|N|l|ˈvittima
+voce|vōce|voice|N|i|f
+volo|volo|flight|N|n|n:From volare.
+volontà|voluntāte|will|N|l|f
+volume|volūmen|volume|N|l|m
+zaino|zaino|backpack|N|n|n:Of uncertain origin.
+zucchero|sukkar|sugar|N|a|ˈzucchero

@@ -537,7 +537,7 @@
       /* ˈ before a syllable marks its stress by hand (amerˈō); it is kept through every stress command */
       var mark = !raw && w.indexOf("ˈ") >= 0, start;
       if (mark) {
-        var ch = Array.from(w), at = ch.indexOf("ˈ"); ch.splice(at, 1);
+        var ch = Array.from(w), at = ch.lastIndexOf("ˈ"); ch = ch.filter(function (c, k) { return c !== "ˈ" || k === at; }); at = ch.indexOf("ˈ"); ch.splice(at, 1);
         for (var q = at; q < ch.length; q++) if (isV(V, ch[q])) { ch[q] = ch[q].toUpperCase(); break; }
         start = ch.join("").replace(/ˈ/g, "");
       } else start = raw ? (o.restress ? stressWord(w.toLowerCase()) : w) : stressWord(w);
@@ -632,13 +632,41 @@
     function knows(ch) { var c = ch.toLowerCase(); return Object.keys(classes).some(function (k) { return classes[k].indexOf(c) >= 0; }); }
     var featureErrors = feats.errors, spellErrors = PAIR_ERRORS.slice();
     /* a word's irregular changes: [{ y: year relative to the language, rule }] → compiled, or { error } */
-    function compileWordRules(list) {
-      var out = [];
+    /* the form a template version of a word reaches, when the word itself jumped from x to y:
+       the changed stretch is changed in the template form too (fratellu → plural fratelli) */
+    function regionReplace(t, x, y) {
+      if (t === x) return y;
+      var X = x.toLowerCase(), Y = y.toLowerCase(), T = t.toLowerCase(), p = 0, s = 0;
+      while (p < X.length && p < Y.length && X[p] === Y[p]) p++;
+      while (s < X.length - p && s < Y.length - p && X[X.length - 1 - s] === Y[Y.length - 1 - s]) s++;
+      var mx = X.slice(p, X.length - s), my = y.slice(p, y.length - s);
+      if (T.slice(0, p) !== X.slice(0, p) || T.substr(p, mx.length) !== mx) return t;
+      var orig = t.substr(p, mx.length), out = "";
+      Array.from(my).forEach(function (c, k) { out += orig[k] && orig[k] !== orig[k].toLowerCase() ? c.toUpperCase() : c.toLowerCase(); });
+      return t.slice(0, p) + out + t.slice(p + mx.length);
+    }
+    /* per-word changes. A rule like "= fratello" says the word simply became that form in that year
+       (an irregular development); base = { proto, after, raw } is the word itself */
+    function compileWordRules(list, base) {
+      var out = [], jumps = [];
       (list || []).forEach(function (r) {
         if (!r || !String(r.rule || "").trim()) return;
-        try { FEAT = feats; var cr = compileRule(String(r.rule), classes, V); out.push({ date: +r.y || 0, fns: cr, text: String(r.rule) }); }
-        catch (e) { out.push({ date: +r.y || 0, fns: [], text: String(r.rule), error: e.message || String(e) }); }
+        var txt = String(r.rule).trim(), jm = txt.match(/^=\s*(\S+)$/);
+        if (jm) { var j = { date: +r.y || 0, fns: [], text: txt, target: jm[1] }; out.push(j); jumps.push(j); return; }
+        try { FEAT = feats; var cr = compileRule(txt, classes, V); out.push({ date: +r.y || 0, fns: cr, text: txt }); }
+        catch (e) { out.push({ date: +r.y || 0, fns: [], text: txt, error: e.message || String(e) }); }
         finally { FEAT = null; }
+      });
+      jumps.forEach(function (j) {
+        var y = null, x = null, others = out.filter(function (o) { return !o.target && !o.error; });
+        function target() {
+          if (y == null) {
+            var d = derive1(j.target, { after: 1e9 });   // spelled like a proto: input spelling and stress, no rules
+            y = d.start;
+            if (base && base.proto != null) x = derive1(base.proto, { after: base.after, raw: base.raw, extra: others, until: j.date }).form;
+          }
+        }
+        j.fns = [function (w) { target(); return x == null ? y : regionReplace(w, x, y); }];
       });
       return out;
     }

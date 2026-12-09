@@ -1,0 +1,255 @@
+# ---- more everyday words
+abitudine|habitūdine|habit|N|l|f;abiˈtudine
+accento|accentu|accent|N|l|
+aceto|acētu|vinegar|N|i|
+aglio|aliu|garlic|N|i|p=alju
+agnello|agnellu|lamb|N|i|
+ala|āla|wing|N|i|pl=ali
+alimento|alimentu|food|N|l|
+alloggio|alloggio|lodging|N|n|n:From Provençal lotja.
+altezza|altezza|height|N|n|n:From alto.
+ape|ape|bee|N|i|f
+appartamento|appartamento|flat; apartment|N|s|n:From Spanish apartamiento.
+appetito|appetītu|appetite|N|l|
+appuntamento|appuntamento|appointment; date|N|n|n:From appuntare.
+arco|arcu|arch; bow|N|i|hard
+asino|asinus|donkey|N|l|ˈasino
+attimo|attimo|moment|N|n|ˈattimo;n:From Greek atomos ‘indivisible’.
+aula|aula|classroom|N|l|
+avena|avēna|oats|N|i|
+avviso|avviso|notice|N|n|n:From avvisare.
+bacio|basiu|kiss|N|i|p=basju
+bagaglio|bagage|luggage|N|f|
+barca|barca|boat|N|i|
+becco|beccu|beak|N|i|hard;n:A Gaulish word.
+bevanda|bevanda|drink|N|n|n:From bere.
+bocca|bucca|mouth|N|i|
+borgo|burgs|village; suburb|N|g|p=burgu;hard
+bosco|boscu|wood|N|g|p=boscu;hard
+bottone|bouton|button|N|f|m
+bruco|brūchu|caterpillar|N|i|hard
+buca|būca|hole|N|i|
+burrasca|burrasca|storm|N|n|n:From Latin boreas ‘north wind’.
+calcolo|calculu|calculation|N|l|ˈcalcolo
+caldaia|caldāria|boiler|N|i|p=caldarja
+calendario|calendāriu|calendar|N|l|calenˈdario
+cammello|camēlu|camel|N|k|
+campione|campione|champion; sample|N|g|m;p=campjōne
+canna|canna|cane; reed|N|i|
+cannone|cannone|cannon|N|n|m;n:From canna.
+cantante|cantante|singer|N|n|m;n:From cantare.
+capra|capra|goat|N|i|
+carbone|carbōne|coal|N|i|m
+carota|carōta|carrot|N|k|
+cassetto|cassetto|drawer|N|n|n:From cassa.
+castagna|castanea|chestnut|N|i|p=castanja
+cavaliere|chevalier|knight|N|f|m
+ceramica|ceramica|ceramic|N|k|ceˈramica
+cerimonia|caerimōnia|ceremony|N|l|ceriˈmonia
+cervo|cervu|deer|N|i|
+chiodo|clāvu|nail|N|i|p=clōdu
+cipolla|cēpulla|onion|N|i|
+città|cīvitāte|city|N|i|
+cliente|cliente|customer|N|l|m
+cocco|cocco|coconut|N|n|n:From a baby word for ‘egg’.;hard
+collana|collana|necklace|N|n|n:From collo.
+colle|colle|hill|N|i|m
+colonna|columna|column|N|i|p=colonna
+commercio|commercium|trade|N|l|comˈmercio
+compagnia|compagnia|company|N|n|compaˈgnia;n:From compagno.
+concorso|concursu|competition|N|l|
+coniglio|cunīculu|rabbit|N|i|p=conīclu
+contenuto|contenuto|content|N|n|n:From contenere.
+coperchio|cooperculu|lid|N|i|p=coperclu
+corona|corōna|crown|N|i|
+corriere|courrier|courier|N|f|m
+costume|cōnsuētūdine|custom; costume|N|i|m;p=costūme
+cotto|coctu|cooked|A|i|
+cristallo|crystallus|crystal|N|k|
+cuoco|cocu|cook|N|i|hard
+cupola|cūpula|dome|N|i|p=cˈupula
+danza|danse|dance|N|f|
+deserto|dēsertu|desert|N|l|
+destino|destino|destiny|N|n|n:From destinare.
+diamante|diamant|diamond|N|f|m
+diario|diāriu|diary|N|l|ˈdiario
+dizionario|dictiōnāriu|dictionary|N|l|dizioˈnario
+dono|dōnu|gift|N|i|
+drago|dracōne|dragon|N|k|hard
+eco|ēchō|echo|N|k|f;inv;ˈeco
+elefante|elephante|elephant|N|k|m
+emozione|émotion|emotion|N|f|f
+eroe|hērōs|hero|N|k|m;eˈroe
+esercizio|exercitium|exercise|N|l|eserˈcizio
+fagiolo|phaseolu|bean|N|i|p=fasjolu
+falegname|falegname|carpenter|N|n|m;n:From fa(re) + legname ‘timber’.
+fango|fango|mud|N|g|hard;n:Of Germanic origin.
+farfalla|farfalla|butterfly|N|n|n:Of uncertain origin.
+farina|farīna|flour|N|i|
+fata|fāta|fairy|N|i|
+fazzoletto|fazzoletto|handkerchief|N|n|n:From fazzolo ‘cloth’.
+ferrovia|ferrovia|railway|N|n|ferroˈvia;n:From ferro + via.
+fieno|fēnu|hay|N|i|
+fico|fīcu|fig|N|i|hard
+fidanzato|fidanzato|boyfriend; fiancé|N|n|n:From fidanza ‘trust’.
+fiera|fēria|fair|N|i|p=fērja
+figura|figūra|figure|N|l|
+fila|fīla|row; queue|N|i|
+fiocco|floccu|flake; bow|N|i|hard
+fiume|flūmen|river|N|i|m;p=flūme
+flauto|flaüt|flute|N|f|
+foca|phōca|seal|N|k|
+fodera|fodera|lining|N|g|ˈfodera;n:Of Germanic origin.
+foglio|foliu|sheet|N|i|p=folju
+fonte|fonte|spring; source|N|i|f
+forbici|forfice|scissors|N|i|f;inv;p=fˈorbici
+fratello|frātellu|brother|N|i|
+frutto|frūctu|fruit|N|i|
+fucile|fucile|rifle|N|n|m;n:From focile ‘flint’.
+fuga|fuga|flight; escape|N|i|
+gioco|jocu|game|N|i|hard
+gola|gula|throat|N|i|
+gomito|cubitu|elbow|N|i|p=gˈomitu
+grotta|crypta|cave|N|i|p=grupta
+guardia|guardia|guard|N|n|ˈguardia;n:From guardare.
+idolo|īdōlum|idol|N|k|ˈidolo
+inchiostro|encaustu|ink|N|i|p=inclostru
+indice|indice|index; forefinger|N|l|m;ˈindice
+inganno|inganno|deceit|N|n|n:From ingannare.
+insetto|īnsectu|insect|N|l|
+inverno|hībernu|winter|N|i|p=hībernu
+lago|lacu|lake|N|i|hard
+lampo|lampo|lightning|N|n|n:From lampare.
+lardo|lāridu|lard|N|i|p=lardu
+lavoratore|labōrātōre|worker|N|i|m
+legume|legūmen|legume|N|l|m
+lenticchia|lenticula|lentil|N|i|p=lenticla
+lettore|lēctōre|reader|N|l|m
+lingotto|lingot|ingot|N|f|
+liquido|liquidu|liquid|N|l|ˈliquido
+lucertola|lacertula|lizard|N|i|p=lucˈertula
+lumaca|līmāce|snail|N|i|p=lūmāca
+macellaio|macellaio|butcher|N|n|n:From macello.
+madre|mātre|mother|N|i|f
+maiale|maiāle|pig|N|i|m;p=majāle
+manzo|manzo|beef|N|n|n:Of uncertain origin.
+marmo|marmor|marble|N|i|p=marmu
+martello|martellu|hammer|N|i|
+maschera|maschera|mask|N|n|ˈmaschera;n:Of uncertain origin.
+mattino|mātūtīnu|morning|N|i|p=mattīnu
+medaglia|médaille|medal|N|f|
+mento|mentu|chin|N|i|
+menù|menu|menu|N|f|m;inv
+miniera|minière|mine|N|f|
+mondo|mundu|world|N|i|
+mosca|musca|fly|N|i|
+mulino|molīnu|mill|N|i|
+muscolo|musculu|muscle|N|l|ˈmuscolo
+nastro|nastro|ribbon; tape|N|g|n:From Gothic nastilō.
+nebbia|nebula|fog|N|i|p=neblja
+nido|nīdu|nest|N|i|
+nobiltà|nōbilitāte|nobility|N|l|f
+nonno|nonnu|grandfather|N|i|
+nuca|nukha|nape|N|a|
+oca|auca|goose|N|i|
+odio|odium|hatred|N|l|ˈodio
+olivo|olīvu|olive tree|N|i|
+oliva|olīva|olive|N|i|
+ombelico|umbilīcu|navel|N|i|p=umbilīcu;hard
+orchestra|orchēstra|orchestra|N|k|
+orgoglio|orgueil|pride|N|f|
+osteria|osteria|tavern|N|n|osteˈria;n:From oste ‘host’.
+ovest|west|west|N|e|m;inv
+pala|pāla|shovel|N|i|
+palcoscenico|palcoscenico|stage|N|n|palcoˈscenico;soft;n:From palco + scenico.
+palestra|palaestra|gym|N|k|
+palma|palma|palm|N|i|
+palo|pālu|pole; stake|N|i|
+pancia|pantice|belly|N|i|p=pantja
+paradiso|paradīsus|paradise|N|k|
+parrucchiere|parrucchiere|hairdresser|N|n|m;n:From parrucca ‘wig’.
+passero|passere|sparrow|N|i|p=pˈassere
+pastore|pāstōre|shepherd|N|i|m
+patto|pactu|pact|N|i|
+pavimento|pavīmentu|floor|N|l|
+pecora|pecora|sheep|N|i|p=pˈecora
+pelliccia|pellīcea|fur|N|i|p=pellīcja
+penisola|paenīnsula|peninsula|N|l|peˈnisola
+pentola|pentola|pot|N|n|ˈpentola;n:Of uncertain origin.
+perla|perla|pearl|N|n|n:Of uncertain origin.
+piuma|plūma|feather|N|i|
+poesia|poēsis|poetry; poem|N|k|poeˈsia
+polso|pulsu|wrist; pulse|N|i|
+ponte|ponte|bridge|N|i|m
+porco|porcu|pig|N|i|
+porzione|portiōne|portion|N|l|f
+prigione|prehēnsiōne|prison|N|i|f;p=prēnsjōne
+prima|prīmu|first time|N|i|p=prīma
+principe|princeps|prince|N|l|m;ˈprincipe
+prugna|prūnea|plum|N|i|p=prūnja
+pulce|pūlice|flea|N|i|f;p=pˈulice
+quadrato|quadrātu|square|N|i|
+quaderno|quaternu|notebook|N|i|p=quadernu
+ragno|araneu|spider|N|i|p=ranju
+rame|aerāmen|copper|N|i|m;p=rāme
+ramo|rāmu|branch|N|i|
+regno|rēgnu|kingdom|N|i|
+reparto|reparto|department|N|n|n:From ripartire.
+riso|rīsu|rice|N|i|
+rondine|hirundine|swallow|N|i|f;p=hirˈundine
+rospo|rospo|toad|N|n|n:Of uncertain origin.
+rotaia|rotaia|rail|N|n|n:From ruota.
+sabbia|sabula|sand|N|i|p=sablja
+sacerdote|sacerdōte|priest|N|l|m
+salame|salame|salami|N|n|m;n:From sale.
+saliva|salīva|saliva|N|i|
+sarto|sartor|tailor|N|i|p=sartu
+sasso|saxu|stone|N|i|
+scimmia|sīmia|monkey|N|i|p=sīmja
+scopa|scōpa|broom|N|i|
+scudo|scūtu|shield|N|i|
+seme|sēmen|seed|N|i|m;p=sēme
+sentinella|sentinella|sentry|N|n|n:From sentire.
+seta|sēta|silk|N|i|
+sole|sōle|sun|N|i|m
+sorella|sorōrella|sister|N|i|p=sorella
+sostanza|substantia|substance|N|l|
+spazzola|spazzola|brush|N|n|ˈspazzola;n:From spazzare.
+spiga|spīca|ear of grain|N|i|
+spina|spīna|thorn|N|i|
+stalla|stalla|stable|N|g|n:Of Germanic origin.
+stoviglie|stoviglie|dishes|N|n|f;inv;n:Of uncertain origin.
+stufa|stufa|stove|N|n|n:From stufare ‘to stew’.
+succo|sūcu|juice|N|i|hard
+sughero|sūberu|cork|N|i|p=sˈuberu;hard
+tacco|tacco|heel|N|n|hard;n:Imitating the sound of a heel.
+tasto|tasto|key (of a keyboard)|N|n|n:From tastare ‘to touch’.
+tavola|tabula|table|N|i|p=taula
+tempio|templu|temple|N|i|pl=templi
+tessuto|tessuto|fabric|N|n|n:From tessere ‘to weave’.
+tetto|tēctu|roof|N|i|
+topo|talpu|mouse|N|i|p=tˈopu
+tosse|tusse|cough|N|i|f
+tovaglia|toaille|tablecloth|N|f|
+trappola|trappola|trap|N|g|ˈtrappola;n:From Germanic trappa.
+tromba|tromba|trumpet|N|g|n:From Germanic trumba.
+tuono|tonu|thunder|N|i|
+uva|ūva|grapes|N|i|
+vacca|vacca|cow|N|i|
+vapore|vapōre|steam|N|i|m
+vaso|vāsu|vase|N|i|
+verdura|verdura|vegetables|N|n|n:From verde.
+verme|verme|worm|N|i|m
+vespa|vespa|wasp|N|i|
+vetro|vitru|glass|N|i|
+vicolo|vīculu|alley|N|i|p=vˈiculu
+vigna|vīnea|vineyard|N|i|
+villa|vīlla|villa|N|i|
+vino|vīnu|wine|N|i|
+violino|violino|violin|N|n|n:From viola.
+vite|vīte|vine; screw|N|i|f
+volpe|vulpe|fox|N|i|f
+zampa|zampa|paw|N|n|n:Of uncertain origin.
+zanzara|zanzara|mosquito|N|n|n:Imitating the sound it makes.
+zia|thīa|aunt|N|k|
+zucca|zucca|pumpkin|N|n|n:Of uncertain origin.

@@ -1,0 +1,173 @@
+# ---- adjectives
+grande|grande|big; great|A|i|
+piccolo|piccolo|small|A|n|ˈpiccolo;n:Of uncertain origin, perhaps from a baby-talk root pikk-.
+buono|bonu|good|A|i|
+cattivo|captīvu|bad; naughty|A|i|n:Latin captīvus ‘prisoner’, through Christian captīvus diabolī ‘prisoner of the devil’.
+bello|bellu|beautiful|A|i|
+brutto|brūtu|ugly|A|i|p=bruttu
+nuovo|novu|new|A|i|
+vecchio|vetulu|old|A|i|
+giovane|juvene|young|A|i|p=jˈovane
+lungo|longu|long|A|i|
+corto|curtu|short|A|i|
+alto|altu|high; tall|A|i|
+basso|bassu|low; short|A|i|
+largo|largu|wide|A|i|
+stretto|strictu|narrow; tight|A|i|
+pieno|plēnu|full|A|i|
+vuoto|vocitu|empty|A|i|p=vOtu
+caldo|caldu|hot; warm|A|i|
+freddo|frigidu|cold|A|i|p=freddu
+dolce|dulce|sweet|A|i|
+amaro|amāru|bitter|A|i|
+forte|forte|strong|A|i|
+debole|dēbile|weak|A|i|p=dˈebole
+facile|facile|easy|A|l|ˈfacile
+difficile|difficile|difficult|A|l|difˈficile
+semplice|simplice|simple|A|l|ˈsemplice
+possibile|possibile|possible|A|l|posˈsibile
+impossibile|impossibile|impossible|A|l|imposˈsibile
+importante|importante|important|A|l|
+interessante|interessante|interesting|A|n|n:From interessare.
+necessario|necessāriu|necessary|A|l|
+utile|ūtile|useful|A|l|ˈutile
+inutile|inūtile|useless|A|l|iˈnutile
+vero|vēru|true|A|i|
+falso|falsu|false|A|i|
+giusto|jūstu|right; fair|A|i|
+sbagliato|sbagliato|wrong|A|n|n:From sbagliare.
+certo|certu|certain; sure|A|i|
+sicuro|sēcūru|safe; sure|A|i|
+chiaro|clāru|clear; light|A|i|
+scuro|obscūru|dark|A|i|p=scūru
+nero|nigru|black|A|i|p=nīgru
+bianco|blank|white|A|g|p=blanku
+rosso|russu|red|A|i|
+verde|viride|green|A|i|p=vīrde
+giallo|galbinu|yellow|A|i|p=galbu
+azzurro|lāzaward|blue|A|a|
+blu|bleu|blue|A|f|inv
+grigio|grīseu|grey|A|g|p=grīsju
+marrone|marron|brown|A|f|inv
+rosa|rosa|pink|A|l|inv;ˈrosa
+felice|fēlīce|happy|A|i|
+triste|trīste|sad|A|i|
+contento|contentu|glad; content|A|i|
+allegro|alacru|cheerful|A|i|p=alecru
+stanco|stanco|tired|A|n|n:Of uncertain origin.;hard
+malato|male habitu|ill|A|i|p=malˈatu
+sano|sānu|healthy|A|i|
+morto|mortuu|dead|A|i|p=mortu
+vivo|vīvu|alive|A|i|
+ricco|rīki|rich|A|g|p=rikku;hard
+povero|pauperu|poor|A|i|p=pˈoveru
+caro|cāru|dear; expensive|A|i|
+libero|līberu|free|A|l|ˈlibero
+pubblico|pūblicu|public|A|l|ˈpubblico;soft
+privato|prīvātu|private|A|l|
+politico|polītikos|political|A|k|poˈlitico;soft
+sociale|sociāle|social|A|l|
+economico|oeconomicus|economic; cheap|A|k|ecoˈnomico;soft
+storico|historicus|historical|A|l|ˈstorico;soft
+nazionale|nātiōnāle|national|A|l|
+internazionale|internātiōnāle|international|A|n|n:From nazionale.
+italiano|italiānu|Italian|A|l|
+straniero|estrangier|foreign; foreigner|A|f|n:From Old French estrangier.
+proprio|propriu|own|A|l|ˈproprio
+diverso|dīversu|different|A|l|
+uguale|aequāle|equal; same|A|i|p=aequāle
+simile|simile|similar|A|l|ˈsimile
+solo|sōlu|alone; only|A|i|
+unico|ūnicu|only; unique|A|l|ˈunico;soft
+intero|integru|whole|A|i|p=intēru
+completo|complētu|complete|A|l|
+pronto|promptu|ready|A|i|
+lento|lentu|slow|A|i|
+veloce|vēlōce|fast|A|l|
+rapido|rapidu|quick|A|l|ˈrapido
+famoso|fāmōsu|famous|A|l|
+noto|nōtu|well-known|A|i|
+strano|extrāneu|strange|A|i|p=strānu
+normale|normāle|normal|A|l|
+naturale|nātūrāle|natural|A|l|
+speciale|speciāle|special|A|l|
+generale|generāle|general|A|l|
+particolare|particulāre|particular|A|l|
+personale|persōnāle|personal|A|l|
+principale|prīncipāle|main|A|l|
+centrale|centrāle|central|A|l|
+finale|fīnāle|final|A|l|
+reale|reāle|real|A|l|
+ultimo|ultimu|last|A|l|ˈultimo
+prossimo|proximu|next|A|l|ˈprossimo
+precedente|praecēdente|previous|A|l|
+recente|recente|recent|A|l|
+antico|antīquu|ancient|A|i|p=antīcu;hard
+moderno|modernu|modern|A|l|
+attuale|āctuāle|current|A|l|
+presente|praesente|present|A|l|
+futuro|futūru|future|A|l|
+passato|passātu|past|A|n|n:From passare.
+profondo|profundu|deep|A|i|
+alto|altu|tall|A|i|
+grosso|grossu|big; thick|A|i|
+sottile|subtīle|thin|A|i|
+grasso|crassu|fat|A|i|p=grassu
+magro|macru|thin|A|i|p=magru
+pesante|pēsante|heavy|A|n|n:From pesare.
+leggero|lēgier|light|A|f|n:From Old French legier.
+duro|dūru|hard|A|i|
+morbido|morbidu|soft|A|l|ˈmorbido
+dolce|dulce|gentle|A|i|
+bravo|bravo|good; clever|A|n|n:Of uncertain origin.
+intelligente|intelligente|intelligent|A|l|
+stupido|stupidu|stupid|A|l|ˈstupido
+gentile|gentīle|kind|A|i|
+cortese|cortese|polite|A|n|n:From corte.
+onesto|honestu|honest|A|l|
+calmo|calmo|calm|A|n|n:From calma.
+tranquillo|tranquillu|quiet|A|l|
+pazzo|pazzo|crazy|A|n|n:Of uncertain origin.
+matto|mattu|mad|A|i|
+serio|sēriu|serious|A|l|ˈserio
+pulito|pulītu|clean|A|i|
+sporco|sporcu|dirty|A|i|p=sporcu;hard
+bagnato|balneātu|wet|A|n|n:From bagnare.
+secco|siccu|dry|A|i|
+fresco|frisk|fresh; cool|A|g|p=frescu;hard
+caro|cāru|expensive|A|i|
+ricco|rīki|rich|A|g|p=rikku;hard
+vicino|vīcīnu|near|A|i|
+lontano|longitānu|far|A|i|
+aperto|apertu|open|A|i|
+chiuso|clausu|closed|A|i|
+libero|līberu|free|A|l|ˈlibero
+occupato|occupātu|busy|A|l|
+pericoloso|perīculōsu|dangerous|A|i|
+sicuro|sēcūru|safe|A|i|
+famoso|fāmōsu|famous|A|l|
+eccellente|excellente|excellent|A|l|
+ottimo|optimu|excellent|A|l|ˈottimo
+pessimo|pessimu|very bad|A|l|ˈpessimo
+migliore|meliōre|better|A|i|p=meljōre
+peggiore|peiōre|worse|A|i|p=pejōre
+maggiore|maiōre|greater; older|A|i|p=majōre
+minore|minōre|smaller; younger|A|i|
+superiore|superiōre|upper; higher|A|l|
+inferiore|īnferiōre|lower|A|l|
+primo|prīmu|first|A|i|
+pieno|plēnu|full|A|i|
+santo|sanctu|holy|A|i|
+sacro|sacru|sacred|A|l|
+divino|dīvīnu|divine|A|l|
+umano|hūmānu|human|A|l|
+gentile|gentīle|gentle|A|i|
+nobile|nōbile|noble|A|l|ˈnobile
+dolce|dulce|sweet|A|i|
+vario|variu|various|A|l|ˈvario
+numeroso|numerōsu|numerous|A|l|
+raro|rāru|rare|A|i|
+comune|commūne|common|A|i|
+medio|mediu|average|A|l|ˈmedio
+pari|pare|equal; even|A|i|inv;p=pāri
+caro|cāru|dear|A|i|

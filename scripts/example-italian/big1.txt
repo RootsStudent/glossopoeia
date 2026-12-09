@@ -1,0 +1,119 @@
+# italian|source|gloss|pos|kind|extra
+# kind: i inherited (source = Vulgar Latin form), l learned from written Latin, g Germanic, f French/Provençal, k Greek, a Arabic, s Spanish, e English, n formed in Italian
+# extra (;-separated): m f gender, inv invariable, soft hard plural, isc, pl=…, p=proto for early loans, n:note
+# ---- grammar words
+che|quid|that; what; which|CONJ|i|n:From Latin quid ‘what’ and quem ‘whom’, which fell together.
+chi|quī|who|PRON|i|
+cui|cui|whom; whose|PRON|i|
+quale|quāle|which|PRON|i|
+questo|eccu istu|this|DET|i|p=ekkwistu;n:From Vulgar Latin eccum istum ‘look, this one’.
+quello|eccu illu|that|DET|i|p=ekkwillu;n:From Vulgar Latin eccum illum ‘look, that one’.
+stesso|metipsissimu|same; itself|A|i|p=istipsu;n:From Vulgar Latin (i)stu ipsu ‘this very’.
+altro|alteru|other|A|i|p=altru
+tutto|tōtu|all; every|A|i|p=tuttu;n:Vulgar Latin tuttus, an emphatic form of tōtus.
+ogni|omne|every|DET|i|n:From Latin omnis, used without endings.
+ciascuno|quisque ūnu|each|PRON|n|n:Formed from ciasche (Latin quisque) + uno.
+qualche|quālis quid|some|DET|n|n:Formed from quale + che.
+qualcuno|aliquis ūnus|someone|PRON|n|n:Formed from qualche + uno.
+qualcosa|quālis causa|something|PRON|n|n:Formed from qualche + cosa.
+niente|ne entem|nothing|PRON|i|p=nientE;n:From Latin ne(c) entem ‘not a being’.
+nulla|nūlla|nothing|PRON|i|
+nessuno|nec ipse ūnus|nobody; no|PRON|n|n:Formed from né + esso + uno.
+tanto|tantu|so much|ADV|i|
+troppo|troppu|too much|ADV|g|n:From Frankish thorp ‘crowd, heap’.;p=troppu
+molto|multu|much; very|ADV|i|
+poco|paucu|little; not much|ADV|i|
+più|plūs|more|ADV|i|
+meno|minus|less|ADV|i|
+mai|magis|never; ever|ADV|i|p=mai;n:From Latin magis ‘more’, used in ‘not … more’.
+sempre|semper|always|ADV|i|
+ancora|hanc hōram|still; again|ADV|i|p=ankOra;n:From Latin hanc hōram ‘at this hour’.
+già|jam|already|ADV|i|
+ora|hōra|now|ADV|i|n:Latin hōrā ‘at this hour’.
+adesso|ad ipsu|now|ADV|i|p=adipsu
+poi|post|then; later|ADV|i|
+dopo|de post|after|ADP|i|p=depost
+prima|prīmu|before; first|ADV|i|p=prīma
+oggi|hodie|today|ADV|i|
+domani|de māne|tomorrow|ADV|i|p=demāne
+ieri|herī|yesterday|ADV|i|
+qui|eccu hīc|here|ADV|i|p=ekkwī
+qua|eccu hāc|here|ADV|i|p=ekkwā
+lì|illīc|there|ADV|i|
+là|illāc|there|ADV|i|
+dove|de ubi|where|ADV|i|p=deube
+come|quōmodo et|how; like|ADV|i|p=quōme
+quando|quandō|when|ADV|i|
+perché|per quid|why; because|ADV|n|n:Formed from per + che.
+così|eccu sīc|so; like this|ADV|i|p=ekkusī
+anche|anche|also; too|ADV|n|n:Of uncertain origin.
+solo|sōlu|only; alone|A|i|
+pure|pūre|also; even|ADV|i|
+bene|bene|well|ADV|i|
+male|male|badly|ADV|i|
+forse|fortasse|maybe|ADV|i|p=forsit
+quasi|quasi|almost|ADV|i|
+subito|subitō|immediately|ADV|l|ˈsubito
+insieme|insimul|together|ADV|i|p=insemel
+lontano|longitānu|far|A|i|
+vicino|vīcīnu|near; neighbour|A|i|
+sopra|suprā|above; on|ADP|i|
+sotto|subtus|under|ADP|i|p=subtu
+dentro|de intrō|inside|ADV|i|p=deintro
+fuori|forīs|outside|ADV|i|p=fOris
+davanti|de ab ante|in front of|ADP|n|n:Formed from da + avanti.
+dietro|de retrō|behind|ADP|i|p=deretro
+contro|contrā|against|ADP|i|
+verso|versu|toward|ADP|i|
+senza|absentia|without|ADP|i|p=absentja
+tra|intrā|between; among|ADP|i|p=trā
+fra|infrā|between; among|ADP|i|p=frā
+su|sūrsu|on; up|ADP|i|p=sū
+sì|sīc|yes|PART|i|
+no|nōn|no|PART|i|
+non|nōn|not|PART|i|
+né|nec|nor|CONJ|i|
+ma|magis|but|CONJ|i|p=ma
+però|per hoc|but; however|CONJ|i|p=perhˈoc
+se|sī|if|CONJ|i|
+o|aut|or|CONJ|i|
+e|et|and|CONJ|i|
+anzi|antea|rather|ADV|i|p=antjus
+oppure|aut pūre|or else|CONJ|n|n:Formed from o + pure.
+mentre|dum interim|while|CONJ|i|p=dementre
+infatti|in factīs|in fact|ADV|n|n:Formed from in + fatti.
+quindi|eccu inde|so; therefore|ADV|i|p=ekkwinde
+dunque|dum quam|so; then|CONJ|i|p=dunque
+eppure|et pūre|and yet|CONJ|n|n:Formed from e + pure.
+almeno|ad minus|at least|ADV|n|n:Formed from al + meno.
+abbastanza|bastāre|enough|ADV|n|n:Formed from a + bastanza ‘sufficiency’.
+appena|ad poena|just; as soon as|ADV|n|n:Formed from a + pena.
+proprio|proprius|just; really; own|ADV|l|ˈproprio
+davvero|dē vērō|really|ADV|n|n:Formed from da + vero.
+spesso|spissu|often|ADV|i|
+tardi|tardē|late|ADV|i|
+presto|praestō|soon; early|ADV|i|
+piano|plānu|slowly; softly|ADV|i|
+via|via|away|ADV|l|ˈvia
+# ---- numbers
+due|duae|two|NUM|i|
+quattro|quattuor|four|NUM|i|
+cinque|quīnque|five|NUM|i|
+sei|sex|six|NUM|i|
+nove|novem|nine|NUM|i|
+undici|ūndecim|eleven|NUM|i|p=ūndece
+dodici|duodecim|twelve|NUM|i|p=dōdece
+venti|vīgintī|twenty|NUM|i|p=vīntī
+trenta|trīgintā|thirty|NUM|i|p=trīnta
+quaranta|quadrāgintā|forty|NUM|i|p=quarranta
+cinquanta|quīnquāgintā|fifty|NUM|i|p=kinquanta
+mille|mīlle|thousand|NUM|i|
+milione|millione|million|NUM|f|n:From Old French or Italian mille + -one.
+primo|prīmu|first|A|i|
+secondo|secundu|second|A|i|
+terzo|tertiu|third|A|i|
+quarto|quārtu|fourth|A|i|
+quinto|quīntu|fifth|A|i|
+ultimo|ultimus|last|A|l|ˈultimo
+mezzo|mediu|half; middle|A|i|
+doppio|duplu|double|A|i|

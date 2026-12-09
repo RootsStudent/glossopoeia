@@ -5,3 +5,8 @@ node_modules
 supabase/.temp
 next-env.d.ts
 *.tsbuildinfo
+scripts/example-italian/jumps.json
+scripts/example-italian/overrides.json
+scripts/example-italian/exp.json
+scripts/example-italian/cfg_final.json
+scripts/example-italian/__pycache__/

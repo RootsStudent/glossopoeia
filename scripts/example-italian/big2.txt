@@ -1,0 +1,281 @@
+# ---- nouns: people and family
+persona|persōna|person|N|i|
+gente|gente|people|N|i|f
+uomo|homō|man|N|i|
+donna|domna|woman|N|i|
+bambino|bambīnu|child; boy|N|n|n:From bambo ‘simple-minded’, a word imitating baby talk.
+bambina|bambīna|girl; child|N|n|n:From bambino.
+ragazzo|ragazzo|boy|N|a|n:Probably from Arabic raqqāṣ ‘messenger’.
+ragazza|ragazza|girl|N|n|n:From ragazzo.
+padre|patre|father|N|i|m
+madre|mātre|mother|N|i|f
+figlio|fīliu|son|N|i|
+figlia|fīlia|daughter|N|i|
+fratello|frātellu|brother|N|i|
+sorella|sorōrella|sister|N|i|p=sorella
+marito|marītu|husband|N|i|
+moglie|mulier|wife|N|i|f;pl=mogli;p=mulie
+nonno|nonnu|grandfather|N|i|
+nonna|nonna|grandmother|N|i|
+zio|thīus|uncle|N|k|
+zia|thīa|aunt|N|k|
+cugino|consobrīnu|cousin|N|f|n:From Old French cousin.
+famiglia|familia|family|N|l|
+genitori|genitōre|parents|N|l|m;inv
+amico|amīcu|friend|N|i|soft
+amica|amīca|friend (woman)|N|i|
+nemico|inimīcu|enemy|N|i|soft
+signore|seniōre|sir; lord; mister|N|i|m;p=senjōre
+signora|seniōra|lady; madam|N|i|p=senjōra
+signorina|seniōra|miss|N|n|n:From signora.
+re|rēge|king|N|i|
+regina|rēgīna|queen|N|i|
+principe|princeps|prince|N|l|m;ˈprincipe
+dio|deus|god|N|i|pl=dei;p=dēu
+santo|sanctu|saint; holy|A|i|
+papa|papa|pope|N|k|m;pl=papi
+prete|presbyter|priest|N|i|m;p=prēte
+dottore|doctōre|doctor|N|l|m
+medico|medicus|doctor|N|l|soft;ˈmedico
+maestro|magistru|teacher; master|N|i|p=maestru
+professore|professōre|teacher; professor|N|l|m
+studente|studente|student|N|l|m
+scuola|schola|school|N|i|p=scōla;n:Latin schola, from Greek.
+lavoratore|labōrātōre|worker|N|i|m
+operaio|operāriu|worker|N|i|p=operaju
+contadino|comitātīnu|farmer|N|n|n:From contado ‘countryside’ (Latin comitātus).
+soldato|soldātu|soldier|N|n|n:From soldo ‘pay’: a man paid to fight.
+capitano|capitāneu|captain|N|l|
+generale|generālis|general|N|l|m
+avvocato|advocātu|lawyer|N|i|
+giudice|jūdice|judge|N|i|m;p=jˈudice
+autore|auctōre|author|N|l|m
+scrittore|scrīptōre|writer|N|l|m
+pittore|pictōre|painter|N|i|m
+poeta|poēta|poet|N|k|m
+artista|artista|artist|N|n|m;n:Formed from arte + -ista.
+cittadino|cīvitātīnu|citizen|N|n|n:From città.
+popolo|populu|people; nation|N|i|
+ospite|hospite|guest; host|N|i|m;p=hˈospite
+vicino|vīcīnu|neighbour|N|i|
+compagno|companiu|companion|N|i|p=companju
+capo|caput|head; boss|N|i|
+presidente|praesidente|president|N|l|m
+ministro|minister|minister|N|l|
+governo|gubernu|government|N|i|p=governu
+stato|status|state|N|l|
+paese|pāgēnse|country; village|N|i|m;p=pagēnse
+nazione|nātiōne|nation|N|l|f
+patria|patria|homeland|N|l|ˈpatria
+mondo|mundu|world|N|i|
+terra|terra|earth; land|N|i|
+città|cīvitāte|city|N|i|
+villaggio|villāticu|village|N|f|n:From Provençal or Old French village.
+strada|strāta|road; street|N|i|
+via|via|road; way; street|N|l|ˈvia
+piazza|platea|square|N|i|
+ponte|ponte|bridge|N|i|m
+chiesa|ecclēsia|church|N|i|p=klēsja
+castello|castellu|castle|N|i|
+torre|turre|tower|N|i|f
+palazzo|palātiu|palace; building|N|i|p=palātju
+casa|casa|house; home|N|i|
+porta|porta|door|N|i|
+finestra|fenestra|window|N|i|p=fenestra
+muro|mūru|wall|N|i|
+tetto|tēctu|roof|N|i|
+stanza|stantia|room|N|i|p=stantja
+camera|camera|room; bedroom|N|i|p=kˈamera
+cucina|coquīna|kitchen|N|i|p=cocīna
+letto|lectu|bed|N|i|
+tavola|tabula|table|N|i|p=taula;n:Latin tabula ‘board’.
+tavolo|tabulu|table|N|i|p=taulu
+sedia|sedes|chair|N|n|n:From Latin sedes ‘seat’, through Old Italian siedia.
+scala|scāla|stairs; ladder|N|i|
+giardino|jardin|garden|N|f|n:From French jardin (Frankish gard ‘enclosure’).
+fuoco|focu|fire|N|i|
+luce|lūce|light|N|i|f
+lampada|lampas|lamp|N|k|ˈlampada
+specchio|speculu|mirror|N|i|p=speclu
+libro|libru|book|N|i|
+lettera|littera|letter|N|i|
+carta|charta|paper; card|N|i|p=carta
+pagina|pāgina|page|N|l|ˈpagina
+parola|parabola|word|N|i|p=paraula;n:Latin parabola ‘comparison, parable’, from Greek.
+frase|phrasis|sentence; phrase|N|k|f
+lingua|lingua|language; tongue|N|i|
+voce|vōce|voice|N|i|f
+nome|nōmen|name|N|i|
+storia|historia|history; story|N|l|ˈstoria
+racconto|computu|story|N|n|n:From raccontare ‘to tell’.
+notizia|notitia|news|N|l|
+giornale|diurnāle|newspaper|N|n|m;n:From giorno.
+musica|mūsica|music|N|l|ˈmusica
+canzone|cantiōne|song|N|i|f;p=kantjōne
+arte|arte|art|N|i|f
+film|film|film|N|e|m;inv
+foto|phōtographia|photo|N|n|f;inv;n:Short for fotografia.
+quadro|quadru|painting; picture|N|i|
+teatro|theātrum|theatre|N|l|
+gioco|jocu|game|N|i|hard;n:Old Italian giuoco.
+festa|festa|party; holiday|N|i|
+regalo|regalo|gift|N|s|n:From Spanish regalo.
+sport|sport|sport|N|e|m;inv
+cibo|cibu|food|N|i|
+pane|pāne|bread|N|i|m
+vino|vīnu|wine|N|i|
+acqua|aqua|water|N|i|
+latte|lacte|milk|N|i|m
+carne|carne|meat|N|i|f
+pesce|pisce|fish|N|i|m
+uovo|ōvu|egg|N|i|pl=uova
+formaggio|formāticu|cheese|N|f|n:From Old French formage (Latin fōrmāticus ‘made in a mould’).
+frutta|frūcta|fruit|N|i|p=frūcta
+mela|mēla|apple|N|i|
+olio|oleu|oil|N|i|p=ˈolju
+sale|sale|salt|N|i|m
+zucchero|sukkar|sugar|N|a|ˈzucchero
+caffè|qahwa|coffee|N|a|m
+tè|te|tea|N|n|m;n:From Chinese (Min) te, through Dutch.
+pranzo|prandiu|lunch|N|i|p=prandju
+cena|cēna|dinner|N|i|
+colazione|collātiōne|breakfast|N|l|f
+piatto|plattu|plate; dish|N|i|
+bicchiere|bicārium|glass|N|f|m;n:From Old French bichier.
+bottiglia|bouteille|bottle|N|f|n:From French bouteille.
+tavola|tabula|table|N|i|p=taula
+coltello|cultellu|knife|N|i|
+# ---- the body
+corpo|corpus|body|N|i|
+testa|testa|head|N|i|n:Latin testa ‘pot, shell’, used jokingly for ‘head’.
+capo|caput|head|N|i|
+faccia|facia|face|N|i|
+viso|vīsu|face|N|i|
+occhio|oculu|eye|N|i|
+orecchio|auriculu|ear|N|i|p=oriclu
+naso|nāsu|nose|N|i|
+bocca|bucca|mouth|N|i|
+dente|dente|tooth|N|i|m
+lingua|lingua|tongue|N|i|
+collo|collu|neck|N|i|
+spalla|spatula|shoulder|N|i|p=spalla
+braccio|brachiu|arm|N|i|pl=braccia
+mano|manu|hand|N|i|f;pl=mani
+dito|digitu|finger|N|i|pl=dita;p=dītu
+gamba|gamba|leg|N|i|n:Late Latin gamba, from Greek kampē ‘joint’.
+piede|pede|foot|N|i|m
+ginocchio|genuculu|knee|N|i|pl=ginocchia;p=jenuclu
+cuore|core|heart|N|i|m
+sangue|sanguine|blood|N|i|m;p=sangue
+pelle|pelle|skin|N|i|f
+osso|ossu|bone|N|i|pl=ossa
+capello|capillu|hair|N|i|
+schiena|skena|back|N|g|n:From Germanic skina ‘shin’.
+pancia|pantice|belly|N|i|p=pantja
+stomaco|stomachus|stomach|N|k|ˈstomaco;soft
+sangue|sanguine|blood|N|i|m
+salute|salūte|health|N|i|f
+malattia|malattia|illness|N|n|malatˈtia;n:From malato.
+morte|morte|death|N|i|f
+vita|vīta|life|N|i|
+anima|anima|soul|N|i|p=ˈanima
+mente|mente|mind|N|i|f
+pensiero|pensier|thought|N|f|n:From Provençal pensier.
+sogno|somniu|dream|N|i|p=somnju
+dolore|dolōre|pain|N|i|m
+paura|pavōra|fear|N|i|p=pavūra
+amore|amōre|love|N|i|m
+odio|odium|hatred|N|l|ˈodio
+gioia|joie|joy|N|f|n:From French joie.
+speranza|spērantia|hope|N|i|p=spērantja
+voglia|volia|wish; desire|N|i|p=volja
+bisogno|bisogno|need|N|g|n:Of Germanic origin (Frankish bisunnia ‘care’).
+forza|fortia|strength; force|N|i|p=fortja
+coraggio|corage|courage|N|f|n:From Provençal coratge.
+fede|fide|faith|N|i|f
+verità|vēritāte|truth|N|l|f
+bugia|bausia|lie|N|f|buˈgia;n:From Provençal bauzia.
+ragione|ratiōne|reason|N|i|f;p=ratjōne
+idea|idea|idea|N|k|iˈdea
+senso|sēnsu|sense; meaning|N|i|p=sensu
+modo|modu|way; manner|N|i|p=mˈodu
+cosa|causa|thing|N|i|
+fatto|factu|fact; event|N|i|
+problema|problēma|problem|N|k|m
+domanda|domanda|question|N|n|n:From domandare.
+risposta|responsa|answer|N|n|n:From rispondere.
+esempio|exemplum|example|N|l|
+parte|parte|part|N|i|f
+tutto|tōtu|whole|N|i|p=tuttu
+numero|numeru|number|N|i|p=nˈumeru
+punto|punctu|point; dot|N|i|
+centro|centrum|centre|N|l|
+fine|fīne|end|N|i|f
+inizio|initium|beginning|N|l|
+metà|medietāte|half|N|i|f;p=medjetāte
+resto|restu|rest|N|n|n:From restare.
+# ---- time
+tempo|tempus|time; weather|N|i|
+anno|annu|year|N|i|
+mese|mēnse|month|N|i|m
+settimana|septimāna|week|N|i|
+giorno|diurnu|day|N|i|p=djurnu
+notte|nocte|night|N|i|f
+sera|sēra|evening|N|i|
+mattina|mātūtīna|morning|N|i|p=mattīna
+ora|hōra|hour|N|i|
+minuto|minūtu|minute|N|i|
+secondo|secundu|second|N|i|
+momento|mōmentu|moment|N|l|
+volta|volūta|time; turn|N|i|p=volta
+data|data|date|N|n|n:From Latin data (littera) ‘(letter) given’.
+secolo|saeculu|century|N|i|p=sˈeculu
+epoca|epochē|era|N|k|ˈepoca
+estate|aestāte|summer|N|i|f
+inverno|hībernu|winter|N|i|p=hībernu
+primavera|prīmu vēre|spring|N|i|p=prīmavēra
+autunno|autumnu|autumn|N|l|
+lunedì|lūnae diē|Monday|N|i|m;inv;p=lunedī
+martedì|martis diē|Tuesday|N|i|m;inv;p=martedī
+mercoledì|mercuriī diē|Wednesday|N|n|m;inv
+giovedì|jovis diē|Thursday|N|i|m;inv;p=jovedī
+venerdì|veneris diē|Friday|N|n|m;inv
+sabato|sabbatu|Saturday|N|i|p=sˈabatu
+domenica|dominica|Sunday|N|i|p=domˈenica;hard
+# ---- nature
+cielo|caelu|sky; heaven|N|i|
+sole|sōle|sun|N|i|m
+luna|lūna|moon|N|i|
+stella|stella|star|N|i|
+aria|aera|air|N|i|p=ˈarja
+vento|ventu|wind|N|i|
+pioggia|plovia|rain|N|i|p=plodja
+neve|nive|snow|N|i|f
+mare|mare|sea|N|i|m
+fiume|flūmen|river|N|i|m;p=flūme
+lago|lacu|lake|N|i|hard
+isola|īnsula|island|N|i|p=ˈisula
+montagna|montānea|mountain|N|i|p=montanja
+monte|monte|mountain|N|i|m
+collina|collīna|hill|N|n|n:From colle.
+campagna|campānia|countryside|N|i|p=campanja
+campo|campu|field|N|i|
+bosco|boscu|wood; forest|N|g|n:Of Germanic origin.;hard
+albero|arbore|tree|N|i|p=ˈarboru
+fiore|flōre|flower|N|i|m
+erba|herba|grass|N|i|
+foglia|folia|leaf|N|i|
+pietra|petra|stone|N|i|
+sabbia|sabula|sand|N|i|p=sablja
+terreno|terrēnu|ground; land|N|i|
+fuoco|focu|fire|N|i|
+animale|animal|animal|N|l|m
+cane|cane|dog|N|i|m
+gatto|cattu|cat|N|i|
+cavallo|caballu|horse|N|i|
+uccello|aucellu|bird|N|i|p=ucellu
+pesce|pisce|fish|N|i|m
+mucca|mucca|cow|N|n|n:From the sound a cow makes.
+topo|talpu|mouse|N|i|p=tˈopu
+lupo|lupu|wolf|N|i|
+orso|ursu|bear|N|i|

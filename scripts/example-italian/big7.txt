@@ -1,0 +1,458 @@
+# ---- more verbs
+abbandonare|abbandonare|abandon|Vt|f|n:From French à bandon ‘at one's disposal’.
+abituare|habituāre|accustom|Vt|l|
+accompagnare|accompagnare|accompany|Vt|n|n:From a + compagno.
+acquistare|acquīsītāre|buy; acquire|Vt|i|p=acquistāre
+affermare|affirmāre|state; assert|Vt|l|
+affrontare|affrontare|face; tackle|Vt|n|n:From a + fronte.
+allontanare|allontanare|move away|Vt|n|n:From a + lontano.
+amministrare|administrāre|administer|Vt|l|
+annunciare|annūntiāre|announce|Vt|l|
+apprezzare|appretiāre|appreciate|Vt|l|
+approvare|approbāre|approve|Vt|l|
+appoggiare|appoggiare|lean; support|Vt|n|n:From a + poggio ‘hill’.
+arrabbiare|arrabbiare|get angry|Vi|n|n:From a + rabbia.
+arrestare|arrestare|arrest; stop|Vt|n|n:From a + restare.
+asciugare|exsūcāre|dry|Vt|i|p=asciugāre
+assaggiare|exagiāre|taste|Vt|n|n:From a + saggio ‘test’.
+assicurare|assicurare|assure; insure|Vt|n|n:From a + sicuro.
+attirare|attirare|attract|Vt|n|n:From a + tirare.
+attraversare|attraversare|cross|Vt|n|n:From a + traverso.
+augurare|augurāre|wish|Vt|l|
+avanzare|avanzare|advance|Vi|n|n:From avanti.
+avvertire|advertere|warn; notice|Vt|l|
+avvicinare|avvicinare|bring near|Vt|n|n:From a + vicino.
+baciare|basiāre|kiss|Vt|i|p=basjāre
+bagnare|balneāre|wet; bathe|Vt|i|p=balnjāre
+battere|battuere|beat|Vt|i|p=battere
+bloccare|bloquer|block|Vt|f|
+calcolare|calculāre|calculate|Vt|l|ˈcalcolare
+calmare|calmare|calm|Vt|n|n:From calma.
+cancellare|cancellāre|delete|Vt|l|
+caricare|carricāre|load; charge|Vt|i|p=carricāre
+causare|causāre|cause|Vt|l|
+celebrare|celebrāre|celebrate|Vt|l|ˈcelebrare
+chiacchierare|chiacchierare|chat|Vi|n|n:Imitating the sound of talk.
+citare|citāre|quote|Vt|l|
+collegare|colligāre|connect|Vt|l|
+colpire|colpire|hit|Vt|n|isc;n:From colpo.
+commentare|commentārī|comment|Vt|l|
+comunicare|commūnicāre|communicate|Vt|l|coˈmunicare
+concludere|conclūdere|conclude|Vt|l|conˈcludere
+confermare|cōnfirmāre|confirm|Vt|l|
+confrontare|confrontare|compare|Vt|n|n:From con + fronte.
+conquistare|conquīsītāre|conquer|Vt|i|p=conquistāre
+consegnare|cōnsignāre|deliver|Vt|l|
+conservare|cōnservāre|keep; preserve|Vt|l|
+consigliare|cōnsiliāre|advise|Vt|i|p=consiljāre
+contribuire|contribuere|contribute|Vi|l|isc
+controllare|contrôler|check|Vt|f|
+copiare|copiāre|copy|Vt|l|
+correggere|corrigere|correct|Vt|l|corˈreggere
+corrispondere|corrispondere|correspond|Vi|n|n:From cor- + rispondere.
+coltivare|coltivare|grow; cultivate|Vt|n|n:From Medieval Latin cultīvāre.
+criticare|criticare|criticise|Vt|n|ˈcriticare;n:From critico.
+curare|cūrāre|treat; take care of|Vt|i|
+dichiarare|dēclārāre|declare|Vt|i|p=declarāre
+dimostrare|dēmōnstrāre|show; prove|Vt|i|p=dēmonstrāre
+dipendere|dēpendēre|depend|Vi|i|p=dēpendere
+disturbare|disturbāre|disturb|Vt|l|
+domandare|dēmandāre|ask|Vt|i|p=dēmandāre
+dubitare|dubitāre|doubt|Vi|l|ˈdubitare
+durare|dūrāre|last|Vi|i|
+eliminare|ēlīmināre|eliminate|Vt|l|eˈliminare
+entrare|intrāre|enter|Vi|i|
+esagerare|exaggerāre|exaggerate|Vi|l|eˈsagerare
+esaminare|exāmināre|examine|Vt|l|eˈsaminare
+esistere|exsistere|exist|Vi|l|eˈsistere
+evitare|ēvītāre|avoid|Vt|l|ˈevitare
+fallire|fallere|fail|Vi|i|isc;p=fallīre
+fermare|firmāre|stop|Vt|i|
+festeggiare|festeggiare|celebrate|Vt|n|n:From festa.
+fidare|fīdāre|trust|Vi|i|
+figurare|figūrāre|appear; imagine|Vi|l|
+filmare|filmare|film|Vt|n|n:From film.
+fissare|fixāre|fix; stare|Vt|l|
+fondare|fundāre|found|Vt|i|
+fregare|fricāre|rub; cheat|Vt|i|p=fricāre
+frequentare|frequentāre|attend|Vt|l|
+funzionare|funzionare|work; function|Vi|n|n:From funzione.
+gelare|gelāre|freeze|Vi|i|
+giudicare|jūdicāre|judge|Vt|i|p=judicāre
+girare|gȳrāre|turn|Vi|i|p=gīrāre
+godere|gaudēre|enjoy|Vt|i|p=gaudēre
+gonfiare|conflāre|swell|Vt|i|p=conflāre
+guadagnare|waidanjan|earn|Vt|g|p=guadanjāre
+ignorare|ignōrāre|ignore|Vt|l|
+illuminare|illūmināre|light up|Vt|l|ilˈluminare
+immaginare|imāgināre|imagine|Vt|l|imˈmaginare
+impegnare|impegnare|commit|Vt|n|n:From in + pegno ‘pledge’.
+impiegare|implicāre|employ; use|Vt|i|p=implicāre
+incontrare|incontrare|meet|Vt|n|n:From in + contro.
+indicare|indicāre|point out|Vt|l|ˈindicare
+informare|īnfōrmāre|inform|Vt|l|
+ingannare|ingannāre|deceive|Vt|i|
+inquinare|inquināre|pollute|Vt|l|
+insistere|īnsistere|insist|Vi|l|inˈsistere
+inseguire|inseguire|chase|Vt|n|n:From in + seguire.
+inserire|īnserere|insert|Vt|l|isc
+intendere|intendere|mean; intend|Vt|i|
+interrompere|interrumpere|interrupt|Vt|i|
+invecchiare|invecchiare|grow old|Vi|n|n:From in + vecchio.
+inventare|inventāre|invent|Vt|l|
+invitare|invītāre|invite|Vt|l|
+lamentare|lāmentārī|complain|Vt|l|
+legare|ligāre|tie|Vt|i|
+liberare|līberāre|free|Vt|l|ˈliberare
+limitare|līmitāre|limit|Vt|l|ˈlimitare
+mancare|mancāre|miss; lack|Vi|i|p=mancāre
+meritare|meritāre|deserve|Vt|l|ˈmeritare
+mescolare|misculāre|mix|Vt|i|p=misculāre
+misurare|mēnsūrāre|measure|Vt|i|p=mensūrāre
+montare|montare|climb; assemble|Vt|n|n:From monte.
+nascondere|abscondere|hide|Vt|i|p=inabscondere
+negare|negāre|deny|Vt|i|
+noleggiare|noleggiare|rent|Vt|n|n:From nolo ‘hire’.
+nutrire|nūtrīre|feed|Vt|i|
+occupare|occupāre|occupy|Vt|l|ˈoccupare
+operare|operārī|operate|Vt|l|ˈoperare
+ordinare|ōrdināre|order|Vt|l|ˈordinare
+osare|ausāre|dare|Vi|i|p=ausāre
+ospitare|hospitāre|host|Vt|l|ˈospitare
+pagare|pācāre|pay|Vt|i|
+parcheggiare|parcheggiare|park|Vt|n|n:From parco.
+partecipare|participāre|take part|Vi|l|parˈtecipare
+pattinare|pattinare|skate|Vi|n|ˈpattinare;n:From pattino ‘skate’.
+perdonare|perdōnāre|forgive|Vt|i|
+pesare|pēnsāre|weigh|Vt|i|p=pēsāre
+pettinare|pectināre|comb|Vt|i|p=pectināre
+piegare|plicāre|fold; bend|Vt|i|
+pescare|piscāre|fish|Vt|i|
+piantare|plantāre|plant|Vt|i|
+portare|portāre|bring|Vt|i|
+posare|pausāre|put down|Vt|i|
+possedere|possidēre|own|Vt|l|posseˈdere
+precipitare|praecipitāre|fall; rush|Vi|l|preˈcipitare
+premere|premere|press|Vt|l|ˈpremere
+prenotare|prenotare|book; reserve|Vt|n|n:From pre- + notare.
+presentare|praesentāre|present; introduce|Vt|l|
+prestare|praestāre|lend|Vt|i|
+pretendere|praetendere|claim; expect|Vt|l|preˈtendere
+prevedere|praevidēre|foresee|Vt|n|n:From pre- + vedere.
+procedere|prōcēdere|proceed|Vi|l|proˈcedere
+progettare|progettare|plan; design|Vt|n|n:From progetto.
+pronunciare|prōnūntiāre|pronounce|Vt|l|
+proseguire|prōsequī|continue|Vi|n|n:From pro- + seguire.
+provocare|prōvocāre|cause; provoke|Vt|l|ˈprovocare
+pubblicare|pūblicāre|publish|Vt|l|ˈpubblicare
+puntare|puntare|aim; bet|Vt|n|n:From punta.
+raccomandare|raccomandare|recommend|Vt|n|n:From ra- + comandare.
+regalare|regalare|give (a gift)|Vt|n|n:From regalo.
+registrare|registrare|record|Vt|n|n:From registro.
+regolare|rēgulāre|regulate|Vt|l|ˈregolare
+respirare|respīrāre|breathe|Vi|l|
+restituire|restituere|give back|Vt|l|isc
+riassumere|riassumere|sum up|Vt|n|n:From ri- + assumere.
+ricambiare|ricambiare|return (a favour)|Vt|n|n:From ri- + cambiare.
+richiedere|richiedere|require; request|Vt|n|n:From ri- + chiedere.
+ridere|rīdēre|laugh|Vi|i|
+riempire|replēre|fill|Vt|n|n:From ri- + empire.
+rientrare|rientrare|come back|Vi|n|n:From ri- + entrare.
+rifare|rifare|redo|Vt|n|n:From ri- + fare.
+riflettere|reflectere|reflect|Vi|l|riˈflettere
+rilassare|relaxāre|relax|Vt|l|
+rimandare|rimandare|postpone|Vt|n|n:From ri- + mandare.
+rimettere|rimettere|put back|Vt|n|n:From ri- + mettere.
+rinunciare|renūntiāre|give up|Vi|l|
+ripetere|repetere|repeat|Vt|l|riˈpetere
+riportare|riportare|bring back; report|Vt|n|n:From ri- + portare.
+riposare|repausāre|rest|Vi|i|p=repausāre
+risolvere|resolvere|solve|Vt|l|riˈsolvere
+risparmiare|risparmiare|save|Vt|n|n:From Germanic sparōn ‘to spare’.
+rispettare|respectāre|respect|Vt|l|
+ritenere|retinēre|believe; consider|Vt|n|n:From ri- + tenere.
+ritornare|ritornare|return|Vi|n|n:From ri- + tornare.
+ritrovare|ritrovare|find again|Vt|n|n:From ri- + trovare.
+rivolgere|revolvere|turn; address|Vt|n|n:From ri- + volgere.
+rovinare|ruīnāre|ruin|Vt|l|
+salire|salīre|go up|Vi|i|
+saltare|saltāre|jump|Vi|i|
+sbagliare|sbagliare|make a mistake|Vi|n|n:From s- + bagliare.
+scambiare|scambiare|exchange|Vt|n|n:From s- + cambiare.
+scappare|scappare|escape|Vi|n|n:From s- + cappa ‘cloak’.
+scaricare|scaricare|unload; download|Vt|n|ˈscaricare;n:From s- + caricare.
+scherzare|scherzare|joke|Vi|g|n:From Lombard skerzōn.
+scommettere|scommettere|bet|Vt|n|n:From s- + commettere.
+scomparire|scomparire|disappear|Vi|n|n:From s- + comparire.
+sconfiggere|sconfiggere|defeat|Vt|n|n:From s- + configgere.
+scordare|scordare|forget|Vt|n|n:From s- + cuore.
+scusare|excūsāre|excuse|Vt|i|p=excūsāre
+segnare|signāre|mark; score|Vt|i|
+sistemare|sistemare|arrange|Vt|n|n:From sistema.
+smettere|smettere|stop|Vt|n|n:From s- + mettere.
+soddisfare|satisfacere|satisfy|Vt|n|n:From Latin satisfacere, remade on fare.
+sollevare|sublevāre|lift|Vt|i|p=sollevāre
+sopportare|supportāre|bear; stand|Vt|i|p=sopportāre
+sorgere|surgere|rise|Vi|i|
+sospettare|suspectāre|suspect|Vt|l|
+spaventare|spaventare|frighten|Vt|n|n:From s- + paventare ‘to fear’.
+spezzare|spezzare|break|Vt|n|n:From s- + pezzo.
+spiare|spehōn|spy|Vt|g|p=spiāre
+sporcare|sporcare|dirty|Vt|n|n:From sporco.
+sposare|spōnsāre|marry|Vt|i|p=sposāre
+spostare|spostare|move|Vt|n|n:From s- + posto.
+stampare|stampōn|print|Vt|g|p=stampāre
+stancare|stancare|tire|Vt|n|n:From stanco.
+stendere|extendere|spread; hang out|Vt|i|p=stendere
+stimare|aestimāre|esteem; estimate|Vt|i|p=stimāre
+stupire|stupēre|amaze|Vt|l|isc
+sviluppare|sviluppare|develop|Vt|n|n:From s- + viluppo.
+svolgere|svolgere|carry out|Vt|n|n:From s- + volgere.
+tagliare|taliāre|cut|Vt|i|p=taljāre
+telefonare|telefonare|phone|Vi|n|teˈlefonare;n:From telefono.
+temere|timēre|fear|Vt|i|
+tirare|tirare|pull|Vt|n|n:Of uncertain origin.
+toccare|toccare|touch|Vt|n|n:From an imitative word, toc.
+trascorrere|trānscurrere|spend (time)|Vt|n|n:From tras- + correre.
+trasformare|trānsfōrmāre|transform|Vt|l|
+trasportare|trānsportāre|transport|Vt|l|
+trattare|tractāre|treat; deal with|Vt|i|
+tremare|tremulāre|tremble|Vi|i|p=tremāre
+trovare|tropāre|find|Vt|i|p=tropāre
+ubbidire|oboedīre|obey|Vi|l|isc
+unire|ūnīre|unite|Vt|l|isc
+urlare|ululāre|scream|Vi|i|p=urlāre
+vantare|vantare|boast|Vt|n|n:From vanto ‘boast’.
+variare|variāre|vary|Vi|l|
+viaggiare|viaggiare|travel|Vi|n|n:From viaggio.
+vincere|vincere|win|Vt|i|
+visitare|vīsitāre|visit|Vt|l|ˈvisitare
+volgere|volvere|turn|Vt|i|p=volgere
+votare|vōtāre|vote|Vi|l|
+# ---- more adjectives and small words
+abituale|habituāle|usual|A|l|
+adatto|adaptu|suitable|A|l|
+affettuoso|affectuōsu|affectionate|A|l|
+amaro|amāru|bitter|A|i|
+ampio|ampliu|wide|A|l|ˈampio
+anziano|anziano|elderly|A|n|n:From anzi ‘before’.
+arrabbiato|arrabbiato|angry|A|n|n:From arrabbiare.
+assurdo|absurdu|absurd|A|l|
+attento|attentu|careful|A|l|
+attivo|āctīvu|active|A|l|
+autentico|authenticus|authentic|A|k|auˈtentico;soft
+basso|bassu|low|A|i|
+bravo|bravo|good; clever|A|n|n:Of uncertain origin.
+breve|breve|short|A|l|ˈbreve
+buio|burrju|dark|A|i|p=burju
+capace|capāce|able|A|l|
+carino|carino|pretty; cute|A|n|n:From caro.
+celebre|celebre|famous|A|l|ˈcelebre
+chiuso|clausu|closed|A|i|
+civile|cīvīle|civil|A|l|
+coraggioso|coraggioso|brave|A|n|n:From coraggio.
+corretto|corrēctu|correct|A|l|
+costoso|costoso|expensive|A|n|n:From costo.
+crudele|crūdēle|cruel|A|l|
+culturale|culturale|cultural|A|n|n:From cultura.
+curioso|cūriōsu|curious|A|l|
+debole|dēbile|weak|A|i|p=dˈebole
+delicato|dēlicātu|delicate|A|l|
+deluso|dēlūsu|disappointed|A|l|
+dentro|deintro|inside|ADV|i|p=deintro
+destro|dextru|right|A|i|
+diretto|dīrēctu|direct|A|l|
+disponibile|disponibile|available|A|n|dispoˈnibile;n:From disporre.
+divertente|divertente|fun; funny|A|n|n:From divertire.
+domestico|domesticu|domestic|A|l|doˈmestico;soft
+dorato|dorato|golden|A|n|n:From oro.
+dritto|dīrēctu|straight|A|i|p=drictu
+efficace|efficāce|effective|A|l|
+elegante|ēlegante|elegant|A|l|
+enorme|ēnōrme|huge|A|l|
+esatto|exāctu|exact|A|l|
+esterno|externu|outside|A|l|
+estremo|extrēmu|extreme|A|l|
+evidente|ēvidente|obvious|A|l|
+fedele|fidēle|faithful|A|i|
+femminile|fēminīle|feminine|A|l|
+fermo|firmu|still; firm|A|i|
+fiero|feru|proud|A|i|
+fisico|physicus|physical|A|k|ˈfisico;soft
+fondamentale|fondamentale|fundamental|A|n|n:From fondamento.
+formale|fōrmāle|formal|A|l|
+fortunato|fortūnātu|lucky|A|l|
+gentile|gentīle|kind|A|i|
+geloso|gelós|jealous|A|f|
+giallo|galbinu|yellow|A|i|p=galbu
+globale|globale|global|A|n|n:From globo.
+grato|grātu|grateful|A|l|
+grave|grave|serious|A|l|
+gravissimo|gravissimu|very serious|A|l|graˈvissimo
+illegale|illegale|illegal|A|n|n:From il- + legale.
+immenso|immēnsu|immense|A|l|
+incredibile|incredibile|incredible|A|l|increˈdibile
+inglese|anglēnse|English|A|i|p=anglēse
+innocente|innocente|innocent|A|l|
+intenso|intēnsu|intense|A|l|
+inutile|inūtile|useless|A|l|iˈnutile
+largo|largu|wide|A|i|
+legale|lēgāle|legal|A|l|
+leggero|leger|light|A|f|
+libero|līberu|free|A|l|ˈlibero
+locale|locāle|local|A|l|
+lucido|lūcidu|shiny|A|l|ˈlucido
+maschile|masculīle|masculine|A|l|
+materiale|māteriāle|material|A|l|
+maturo|mātūru|ripe; mature|A|i|
+medico|medicus|medical|A|l|ˈmedico;soft
+meraviglioso|meraviglioso|wonderful|A|n|n:From meraviglia.
+militare|mīlitāre|military|A|l|
+minimo|minimu|minimum; least|A|l|ˈminimo
+misterioso|misterioso|mysterious|A|n|n:From mistero.
+morale|mōrāle|moral|A|l|
+musicale|musicale|musical|A|n|n:From musica.
+nervoso|nervōsu|nervous|A|l|
+netto|nitidu|clear; net|A|i|p=nettu
+nobile|nōbile|noble|A|l|ˈnobile
+nudo|nūdu|naked|A|i|
+nuovo|novu|new|A|i|
+obbligatorio|obligātōriu|compulsory|A|l|obbligaˈtorio
+ordinario|ōrdināriu|ordinary|A|l|ordiˈnario
+originale|orīginālis|original|A|l|
+orribile|horribile|horrible|A|l|orˈribile
+oscuro|obscūru|dark; obscure|A|l|
+ovvio|obviu|obvious|A|l|ˈovvio
+pacifico|pācificu|peaceful|A|l|paˈcifico;soft
+pallido|pallidu|pale|A|l|ˈpallido
+paziente|patiente|patient|A|l|
+perfetto|perfectu|perfect|A|l|
+piacevole|piacevole|pleasant|A|n|piaˈcevole;n:From piacere.
+piatto|plattu|flat|A|i|
+pigro|pigru|lazy|A|l|
+popolare|populāre|popular|A|l|
+positivo|positīvu|positive|A|l|
+pratico|prācticus|practical|A|k|ˈpratico;soft
+preciso|praecīsu|precise|A|l|
+preoccupato|preoccupato|worried|A|n|n:From preoccupare.
+prezioso|pretiōsu|precious|A|l|
+probabile|probābile|probable|A|l|proˈbabile
+profondo|profundu|deep|A|i|
+pronto|promptu|ready|A|i|
+puntuale|puntuale|punctual|A|n|n:From punto.
+puro|pūru|pure|A|i|
+quotidiano|quotīdiānu|daily|A|l|
+rapido|rapidu|quick|A|l|ˈrapido
+regolare|rēgulāre|regular|A|l|
+religioso|religiōsu|religious|A|l|
+responsabile|responsabile|responsible|A|n|responˈsabile;n:From Latin respōnsum.
+ridicolo|rīdiculu|ridiculous|A|l|riˈdicolo
+romantico|romantico|romantic|A|n|roˈmantico;soft;n:From English romantic.
+rotondo|rotundu|round|A|i|
+rumoroso|rumoroso|noisy|A|n|n:From rumore.
+salato|salātu|salty|A|i|
+santo|sanctu|holy|A|i|
+scemo|scemo|silly|A|n|n:From scemare ‘to lessen’.
+scientifico|scientifico|scientific|A|n|scienˈtifico;soft;n:From scienza.
+scomodo|scomodo|uncomfortable|A|n|ˈscomodo;n:From s- + comodo.
+scorso|scorso|last (week)|A|n|n:From scorrere.
+segreto|sēcrētu|secret|A|i|
+selvaggio|silvāticu|wild|A|f|n:From Provençal salvatge.
+semplice|simplice|simple|A|l|ˈsemplice
+sensibile|sēnsibile|sensitive|A|l|senˈsibile
+severo|sevēru|strict|A|l|
+silenzioso|silentiōsu|silent|A|l|
+sincero|sincēru|sincere|A|l|
+singolo|singulu|single|A|l|ˈsingolo
+solido|solidu|solid|A|l|ˈsolido
+sordo|surdu|deaf|A|i|
+sottile|subtīle|thin|A|i|
+splendido|splendidu|splendid|A|l|ˈsplendido
+spontaneo|spontāneu|spontaneous|A|l|sponˈtaneo
+sporco|sporcu|dirty|A|i|p=sporcu;hard
+stabile|stabile|stable|A|l|ˈstabile
+stanco|stanco|tired|A|n|hard;n:Of uncertain origin.
+straordinario|extraōrdināriu|extraordinary|A|l|straordiˈnario
+stretto|strictu|narrow|A|i|
+stupendo|stupendu|wonderful|A|l|
+sufficiente|sufficiente|enough|A|l|
+tecnico|technicus|technical|A|k|ˈtecnico;soft
+tedesco|theodiscu|German|A|g|p=tedescu;hard
+tenero|teneru|tender|A|l|ˈtenero
+terribile|terribile|terrible|A|l|terˈribile
+timido|timidu|shy|A|l|ˈtimido
+tipico|typicus|typical|A|k|ˈtipico;soft
+totale|tōtāle|total|A|l|
+tranquillo|tranquillu|calm|A|l|
+ufficiale|officiāle|official|A|l|
+umido|ūmidu|damp|A|l|ˈumido
+urgente|urgente|urgent|A|l|
+utile|ūtile|useful|A|l|ˈutile
+vago|vagu|vague|A|i|hard
+valido|validu|valid|A|l|ˈvalido
+vasto|vāstu|vast|A|i|
+vecchio|vetulu|old|A|i|
+vero|vēru|true|A|i|
+viola|viola|purple|A|l|inv;ˈviola
+violento|violentu|violent|A|l|
+visibile|vīsibile|visible|A|l|viˈsibile
+vuoto|vocitu|empty|A|i|p=vOtu
+zitto|zitto|quiet; silent|A|n|n:From an imitative word.
+appunto|appunto|exactly|ADV|n|n:From a + punto.
+attualmente|attualmente|currently|ADV|n|n:From attuale + -mente.
+completamente|completamente|completely|ADV|n|n:From completo + -mente.
+direttamente|direttamente|directly|ADV|n|n:From diretto + -mente.
+finalmente|finalmente|finally|ADV|n|n:From finale + -mente.
+generalmente|generalmente|generally|ADV|n|n:From generale + -mente.
+improvvisamente|improvvisamente|suddenly|ADV|n|n:From improvviso + -mente.
+naturalmente|naturalmente|naturally|ADV|n|n:From naturale + -mente.
+normalmente|normalmente|normally|ADV|n|n:From normale + -mente.
+ovviamente|ovviamente|obviously|ADV|n|n:From ovvio + -mente.
+probabilmente|probabilmente|probably|ADV|n|n:From probabile + -mente.
+purtroppo|purtroppo|unfortunately|ADV|n|n:From pur + troppo.
+realmente|realmente|really|ADV|n|n:From reale + -mente.
+semplicemente|semplicemente|simply|ADV|n|n:From semplice + -mente.
+solamente|sōlā mente|only|ADV|i|p=sōlamente;n:From Latin sōlā mente ‘with a single mind’: the -mente of adverbs.
+soprattutto|soprattutto|above all|ADV|n|n:From sopra + tutto.
+specialmente|specialmente|especially|ADV|n|n:From speciale + -mente.
+sicuramente|sicuramente|surely|ADV|n|n:From sicuro + -mente.
+velocemente|velocemente|quickly|ADV|n|n:From veloce + -mente.
+veramente|vērā mente|really; truly|ADV|i|p=vēramente
+altrimenti|altrimenti|otherwise|ADV|n|n:From altro + -mente.
+intanto|intanto|meanwhile|ADV|n|n:From in + tanto.
+invece|invece|instead|ADV|n|n:From in + vece ‘place’.
+nemmeno|nemmeno|not even|ADV|n|n:From né + meno.
+neanche|neanche|not even|ADV|n|n:From né + anche.
+ormai|ormai|by now|ADV|n|n:From ora + mai.
+persino|persino|even|ADV|n|n:From per + sino.
+piuttosto|piuttosto|rather|ADV|n|n:From più + tosto.
+spesso|spissu|often|ADV|i|
+stamattina|stamattina|this morning|ADV|n|n:From questa + mattina.
+stasera|stasera|this evening|ADV|n|n:From questa + sera.
+stanotte|stanotte|tonight|ADV|n|n:From questa + notte.
+tuttavia|tuttavia|however|CONJ|n|tuttaˈvia;n:From tutta + via.
+infine|infine|finally|ADV|n|n:From in + fine.
+inoltre|inoltre|moreover|ADV|n|n:From in + oltre.
+oltre|ultrā|beyond|ADP|i|p=ultre
+presso|pressu|near; at|ADP|i|
+lungo|longu|along|ADP|i|
+durante|dūrante|during|ADP|i|
+secondo|secundu|according to|ADP|i|
+circa|circā|about|ADV|i|p=circa
+sino|sino|until|ADP|n|n:From Latin sīc ‘so’.
+fino|fīne|until|ADP|i|p=fīnu
+affinché|affinché|so that|CONJ|n|n:From a + fine + che.
+benché|benché|although|CONJ|n|n:From bene + che.
+poiché|poiché|since|CONJ|n|n:From poi + che.
+siccome|siccome|since; as|CONJ|n|n:From sì + come.
+qualora|qualora|if; in case|CONJ|n|n:From quale + ora.
+ciao|sclavus|hi; bye|PART|n|n:From Venetian s-ciào ‘(your) slave’.
+grazie|grātiās|thank you|PART|l|ˈgrazie
+prego|precor|please; you're welcome|PART|i|p=preco
+scusa|scusa|sorry; excuse me|PART|n|n:From scusare.
+buongiorno|buongiorno|good morning|PART|n|n:From buon + giorno.
+buonasera|buonasera|good evening|PART|n|n:From buona + sera.
+arrivederci|arrivederci|goodbye|PART|n|n:From a + rivedere + ci.
+ecco|eccu|here is|PART|i|
+basta|basta|enough|PART|n|n:From bastare.
+magari|makárie|maybe; if only|PART|k|n:From Greek makárie ‘blessed one’.

@@ -1,0 +1,310 @@
+# ---- verbs
+essere|essere|be|Vi|i|
+avere|habēre|have|Vt|i|
+fare|facere|do; make|Vt|i|p=fāre
+dire|dīcere|say; tell|Vt|i|p=dīre
+andare|ambulāre|go|Vi|i|p=andāre;n:Of disputed origin, perhaps Latin ambulāre ‘to walk’.
+potere|potēre|can; be able|Vt|i|
+volere|volēre|want|Vt|i|
+dovere|dēbēre|must; owe|Vt|i|
+sapere|sapēre|know|Vt|i|
+venire|venīre|come|Vi|i|
+stare|stāre|stay; be|Vi|i|
+dare|dare|give|Vt|i|
+vedere|vidēre|see|Vt|i|
+prendere|prendere|take|Vt|i|
+mettere|mittere|put|Vt|i|
+parlare|parabolāre|speak|Vi|i|p=paraulāre
+pensare|pēnsāre|think|Vt|i|p=pensāre
+trovare|tropāre|find|Vt|i|p=tropāre
+lasciare|laxāre|leave; let|Vt|i|p=laksāre
+sentire|sentīre|feel; hear|Vt|i|
+chiedere|quaerere|ask|Vt|i|p=quaerēre
+chiamare|clāmāre|call|Vt|i|
+portare|portāre|carry; bring|Vt|i|
+tenere|tenēre|hold; keep|Vt|i|
+conoscere|cognōscere|know (someone)|Vt|i|p=conōscere
+credere|crēdere|believe|Vt|i|
+passare|passāre|pass|Vt|i|
+guardare|wardōn|look at|Vt|g|p=gwardāre
+arrivare|arrīpāre|arrive|Vi|i|p=arrīpāre
+diventare|diventare|become|Vi|n|n:From di- + venire.
+restare|restāre|stay; remain|Vi|i|
+rimanere|remanēre|remain|Vi|i|
+cercare|circāre|look for|Vt|i|p=circāre
+capire|capere|understand|Vt|i|isc;p=capīre
+morire|morīre|die|Vi|i|
+uscire|exīre|go out|Vi|i|p=exīre
+entrare|intrāre|enter|Vi|i|
+tornare|tornāre|return|Vi|i|
+vivere|vīvere|live|Vi|i|
+scrivere|scrībere|write|Vt|i|
+leggere|legere|read|Vt|i|
+aspettare|exspectāre|wait for|Vt|i|p=aspectāre
+perdere|perdere|lose|Vt|i|
+rispondere|respondēre|answer|Vi|i|p=respondere
+aprire|aperīre|open|Vt|i|p=aprīre
+chiudere|claudere|close|Vt|i|p=clūdere
+mangiare|manjar|eat|Vt|f|n:From Old French mangier (Latin mandūcāre ‘to chew’).
+bere|bibere|drink|Vt|i|
+dormire|dormīre|sleep|Vi|i|
+correre|currere|run|Vi|i|
+cadere|cadere|fall|Vi|i|
+seguire|sequī|follow|Vt|i|p=sequīre
+servire|servīre|serve|Vt|i|
+finire|fīnīre|finish|Vt|i|isc
+cominciare|cominitiāre|begin|Vt|i|p=cominitiāre
+iniziare|initiāre|begin|Vt|l|
+continuare|continuāre|continue|Vt|l|
+cambiare|cambiāre|change|Vt|i|p=cambjāre
+lavorare|labōrāre|work|Vi|i|
+giocare|jocāre|play|Vi|i|
+cantare|cantāre|sing|Vi|i|
+ballare|ballāre|dance|Vi|i|
+camminare|camminare|walk|Vi|n|n:From cammino ‘way’ (a Celtic word).
+volare|volāre|fly|Vi|i|
+nuotare|notāre|swim|Vi|i|p=notāre
+salire|salīre|go up|Vi|i|
+scendere|dēscendere|go down|Vi|i|p=scendere
+mandare|mandāre|send|Vt|i|
+ricevere|recipere|receive|Vt|i|p=recipēre
+comprare|comparāre|buy|Vt|i|p=comperāre
+vendere|vendere|sell|Vt|i|
+pagare|pācāre|pay|Vt|i|n:Latin pācāre ‘to pacify’ (a creditor).
+costare|constāre|cost|Vi|i|p=costāre
+spendere|expendere|spend|Vt|i|p=spendere
+usare|ūsāre|use|Vt|i|
+provare|probāre|try; feel|Vt|i|
+riuscire|reexīre|succeed|Vi|n|n:From ri- + uscire.
+cercare|circāre|search|Vt|i|p=circāre
+mostrare|mōnstrāre|show|Vt|i|
+spiegare|explicāre|explain|Vt|i|p=explicāre
+imparare|imparāre|learn|Vt|i|
+insegnare|īnsignāre|teach|Vt|i|
+studiare|studiāre|study|Vt|l|
+ricordare|recordārī|remember|Vt|i|p=recordāre
+dimenticare|dēmenticāre|forget|Vt|n|n:From di- + mente ‘mind’.
+sperare|spērāre|hope|Vt|i|
+amare|amāre|love|Vt|i|
+piacere|placēre|please|Vi|i|
+odiare|odiāre|hate|Vt|l|
+aiutare|adiūtāre|help|Vt|i|p=adjūtāre
+salvare|salvāre|save|Vt|i|
+uccidere|occīdere|kill|Vt|i|p=occīdere
+nascere|nāscere|be born|Vi|i|
+crescere|crēscere|grow|Vi|i|
+decidere|dēcīdere|decide|Vt|l|deˈcidere
+scegliere|exēligere|choose|Vt|i|p=exēligere
+preferire|praeferre|prefer|Vt|l|isc
+permettere|permittere|allow|Vt|i|
+promettere|prōmittere|promise|Vt|i|
+succedere|succēdere|happen|Vi|l|sucˈcedere
+accadere|accadere|happen|Vi|n|n:From a + cadere.
+sembrare|similāre|seem|Vi|i|p=semlāre
+parere|parēre|seem|Vi|i|
+bastare|bastare|be enough|Vi|n|n:Of uncertain origin, perhaps Greek bastazein ‘to carry’.
+mancare|mancāre|be missing; lack|Vi|i|p=mancāre
+servire|servīre|be useful|Vi|i|
+occorrere|occurrere|be needed|Vi|i|
+bisognare|bisognare|be necessary|Vi|n|n:From bisogno.
+riguardare|riguardare|concern|Vt|n|n:From ri- + guardare.
+rappresentare|repraesentāre|represent|Vt|l|
+considerare|cōnsīderāre|consider|Vt|l|conˈsiderare
+offrire|offerre|offer|Vt|i|p=offerīre
+soffrire|sufferre|suffer|Vi|i|p=sufferīre
+coprire|cooperīre|cover|Vt|i|p=coprīre
+scoprire|discooperīre|discover|Vt|i|p=scoprīre
+produrre|prōdūcere|produce|Vt|i|
+condurre|condūcere|lead|Vt|i|
+tradurre|trādūcere|translate|Vt|i|
+porre|pōnere|put|Vt|i|
+proporre|prōpōnere|propose|Vt|i|
+esporre|expōnere|expose; exhibit|Vt|i|
+comporre|compōnere|compose|Vt|i|
+trarre|trahere|draw; pull|Vt|i|
+togliere|tollere|remove|Vt|i|p=tollēre
+cogliere|colligere|pick|Vt|i|p=collēre
+raccogliere|recolligere|gather|Vt|n|n:From ra- + cogliere.
+accogliere|accolligere|welcome|Vt|n|n:From a + cogliere.
+sciogliere|exsolvere|untie; melt|Vt|i|p=exsolvēre
+spingere|expingere|push|Vt|i|p=expingere
+piangere|plangere|cry|Vi|i|
+giungere|jungere|arrive|Vi|i|
+aggiungere|adjungere|add|Vt|i|p=adjungere
+raggiungere|raggiungere|reach|Vt|n|n:From ra- + giungere.
+vincere|vincere|win|Vt|i|
+convincere|convincere|convince|Vt|i|
+dipingere|dēpingere|paint|Vt|i|p=dēpingere
+stringere|stringere|squeeze|Vt|i|
+accendere|accendere|light; turn on|Vt|i|
+spegnere|expingere|turn off|Vt|i|p=expingere
+rendere|reddere|give back; make|Vt|i|p=rendere
+attendere|attendere|wait|Vt|l|atˈtendere
+difendere|dēfendere|defend|Vt|i|
+offendere|offendere|offend|Vt|i|
+sorprendere|surprendre|surprise|Vt|n|n:From sor- + prendere.
+comprendere|comprehendere|understand|Vt|i|p=comprendere
+dipendere|dēpendēre|depend|Vi|i|p=dēpendere
+apparire|appārēre|appear|Vi|i|p=apparīre
+sparire|sparire|disappear|Vi|n|n:From s- + apparire.
+esprimere|exprimere|express|Vt|l|esˈprimere
+discutere|discutere|discuss|Vt|l|disˈcutere
+muovere|movēre|move|Vt|i|p=movere
+cuocere|coquere|cook|Vt|i|p=cocere
+sedere|sedēre|sit|Vi|i|
+esistere|exsistere|exist|Vi|l|eˈsistere
+assistere|assistere|attend; assist|Vi|l|asˈsistere
+insistere|īnsistere|insist|Vi|l|inˈsistere
+resistere|resistere|resist|Vi|l|reˈsistere
+dividere|dīvidere|divide|Vt|l|diˈvidere
+ammettere|admittere|admit|Vt|i|p=admittere
+riconoscere|recognōscere|recognise|Vt|n|n:From ri- + conoscere.
+mantenere|manū tenēre|maintain|Vt|n|n:From mano + tenere.
+ottenere|obtinēre|obtain|Vt|n|n:From Latin obtinēre, remade on tenere.
+contenere|continēre|contain|Vt|n|n:From Latin continēre, remade on tenere.
+sostenere|sustinēre|support|Vt|n|n:From Latin sustinēre, remade on tenere.
+appartenere|appertinēre|belong|Vi|n|n:From Latin, remade on tenere.
+avvenire|advenīre|happen|Vi|n|n:From a + venire.
+intervenire|intervenīre|intervene|Vi|n|n:From Latin, remade on venire.
+convenire|convenīre|suit; agree|Vi|n|n:From Latin, remade on venire.
+divertire|dīvertere|amuse|Vt|l|
+sentire|sentīre|hear|Vt|i|
+partire|partīre|leave|Vi|i|
+fuggire|fugere|flee|Vi|i|p=fugīre
+seguire|sequī|follow|Vt|i|p=sequīre
+costruire|construere|build|Vt|l|isc
+pulire|polīre|clean|Vt|i|isc;p=polīre
+spedire|expedīre|send|Vt|l|isc
+colpire|colpire|hit|Vt|n|isc;n:From colpo ‘blow’.
+fornire|furnjan|supply|Vt|g|isc;p=fornīre
+garantire|garantir|guarantee|Vt|f|isc
+gestire|gestīre|manage|Vt|l|isc
+reagire|reagire|react|Vi|n|isc;n:From re- + agire.
+agire|agere|act|Vi|l|isc
+unire|ūnīre|unite|Vt|l|isc
+obbedire|oboedīre|obey|Vi|l|isc
+sparire|sparire|disappear|Vi|n|isc;n:From s- + apparire.
+suggerire|suggerere|suggest|Vt|l|isc
+tradire|trādere|betray|Vt|i|isc;p=trādīre
+impedire|impedīre|prevent|Vt|l|isc
+stabilire|stabilīre|establish|Vt|l|isc
+riempire|replēre|fill|Vt|n|n:From ri- + empire.
+dormire|dormīre|sleep|Vi|i|
+vestire|vestīre|dress|Vt|i|
+mentire|mentīrī|lie|Vi|i|p=mentīre
+cucire|consuere|sew|Vt|i|p=cōsīre
+bollire|bullīre|boil|Vi|i|
+toccare|toccare|touch|Vt|n|n:From an imitative word, toc.
+tirare|tirare|pull; throw|Vt|n|n:Of uncertain origin.
+gettare|iectāre|throw|Vt|i|p=jectāre
+buttare|botan|throw|Vt|g|p=buttāre
+lanciare|lanceāre|launch; throw|Vt|i|p=lanceāre
+prendere|prendere|take|Vt|i|
+rubare|raubōn|steal|Vt|g|p=rubāre
+tagliare|taliāre|cut|Vt|i|p=taljāre
+rompere|rumpere|break|Vt|i|
+aggiustare|adjūxtāre|fix|Vt|n|n:From a + giusto.
+riparare|reparāre|repair|Vt|l|
+costruire|construere|build|Vt|l|isc
+creare|creāre|create|Vt|l|
+formare|fōrmāre|form|Vt|l|
+fermare|firmāre|stop|Vt|i|
+continuare|continuāre|continue|Vt|l|
+lavare|lavāre|wash|Vt|i|
+pulire|polīre|clean|Vt|i|isc;p=polīre
+cucinare|coquīnāre|cook|Vt|i|p=cocīnāre
+preparare|praeparāre|prepare|Vt|l|
+portare|portāre|wear|Vt|i|
+indossare|indossare|wear|Vt|n|n:From in + dosso ‘back’.
+cambiare|cambiāre|change|Vt|i|p=cambjāre
+mutare|mūtāre|change|Vt|i|
+alzare|altiāre|raise|Vt|i|p=altjāre
+abbassare|abbassare|lower|Vt|n|n:From a + basso.
+salutare|salūtāre|greet|Vt|l|
+ringraziare|ringraziare|thank|Vt|n|n:From ri- + grazia.
+pregare|precārī|pray; ask|Vt|i|p=precāre
+sognare|somniāre|dream|Vi|i|p=somnjāre
+ridere|rīdēre|laugh|Vi|i|
+sorridere|subrīdēre|smile|Vi|n|n:From sor- + ridere.
+piangere|plangere|cry|Vi|i|
+gridare|quirītāre|shout|Vi|i|p=critāre
+chiacchierare|chiacchierare|chat|Vi|n|n:Imitating the sound of talk.
+raccontare|raccontare|tell|Vt|n|n:From ra- + contare.
+contare|computāre|count|Vt|i|p=comptāre
+spiegare|explicāre|explain|Vt|i|p=explicāre
+descrivere|dēscrībere|describe|Vt|i|
+leggere|legere|read|Vt|i|
+ascoltare|auscultāre|listen|Vt|i|p=ascultāre
+osservare|observāre|observe|Vt|l|
+notare|notāre|notice|Vt|l|
+controllare|contrôler|check|Vt|f|
+toccare|toccare|touch|Vt|n|n:From an imitative word, toc.
+cercare|circāre|look for|Vt|i|p=circāre
+trovare|tropāre|find|Vt|i|p=tropāre
+nascondere|abscondere|hide|Vt|i|p=inabscondere
+rispettare|respectāre|respect|Vt|l|
+accettare|acceptāre|accept|Vt|l|
+rifiutare|refūtāre|refuse|Vt|n|n:From ri- + fiutare.
+proteggere|prōtegere|protect|Vt|l|proˈteggere
+eleggere|ēligere|elect|Vt|l|eˈleggere
+dirigere|dīrigere|direct|Vt|l|diˈrigere
+correggere|corrigere|correct|Vt|l|corˈreggere
+organizzare|organizzare|organise|Vt|n|n:From organo.
+realizzare|réaliser|achieve|Vt|f|
+utilizzare|utiliser|use|Vt|f|
+sviluppare|sviluppare|develop|Vt|n|n:From s- + viluppo.
+migliorare|meliōrāre|improve|Vt|i|p=meljōrāre
+aumentare|augmentāre|increase|Vt|l|
+diminuire|dēminuere|decrease|Vt|l|isc
+crescere|crēscere|grow|Vi|i|
+ridurre|redūcere|reduce|Vt|i|
+vincere|vincere|win|Vt|i|
+perdere|perdere|lose|Vt|i|
+combattere|combattere|fight|Vi|i|p=combattere
+difendere|dēfendere|defend|Vt|i|
+attaccare|attaccare|attack; stick|Vt|n|n:From a + tacca ‘notch’.
+sparare|sparare|shoot|Vi|n|n:From s- + parare.
+ferire|ferīre|wound|Vt|i|isc
+guarire|warjan|heal|Vi|g|isc;p=garīre
+soffrire|sufferre|suffer|Vi|i|p=sufferīre
+riposare|repausāre|rest|Vi|i|p=repausāre
+svegliare|exvigilāre|wake|Vt|i|p=exveljāre
+abitare|habitāre|live|Vi|l|ˈabitare
+viaggiare|viaggiare|travel|Vi|n|n:From viaggio.
+visitare|vīsitāre|visit|Vt|l|
+guidare|wītan|drive; guide|Vt|f|n:From Old Provençal guidar.
+seguire|sequī|follow|Vt|i|p=sequīre
+fumare|fūmāre|smoke|Vi|i|
+bruciare|brusiāre|burn|Vt|n|n:Of uncertain origin.
+piovere|pluere|rain|Vi|i|p=plovere
+nevicare|nivicāre|snow|Vi|i|p=nevicāre
+brillare|brillare|shine|Vi|n|n:From berillo ‘beryl’.
+splendere|splendēre|shine|Vi|l|ˈsplendere
+suonare|sonāre|play; ring|Vt|i|
+cantare|cantāre|sing|Vi|i|
+disegnare|dēsignāre|draw|Vt|l|
+scrivere|scrībere|write|Vt|i|
+firmare|firmāre|sign|Vt|l|
+votare|vōtāre|vote|Vi|l|
+governare|gubernāre|govern|Vt|i|p=gubernāre
+comandare|commandāre|command|Vt|i|
+obbligare|obligāre|oblige|Vt|l|ˈobbligare
+vietare|vetāre|forbid|Vt|i|
+permettere|permittere|allow|Vt|i|
+rischiare|rischiare|risk|Vt|n|n:From rischio.
+sbagliare|sbagliare|make a mistake|Vi|n|n:From s- + bagliare.
+riuscire|reexīre|manage|Vi|n|n:From ri- + uscire.
+tentare|temptāre|try|Vt|i|p=temptāre
+evitare|ēvītāre|avoid|Vt|l|ˈevitare
+temere|timēre|fear|Vt|i|
+preoccupare|praeoccupāre|worry|Vt|l|
+interessare|interesse|interest|Vt|n|n:From interesse.
+annoiare|inodiāre|bore|Vt|f|n:From Old Provençal enojar.
+divertire|dīvertere|entertain|Vt|l|
+sposare|spōnsāre|marry|Vt|i|p=sposāre
+baciare|basiāre|kiss|Vt|i|p=basjāre
+abbracciare|abbracciare|hug|Vt|n|n:From a + braccio.
+nascere|nāscere|be born|Vi|i|
+morire|morīre|die|Vi|i|
+uccidere|occīdere|kill|Vt|i|p=occīdere
+seppellire|sepelīre|bury|Vt|i|isc;p=sepellīre

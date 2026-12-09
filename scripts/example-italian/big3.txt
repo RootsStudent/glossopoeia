@@ -1,0 +1,184 @@
+# ---- more nouns: society, work, things
+lavoro|labōru|work; job|N|i|p=labōriu;n:From lavorare.
+lavoro|labōriu|work|N|n|n:From lavorare.
+mestiere|ministeriu|trade; craft|N|i|m;p=mestjere
+affare|ad facere|business; deal|N|n|m;n:From a + fare.
+azienda|facienda|company; firm|N|s|n:From Spanish hacienda.
+ufficio|officium|office|N|l|
+banca|banca|bank|N|g|n:From Lombard bank ‘bench’.
+negozio|negōtium|shop|N|l|
+mercato|mercātu|market|N|i|
+prezzo|pretiu|price|N|i|p=pretju
+soldo|solidu|money; coin|N|i|p=soldu;n:From Latin solidus, a gold coin.
+denaro|dēnāriu|money|N|i|p=denaraju
+conto|computu|bill; account|N|i|p=comptu
+costo|costo|cost|N|n|n:From costare.
+valore|valōre|value|N|i|m
+economia|oeconomia|economy|N|k|economˈia
+società|societāte|society; company|N|l|f
+comune|commūne|town; council|N|i|m
+legge|lēge|law|N|i|f
+diritto|dīrēctu|right; law|N|i|p=derēctu
+dovere|dēbēre|duty|N|i|m
+potere|potēre|power|N|i|m
+guerra|werra|war|N|g|p=gwerra
+pace|pāce|peace|N|i|f
+arma|arma|weapon|N|i|pl=armi
+esercito|exercitu|army|N|l|ˈesercito
+nemico|inimīcu|enemy|N|i|soft
+vittoria|victōria|victory|N|l|
+politica|polītica|politics|N|k|ˈpolitica
+partito|partītu|party (political)|N|i|
+voto|vōtu|vote|N|i|
+elezione|ēlēctiōne|election|N|l|f
+sistema|systēma|system|N|k|m
+servizio|servitium|service|N|l|
+sviluppo|sviluppo|development|N|n|n:From sviluppare.
+progetto|prōiectu|project; plan|N|l|
+programma|programma|programme|N|k|m
+scopo|skopos|aim|N|k|
+risultato|resultātu|result|N|l|
+successo|successu|success|N|l|
+errore|errōre|mistake|N|i|m
+colpa|culpa|fault; blame|N|i|
+causa|causa|cause|N|l|ˈcausa
+effetto|effectu|effect|N|l|
+caso|cāsu|case; chance|N|i|
+occasione|occāsiōne|opportunity|N|l|f
+possibilità|possibilitāte|possibility|N|l|f
+difficoltà|difficultāte|difficulty|N|l|f
+attività|āctīvitāte|activity|N|l|f
+qualità|quālitāte|quality|N|l|f
+quantità|quantitāte|quantity|N|l|f
+realtà|realitāte|reality|N|l|f
+libertà|lībertāte|freedom|N|i|f
+età|aetāte|age|N|i|f;p=aetāte
+università|ūniversitāte|university|N|l|f
+classe|classe|class|N|l|f
+lezione|lēctiōne|lesson|N|l|f
+esame|exāmen|exam|N|l|m;p=esame
+scienza|scientia|science|N|l|f
+studio|studium|study|N|l|
+ricerca|ricerca|research; search|N|n|n:From ricercare.
+conoscenza|cognōscentia|knowledge|N|i|p=conoscentja
+memoria|memoria|memory|N|l|
+attenzione|attentiōne|attention|N|l|f
+interesse|interesse|interest|N|l|m
+opinione|opīniōne|opinion|N|l|f
+decisione|dēcīsiōne|decision|N|l|f
+scelta|scelta|choice|N|n|n:From scegliere.
+situazione|situātiōne|situation|N|l|f
+condizione|condiciōne|condition|N|l|f
+posizione|positiōne|position|N|l|f
+relazione|relātiōne|relationship|N|l|f
+rapporto|rapporto|relationship; report|N|n|n:From rapportare.
+discorso|discursu|speech; talk|N|l|
+conversazione|conversātiōne|conversation|N|l|f
+messaggio|message|message|N|f|n:From Old French message.
+telefono|tēlephōnum|telephone|N|k|ˈtelefono
+computer|computer|computer|N|e|m;inv
+macchina|māchina|car; machine|N|l|ˈmacchina
+treno|train|train|N|f|n:From French train.
+aereo|āerium|aeroplane|N|l|aˈereo
+nave|nāve|ship|N|i|f
+barca|barca|boat|N|i|
+viaggio|viāticu|journey|N|f|n:From Provençal viatge.
+strada|strāta|road|N|i|
+porto|portu|port|N|i|
+stazione|statiōne|station|N|l|f
+albergo|heriberga|hotel|N|g|n:From Germanic heriberga ‘army shelter’.;hard
+ristorante|restaurant|restaurant|N|f|m
+ospedale|hospitāle|hospital|N|i|m;p=ospitāle
+chiave|clāve|key|N|i|f
+cosa|causa|thing|N|i|
+oggetto|obiectum|object|N|l|
+pezzo|pettia|piece|N|i|p=pettju;n:Of Gaulish origin.
+parte|parte|part|N|i|f
+lato|latu|side|N|i|
+fondo|fundu|bottom|N|i|
+cima|cȳma|top|N|i|p=cīma
+linea|līnea|line|N|l|ˈlinea
+forma|fōrma|shape; form|N|i|
+colore|colōre|colour|N|i|m
+suono|sonu|sound|N|i|
+rumore|rūmōre|noise|N|i|m
+odore|odōre|smell|N|i|m
+gusto|gustu|taste|N|i|
+vestito|vestītu|dress; suit|N|i|
+scarpa|scarpa|shoe|N|g|n:Of Germanic origin.
+cappello|cappellu|hat|N|i|
+borsa|bursa|bag|N|k|
+oro|auru|gold|N|i|
+argento|argentu|silver|N|i|
+ferro|ferru|iron|N|i|
+legno|lignu|wood|N|i|
+vetro|vitru|glass|N|i|
+sasso|saxu|stone; rock|N|i|
+corda|chorda|rope|N|i|p=corda
+regola|rēgula|rule|N|i|p=rˈegula
+ordine|ordine|order|N|i|m;p=ˈordine
+segno|signu|sign|N|i|
+segreto|sēcrētu|secret|N|i|
+dubbio|dubiu|doubt|N|i|p=dubju
+pericolo|perīculu|danger|N|i|p=perˈiculu
+aiuto|adiūtu|help|N|n|n:From aiutare.
+cura|cūra|care|N|i|
+uso|ūsu|use|N|i|
+natura|nātūra|nature|N|l|
+mare|mare|sea|N|i|m
+spazio|spatium|space|N|l|
+luogo|locu|place|N|i|hard
+posto|positu|place; seat|N|i|p=postu
+zona|zōna|zone; area|N|k|
+regione|regiōne|region|N|l|f
+confine|confīne|border|N|i|m
+nord|nord|north|N|e|m;inv
+sud|sud|south|N|e|m;inv
+est|est|east|N|e|m;inv
+ovest|west|west|N|e|m;inv
+destra|dextra|right (side)|N|i|
+sinistra|sinistra|left (side)|N|i|
+tipo|typus|type; guy|N|k|
+genere|genere|kind; genre|N|l|m;ˈgenere
+gruppo|gruppo|group|N|g|n:From Germanic kruppa ‘lump’.
+membro|membru|member|N|i|
+squadra|squadra|team|N|n|n:From squadrare ‘to square’.
+partita|partīta|match; game|N|i|
+pallone|pallone|ball|N|n|m;n:From palla.
+moda|mode|fashion|N|f|n:From French mode.
+cultura|cultūra|culture|N|l|
+religione|religiōne|religion|N|l|f
+spirito|spīritu|spirit|N|l|ˈspirito
+cielo|caelu|heaven|N|i|
+inferno|īnfernu|hell|N|l|
+paradiso|paradīsus|paradise|N|k|
+diavolo|diabolu|devil|N|i|p=djˈavolu
+angelo|angelus|angel|N|k|ˈangelo;soft
+croce|cruce|cross|N|i|f
+guerra|werra|war|N|g|p=gwerra
+fame|fame|hunger|N|i|f
+sete|site|thirst|N|i|f
+sonno|somnu|sleep|N|i|
+caldo|caldu|heat|N|i|
+freddo|frigidu|cold|N|i|p=freddu
+fumo|fūmu|smoke|N|i|
+ombra|umbra|shade; shadow|N|i|
+silenzio|silentium|silence|N|l|
+parola|parabola|word|N|i|p=paraula
+verso|versu|line of verse; direction|N|i|
+fiato|flātu|breath|N|i|
+passo|passu|step|N|i|
+salto|saltu|jump|N|i|
+corsa|cursa|run; race|N|i|
+viso|vīsu|face|N|i|
+sguardo|sguardo|look; glance|N|n|n:From sguardare.
+sorriso|surrīsu|smile|N|i|p=sorrīsu
+bacio|basiu|kiss|N|i|p=basju
+abbraccio|abbraccio|hug|N|n|n:From abbracciare.
+matrimonio|mātrimōnium|marriage|N|l|
+nozze|nuptiae|wedding|N|i|f;inv;p=noptje
+nascita|nascita|birth|N|n|ˈnascita;n:From nascere.
+morte|morte|death|N|i|f
+tomba|tumba|tomb; grave|N|k|
+cimitero|coemētērium|cemetery|N|k|
+guerra|werra|war|N|g|p=gwerra

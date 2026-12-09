@@ -3,8 +3,8 @@
   var W = window.SoundEngine;
   var VERSION = "2.1";
   var WS_KEY = "conlang.ws.v1";
-  var POS_LABEL = { N: "noun", Vt: "verb (tr.)", Vi: "verb (intr.)", A: "adj.", PRON: "pron.", CONJ: "conj.", DET: "det.", NUM: "num.", POST: "postp.", ADP: "adp.", PART: "particle" };
-  var POS_FULL = { N: "Noun", Vt: "Transitive verb", Vi: "Intransitive verb", A: "Adjective", PRON: "Pronoun", CONJ: "Conjunction", DET: "Determiner", NUM: "Numeral", POST: "Postposition", ADP: "Adposition", PART: "Particle" };
+  var POS_LABEL = { N: "noun", Vt: "verb (tr.)", Vi: "verb (intr.)", A: "adj.", PRON: "pron.", CONJ: "conj.", DET: "det.", NUM: "num.", POST: "postp.", ADP: "adp.", ADV: "adv.", INTJ: "interj.", PART: "particle" };
+  var POS_FULL = { N: "Noun", Vt: "Transitive verb", Vi: "Intransitive verb", A: "Adjective", PRON: "Pronoun", CONJ: "Conjunction", DET: "Determiner", NUM: "Numeral", POST: "Postposition", ADP: "Adposition", ADV: "Adverb", INTJ: "Interjection", PART: "Particle" };
   var DEFAULT_POS = Object.keys(POS_FULL).map(function (k) { return [k, POS_FULL[k]]; });
   function posList(L) { return L && Array.isArray(L.pos) && L.pos.length ? L.pos : DEFAULT_POS; }
   function posName(L, c) { var p = posList(L).filter(function (x) { return x[0] === c; })[0]; return p ? p[1] : POS_FULL[c] || c; }
@@ -287,7 +287,7 @@
   function wordExtra(e) {
     if (!e.irr || !e.irr.length || !RT[e.lang]) return null;
     var rt = RT[e.lang];
-    if (!e._irrC || e._irrRev !== rt.rev) { e._irrC = rt.eng.compileWordRules(e.irr.map(function (r) { return { y: r.y - rt.L.start, rule: r.rule }; })); e._irrRev = rt.rev; }
+    if (!e._irrC || e._irrRev !== rt.rev) { e._irrC = rt.eng.compileWordRules(e.irr.map(function (r) { return { y: r.y - rt.L.start, rule: r.rule }; }), { proto: e.proto, after: e.entry > 0 ? e.entry : null, raw: e.raw }); e._irrRev = rt.rev; }
     return e._irrC.filter(function (x) { return !x.error; });
   }
   function dopts(e, extra) { var o = { raw: e.raw }; if (e.entry > 0) o.after = e.entry; var x = wordExtra(e); if (x && x.length) o.extra = x; if (extra) Object.keys(extra).forEach(function (k) { o[k] = extra[k]; }); return o; }
@@ -1657,7 +1657,7 @@
   /* the Latin to Italian example, added to this project as a ready-made language */
   function exampleLang() { return WS.langs.filter(function (L) { return L.sample; })[0] || null; }
   /* example copies made before an update keep the old data; offer the new version */
-  var EXV = 2;
+  var EXV = 3;
   function isExample(L) { return !!(L && (L.sample || L.exv || (L.id === "italian" && L.lbl && L.lbl.a === "Vulgar Latin"))); }
   function staleExample() { return WS.langs.filter(function (L) { return isExample(L) && (L.exv || 0) < EXV; })[0] || null; }
   function exampleBanner() {
@@ -1666,7 +1666,7 @@
     if (!L || !list || L.pub) return;
     try { if (localStorage.getItem("glosso-exupd-" + EXV) === "no") return; } catch (x) {}
     var bar = h("div", { class: "box exupd", id: "exupd" },
-      h("p", null, h("b", { text: "A newer version of the Latin to Italian example is ready." }), " It adds verb tenses, articles, pronouns, irregular words and a translator that writes real Italian. Updating replaces the example's languages, so changes you made to them will be lost."),
+      h("p", null, h("b", { text: "A newer version of the Latin to Italian example is ready." }), " It now has over 2,000 of the most common Italian words, with every form checked against real Italian. Updating replaces the example's languages, so changes you made to them will be lost."),
       h("div", { class: "inline" },
         h("button", { class: "btn primary", type: "button", text: "Update the example", onclick: function () { updateExample(this); } }),
         h("button", { class: "btn", type: "button", text: "Not now", onclick: function () { try { localStorage.setItem("glosso-exupd-" + EXV, "no"); } catch (x) {} bar.remove(); } })));

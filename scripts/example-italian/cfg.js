@@ -1,0 +1,47 @@
+const R=(text,note)=>({t:'r',text,note:note||'',on:true}), S=(name,years)=>({t:'s',name,years});
+module.exports = {
+ classes: [
+  'V = a e i o u ɛ ɔ ā ē ī ō ū ę ǫ A E I O U Ɛ Ɔ Ā Ē Ī Ō Ū Ę Ǫ',
+  'C = p t k b d g f v s z m n l r j w q h č ǧ ʦ ʣ ʃ ʎ ɲ',
+  'F = e i ɛ E I Ɛ',
+  'B = p t k b d g f'
+ ].join('\n'),
+ stress: 'penult',
+ input: 'ae > ę\nau > ǫ\nqu > q\nc > k\nx > ks\ny > i\nph > f\nh > *\ni > j / # _ V',
+ roman: ['kkji > cchi','kji > chi','kkj > cchi','kj > chi','ggj > gghi','gj > ghi','kke > cche','kki > cchi','kkɛ > cche','ke > che','ki > chi','kɛ > che','gge > gghe','ggi > gghi','ge > ghe','gi > ghi','gɛ > ghe',
+  'ččj > cci','čča > ccia','ččo > ccio','ččɔ > ccio','ččɛ > cce','ččw > cciu','ččú > cciu','ččú > cciu','čču > cciu','čč > cc','čj > ci','ča > cia','čo > cio','čɔ > cio','ču > ciu','čw > ciu','č > c',
+  'ǧǧj > ggi','ǧǧa > ggia','ǧǧo > ggio','ǧǧɔ > ggio','ǧǧu > ggiu','ǧǧw > ggiu','ǧǧ > gg','ǧj > gi','ǧa > gia','ǧo > gio','ǧɔ > gio','ǧu > giu','ǧw > giu','ǧ > g',
+  'ʃʃa > scia','ʃʃo > scio','ʃʃɔ > scio','ʃʃu > sciu','ʃʃ > sc','ʎʎi > gli','ʎʎ > gli','ʎ > gli','ɲɲ > gn','ɲ > gn','ʦʦ > zz','ʦ > z','ʣʣ > zz','ʣ > z','q > qu','ququ > cqu','kk > cc','k > c','ɛ > e','ɔ > o','j > i','w > u','ę > ae','ǫ > au'].join('\n'),
+ ipa: 'ę > ɛː\nǫ > ɔː\nĘ > ɛː\nǪ > ɔː\nā > aː\nē > eː\nī > iː\nō > oː\nū > uː\nĀ > aː\nĒ > eː\nĪ > iː\nŌ > oː\nŪ > uː\nč > tʃ\nǧ > dʒ\nq > kʷ\nʃ > ʃ\nʎ > ʎ\nɲ > ɲ\nʦ > ts\nʣ > dz',
+ features: '',
+ items: [
+  R('stress weight','Latin stress: the next-to-last syllable if it is heavy (a long vowel, or followed by two consonants), otherwise the one before it.'),
+  R('m > * / V _ #','Final -m was no longer pronounced: lupum became lupu.'),
+  R('{ī i ē e ā a o ō u ū ę ǫ} > {i e e e a a o o o u e o} ; {Ī I Ē E Ā A O Ō U Ū Ę Ǫ} > {I E E Ɛ A A Ɔ O O U Ɛ O}','Vowel length became vowel quality: short i fell together with long ē as e, short u with long ō as o, while short stressed e and o became open ɛ and ɔ. The diphthong ae became open e (caelu → cielo) and au became o (auru → oro).'),
+  R('{e E} s > i * / _ #','The plural -ēs became -i: canēs → cani.'),
+  R('s > i / {O Ō} _ #','In nōs and vōs, final s became i: noi, voi.'),
+  R('{s t d n} > * / _ #','Other final consonants were lost: tempus → tempo, amat → ama, nōmen → nome.'),
+  R('{e o} > * / [stressed] {k g t} _ l V','Syncope: in oc(u)lus, spec(u)lum, vet(u)lus the vowel before l dropped out.'),
+  R('t l > k l','tl became kl: vetlus → veclus (later vecchio).'),
+  S('Vulgar Latin','100–500'),
+  R('{e i} > j / C _ [unstressed vowel]','Unstressed e and i before another unstressed vowel became the glide j: fīliu → filju, vīnea → vinja (but leōne keeps its e).'),
+  R('k j > č č / V _ V ; g j > ǧ ǧ / V _ V','kj and gj became doubled tʃ and dʒ: faciam → faccia, brachium → braccio.'),
+    R('l > j / B _','After a consonant, l became j: plēnum → pjeno (pieno), clāvem → kjave (chiave), flōrem → fjore (fiore).'),
+  R('t j > ʦ ʦ / V _ V else t j > ʦ','tj became ts: platea → piazza, puteum → pozzo.'),
+  R('d j > ǧ ǧ / V _ V else d j > ǧ','dj became dʒ: hodie → oggi, diurnum → giorno.'),
+  R('l j > ʎ ʎ / V _ V','lj became the palatal ʎʎ: filjo → figlio.'),
+  R('n j > ɲ ɲ / V _ V ; g n > ɲ ɲ','nj and gn became ɲɲ: vīnea → vigna, lignum → legno.'),
+  R('C > %1%1 / V _ j','Other consonants doubled before j: sapja → sappja, oklu → okkju.'),
+  R('g > ǧ ǧ / V _ F ; k > č / _ F ; g > ǧ / _ F','Palatalization: k and g before front vowels became tʃ and dʒ (centum → cento, gentem → gente); between vowels g doubled (lēgem → legge).'),
+  R('j > ǧ / # _','Initial j became dʒ: iam → già, iūstum → giusto.'),
+  R('s k > ʃ ʃ / V _ F','sk before a front vowel became ʃʃ: piscem → pesce.'),
+  S('Early Italo-Romance','500–900'),
+  R('{k p} t > t t ; {k p} s > s s','Clusters assimilated: noctem → notte, septem → sette, saxum → sasso, ipse → esso.'),
+  R('m n > n n ; n > * / _ s','mn became nn (somnum → sonno, domna → donna); n was lost before s (mēnsem → mese).'),
+  R('b > v / V _ V','Between vowels b became v: caballum → cavallo, faba → fava.'),
+  R('q > %1%1 / V _ V','kw doubled between vowels: aqua → acqua.'),
+  R('* > j / _ Ɛ C V # | _ Ɛ B r V # ; * > w / _ Ɔ C V # | _ Ɔ B r V #','Diphthongs: stressed ɛ and ɔ in an open next-to-last syllable became jɛ and wɔ: pede → piede, bonu → buono, petra → pietra. Not in words stressed further back: pŏpulu → popolo.'),
+  S('Old Italian','900–1300'),
+  S('Italian','1300–1600')
+ ]
+};
