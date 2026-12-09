@@ -4,7 +4,7 @@ import { timeAgo } from '@/lib/format';
 import { studioUrl } from '@/lib/studio';
 import { createFolder, freshExampleCopy, joinByLink, removeFolder, renameFolder } from '../actions';
 import { ensureExampleCopy } from '@/lib/examples';
-import { ProjectFolderSelect } from '@/components/ProjectFolderSelect';
+import { ProjectActions } from '@/components/ProjectActions';
 
 export const metadata = { title: 'Your projects' };
 
@@ -37,13 +37,17 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           {s ? <> · {s.words.toLocaleString()} {s.words === 1 ? 'word' : 'words'}</> : null}
         </p>
         {p.description && <p className="mt-2 line-clamp-2 text-[15px]">{p.description}</p>}
-        <div className="mt-auto flex flex-wrap items-center gap-2 pt-4 text-sm text-muted">
-          <span>{timeAgo(p.updated_at)}</span>
-          {p.visibility !== 'private' && <span className="badge">{p.visibility === 'link' ? 'link' : 'public'}</span>}
-          {showFolder && <ProjectFolderSelect projectId={p.id} folderId={p.folder_id} folders={fl} />}
-          <Link href={`/p/${p.id}/settings`} className="ml-auto font-semibold text-accent">Share</Link>
-          <Link href={studioUrl(p.id)} className="btn-primary px-3 py-1.5 text-sm">Open</Link>
-        </div>
+        {p.owner_id === user.id ? (
+          <ProjectActions id={p.id} name={p.name} description={p.description ?? null} folderId={p.folder_id} folders={fl}
+            left={<><span>{timeAgo(p.updated_at)}</span>{p.visibility !== 'private' && <span className="badge">{p.visibility === 'link' ? 'link' : 'public'}</span>}</>}
+            right={<><Link href={`/p/${p.id}/settings`} className="font-semibold text-accent">Share</Link><Link href={studioUrl(p.id)} className="btn-primary px-3 py-1.5 text-sm">Open</Link></>} />
+        ) : (
+          <div className="mt-auto flex flex-wrap items-center gap-2 pt-4 text-sm text-muted">
+            <span>{timeAgo(p.updated_at)}</span>
+            <span className="badge">shared with you</span>
+            <Link href={studioUrl(p.id)} className="btn-primary ml-auto px-3 py-1.5 text-sm">Open</Link>
+          </div>
+        )}
       </li>
     );
   };
