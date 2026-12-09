@@ -10,6 +10,8 @@
   var DET_PL = { these: 1, those: 1, many: 1, few: 1, several: 1, both: 1 };
   var POSS = { my: ["1", "sg"], your: ["2", ""], his: ["3", "sg"], her: ["3", "sg"], its: ["3", "sg"], our: ["1", "pl"], their: ["3", "pl"] };
   var PRON = { i: ["i", "1", "sg", "nom"], me: ["i", "1", "sg", "acc"], you: ["you", "2", "", ""], he: ["he", "3", "sg", "nom"], him: ["he", "3", "sg", "acc"], she: ["she", "3", "sg", "nom"], it: ["it", "3", "sg", ""], we: ["we", "1", "pl", "nom"], us: ["we", "1", "pl", "acc"], they: ["they", "3", "pl", "nom"], them: ["they", "3", "pl", "acc"], someone: ["someone", "3", "sg", ""], something: ["something", "3", "sg", ""], everyone: ["everyone", "3", "sg", ""], nothing: ["nothing", "3", "sg", ""] };
+  var PRON_OF_POSS = { my: "i", your: "you", his: "he", her: "she", its: "it", our: "we", their: "they" };
+  var PREP_CASE = { "in": "loc", at: "loc", on: "loc", inside: "loc", "with": "ins", by: "ins", to: "dat", "for": "dat", toward: "dat", towards: "dat", from: "abl", of: "gen" };
   var NUMS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, twenty: 20, hundred: 100, thousand: 1000 };
   var PREP = "in on at to from with of for by under over into onto through near behind after across without about toward towards beside between inside outside around above below beneath among against along before during since until upon within like".split(" ");
   var CONJ = { and: 1, or: 1, but: 1, so: 1, because: 1, if: 1, when: 1, while: 1 };
@@ -72,6 +74,7 @@
     var c = [{ l: w, f: {} }], b;
     function add(l, f, k) { if (l && l.length > 1 && !c.some(function (x) { return x.l === l && x.k === k && JSON.stringify(x.f) === JSON.stringify(f); })) c.push({ l: l, f: f, k: k }); }
     if (IRR_PL[w]) add(IRR_PL[w], { num: "pl" }, "noun");
+    if (w === "has") add("have", { s3: 1 }, "verb");
     if (IRR_V[w]) add(IRR_V[w], { tense: "past" }, "verb");
     if (/ies$/.test(w)) { b = w.slice(0, -3) + "y"; add(b, { num: "pl" }, "noun"); add(b, { s3: 1 }, "verb"); }
     if (/ves$/.test(w)) { add(w.slice(0, -3) + "f", { num: "pl" }, "noun"); add(w.slice(0, -3) + "fe", { num: "pl" }, "noun"); }
@@ -106,7 +109,10 @@
       if (!t) {
         if (lw === "her") t = /^(the|a|an)$/.test(next) || !next || PREP.indexOf(next) >= 0 || CONJ[next] ? fnTok(w, "pron", { lemma: "she", pers: "3", pnum: "sg", pcase: "acc" }) : fnTok(w, "poss", { pers: "3", pnum: "sg" });
         else if (DET[lw] && !(lw === "that" && prev && (prev.cat === "verb" || prev.cat === "noun"))) { t = fnTok(w, "det"); if (DET_PL[lw]) t.pl = true; if (lw === "no") t.negdet = true; }
-        else if (POSS[lw]) t = fnTok(w, "poss", { pers: POSS[lw][0], pnum: POSS[lw][1] });
+        else if (POSS[lw]) {
+          t = fnTok(w, "poss", { pers: POSS[lw][0], pnum: POSS[lw][1] });
+          if (!t.e && pickEntry(t, [{ l: PRON_OF_POSS[lw], f: {} }], null, lx, true)) { t.possPron = true; t.cat = "poss"; }
+        }
         else if (PRON[lw]) t = fnTok(w, "pron", { lemma: PRON[lw][0], pers: PRON[lw][1], pnum: PRON[lw][2], pcase: PRON[lw][3] });
         else if (NUMS[lw] || /^\d+$/.test(lw)) t = fnTok(w, "num", { val: NUMS[lw] || parseInt(lw, 10) });
         else if (PREP.indexOf(lw) >= 0 && !(lw === "to" && next && guessVerb(next, lx))) t = fnTok(w, "adp");
@@ -114,7 +120,7 @@
         else if (CONJ[lw]) t = fnTok(w, "conj");
         else if (lw === "not" || lw === "never") t = fnTok(w, "neg");
         else if (lw === "will" || lw === "shall" || lw === "would") t = { lw: lw, en: w[1], aux: "fut" };
-        else if (lw === "do" || lw === "does" || lw === "did") { t = guessVerb(next, lx) || next === "not" ? { lw: lw, en: w[1], aux: lw === "did" ? "past" : "pres" } : null; }
+        else if (lw === "do" || lw === "does" || lw === "did") { t = guessVerb(next, lx) || next === "not" || PRON[next] || DET[next] || POSS[next] ? { lw: lw, en: w[1], aux: lw === "did" ? "past" : "pres" } : null; }
         else if (MODAL[lw] && !lx.find(lw).length) t = { lw: lw, en: w[1], aux: lw === "could" ? "past" : "", modal: true };
         else if (BE.hasOwnProperty(lw)) t = { lw: lw, en: w[1], be: BE[lw] };
         else if (HAVE.hasOwnProperty(lw) && (next === "not" || (next && /ed$|en$/.test(next)) || IRR_V[next])) t = { lw: lw, en: w[1], aux: HAVE[lw] ? "past" : "" };
@@ -263,6 +269,8 @@
       else u.role = u.tok.cat === "neg" ? "neg" : u.tok.cat === "adv" ? "adv" : u.tok.cat === "conj" ? "conj" : u.tok.cat === "adp" ? "pp" : "x";
     });
     if (after >= 2) { var objs = units.filter(function (u) { return u.role === "obj"; }); objs[0].role = "iobj"; }
+    // "what do you see": the question word is the object when another subject follows it
+    if (subj.length >= 2 && subj[0].head && /^(what|who|whom|which)$/.test(subj[0].head.lemma) && !units.some(function (u) { return u.role === "obj"; })) { subj[0].role = "obj"; subj.shift(); }
     // noun features
     function npFeat(u, cas) {
       if (u.kind !== "np" && u.kind !== "ap") return;
@@ -286,13 +294,14 @@
           if (head && head.field) x.feat.cls = head.field;
         }
         if (x === head && poss) x.feat.poss = poss;
+        if (x.cat === "poss" && x.possPron) { x.feat["case"] = "gen"; x.feat.pers = x.pers; x.feat.num = x.pnum || "sg"; }
         if (x !== head) x.headTok = head;
         if (x === head) x.feat.pers = pers;
       });
     }
     units.forEach(function (u) {
       var cas = u.role === "subj" ? "nom" : u.role === "obj" ? "acc" : u.role === "iobj" ? "dat" : u.role === "pred" ? "nom" : null;
-      if (u.kind === "pp") npFeat(u.obj, null); else npFeat(u, cas);
+      if (u.kind === "pp") { npFeat(u.obj, PREP_CASE[u.adp.lemma] || null); u.adp.caseOf = u.obj.head; } else npFeat(u, cas);
     });
     if (verb) {
       var sn = subj.length > 1 ? "pl" : subj.length ? subj[0].num : "sg", sp = subj.length ? subj.map(function (s) { return s.pers; }).sort()[0] : "3";
@@ -454,6 +463,7 @@
   lab("singular sg sing", "num", "sg"); lab("plural pl plur plurals", "num", "pl"); lab("dual du", "num", "du");
   lab("present pres nonpast non-past", "tense", "pres"); lab("past pst preterite perfect", "tense", "past"); lab("future fut", "tense", "fut");
   lab("nominative nom subject ergative agent", "case", "nom"); lab("accusative acc object objective absolutive patient", "case", "acc"); lab("genitive gen possessive possessor of", "case", "gen"); lab("dative dat recipient", "case", "dat");
+  lab("locative loc", "case", "loc"); lab("instrumental ins instr comitative", "case", "ins"); lab("ablative abl", "case", "abl");
   lab("affirmative positive", "neg", "no"); lab("negative neg negated", "neg", "yes");
   lab("my", "poss", "1sg"); lab("our", "poss", "1pl"); lab("your", "poss", "2"); lab("his her its", "poss", "3sg"); lab("their", "poss", "3pl");
   lab("1st first", "pers", "1"); lab("2nd second", "pers", "2"); lab("3rd third", "pers", "3");
@@ -583,6 +593,7 @@
           else if (t.cat === "poss" && t.headTok && t.headTok.ex && t.headTok.ex.poss) t.gone = "inside";
           else if (t.negTok && t.ofVerb && t.ofVerb.ex && t.ofVerb.ex.neg) t.gone = "inside";
           else if (t.genMark && t.genOf && t.genOf.ex && t.genOf.ex["case"]) t.gone = "inside";
+          else if (t.cat === "adp" && t.caseOf && t.caseOf.ex && t.caseOf.ex["case"]) t.gone = "inside";
           else if (!t.e && t.fn && /^(the|a|an)$/.test(t.lemma)) t.gone = "noword";
           else if (!t.e && t.cop) t.gone = "noword";
         });
@@ -668,7 +679,7 @@
       an.sentences.forEach(function (s) { s.leaves.forEach(function (t) {
         if (t.gone === "noword") notes.push("No word for “" + t.lw + "”, so it was left out.");
         if (t.gone === "learned") notes.push("Left out “" + t.lw + "” (you taught me that).");
-        if (t.gone === "inside") notes.push("“" + t.lw + "” is part of the form of “" + (t.headTok || t.ofVerb || t.genOf || {}).en + "”.");
+        if (t.gone === "inside") notes.push("“" + t.lw + "” is part of the form of “" + (t.headTok || t.ofVerb || t.genOf || t.caseOf || {}).en + "”.");
         if (!t.form && !t.gone) unk.push(t);
         if (t.e && t.e.old && !t.gone) notes.push("“" + t.e.e.was + "” used to mean “" + t.lemma + "” but now means “" + api.litGloss(t.e.e.glossNow) + "”.");
         if (t.e && t.feat && !t.cell) {
@@ -781,6 +792,7 @@
       if (F.extra && F.extra.length) msgs.push("I couldn't place: " + F.extra.join(", ") + ". Add " + (F.extra.length > 1 ? "them" : "it") + " to the dictionary so I know what " + (F.extra.length > 1 ? "they mean" : "it means") + ".");
       remember(F.seq.map(pickForm).join(" "), false);
       TR.learned = msgs; TR.fix = null;
+      if (root.GlossoSound && (msgs.length || TR.qs.length)) root.GlossoSound.play("learned");
       TR.an = translate(L, TR.text);
       if (TR.gram) TR.gram.example = exampleOf(TR.an);
       api.saveWS(); render(V);
@@ -800,16 +812,22 @@
     function gram() { if (!TR.gram) TR.gram = { items: [], example: null }; return TR.gram; }
     function gramNote(kind, text, old) { var g = gram(); if (!g.items.some(function (x) { return x.text === text; })) g.items.push({ kind: kind, text: text, old: old || null }); }
     function gramRule(r, gone) { gramNote("order", C.ruleText(r), gone && gone.length ? C.ruleText(gone[0]) : null); }
-    var ABBR = { plural: "PL", singular: "SG", dual: "DU", past: "PST", present: "PRS", future: "FUT", negative: "NEG", nominative: "NOM", accusative: "ACC", genitive: "GEN", dative: "DAT", my: "1SG.POSS", our: "1PL.POSS", your: "2.POSS", his: "3SG.POSS", her: "3SG.POSS", their: "3PL.POSS" };
-    function exampleOf(an) {
+    var ABBR = { locative: "LOC", instrumental: "INS", ablative: "ABL", "1st sg": "1SG", "2nd sg": "2SG", "3rd sg": "3SG", "1st pl": "1PL", "2nd pl": "2PL", "3rd pl": "3PL", plural: "PL", singular: "SG", dual: "DU", past: "PST", present: "PRS", future: "FUT", negative: "NEG", nominative: "NOM", accusative: "ACC", genitive: "GEN", dative: "DAT", my: "1SG.POSS", our: "1PL.POSS", your: "2.POSS", his: "3SG.POSS", her: "3SG.POSS", their: "3PL.POSS" };
+    function exampleOf(an, en) {
       var ws = [], gs = [];
       shown(an).forEach(function (t) {
         if (!t) return;
-        var ab = [];
+        var ab = [], form = t.form || "[" + t.en + "]", stem = t.cat === "pron" && !(t.ex && t.ex["case"]) ? t.lw : t.lemma;
+        if (stem === "i") stem = "I";
+        stem = String(stem).replace(/\s+/g, ".");
         if (t.cell) [t.cell.p.rows[t.cell.ri].label, t.cell.p.cols[t.cell.ci]].forEach(function (lb) { if (C.labelFeats(lb).feats.some(function (fv) { return t.ex[fv[0]] === 1; })) ab.push(ABBR[lb.toLowerCase()] || lb.toLowerCase().replace(/\s+/g, ".")); });
-        ws.push((t.form || "[" + t.en + "]").replace(/\s+/g, "_")); gs.push(String(t.lemma).replace(/\s+/g, ".") + (ab.length ? "-" + ab.join("-") : ""));
+        var parts = form.split(/\s+/), tmpl = t.cell ? String(t.cell.p.rows[t.cell.ri].cells[t.cell.ci]).trim().split(/\s+/) : [];
+        if (parts.length > 1 && tmpl.length === parts.length) {
+          var k = 0, isStem = function (x) { return /V|\[/.test(x); }, extra = tmpl.filter(function (x) { return !isStem(x); }).length, left = ab.slice(extra);
+          tmpl.forEach(function (x, j) { ws.push(parts[j]); gs.push(isStem(x) ? stem + (left.length ? "-" + left.join("-") : "") : (ab[k++] || "?")); });
+        } else { ws.push(form.replace(/\s+/g, "_")); gs.push(stem + (ab.length ? "-" + ab.join("-") : "")); }
       });
-      return ws.length ? { words: ws.join(" "), glosses: gs.join(" "), en: TR.text.trim() } : null;
+      return ws.length ? { words: ws.join(" "), glosses: gs.join(" "), en: (en != null ? en : TR.text).trim() } : null;
     }
     function findSec(kind) { return (L.grammar || []).filter(function (s) { return SEC_FIND[kind].test(s.title); })[0] || null; }
     function planGram() {
@@ -846,6 +864,7 @@
         sec.body = body;
       });
       TR.gram = null; api.saveWS(); render(V);
+      if (root.GlossoSound) root.GlossoSound.play("saved");
       api.toast("Grammar page updated.");
     }
     function renderGram(v) {
@@ -884,6 +903,7 @@
       var T = trData(L), q = TR.qs[qi], gone = [];
       C.addRule(T.rules, o, q.en, gone);
       TR.qs.splice(qi, 1); TR.learned.push(C.ruleText(o));
+      if (root.GlossoSound) root.GlossoSound.play("learned");
       gramRule(o, gone);
       TR.an = translate(L, TR.text); TR.gram.example = exampleOf(TR.an);
       api.saveWS(); render(V);
@@ -918,7 +938,9 @@
         h("p", { class: "hint", text: "Word by word, in " + L.name + " order." + (r.pending ? " Still looking through word forms…" : "") })));
       if (r.pending) setTimeout(function () { if (V && V.isConnected && TR.dir === "back" && !V.hidden) render(V); }, 400);
     }
-    return { render: render };
+    /* for scripts and tests: translate a sentence in the active language */
+    function example(text) { L = api.activeL(); var an = translate(L, text); return { text: textOf(an), gloss: exampleOf(an, text) }; }
+    return { render: render, example: example };
   }
   root.GlossoTranslate.ui = ui;
   if (typeof module !== "undefined" && module.exports) module.exports = core;

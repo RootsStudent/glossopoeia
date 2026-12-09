@@ -120,6 +120,12 @@
     try { th.value = localStorage.getItem("theme") || "system"; } catch (e) {}
     th.onchange = function () { try { localStorage.setItem("theme", th.value); } catch (e) {} if (th.value === "system") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", th.value); var t2 = document.getElementById("g-theme"); if (t2) t2.value = th.value; };
     body.appendChild(th);
+    if (window.GlossoSound) {
+      var snd = el("label", "gd-sound"), cb = el("input"); cb.type = "checkbox"; cb.checked = window.GlossoSound.get().on;
+      cb.onchange = function () { window.GlossoSound.set({ on: cb.checked }); if (cb.checked) window.GlossoSound.play("saved", true); };
+      snd.appendChild(cb); snd.appendChild(el("span", null, "Sound effects")); body.appendChild(snd);
+      body.appendChild(linkTo("#/more", "Volume and sound settings"));
+    }
     var out = el("form", "gd-out"); out.method = "post"; out.action = "/auth/signout"; var ob = el("button", "btn danger", "Sign out"); ob.type = "submit"; out.appendChild(ob); body.appendChild(out);
     panel.appendChild(body);
     body.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("a")) close(); });

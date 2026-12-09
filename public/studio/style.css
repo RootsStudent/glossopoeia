@@ -298,7 +298,8 @@ textarea.par { font: 14px/1.5 var(--mono); min-height: 190px; }
 .gl-words { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .gl-w { display: inline-flex; flex-direction: column; }
 .gl-w b { font: 700 1.05rem var(--head); }
-.gl-w small { font: 12.5px var(--ui); color: var(--muted); font-variant: small-caps; letter-spacing: .02em; }
+.gl-w small { font: 13px var(--ui); color: var(--muted); }
+.gl-abbr { font-variant: small-caps; letter-spacing: .04em; }
 .gl-tr { margin-top: 6px; font-style: italic; }
 .toc { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 6px; }
 .tocitem { font: 500 13px var(--ui); padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); cursor: pointer; text-decoration: none; }
@@ -516,3 +517,19 @@ button.iconbtn#g-menu { background: transparent; border: 0; color: #fff; padding
 .trgramt { margin: 0; font-weight: 600; }
 .trgramsec ul { margin: 4px 0 0; padding-left: 20px; font-size: 15px; }
 .trgramsec s { color: var(--muted); }
+.tmpath { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 4px 0 8px; font-size: 14px; }
+.tmpath .tmlang { font-weight: 600; color: var(--teal); }
+.tmpath .harrow { color: var(--muted); font-size: 13px; }
+/* ---- sound ---- */
+.sndrow { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 15px; cursor: pointer; }
+.sndrow input { width: 20px; height: 20px; accent-color: var(--teal); flex: none; }
+.sndvol { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+.sndvol .lab { margin: 0; flex: none; }
+.sndvol input { flex: 1; accent-color: var(--teal); }
+.sndval { width: 44px; text-align: right; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.sndgroups { padding-left: 4px; border-left: 2px solid var(--line); margin-left: 9px; padding-left: 12px; }
+.lmute { background: none; border: 0; padding: 6px; cursor: pointer; flex: none; color: var(--muted); display: grid; place-items: center; }
+.lmute svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lmute[aria-pressed="true"] { color: var(--bad); }
+#g-drawer .gd-sound { display: flex; align-items: center; gap: 10px; padding: 9px 10px; cursor: pointer; }
+#g-drawer .gd-sound input { width: 20px; height: 20px; accent-color: var(--teal); }

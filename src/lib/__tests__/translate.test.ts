@@ -61,3 +61,19 @@ test('picks table cells by their labels', () => {
   assert.ok(C.scoreCell({ num: 'pl', case: 'acc' }, ['Plural', 'Accusative']).s > C.scoreCell({ num: 'pl', case: 'acc' }, ['Plural', 'Forms']).s);
   assert.equal(C.scoreCell({ tense: 'past' }, ['My']), null);
 });
+
+test('prepositions give their noun a case, and "my" can use the pronoun', () => {
+  const lx2 = { find: (l: string) => (({ house: 'noun', i: 'pron', see: 'verb', mother: 'noun' } as Record<string, string>)[l] ? [{ key: l, cat: ({ house: 'noun', i: 'pron', see: 'verb', mother: 'noun' } as Record<string, string>)[l] }] : []), pref: () => null };
+  const an = C.analyze('my mother sees in the house', lx2);
+  const leaves = an.sentences[0].leaves;
+  const house = leaves.find((t: any) => t.lemma === 'house'), my = leaves.find((t: any) => t.lw === 'my');
+  assert.equal(house.feat.case, 'loc');
+  assert.ok(my.possPron); assert.equal(my.feat.case, 'gen');
+  assert.ok(C.scoreCell({ case: 'loc', num: 'sg' }, ['Singular', 'Locative']).s > 0);
+});
+test('"what do you have" makes "what" the object', () => {
+  const lx3 = { find: (l: string) => (l === 'have' ? [{ key: l, cat: 'verb' }] : l === 'what' ? [{ key: l, cat: 'pron' }] : []), pref: () => null };
+  const an = C.analyze('what do you have', lx3);
+  const roles = an.sentences[0].items.map((u: any) => u.role);
+  assert.deepEqual(roles, ['obj', 'subj', 'verb']);
+});

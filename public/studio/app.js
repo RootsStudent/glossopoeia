@@ -65,6 +65,7 @@
   function clear(e) { while (e.firstChild) e.removeChild(e.firstChild); return e; }
   function fold(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/['’`]/g, ""); }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function sfx(name) { if (window.GlossoSound) window.GlossoSound.play(name); }
   function toast(msg) {
     var t = $("toast"); t.textContent = msg; t.hidden = false;
     clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, Math.min(6000, 2200 + msg.length * 40));
@@ -520,18 +521,45 @@
     function walk(x, depth) { (FROMIDX.get(x.id) || []).forEach(function (c) { if (seen[c.id]) return; seen[c.id] = 1; out.push(c); if (depth < 6) walk(c, depth + 1); }); }
     walk(e, 0); return out;
   }
+  /* the word and every word it came from: the source of a borrowing, the parent of an inherited word, and so on */
+  function originChain(e) {
+    var segs = [{ e: e, L: langOf(e) }], cur = e, guard = 0;
+    while (cur.from && cur.from.id && GLOB.get(cur.from.id) && guard++ < 12) {
+      var src = GLOB.get(cur.from.id);
+      segs[0].since = cur.from.year; segs[0].how = cur.how === "loan" ? "borrowed" : "inherited";
+      segs.unshift({ e: src, L: langOf(src) }); cur = src;
+    }
+    segs.forEach(function (sg, k) {
+      sg.lo = k === 0 ? sg.L.start + Math.max(0, sg.e.entry || 0) : segs[k].since;
+      sg.hi = k < segs.length - 1 ? segs[k + 1].since : sg.L.start + RT[sg.L.id].eng.span;
+    });
+    return segs;
+  }
   function timeMachine(e, L, eng) {
-    if (!(eng.span > 0)) return null;
-    var lo = L.start + Math.max(0, e.entry), hi = L.start + eng.span, out = h("div"), val = h("div", { class: "preview" });
+    var segs = originChain(e), lo = segs[0].lo, hi = segs[segs.length - 1].hi;
+    if (!(hi > lo)) return null;
+    var out = h("div"), val = h("div", { class: "preview" });
     var rg = h("input", { type: "range", min: lo, max: hi, step: 1, value: hi, "aria-label": "Year" });
     function draw() {
-      var y = parseFloat(rg.value), d = eng.derive(e.proto, dopts(e, { until: y - L.start })), sn = sensesAt(e, y >= hi ? null : y);
+      var y = parseFloat(rg.value), sg = segs[segs.length - 1];
+      for (var k = 0; k < segs.length; k++) if (y >= segs[k].lo && y < segs[k].hi) { sg = segs[k]; break; }
+      var x = sg.e, XL = sg.L, latest = y >= hi;
+      var d = RT[XL.id].eng.derive(x.proto, dopts(x, { until: y - XL.start })), sn = sensesAt(x, latest ? null : y);
       clear(val).appendChild(h("div", { class: "l1" }, h("span", { class: "was", text: d.was }), h("span", { class: "ipa", text: d.ipa })));
-      val.appendChild(h("div", { class: "gloss", text: sn.obsolete != null ? "(no longer used)" : sn.list.map(function (s) { return s.g; }).join("; ") }));
-      val.appendChild(h("div", { class: "l3" }, h("span", { text: "Year " + yr(y) + " · " + (y >= hi ? "latest" : "in " + L.name) }), h("span", { class: "proto", text: "*" + d.form })));
+      val.appendChild(h("div", { class: "gloss", text: sn.obsolete != null ? "(no longer used)" : sn.list.map(function (s2) { return s2.g; }).join("; ") }));
+      val.appendChild(h("div", { class: "l3" }, h("span", { text: "Year " + yr(y) + " · " + (latest ? "latest, " : "") + "in " + XL.name }), h("span", { class: "proto", text: "*" + d.form })));
+      if (sg !== segs[segs.length - 1]) { var nx = segs[segs.indexOf(sg) + 1]; val.appendChild(h("div", { class: "hint", text: "Later " + nx.how + " into " + nx.L.name + " in year " + yr(nx.since) + "." })); }
     }
     rg.oninput = draw; draw();
     out.appendChild(h("div", { class: "hint", text: "Drag to see how the word looked in any year from " + yr(lo) + " to " + yr(hi) + "." }));
+    if (segs.length > 1) {
+      var path = h("div", { class: "tmpath" });
+      segs.forEach(function (sg, k) {
+        if (k) path.appendChild(h("span", { class: "harrow", text: "→ " + segs[k].how + " " + yr(segs[k].since) + " →" }));
+        path.appendChild(h("span", { class: "tmlang", text: sg.L.name }));
+      });
+      out.appendChild(path);
+    }
     out.appendChild(rg); out.appendChild(val); return out;
   }
   function renderDetail(id) {
@@ -778,7 +806,7 @@
     if (Object.keys(keep).length) rec.f = keep; else delete rec.f;
     if (old) L.words = L.words.map(function (m) { return m.uid === old.uid ? rec : m; }); else L.words.push(rec);
     if (!saveWS()) return;
-    rebuildOne(L); toast(old ? "Saved" : "Word added"); location.hash = "#/e/" + L.id + ".m" + rec.uid;
+    rebuildOne(L); sfx("saved"); toast(old ? "Saved" : "Word added"); location.hash = "#/e/" + L.id + ".m" + rec.uid;
   }
 
   /* ---------- sound changes ---------- */
@@ -975,7 +1003,7 @@
       if (dEngine.errors.length) { toast("Fix the rules marked in red first"); return; }
       var L = activeL(); if (!canEdit(L)) return;
       var r = draftAnalysis(); L.cfg = clone(draft); if (!saveWS()) return; rebuildOne(L);
-      report($("sc-report"), "Applied.", r.changed, r.cols, r.total); markDirty(); renderRules(); toast("Dictionary re-evolved");
+      report($("sc-report"), "Applied.", r.changed, r.cols, r.total); markDirty(); renderRules(); sfx("saved"); toast("Dictionary re-evolved");
     };
     $("sc-discard").onclick = function () { draft = null; openSC(); toast("Changes discarded"); };
     var rs = $("sc-reset");
@@ -1034,7 +1062,7 @@
     var C = {
       id: newLangId(name), name: name, fam: extra.fam !== undefined ? extra.fam : P.fam, start: P.start + splitYear, note: extra.note || "",
       lbl: { a: extra.lblA || "Early " + name, b: extra.lblB || name },
-      pos: clone(P.pos || []), fields: clone(P.fields || []), cfg: { classes: P.cfg.classes, stress: P.cfg.stress, input: P.cfg.input, roman: P.cfg.roman, ipa: P.cfg.ipa, items: mode === "none" ? [] : shiftItems(tail, splitYear) },
+      pos: clone(P.pos || []), fields: clone(P.fields || []), cfg: { classes: P.cfg.classes, stress: P.cfg.stress, input: P.cfg.input, roman: P.cfg.roman, ipa: P.cfg.ipa, features: P.cfg.features || "", items: mode === "none" ? [] : shiftItems(tail, splitYear) },
       words: recs, parent: { id: P.id, year: splitYear, rule: N }, paradigms: clone(P.paradigms || [])
     };
     if (mode === "move" && !P.pub) P.cfg.items = head;
@@ -1593,6 +1621,7 @@
     var sel = clear($("m-csvlang")); WS.langs.forEach(function (L) { sel.appendChild(opt(L.id, L.name, L.id === WS.active)); });
     $("m-csvbox").hidden = !WS.langs.length;
     if ($("m-pubbox")) $("m-pubbox").hidden = !ownLangs().length;
+    soundCard();
     $("m-example").textContent = exampleLang() ? "Open the Examplish example" : "Add the Examplish example";
     $("m-ver").textContent = "Glossopoeia Studio " + VERSION + " · based on Conlang Workbench";
   }
@@ -2000,10 +2029,17 @@
     t.appendChild(tb);
     return h("div", { class: "tablewrap" }, t);
   }
+  /* grammatical labels (ACC, PST, 3PL) in small capitals; the meanings in plain text */
+  function glossLabel(text) {
+    var el = h("small"), re = /[1-3]?[A-Z][A-Z0-9]+|[1-3][A-Z]+/g, last = 0, m;
+    while ((m = re.exec(text))) { if (m.index > last) el.appendChild(document.createTextNode(text.slice(last, m.index))); el.appendChild(h("span", { class: "gl-abbr", text: m[0].toLowerCase() })); last = re.lastIndex; }
+    if (last < text.length) el.appendChild(document.createTextNode(text.slice(last)));
+    return el;
+  }
   function glossBlock(lines) {
     lines = lines.filter(function (x) { return x.trim(); });
     var a = (lines[0] || "").trim().split(/\s+/), b = (lines[1] || "").trim().split(/\s+/), box = h("div", { class: "gloss-ex" }), row2 = h("div", { class: "gl-words" });
-    a.forEach(function (w, k) { row2.appendChild(h("span", { class: "gl-w" }, h("b", { text: w }), h("small", { text: b[k] || "" }))); });
+    a.forEach(function (w, k) { row2.appendChild(h("span", { class: "gl-w" }, h("b", { text: w }), glossLabel(b[k] || ""))); });
     box.appendChild(row2);
     lines.slice(2).forEach(function (t) { box.appendChild(mdInline(t.trim(), h("div", { class: "gl-tr" }))); });
     return box;
@@ -2237,16 +2273,50 @@
     LS = { L: L, lesson: lesson, queue: buildExercises(L, items), i: 0, right: 0, first: 0, total: 0, retried: {} };
     LS.total = LS.queue.length; drawExercise();
   }
+  function muteButton() {
+    if (!window.GlossoSound) return null;
+    var b = h("button", { class: "lmute", type: "button" });
+    var ON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
+        OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+    function sync() { var on = window.GlossoSound.get().on; b.innerHTML = on ? ON : OFF; b.setAttribute("aria-label", on ? "Turn sound off" : "Turn sound on"); b.setAttribute("aria-pressed", on ? "false" : "true"); }
+    b.onclick = function () { window.GlossoSound.set({ on: !window.GlossoSound.get().on }); sync(); };
+    sync(); return b;
+  }
+  /* Settings and data: the Sound card */
+  function soundCard() {
+    var box = $("m-sound"); if (!box || !window.GlossoSound) return;
+    var S = window.GlossoSound, p = S.get();
+    clear(box).appendChild(h("h3", { text: "Sound" }));
+    box.appendChild(h("p", { class: "hint", text: "Short sound effects for lessons and actions. These settings are saved on this device." }));
+    function check(key, text) {
+      var cb = h("input", { type: "checkbox", id: "snd-" + key }); cb.checked = !!p[key];
+      cb.onchange = function () { var o = {}; o[key] = cb.checked; S.set(o); p = S.get(); sync(); };
+      return h("label", { class: "sndrow", "for": "snd-" + key }, cb, h("span", { text: text }));
+    }
+    var vol = h("input", { type: "range", min: 0, max: 100, step: 5, value: p.vol, id: "snd-vol", "aria-label": "Volume" }), vtxt = h("span", { class: "sndval", text: p.vol + "%" });
+    vol.oninput = function () { vtxt.textContent = vol.value + "%"; S.set({ vol: +vol.value }); };
+    vol.onchange = function () { S.play("correct", true); };
+    var groups = h("div", { class: "sndgroups" }, check("lessons", "Lessons: right, wrong and finished"), check("app", "Saving words and rules, and when the translator learns"), check("taps", "A soft click on every tap"));
+    var volrow = h("div", { class: "sndvol" }, h("label", { class: "lab", "for": "snd-vol", text: "Volume" }), vol, vtxt);
+    function sync() { groups.hidden = volrow.hidden = !p.on; }
+    box.appendChild(check("on", "Sound effects"));
+    box.appendChild(volrow); box.appendChild(groups);
+    box.appendChild(h("div", { class: "inline" }, ["correct", "wrong", "perfect", "learned"].map(function (n) {
+      return h("button", { class: "btn small", type: "button", text: { correct: "Play: right", wrong: "Play: wrong", perfect: "Play: lesson done", learned: "Play: learned" }[n], onclick: function () { S.play(n, true); } });
+    })));
+    sync();
+  }
   function drawExercise() {
     var v = clear($("v-lesson")), x = LS.queue[LS.i], L = LS.L;
     var top = h("div", { class: "ltop" }, h("button", { class: "lclose", type: "button", "aria-label": "Leave lesson", text: "×", onclick: function () { LS = null; location.hash = "#/learn"; } }),
-      h("div", { class: "lbar", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": LS.queue.length, "aria-valuenow": LS.i }, h("i", { style: "width:" + Math.round(LS.i / LS.queue.length * 100) + "%" })));
+      h("div", { class: "lbar", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": LS.queue.length, "aria-valuenow": LS.i }, h("i", { style: "width:" + Math.round(LS.i / LS.queue.length * 100) + "%" })), muteButton());
     v.appendChild(top);
     var body = h("div", { class: "lex" }), foot = h("div", { class: "lfoot" }), check = h("button", { class: "btn primary big", type: "button", text: "Check", disabled: true });
     var answer = null, done = false;
     function setAnswer(val) { answer = val; check.disabled = val == null || val === ""; }
     function finish(ok, correctText, note) {
       if (done) return; done = true;
+      sfx(ok ? "correct" : "wrong");
       if (ok) { LS.right++; if (!x.retry) LS.first++; }
       else if (!x.retry) { var c = clone2(x); c.retry = true; LS.queue.push(c); }
       clear(foot); foot.className = "lfoot " + (ok ? "ok" : "bad");
@@ -2329,6 +2399,7 @@
     if (!LS.lesson.review) { var k = lessonKey(L, LS.lesson.id), r = s.done[k] || { best: 0, n: 0 }; r.best = Math.max(r.best, pct); r.n++; s.done[k] = r; }
     saveWS();
     var stars = pct >= 90 ? 3 : pct >= 70 ? 2 : 1;
+    sfx(stars === 3 ? "perfect" : "complete");
     v.appendChild(h("div", { class: "lend" },
       h("div", { class: "stars big", "aria-label": stars + " of 3 stars", text: "★★★".slice(0, stars) + "☆☆☆".slice(0, 3 - stars) }),
       h("h2", { text: pct >= 90 ? "Excellent!" : pct >= 70 ? "Well done!" : "Lesson complete" }),
@@ -2523,6 +2594,8 @@
     formIndex: formIndex, fold: fold, litGloss: litGloss, catOf: trCat, uid: uid, entry: function (id) { return GLOB.get(id); },
     prefillAdd: function (gloss, cat) { ADD_PREFILL = { gloss: gloss, pos: { noun: "N", verb: "Vt", adj: "A", adv: "ADV", pron: "PRON", det: "DET", num: "NUM", adp: "ADP", conj: "CONJ" }[cat] || "" }; }
   });
+
+  window.GlossoStudio = { translate: function (langId, text) { if (langId && getLang(langId)) WS.active = langId; return TRUI.example(text); } };
 
   /* ---------- start ---------- */
   initSearch(); initAdd(); initSC(); initNL(); initBorrow(); initMore();
