@@ -46,7 +46,11 @@
     var out = [];
     String(text || "").split("\n").forEach(function (l) {
       l = l.trim(); if (!l || l[0] === "#") return;
-      if (/\s\/\s/.test(l)) { try { out.push(compileNotation(l, PAIR_CLASSES)); } catch (e) { PAIR_ERRORS.push("“" + l + "”: " + (e.message || e)); } return; }
+      if (/\s\/\s/.test(l)) {
+        try { var fn = compileNotation(l, PAIR_CLASSES), tg = l.split(">")[0]; fn.sees = tg !== tg.toLowerCase(); out.push(fn); }
+        catch (e) { PAIR_ERRORS.push("“" + l + "”: " + (e.message || e)); }
+        return;
+      }
       var i = l.indexOf(">"); if (i < 1) return;
       var a = l.slice(0, i).trim(), b = l.slice(i + 1).trim();
       if (b === "∅" || b === "*") b = "";
@@ -158,6 +162,7 @@
   /* ---------- notation parser ---------- */
   function tokenize(s) { return s.match(/!?\{[^}]*\}[*+?]?|!?\[[^\]]*\][*+?]?|\([^)]*\)[*+?]?|\S+/g) || []; }
   var FEAT = null;   // feature table of the engine being compiled
+  var FIXED = false; // the word being derived had its stress marked with ˈ, so stress commands leave it alone
   function parseTok(tok, classes) {
     var neg = false;
     if (tok[0] === "!") { neg = true; tok = tok.slice(1); }
@@ -370,6 +375,7 @@
 
   function restress(V, mode) {
     return function (w) {
+      if (FIXED) return w;
       var s = syllables(w.toLowerCase(), V), N = s.syl.length; if (!N) return w;
       var k = mode === "final" ? N - 1 : mode === "initial" ? 0 : mode === "antepenult" ? Math.max(0, N - 3) : (N > 1 ? N - 2 : 0);
       var x = s.syl[k]; s.syl[k] = x.slice(0, -1) + x.slice(-1).toUpperCase();
@@ -434,6 +440,7 @@
   function weightStress(V) { // Latin-style: the second-to-last syllable if it is heavy (long vowel or closed), otherwise the third-to-last
     var F = FEAT;
     return function (w) {
+      if (FIXED) return w;
       var a = Array.from(w.toLowerCase()), nuc = [];
       a.forEach(function (c, i) { if (isV(V, c)) nuc.push(i); });
       var N = nuc.length; if (!N) return w;
@@ -527,12 +534,29 @@
     function derive1(proto, o) {
       o = o || {};
       var raw = !!o.raw, w = raw ? String(proto) : applyPairs(String(proto).toLowerCase(), inputPairs);
-      var start = raw ? (o.restress ? stressWord(w.toLowerCase()) : w) : stressWord(w), cur = start;
+      /* ˈ before a syllable marks its stress by hand (amerˈō); it is kept through every stress command */
+      var mark = !raw && w.indexOf("ˈ") >= 0, start;
+      if (mark) {
+        var ch = Array.from(w), at = ch.indexOf("ˈ"); ch.splice(at, 1);
+        for (var q = at; q < ch.length; q++) if (isV(V, ch[q])) { ch[q] = ch[q].toUpperCase(); break; }
+        start = ch.join("").replace(/ˈ/g, "");
+      } else start = raw ? (o.restress ? stressWord(w.toLowerCase()) : w) : stressWord(w);
+      var cur = start, fixed0 = FIXED; FIXED = mark;
       var after = o.after == null ? -Infinity : o.after, until = o.until == null ? Infinity : o.until, upto = o.uptoRule == null ? Infinity : o.uptoRule;
       var cleanups = [], steps = [], cnt = 0, seen = 0, stages = [{ name: after > 0 ? "Entered" : "Proto", form: start, years: "", upto: 0 }];
+      /* irregular changes of this one word: { date, fns, text }, applied when history reaches their date */
+      var extra = (o.extra || []).slice().sort(function (a, b) { return a.date - b.date; }), xi = 0;
+      function flushExtra(limit) {
+        while (xi < extra.length && extra[xi].date <= limit) {
+          var x = extra[xi++]; if (x.date <= after || x.date > until) continue;
+          var b0 = cur; x.fns.forEach(function (f) { cur = f(cur); });
+          if (cur !== b0) steps.push({ n: "*", text: x.text, before: b0, after: cur, word: true });
+        }
+      }
       items.forEach(function (it) {
         if (it.t === "s") {
           if (it.end <= after || it.end > until || seen > upto) return;
+          flushExtra(it.end);
           stages.push({ name: it.name, form: cur, years: it.years, upto: cnt }); return;
         }
         if (it.off) return;
@@ -540,17 +564,23 @@
         if (it.date > until || it.n > upto) return;
         cnt = it.n;
         if (it.date <= after) return;
+        flushExtra(it.date - 1e-9);
         var before = cur;
         it.fns.forEach(function (f) { cur = f(cur); });
         cleanups.forEach(function (c) { c.fns.forEach(function (f) { cur = f(cur); }); });
         if (it.cleanup) cleanups.push(it);
         if (cur !== before) steps.push({ n: it.n, text: it.text, before: before, after: cur });
       });
+      if (o.uptoRule == null) flushExtra(until);
+      FIXED = fixed0;
       var last = items.length ? items[items.length - 1] : null;
       if ((last && last.t !== "s") || o.until != null || o.uptoRule != null) stages.push({ name: "Final", form: cur, years: "", upto: cnt });
       return { start: start, form: cur, steps: steps, stages: stages };
     }
-    function roman(w) { return applyPairs(w.toLowerCase(), romanPairs); }
+    /* spelling: lines that mention a capital (a stressed vowel) see the stress and run first; the rest see lowercase */
+    var romanStress = romanPairs.filter(function (p) { return typeof p === "function" ? p.sees : p[0] !== p[0].toLowerCase(); });
+    var romanPlain = romanPairs.filter(function (p) { return romanStress.indexOf(p) < 0; });
+    function roman(w) { return applyPairs(applyPairs(w, romanStress).toLowerCase(), romanPlain); }
     function romanShow(w) {   // keeps the stress capital
       var map = {};
       romanPairs.forEach(function (p) { if (Array.isArray(p) && Array.from(p[0]).length === 1) map[p[0]] = p[1]; });
@@ -581,7 +611,7 @@
       return {
         was: ds.map(function (d) { return roman(d.form); }).join(" "),
         ipa: ds.length === 1 ? ipa(ds[0].form) : "[" + ds.map(function (d) { return ipa(d.form).slice(1, -1); }).join(" ") + "]",
-        steps: ds.length === 1 ? ds[0].steps.map(function (s) { return { n: s.n, text: s.text, before: romanShow(s.before), after: romanShow(s.after) }; }) : [],
+        steps: ds.length === 1 ? ds[0].steps.map(function (s) { return { n: s.n, text: s.text, before: romanShow(s.before), after: romanShow(s.after), word: !!s.word }; }) : [],
         stages: stages, start: romanShow(ds[0].start), form: ds.map(function (d) { return d.form; }).join(" ")
       };
     }
@@ -601,7 +631,18 @@
     }
     function knows(ch) { var c = ch.toLowerCase(); return Object.keys(classes).some(function (k) { return classes[k].indexOf(c) >= 0; }); }
     var featureErrors = feats.errors, spellErrors = PAIR_ERRORS.slice();
-    return { derive: derive, errors: errors, items: items, ruleCount: n, classes: classes, span: span, dateOfRule: dateOfRule, knows: knows, applyRules: applyRules, spell: spell, features: feats, featureErrors: featureErrors, spellErrors: spellErrors };
+    /* a word's irregular changes: [{ y: year relative to the language, rule }] → compiled, or { error } */
+    function compileWordRules(list) {
+      var out = [];
+      (list || []).forEach(function (r) {
+        if (!r || !String(r.rule || "").trim()) return;
+        try { FEAT = feats; var cr = compileRule(String(r.rule), classes, V); out.push({ date: +r.y || 0, fns: cr, text: String(r.rule) }); }
+        catch (e) { out.push({ date: +r.y || 0, fns: [], text: String(r.rule), error: e.message || String(e) }); }
+        finally { FEAT = null; }
+      });
+      return out;
+    }
+    return { derive: derive, compileWordRules: compileWordRules, errors: errors, items: items, ruleCount: n, classes: classes, span: span, dateOfRule: dateOfRule, knows: knows, applyRules: applyRules, spell: spell, features: feats, featureErrors: featureErrors, spellErrors: spellErrors };
   }
 
   root.SoundEngine = { defaultConfig: defaultConfig, makeEngine: makeEngine, parseClasses: parseClasses, splitMods: splitMods, builtins: BUILTINS, macros: MACROS };

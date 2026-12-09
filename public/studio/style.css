@@ -553,3 +553,9 @@ button.iconbtn#g-menu { background: transparent; border: 0; color: #fff; padding
 .filters .fcount:empty { display: none; }
 .filters > summary .count { margin-left: auto; font-weight: 400; }
 .filters[open] { padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+.steps li.irr { border-left: 3px solid var(--accent); padding-left: 8px; }
+.irrtag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #fff; background: var(--accent); border-radius: 6px; padding: 1px 6px; margin-right: 6px; }
+.irrforms h4 { margin: 14px 0 6px; font-size: 15px; }
+.irrgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+.irrcell { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--muted); }
+.irrcell .inp { padding: 7px 9px; font-size: 15px; }

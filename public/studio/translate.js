@@ -116,6 +116,11 @@
           t = fnTok(w, "poss", { pers: POSS[lw][0], pnum: POSS[lw][1] });
           if (!t.e && pickEntry(t, [{ l: PRON_OF_POSS[lw], f: {} }], null, lx, true)) { t.possPron = true; t.cat = "poss"; }
         }
+        else if (lw === "you" && /^(all|guys)$/.test(next)) {   // “you all”: the plural you, if the dictionary has one
+          t = fnTok(w, "pron", { lemma: "you", pers: "2", pnum: "pl", pcase: "" }); t.en = w[1] + " " + ws[i + 1][1]; t.lw = "you all"; i++;
+          var pl = (t.alts || []).filter(function (a) { return /\b(all|plural|pl)\b/i.test(a.e.gloss || ""); })[0];
+          if (pl) t.e = pl;
+        }
         else if (PRON[lw]) t = fnTok(w, "pron", { lemma: PRON[lw][0], pers: PRON[lw][1], pnum: PRON[lw][2], pcase: PRON[lw][3] });
         else if (NUMS[lw] || /^\d+$/.test(lw)) t = fnTok(w, "num", { val: NUMS[lw] || parseInt(lw, 10) });
         else if (PREP.indexOf(lw) >= 0 && !(lw === "to" && next && guessVerb(next, lx))) t = fnTok(w, "adp");
@@ -182,7 +187,7 @@
           var nx = toks.slice(k + 1).filter(function (x) { return x.cat !== "neg" && x.cat !== "adv"; })[0];
           if (nx && nx.cat === "verb") { pend.tense = pend.tense || (t.be === "past" ? "past" : "pres"); }
           else {
-            var cop = { en: t.en, lw: t.lw, lemma: "be", cat: "verb", cop: true, feat: { tense: pend.tense || (t.be === "past" ? "past" : "pres") } };
+            var cop = { i: t.i, en: t.en, lw: t.lw, lemma: "be", cat: "verb", cop: true, feat: { tense: pend.tense || (t.be === "past" ? "past" : "pres") } };
             pickEntry(cop, [{ l: "be", f: {} }], null, lx, true); cop.cat = "verb"; cop.feat.tense = pend.tense || (t.be === "past" ? "past" : "pres");
             if (pend.neg) cop.feat.neg = "yes";
             pend = null; out.push(cop);
@@ -331,7 +336,7 @@
     }
     function tagPP(u) { u.adp.tags = ["adp", "w:" + u.adp.lemma]; u.obj.tags = ["np"]; u.obj.isHead = true; tagNP(u.obj); }
     units.forEach(function (u) {
-      if (u.kind === "np" || u.kind === "ap") { u.tags = [u.role]; tagNP(u); }
+      if (u.kind === "np" || u.kind === "ap") { u.tags = u.head && u.head.cat === "pron" && /^(obj|iobj|subj)$/.test(u.role) ? [u.role, u.role + ":pron"] : [u.role]; tagNP(u); }
       else if (u.kind === "pp") { u.tags = ["pp", "pp:" + u.adp.lemma]; tagPP(u); }
       else if (u.kind === "v") { u.tags = ["verb"]; u.tok.tags = ["verb"]; }
       else { u.tags = u.role === "adv" || u.role === "conj" ? [u.role, "w:" + u.tok.lemma] : [u.role]; u.tok.tags = u.tags; }
@@ -352,6 +357,8 @@
         if (t.comma) { if (openSub && segs[segs.length - 1].length) { segs.push([]); openSub = false; } return; }
         if (t.cat === "conj" && SUBORD[t.lemma] && k === 0) openSub = true;
         if (t.cat === "conj" && SUBORD[t.lemma] && segs[segs.length - 1].length) { joins.push(t); segs.push([]); }
+        // “she sings and he sleeps”: and/or between two whole clauses
+        else if (t.cat === "conj" && !SUBORD[t.lemma] && segs[segs.length - 1].some(function (x) { return x.cat === "verb"; }) && toks[k + 1] && /^(pron|det|poss|noun|num)$/.test(toks[k + 1].cat) && toks.slice(k + 1).some(function (x) { return x.cat === "verb"; })) { joins.push(t); segs.push([]); }
         else if (t.cat === "conj" && SUBORD[t.lemma]) joins.push(t);
         else segs[segs.length - 1].push(t);
       });
@@ -385,7 +392,7 @@
     });
     return best;
   }
-  function firstIdx(n) { if (!n.kind) return n.i; var m = Infinity; n.items.forEach(function (x) { var v = firstIdx(x); if (v < m) m = v; }); return m; }
+  function firstIdx(n) { if (!n.kind) return n.i == null ? Infinity : n.i; var m = Infinity; n.items.forEach(function (x) { var v = firstIdx(x); if (v < m) m = v; }); return m; }
   function orderNode(node, rules, used) {
     var scope = scopeOf(node), items = node.items.slice();
     items.forEach(function (x) { if (x.kind) orderNode(x, rules, used); });
@@ -415,7 +422,7 @@
   }
 
   /* ---------------- describing rules ---------------- */
-  var TAG_NAME = { adj: "adjectives", noun: "the noun", det: "words like “the” and “this”", poss: "words like “my” and “your”", num: "numbers", nmod: "nouns used as modifiers", gen: "the owner (“the dog's”, “of the dog”)", pron: "the pronoun",
+  var TAG_NAME = { "obj:pron": "object pronouns", "iobj:pron": "indirect object pronouns", "subj:pron": "subject pronouns", adj: "adjectives", noun: "the noun", det: "words like “the” and “this”", poss: "words like “my” and “your”", num: "numbers", nmod: "nouns used as modifiers", gen: "the owner (“the dog's”, “of the dog”)", pron: "the pronoun",
     subj: "the subject", obj: "the object", iobj: "the receiver (indirect object)", verb: "the verb", pp: "phrases like “in the house”", adv: "adverbs", neg: "“not”", pred: "what comes after “is”", conj: "linking words", np: "the noun", adp: "prepositions", x: "other words" };
   function tagName(t) {
     if (TAG_NAME[t]) return TAG_NAME[t];
@@ -485,12 +492,13 @@
   lab("singular sg sing", "num", "sg"); lab("plural pl plur plurals", "num", "pl"); lab("dual du", "num", "du");
   lab("present pres nonpast non-past", "tense", "pres"); lab("past pst preterite perfect", "tense", "past"); lab("future fut", "tense", "fut");
   lab("nominative nom subject ergative agent", "case", "nom"); lab("accusative acc object objective absolutive patient", "case", "acc"); lab("genitive gen possessive possessor of", "case", "gen"); lab("dative dat recipient", "case", "dat");
-  lab("locative loc", "case", "loc"); lab("instrumental ins instr comitative", "case", "ins"); lab("ablative abl", "case", "abl");
+  lab("masculine masc", "gender", "m"); lab("feminine fem", "gender", "f"); lab("neuter neut", "gender", "n");
+  lab("locative loc", "case", "loc"); lab("prepositional oblique disjunctive", "case", "obl"); lab("instrumental ins instr comitative", "case", "ins"); lab("ablative abl", "case", "abl");
   lab("affirmative positive", "neg", "no"); lab("negative neg negated", "neg", "yes");
   lab("my", "poss", "1sg"); lab("our", "poss", "1pl"); lab("your", "poss", "2"); lab("his her its", "poss", "3sg"); lab("their", "poss", "3pl");
   lab("1st first", "pers", "1"); lab("2nd second", "pers", "2"); lab("3rd third", "pers", "3");
   var NEUTRAL = { forms: 1, form: 1, basic: 1, base: 1, "default": 1, citation: 1, all: 1, plain: 1, normal: 1, person: 1, number: 1, tense: 1, "case": 1, nouns: 1, verbs: 1, noun: 1, verb: 1 };
-  var DEFAULT = { num: "sg", tense: "pres", "case": "nom", neg: "no", poss: "none", pers: "3" };
+  var DEFAULT = { num: "sg", tense: "pres", "case": "nom", neg: "no", poss: "none", pers: "3", gender: "m" };
   function labelFeats(text) {
     var out = [], unknown = 0;
     String(text || "").toLowerCase().replace(/[‘’'“”"()]/g, " ").split(/[\s,/·.+\-–]+/).filter(Boolean).forEach(function (w) {
@@ -508,6 +516,8 @@
       s -= lf.unknown;
       lf.feats.forEach(function (fv) {
         var f = fv[0], v = fv[1], have = feat[f];
+        // a prepositional form goes with the preposition, so the preposition is kept (con me)
+        if (f === "case" && v === "obl") { if (/^(loc|ins|abl|dat|gen)$/.test(have || "")) { s += 3; expressed["case"] = 0; } else bad = true; return; }
         if (f === "num" && v === "du") { if (feat.two) { s += 4; expressed.num = 1; } else bad = true; return; }
         if (have == null) { if (DEFAULT[f] === v) s += 1; else bad = true; return; }
         if (have === v) { s += 3; if (v !== DEFAULT[f]) expressed[f] = 1; else expressed[f] = expressed[f] || 0; }
@@ -550,12 +560,16 @@
           if (!k) return;
           if (!m.has(k)) m.set(k, []);
           if (m.get(k).indexOf(e) < 0) m.get(k).push(e);
+          // “you (all)” matches “you” less well than “you” itself
+          if (/[(\[]/.test(sense)) inexact.add(k + "\u0001" + e.id);
         });
       }
+      var inexact = new Set();
       rt.entries.forEach(function (e) {
         put(map, e.glossNow || e.gloss, e);
         put(old, [e.gloss].concat((e.hist || []).map(function (x) { return x.g || ""; })).join(";"), e);
       });
+      [map, old].forEach(function (m) { m.forEach(function (list, k) { list.sort(function (a, b) { return inexact.has(k + "\u0001" + a.id) - inexact.has(k + "\u0001" + b.id); }); }); });
       g = GIDX[L.id] = { rev: rt.rev, map: map, old: old };
       return g;
     }
@@ -597,17 +611,55 @@
         else cells.forEach(function (c) { if (c.p.id === ov.p && c.p.rows[c.ri].label === ov.r && c.p.cols[c.ci] === ov.c) best = { c: c, ex: C.scoreCell(t.feat, c.labels) ? C.scoreCell(t.feat, c.labels).ex : {} }; });
         if (best) t.learnedForm = true;
       }
-      if (!best) cells.forEach(function (c) {
-        var sc = C.scoreCell(t.feat, c.labels);
-        if (sc && (!best || sc.s > best.s)) best = { c: c, s: sc.s, ex: sc.ex };
-      });
+      function pick(feat) {
+        var b = null;
+        cells.forEach(function (c) {
+          var sc = C.scoreCell(feat, c.labels);
+          if (sc && (!b || sc.s > b.s)) b = { c: c, s: sc.s, ex: sc.ex };
+        });
+        return b;
+      }
+      t.usedPresent = false;
+      if (!best) {
+        best = pick(t.feat);
+        // no future forms: the present stands in (as it often does in speech)
+        if (t.cat === "verb" && t.feat.tense === "fut" && !(best && best.ex && best.ex.tense)) {
+          var f2 = {}; Object.keys(t.feat).forEach(function (k) { f2[k] = t.feat[k]; }); f2.tense = "pres";
+          var b2 = pick(f2); if (b2) { best = b2; t.usedPresent = true; }
+        }
+      }
       var f = best ? formOf(L, e, best.c) : null;
       if (f == null) { best = { c: null, ex: {} }; f = e.was; }
       t.form = f; t.cell = best.c; t.ex = best.ex || {};
     }
+    function fieldsOf(t) { return (t && t.e && t.e.e && t.e.e.f) || {}; }
+    function genderOf(f) { var g = null; Object.keys(f).forEach(function (k) { if (/gender|genus/i.test(k)) { var v = String(f[k]).toLowerCase(); g = /^m/.test(v) ? "m" : /^f/.test(v) ? "f" : /^n/.test(v) ? "n" : g; } }); return g; }
+    /* words that agree (articles, demonstratives): pick the dictionary word whose properties match the noun */
+    function agree(L, t) {
+      var T = trData(L), hd = t.headTok, alts = t.alts || [];
+      if (alts.length < 2 || !hd || T.lex[t.lemma]) return;
+      var hf = fieldsOf(hd), num = t.feat.num === "pl" ? "plural" : "singular", best = null, bs = -1e9;
+      alts.forEach(function (a) {
+        var af = (a.e && a.e.f) || {}, sc = 0;
+        Object.keys(af).forEach(function (k) {
+          var v = String(af[k]).toLowerCase();
+          if (/number/i.test(k)) sc += v.indexOf(num) === 0 ? 3 : -3;
+          else if (hf[k] != null) sc += String(hf[k]).toLowerCase() === v ? 3 : -3;
+        });
+        if (sc > bs) { bs = sc; best = a; }
+      });
+      if (best && best !== t.e) t.e = best;
+    }
     function translate(L, text) {
       var T = trData(L), lx = lexFor(L), an = C.analyze(text, lx);
       an.sentences.forEach(function (s) {
+        s.leaves.forEach(function (t, k) {
+          // an adjective after “is” agrees with the subject: la casa è bella
+          if (t.cat === "adj" && !t.headTok) for (var j = k - 1; j >= 0; j--) { var x = s.leaves[j]; if (x.cat === "noun" || x.cat === "pron") { t.agreeWith = x; if (x.feat.num) t.feat.num = x.feat.num; break; } }
+          agree(L, t);
+          var src = t.headTok || t.agreeWith, g = (src && src.cat === "pron" ? ({ she: "f" })[src.lemma] : genderOf(fieldsOf(src))) || genderOf(fieldsOf(t));
+          if (g) t.feat.gender = g;
+        });
         s.leaves.forEach(function (t) { realize(L, t); });
         s.leaves.forEach(function (t) {
           t.gone = null;
@@ -618,14 +670,67 @@
           else if (t.cat === "adp" && t.caseOf && t.caseOf.ex && t.caseOf.ex["case"]) t.gone = "inside";
           else if (!t.e && t.fn && /^(the|a|an)$/.test(t.lemma)) t.gone = "noword";
           else if (!t.e && t.cop) t.gone = "noword";
+          else if (T.prodrop && t.cat === "pron" && t.feat["case"] === "nom" && !t.headTok && s.leaves.some(function (x) { return x.cat === "verb" && x.cell; })) t.gone = "prodrop";
         });
       });
       // which rules shaped the order
       an.used = C.order(an, T.rules);
+      applyJoins(L, an);
       return an;
     }
+    /* joining rules between words, one per line:  il > l' / _ V   ·   il > lo / _ s C | _ z | _ gn
+       V = before a vowel, C = before a consonant, anything else is the start of the next word */
+    var VOW = /^[aeiouàáâäèéêëìíîïòóôöùúûüāēīōūyəɛɔæø]/i;
+    function parseJoins(text) {
+      var out = [];
+      String(text || "").split("\n").forEach(function (l) {
+        l = l.trim(); if (!l || l[0] === "#") return;
+        var two = l.match(/^(\S+)\s+(\S+)\s*>\s*(\S+)\s*$/);   // a il > al: two words become one
+        if (two) { out.push({ a: two[1].toLowerCase(), a2: two[2].toLowerCase(), b: two[3] }); return; }
+        var m = l.match(/^(\S+)\s*>\s*(\S*)\s*\/\s*(.+)$/); if (!m) return;
+        out.push({ a: m[1].toLowerCase(), b: m[2], envs: m[3].split("|").map(function (e) { return e.replace(/^\s*_\s*/, "").trim().split(/\s+/).filter(Boolean); }) });
+      });
+      return out;
+    }
+    function envMatch(env, next) {
+      var i = 0;
+      for (var k = 0; k < env.length; k++) {
+        var tok = env[k], rest = next.slice(i);
+        if (!rest) return false;
+        if (tok === "V") { if (!VOW.test(rest)) return false; i++; }
+        else if (tok === "C") { if (VOW.test(rest) || !/^\p{L}/u.test(rest)) return false; i++; }
+        else { if (rest.toLowerCase().indexOf(tok.toLowerCase()) !== 0) return false; i += tok.length; }
+      }
+      return true;
+    }
+    /* rules run in order over the words as they now stand, so "il > l'" can feed "di l' > dell'" */
+    function applyJoins(L, an) {
+      var js = parseJoins(trData(L).joins);
+      an.sentences.forEach(function (s) {
+        var vis = s.out.filter(function (t) { return !t.gone; });
+        vis.forEach(function (t) { t.shown = t.form; t.joined = null; });
+        js.forEach(function (j) {
+          for (var k = 0; k < vis.length - 1; k++) {
+            var t = vis[k], nx = vis[k + 1];
+            if (!t.shown || !nx.shown || t.shown.toLowerCase() !== j.a) continue;
+            if (j.a2 != null) {
+              if (nx.shown.toLowerCase() !== j.a2) continue;
+              t.shown = j.b; t.joined = j.a + " + " + j.a2 + " → " + j.b; nx.gone = "joined"; nx.joinedTo = t;
+              vis.splice(k + 1, 1); k--; continue;
+            }
+            if (j.envs.some(function (env) { return envMatch(env, nx.shown); })) { t.shown = j.b; t.joined = j.a + " → " + j.b; }
+          }
+        });
+      });
+    }
     function shown(an) { var out = []; an.sentences.forEach(function (s, si) { s.out.forEach(function (t) { if (!t.gone) out.push(t); }); if (si < an.sentences.length - 1) out.push(null); }); return out; }
-    function textOf(an) { return an.sentences.map(function (s) { return s.out.filter(function (t) { return !t.gone; }).map(function (t) { return t.form || "[" + t.en + "]"; }).join(" "); }).join(". "); }
+    function textOf(an) {
+      return an.sentences.map(function (s) {
+        var out = "";
+        s.out.filter(function (t) { return !t.gone; }).forEach(function (t, k) { out += (k && !out.match(/['’]$/) ? " " : "") + (t.shown != null ? t.shown : t.form || "[" + t.en + "]"); });
+        return out + ((s.text || "").match(/[.?!]$/) || [""])[0];
+      }).reduce(function (acc, x) { return acc ? acc + (/[.?!]$/.test(acc) ? " " : ". ") + x : x; }, "");
+    }
     function glossOf(t) {
       var g = t.en, bits = [];
       if (t.cell) [t.cell.p.rows[t.cell.ri].label, t.cell.p.cols[t.cell.ci]].forEach(function (lb) {
@@ -634,7 +739,7 @@
       return bits.length ? g + " · " + bits.join(", ") : g;
     }
     function chipFor(t, extra) {
-      return h("span", { class: "trw" + (t.form ? "" : " unk") + (extra ? " " + extra : "") }, h("span", { class: "trf", text: t.form || "[" + t.en + "]" }), h("span", { class: "trg", text: glossOf(t) }));
+      return h("span", { class: "trw" + (t.form ? "" : " unk") + (extra ? " " + extra : "") }, h("span", { class: "trf", text: (t.shown != null ? t.shown : t.form) || "[" + t.en + "]" }), h("span", { class: "trg", text: glossOf(t) }));
     }
     /* every form a word could take: other words with the same meaning, and its table forms */
     function choicesFor(L, t) {
@@ -693,6 +798,21 @@
       }
       renderQs(v);
       renderLearned(v, ro, T);
+      renderSettings(v, ro, T);
+    }
+    /* per-language settings: dropping subject pronouns, joining words */
+    function renderSettings(v, ro, T) {
+      var d = h("details", { class: "card trknown" }, h("summary", { text: "Settings for " + L.name }));
+      var cb = h("input", { type: "checkbox", id: "tr-prodrop", disabled: ro ? true : null }); cb.checked = !!T.prodrop;
+      cb.onchange = function () { T.prodrop = cb.checked; api.saveWS(); if (TR.an) TR.an = translate(L, TR.text); render(V); var dd = V.querySelectorAll(".trknown"); if (dd.length) dd[dd.length - 1].open = true; };
+      d.appendChild(h("label", { class: "sndrow", "for": "tr-prodrop" }, cb, h("span", { text: "Leave out subject pronouns when the verb ending shows the person (like Italian and Spanish)" })));
+      var ta = h("textarea", { class: "inp mono", rows: 5, spellcheck: "false", "aria-label": "Joining rules", disabled: ro ? true : null, placeholder: "il > l' / _ V\nil > lo / _ s C | _ z\nla > l' / _ V" });
+      ta.value = T.joins || "";
+      d.appendChild(h("p", { class: "lab", text: "Joining words" }));
+      d.appendChild(h("p", { class: "hint", text: "Change a word depending on the next one, one rule per line. V means before a vowel, C before a consonant, and anything else is how the next word starts. Ending the new form with ' joins it to the next word, as in l'amico." }));
+      d.appendChild(ta);
+      if (!ro) d.appendChild(h("button", { class: "btn", type: "button", text: "Save joining rules", onclick: function () { T.joins = ta.value; api.saveWS(); if (TR.an) TR.an = translate(L, TR.text); api.toast("Saved"); render(V); } }));
+      v.appendChild(d);
     }
     function renderResult(v, ro) {
       var an = TR.an, row = h("div", { class: "trrow", lang: "" });
@@ -700,6 +820,9 @@
       var notes = an.notes.slice(), unk = [];
       an.sentences.forEach(function (s) { s.leaves.forEach(function (t) {
         if (t.gone === "noword") notes.push("No word for “" + t.lw + "”, so it was left out.");
+        if (t.gone === "joined") notes.push("“" + t.lw + "” joined with the word before it: " + (t.joinedTo && t.joinedTo.joined || "") + ".");
+        if (t.gone === "prodrop") notes.push("Left out “" + t.lw + "”: the verb ending already shows who.");
+        if (t.usedPresent) notes.push("No future forms for “" + t.en + "”, so the present was used.");
         if (t.gone === "learned") notes.push("Left out “" + t.lw + "” (you taught me that).");
         if (t.gone === "inside") notes.push("“" + t.lw + "” is part of the form of “" + (t.headTok || t.ofVerb || t.genOf || t.caseOf || {}).en + "”.");
         if (!t.form && !t.gone) unk.push(t);

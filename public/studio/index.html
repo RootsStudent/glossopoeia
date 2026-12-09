@@ -109,6 +109,8 @@
 
     <h4>Meaning over time</h4>
     <p>Open a word, tap <b>Edit</b>, then <b>Meaning over time</b>. Add what happened and when: it <b>gains a meaning</b> (death also becomes an intensifier, "death awesome"), its <b>meaning changes</b>, it <b>loses a meaning</b>, or it <b>falls out of use</b> (and can come back). A new meaning can have its own part of speech. The dictionary shows today's meanings, searching an old or new meaning finds the word, the time machine shows what it meant in any year, and Word history tells the story.</p>
+    <h4>Irregular changes</h4>
+    <p>Real words don't always follow the rules. Common words wear down (Latin <i>decem</i> should give Italian <i>diece</i>, but it became <i>dieci</i>), and analogy reshapes them. Open a word, tap <b>Edit</b>, then <b>Irregular changes</b>, and add a rule that only this word goes through, with the year it happened: <code>e &gt; i / _ #</code> in 1000. It applies to the word and all its forms, shows up as "This word only" in its history, and the time machine shows the word before and after.</p>
 
     <h3 id="g-sc">Sound changes</h3>
     <p>Each language has an ordered list of rules. Every word in the language runs through them from top to bottom, and what comes out is the word's latest form. After editing, press <b>Apply</b> to re-evolve the dictionary. <b>Check collisions</b> lists words that would end up sounding the same, and <b>Test a word</b> shows every step.</p>
@@ -127,6 +129,7 @@
     <ul>
       <li><code>a</code> in a rule matches only <b>unstressed</b> a, <code>A</code> matches only <b>stressed</b> A, and the class <code>V</code> matches both. To list both in a set, write <code>{a A}</code>.</li>
       <li>In feature brackets, use <code>[stressed]</code> and <code>[unstressed]</code>: <code>[unstressed vowel] &gt; * / _ #</code>.</li>
+      <li>Mark the stress of one word by hand with <code>ˈ</code> before the stressed syllable: <code>ˈmedico</code>, or in a forms table <code>V-3+eˈrō</code> (amerò). A word marked this way keeps its stress through every stress command.</li>
       <li>Move the stress partway through history with a built-in command such as <code>stress initial</code> or <code>stress weight</code> (below). Later rules see the new stress.</li>
       <li>If a vowel is deleted, the stress stays with whatever capital is left; if the stressed vowel itself is deleted, the word simply has no stressed vowel until a <code>stress …</code> command puts one back.</li>
     </ul>
@@ -251,7 +254,7 @@ Genitive | V+in | V+lAr+in
 rules: A > e / {e i} C* _
 rules: A > a / {a o u} C* _</pre>
     <ul>
-      <li><code>+</code> joins pieces into one word before the sound changes run, so endings evolve with the word; a space makes separate words; <code>V~</code> drops the last vowel; <code>-</code> leaves a cell empty.</li>
+      <li><code>+</code> joins pieces into one word before the sound changes run, so endings evolve with the word; a space makes separate words; <code>V~</code> drops the last vowel; <code>V-3</code> drops the last 3 letters (so <code>V-3+ō</code> turns <i>amāre</i> into <i>amō</i>); <code>-</code> leaves a cell empty.</li>
       <li><code>pos:</code> which parts of speech; <code>where: Property = value</code> (or <code>!=</code>) which words; <code>if:</code> a pattern on the earliest form, such as <code>a$</code> for words ending in a.</li>
       <li><code>rules:</code> lines are sound rules applied to the built form before the historical changes: vowel harmony (as above, with a capital letter as a placeholder), assimilation at morpheme boundaries, stem changes.</li>
       <li><code>after:</code> lines apply to the finished modern form, for alternations that arose later, such as umlaut or sandhi.</li>
@@ -337,6 +340,7 @@ person-PL
     </div>
     <div id="a-fields"></div>
     <div id="a-hist"></div>
+    <div id="a-irr"></div>
     <div class="seg" id="a-method" role="group" aria-label="How is the word made">
       <button data-m="root" type="button">New root</button><button data-m="comp" type="button">Compound</button><button data-m="zero" type="button">Same form</button>
     </div>

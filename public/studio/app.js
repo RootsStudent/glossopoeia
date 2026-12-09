@@ -179,6 +179,7 @@
     if (L.tr && typeof L.tr === "object") {
       var tr0 = L.tr;
       L.tr = { rules: (Array.isArray(tr0.rules) ? tr0.rules : []).filter(function (r) { return r && typeof r.a === "string" && typeof r.b === "string" && (r.o === "before" || r.o === "after") && /^(np|cl|pp)$/.test(r.s); }).slice(0, 500).map(function (r) { var o = { a: r.a, b: r.b, o: r.o, s: r.s }; if (r.ex) o.ex = String(r.ex).slice(0, 160); return o; }),
+        prodrop: !!tr0.prodrop, joins: typeof tr0.joins === "string" ? tr0.joins.slice(0, 4000) : "",
         lex: {}, drop: {}, cells: {}, ex: (Array.isArray(tr0.ex) ? tr0.ex : []).slice(0, 30).filter(function (x) { return x && typeof x.en === "string"; }).map(function (x) { return { en: x.en.slice(0, 300), out: String(x.out || "").slice(0, 300), ok: !!x.ok }; }) };
       if (tr0.lex && typeof tr0.lex === "object") Object.keys(tr0.lex).slice(0, 2000).forEach(function (k) { L.tr.lex[String(k)] = String(tr0.lex[k]); });
       if (tr0.drop && typeof tr0.drop === "object") Object.keys(tr0.drop).slice(0, 500).forEach(function (k) { if (tr0.drop[k]) L.tr.drop[String(k)] = 1; });
@@ -198,6 +199,8 @@
       var o = { uid: String(w.uid || uid()).replace(/[^\w-]/g, ""), proto: w.proto, pos: typeof w.pos === "string" && w.pos ? w.pos.slice(0, 24) : "N", gloss: w.gloss, note: String(w.note || ""), how: HOW_LABEL[w.how] ? w.how : "root",
         parts: Array.isArray(w.parts) ? w.parts.filter(function (p) { return Array.isArray(p) && p.length >= 2; }).map(function (p) { return [String(p[0]), String(p[1])]; }) : [] };
       if (w.f && typeof w.f === "object") { var ff = {}; Object.keys(w.f).forEach(function (k) { if (w.f[k] != null && w.f[k] !== "") ff[String(k)] = String(w.f[k]); }); if (Object.keys(ff).length) o.f = ff; }
+      if (w.forms && typeof w.forms === "object" && !Array.isArray(w.forms)) { var fo = {}, nf = 0; Object.keys(w.forms).slice(0, 300).forEach(function (k) { var v = String(w.forms[k] || "").trim(); if (v) { fo[String(k).slice(0, 200)] = v.slice(0, 120); nf++; } }); if (nf) o.forms = fo; }
+      if (Array.isArray(w.irr)) { var ir = w.irr.filter(function (x) { return x && isFinite(x.y) && typeof x.rule === "string" && x.rule.trim(); }).slice(0, 20).map(function (x) { var o3 = { y: +x.y, rule: x.rule.trim().slice(0, 300) }; if (x.n) o3.n = String(x.n).slice(0, 300); return o3; }); if (ir.length) o.irr = ir; }
       if (Array.isArray(w.hist)) { var hh = w.hist.filter(function (x) { return x && isFinite(x.y) && ["add", "shift", "lose", "obsolete", "revive"].indexOf(x.k) >= 0; }).map(function (x) { var o2 = { y: +x.y, k: x.k }; if (x.g) o2.g = String(x.g); if (x.pos) o2.pos = String(x.pos); if (x.n) o2.n = String(x.n); return o2; }); if (hh.length) o.hist = hh; }
       if (w.raw) o.raw = true; if (w.entry) o.entry = num(w.entry, 0); if (w.inh) o.inh = true; if (w.t) o.t = num(w.t, 0);
       if (w.from && typeof w.from === "object" && typeof w.from.id === "string") o.from = { lang: String(w.from.lang || ""), id: w.from.id, year: num(w.from.year, 0), rule: w.from.rule != null ? parseInt(w.from.rule, 10) : undefined, form: String(w.from.form || ""), was: String(w.from.was || ""), ipa: String(w.from.ipa || "") };
@@ -280,13 +283,20 @@
     e._w = fold(e.was); e._p = fold(e.proto); e._g = fold(e.glossNow); e._i = fold(e.ipa.replace(/[\[\]ˈ]/g, ""));
     e._all = [e._w, e._p, e._i, e._g, fold(e.parts.map(function (x) { return x[0]; }).join(" ")), fold(Object.keys(e.f || {}).map(function (k) { return e.f[k]; }).join(" ")), fold(e.gloss + " " + (e.hist || []).map(function (x) { return x.g || ""; }).join(" "))].join(" | ");
   }
-  function mkEntry(L, w) { return { lang: L.id, local: "m" + w.uid, id: L.id + ".m" + w.uid, was: "", ipa: "", proto: w.proto, raw: !!w.raw, entry: w.entry || 0, pos: w.pos, gloss: w.gloss, how: w.how, parts: w.parts || [], note: w.note || "", mine: true, inh: !!w.inh, from: w.from || null, _t: w.t || 0, f: w.f || {}, hist: w.hist || [] }; }
-  function dopts(e, extra) { var o = { raw: e.raw }; if (e.entry > 0) o.after = e.entry; if (extra) Object.keys(extra).forEach(function (k) { o[k] = extra[k]; }); return o; }
+  function mkEntry(L, w) { return { lang: L.id, local: "m" + w.uid, id: L.id + ".m" + w.uid, was: "", ipa: "", proto: w.proto, raw: !!w.raw, entry: w.entry || 0, pos: w.pos, gloss: w.gloss, how: w.how, parts: w.parts || [], note: w.note || "", mine: true, inh: !!w.inh, from: w.from || null, _t: w.t || 0, f: w.f || {}, hist: w.hist || [], irr: w.irr || [], forms: w.forms || null }; }
+  function wordExtra(e) {
+    if (!e.irr || !e.irr.length || !RT[e.lang]) return null;
+    var rt = RT[e.lang];
+    if (!e._irrC || e._irrRev !== rt.rev) { e._irrC = rt.eng.compileWordRules(e.irr.map(function (r) { return { y: r.y - rt.L.start, rule: r.rule }; })); e._irrRev = rt.rev; }
+    return e._irrC.filter(function (x) { return !x.error; });
+  }
+  function dopts(e, extra) { var o = { raw: e.raw }; if (e.entry > 0) o.after = e.entry; var x = wordExtra(e); if (x && x.length) o.extra = x; if (extra) Object.keys(extra).forEach(function (k) { o[k] = extra[k]; }); return o; }
   function rebuildLang(L) {
     var eng = W.makeEngine(L.cfg), list = [];
     L.words.forEach(function (w) { list.push(mkEntry(L, w)); });
     REVC++;
     var rt = { rev: REVC, L: L, eng: eng, entries: list, byId: new Map(), byProto: new Map(), users: new Map() };
+    RT[L.id] = rt;   // per-word irregular changes compile against this engine
     list.forEach(function (e) {
       var d = eng.derive(e.proto, dopts(e)); e.was = d.was; e.ipa = d.ipa; prep(e);
       rt.byId.set(e.id, e);
@@ -504,7 +514,7 @@
   function stepList(d) {
     if (!d.steps.length) return h("p", { class: "hint", text: "No sound change touches this word." });
     var ol = h("ol", { class: "steps" });
-    d.steps.forEach(function (s) { ol.appendChild(h("li", null, h("code", { text: "#" + s.n + " " + s.text }), h("div", { class: "step-forms", text: s.before + " → " + s.after }))); });
+    d.steps.forEach(function (s) { ol.appendChild(h("li", { class: s.word ? "irr" : null }, s.word ? h("span", { class: "irrtag", text: "This word only" }) : null, h("code", { text: (s.word ? "" : "#" + s.n + " ") + s.text }), h("div", { class: "step-forms", text: s.before + " → " + s.after }))); });
     return ol;
   }
   /* Back: go to the previous screen inside the app; if there is none (deep link), go to the parent screen */
@@ -686,6 +696,32 @@
         A.hist.push(ev); drawHist();
       } })));
   }
+  /* irregular changes: rules that apply to this word only, at a year */
+  function drawIrr() {
+    var box = clear($("a-irr")), L = A.L; if (!L) return;
+    var list2 = h("div"), eng = RT[L.id].eng;
+    A.irr.slice().sort(function (x, y) { return x.y - y.y; }).forEach(function (ev) {
+      var c = eng.compileWordRules([{ y: 0, rule: ev.rule }])[0];
+      list2.appendChild(h("div", { class: "rule" + (c && c.error ? " bad" : "") }, h("div", { class: "rline" }, h("span", { class: "num", text: yr(ev.y) }), h("code", { class: "grow", text: ev.rule }),
+        h("div", { class: "rbtn" }, h("button", { type: "button", "aria-label": "Remove", text: "✕", onclick: function () { A.irr = A.irr.filter(function (x) { return x !== ev; }); drawIrr(); preview(); } }))),
+        c && c.error ? h("div", { class: "err", text: c.error }) : ev.n ? h("div", { class: "hint", text: ev.n }) : null));
+    });
+    var yi = h("input", { class: "inp", type: "number", inputmode: "numeric", placeholder: "Year", "aria-label": "Year of the irregular change" });
+    var ri = h("input", { class: "inp mono", placeholder: "Rule, e.g. e > i / _ #", autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": "Rule" });
+    var ni = h("input", { class: "inp", placeholder: "Why (optional), e.g. by analogy with tre", autocomplete: "off", "aria-label": "Note" });
+    var count = A.irr.length;
+    box.appendChild(h("details", { class: "box", open: count ? true : null }, h("summary", { text: "Irregular changes" + (count ? " (" + count + ")" : "") }),
+      h("p", { class: "hint", text: "Real words don't always follow the rules: common words wear down, analogy reshapes them. Add a change that only this word (and its forms) goes through, at the year it happened." }),
+      list2, h("div", { class: "row2" }, yi, ri), ni,
+      h("button", { class: "btn", type: "button", text: "Add irregular change", onclick: function () {
+        var y = parseFloat(yi.value); if (!isFinite(y)) { toast("Give the year of the change"); yi.focus(); return; }
+        if (!ri.value.trim()) { toast("Write the change as a rule"); ri.focus(); return; }
+        var c = eng.compileWordRules([{ y: 0, rule: ri.value.trim() }])[0];
+        if (c && c.error) { toast(c.error); ri.focus(); return; }
+        var ev = { y: y, rule: ri.value.trim() }; if (ni.value.trim()) ev.n = ni.value.trim();
+        A.irr.push(ev); drawIrr(); preview();
+      } })));
+  }
   function drawFields() {
     var box = clear($("a-fields")), L = A.L; if (!L) return;
     var fs = fieldsFor(L, $("a-pos").value);
@@ -723,6 +759,7 @@
     $("a-gloss").value = rec ? rec.gloss : ""; fillPos($("a-pos"), L, rec ? rec.pos : posList(L)[0][0]); $("a-note").value = rec ? rec.note || "" : "";
     A.f = rec && rec.f ? clone(rec.f) : {}; drawFields();
     A.hist = rec && rec.hist ? clone(rec.hist) : []; drawHist();
+    A.irr = rec && rec.irr ? clone(rec.irr) : []; drawIrr();
     if (rec && (rec.how === "loan" || rec.inh || rec.how === "redup" || rec.how === "phrase")) A.fixed = rec;
     $("a-proto").value = rec && (A.fixed || rec.how === "root" || rec.how === "base") ? rec.proto : "";
     if (rec && !A.fixed) { A.method = rec.how === "comp" ? "comp" : rec.how === "zero" ? "zero" : "root"; A.chips = (rec.parts || []).map(function (p) { var pe = primary(rt, p[1]); return { gloss: p[0], proto: p[1], raw: pe ? pe.raw : false, entry: pe ? pe.entry : 0 }; }); }
@@ -757,9 +794,10 @@
     return A.chips.map(function (c) { return c.proto.toLowerCase().replace(/\s+/g, ""); }).join("");
   }
   function currentOpts() {
-    if (A.fixed) return { raw: A.fixed.raw, after: A.fixed.entry > 0 ? A.fixed.entry : null };
-    if (A.method === "zero" && A.chips[0]) return { raw: !!A.chips[0].raw, after: A.chips[0].entry > 0 ? A.chips[0].entry : null };
-    return {};
+    var o = A.fixed ? { raw: A.fixed.raw, after: A.fixed.entry > 0 ? A.fixed.entry : null }
+      : A.method === "zero" && A.chips[0] ? { raw: !!A.chips[0].raw, after: A.chips[0].entry > 0 ? A.chips[0].entry : null } : {};
+    if (A.irr && A.irr.length && A.L) { var x = RT[A.L.id].eng.compileWordRules(A.irr.map(function (r) { return { y: r.y - A.L.start, rule: r.rule }; })).filter(function (c) { return !c.error; }); if (x.length) o.extra = x; }
+    return o;
   }
   function problems(proto, L, eng) {
     var out = [];
@@ -815,6 +853,7 @@
       if (A.method === "zero" && A.chips[0]) { rec.raw = !!A.chips[0].raw; rec.entry = A.chips[0].entry || 0; }
     }
     if (A.hist && A.hist.length) rec.hist = A.hist; else delete rec.hist;
+    if (A.irr && A.irr.length) rec.irr = A.irr; else delete rec.irr;
     var keep = {}; fieldsFor(L, rec.pos).forEach(function (f) { if (A.f[f.name]) keep[f.name] = A.f[f.name]; });
     if (Object.keys(keep).length) rec.f = keep; else delete rec.f;
     if (old) L.words = L.words.map(function (m) { return m.uid === old.uid ? rec : m; }); else L.words.push(rec);
@@ -1776,6 +1815,8 @@
       return w.split("+").map(function (m) {
         if (m === "V") return base;
         if (m === "V~") { var cs = Array.from(base); if (cs.length && V.has(cs[cs.length - 1])) cs.pop(); return cs.join(""); }
+        var cut = m.match(/^V-(\d+)$/);   // V-3: the word without its last 3 letters (amāre → am)
+        if (cut) { var cs2 = Array.from(base); return cs2.slice(0, Math.max(0, cs2.length - +cut[1])).join(""); }
         return conv(m);
       }).join("");
     }).join(" ");
@@ -1810,7 +1851,9 @@
     chain.forEach(function (x, i) { if (x.lang === O) si = i; });
     if (si >= 0) {
       var a = chain[si], cur = pure ? a.proto : preRules(p, a.lang, applyTemplate(tmpl, a.proto.toLowerCase(), function (m) { return m; }, vset(RT[a.lang].eng)));
-      segs = evolveFrom(chain, si, cur, pure ? dopts(a) : (a.raw ? { raw: true, restress: true } : (a.entry > 0 ? { after: a.entry } : {})), year);
+      var oa = pure ? dopts(a) : (a.raw ? { raw: true, restress: true } : (a.entry > 0 ? { after: a.entry } : {}));
+      if (!pure && a === e) { var xa = wordExtra(e); if (xa && xa.length) oa.extra = xa; }
+      segs = evolveFrom(chain, si, cur, oa, year);
     } else {
       var rte = RT[e.lang], path = lineagePath(O, e.lang);
       var conv = function (m) {
@@ -1820,6 +1863,7 @@
       };
       var str = pure ? e.proto : preRules(p, e.lang, applyTemplate(tmpl, e.proto.toLowerCase(), conv, vset(rte.eng)));
       var o2 = pure ? dopts(e) : (e.raw ? { raw: true, restress: true } : (e.entry > 0 ? { after: e.entry } : {}));
+      if (!pure) { var xb = wordExtra(e); if (xb && xb.length) o2.extra = xb; }
       if (year != null) o2.until = year - rte.L.start;
       segs = [{ L: rte.L, d: rte.eng.derive(str, o2) }];
     }
@@ -1843,8 +1887,15 @@
       .sort(function (a, b) { return a.c.y - b.c.y || a.i - b.i; }).map(function (x) { return x.c; });
   }
   /* a cell at `year` (null = latest). strict: ignore changes made in that very year (used for analogy) */
+  function formKey(p, ri, ci) { return p.id + "|" + p.rows[ri].label + "|" + p.cols[ci]; }
   function cellAt(e, p, ri, ci, year, strict, depth) {
     depth = depth || 0;
+    // an irregular form written in for this word replaces the regular one
+    var ov = e.forms && e.forms[formKey(p, ri, ci)];
+    if (ov != null && String(ov).trim()) {
+      var Lo = RT[e.lang] ? RT[e.lang].L : null, dov = { was: String(ov).trim(), ipa: "", form: String(ov).trim(), stages: [{ name: "Irregular form", form: String(ov).trim() }], steps: [] };
+      return { segs: [{ L: Lo, d: dov }], d: dov, early: dov.was, pure: false, override: true };
+    }
     var evs = changesFor(p, ri, ci).filter(function (c) { return year == null || (strict ? c.y < year : c.y <= year); });
     var ev = evs.length ? evs[evs.length - 1] : null, r;
     if (!ev || depth > 6) r = baseCell(e, p, p.rows[ri].cells[ci], year);
@@ -1863,6 +1914,7 @@
         return w.split("+").map(function (m) {
           if (m === "V") return base;
           if (m === "V~") { var cs = Array.from(base); if (cs.length && V0.has(cs[cs.length - 1])) cs.pop(); return cs.join(""); }
+          var cut2 = m.match(/^V-(\d+)$/); if (cut2) { var cs3 = Array.from(base); return cs3.slice(0, Math.max(0, cs3.length - +cut2[1])).join(""); }
           var rm = m.match(/^\[(.+)\]$/);
           if (rm) { var x = resolve(rm[1]); return x && !x.lost ? x.d.form.toLowerCase() : ""; }
           return m;
@@ -1976,6 +2028,35 @@
       } })));
     }
     draw();
+    if (e.mine && !L.pub && e.lang === L.id) v.appendChild(irregularFormsEditor(e, L, ps));
+  }
+  /* irregular forms: type a form over any cell; empty = the regular form */
+  function irregularFormsEditor(e, L, ps) {
+    var w = L.words.filter(function (m) { return L.id + ".m" + m.uid === e.id; })[0];
+    var plain = {}; Object.keys(e).forEach(function (k) { plain[k] = e[k]; }); plain.forms = null;
+    var cur = w && w.forms ? clone(w.forms) : {}, count = Object.keys(cur).length, inputs = [];
+    var box = h("details", { class: "box irrforms" }, h("summary", { text: "Irregular forms" + (count ? " (" + count + ")" : "") }),
+      h("p", { class: "hint", text: "If this word has forms the rules don't produce (like Italian ho, hai, ha for avere), type them here. Leave a box empty to keep the regular form shown in grey." }));
+    ps.forEach(function (p) {
+      if (!tableLive(p, null, L.start + RT[L.id].eng.span)) return;
+      box.appendChild(h("h4", { text: p.name }));
+      var grid = h("div", { class: "irrgrid" });
+      p.rows.forEach(function (row, ri) { row.cells.forEach(function (t, ci) {
+        if (!String(t).trim() || String(t).trim() === "-") return;
+        var reg = cellAt(plain, p, ri, ci, null), key = formKey(p, ri, ci);
+        var inp = h("input", { class: "inp", autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: reg && !reg.lost ? reg.d.was : "—", "aria-label": (p.rows.length > 1 ? row.label + " " : "") + p.cols[ci] });
+        inp.value = cur[key] || ""; inputs.push([key, inp]);
+        grid.appendChild(h("label", { class: "irrcell" }, h("span", { text: (p.rows.length > 1 ? row.label + " · " : "") + p.cols[ci] }), inp));
+      }); });
+      box.appendChild(grid);
+    });
+    box.appendChild(h("div", { class: "inline" }, h("button", { class: "btn primary", type: "button", text: "Save irregular forms", onclick: function () {
+      if (!w) return;
+      var f = {}; inputs.forEach(function (x) { var val = x[1].value.trim(); if (val) f[x[0]] = val; });
+      if (Object.keys(f).length) w.forms = f; else delete w.forms;
+      if (!saveWS()) return; rebuildOne(L); toast("Saved"); renderForms(e.id);
+    } })));
+    return box;
   }
 
   /* ---------- search inside inflected forms (built in the background, on demand) ---------- */

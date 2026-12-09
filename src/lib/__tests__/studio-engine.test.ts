@@ -107,3 +107,15 @@ test('* means nothing, ∅ and 0 still work, and ø is an ordinary vowel', () =>
   assert.equal(run('o > ø / _ #', 'kalo'), 'kalø');
   assert.equal(run('{ø Ø} > {e E}', 'pøt'), 'pet');
 });
+
+test('hand-marked stress, accents and per-word changes (Latin → Italian)', () => {
+  const ex = createRequire(import.meta.url)('../../../public/studio/example.json');
+  const L = ex.langs[0];
+  const eng = W.makeEngine(L.cfg);
+  assert.equal(eng.derive('ameˈrō').was, 'amerò');
+  assert.equal(eng.derive('ˈmedico', { after: 1300 }).was, 'medico');
+  const w = (p: string) => L.words.find((x: any) => x.proto === p);
+  const run = (p: string) => { const x = w(p); return eng.derive(x.proto, { extra: eng.compileWordRules(x.irr.map((r: any) => ({ y: r.y, rule: r.rule }))) }).was; };
+  for (const [p, it] of [['cīvitāte', 'città'], ['virtūte', 'virtù'], ['eo', 'io'], ['illa', 'la'], ['decem', 'dieci'], ['sex', 'sei']]) assert.equal(run(p), it);
+  assert.equal(w('habēre').forms['v-ere|Present|1st sg'], 'ho');
+});
