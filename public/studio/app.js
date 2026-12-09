@@ -447,6 +447,7 @@
   }
   function renderSearch(reset) {
     SEARCH_REV = DATA_REV;
+    exampleBanner();
     if (reset) st.shown = PAGE;
     var r = results(), box = clear($("list")), sl = st.scope === "all";
     r.list.slice(0, st.shown).forEach(function (e) { box.appendChild(row(e, r.q, sl)); });
@@ -1655,6 +1656,36 @@
   }
   /* the Latin to Italian example, added to this project as a ready-made language */
   function exampleLang() { return WS.langs.filter(function (L) { return L.sample; })[0] || null; }
+  /* example copies made before an update keep the old data; offer the new version */
+  var EXV = 2;
+  function isExample(L) { return !!(L && (L.sample || L.exv || (L.id === "italian" && L.lbl && L.lbl.a === "Vulgar Latin"))); }
+  function staleExample() { return WS.langs.filter(function (L) { return isExample(L) && (L.exv || 0) < EXV; })[0] || null; }
+  function exampleBanner() {
+    var old = $("exupd"); if (old) old.remove();
+    var L = staleExample(), list = $("list");
+    if (!L || !list || L.pub) return;
+    try { if (localStorage.getItem("glosso-exupd-" + EXV) === "no") return; } catch (x) {}
+    var bar = h("div", { class: "box exupd", id: "exupd" },
+      h("p", null, h("b", { text: "A newer version of the Latin to Italian example is ready." }), " It adds verb tenses, articles, pronouns, irregular words and a translator that writes real Italian. Updating replaces the example's languages, so changes you made to them will be lost."),
+      h("div", { class: "inline" },
+        h("button", { class: "btn primary", type: "button", text: "Update the example", onclick: function () { updateExample(this); } }),
+        h("button", { class: "btn", type: "button", text: "Not now", onclick: function () { try { localStorage.setItem("glosso-exupd-" + EXV, "no"); } catch (x) {} bar.remove(); } })));
+    list.parentNode.insertBefore(bar, list);
+  }
+  function updateExample(btn) {
+    if (btn) { btn.disabled = true; btn.textContent = "Updating…"; }
+    fetch("example.json", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function (d) { return upgrade(d); }).then(function (w) {
+      var wasSample = WS.langs.some(function (L) { return L.sample; });
+      w.families.forEach(function (f) { if (!getFam(f.id)) WS.families.push(f); });
+      w.langs.forEach(function (N) {
+        if (wasSample) N.sample = true;
+        var i = -1; WS.langs.forEach(function (L, k) { if (L.id === N.id) i = k; });
+        if (i >= 0) WS.langs[i] = N; else WS.langs.push(N);
+      });
+      WS.active = w.langs[0].id; if (!saveWS()) return;
+      rebuildAll(); renderSearch(true); toast("Updated the example"); location.hash = "#/dict";
+    }).catch(function () { if (btn) { btn.disabled = false; btn.textContent = "Update the example"; } toast("Could not load the update. Check your connection and try again."); });
+  }
   function addExample() {
     var ex = exampleLang();
     if (ex) { setActive(ex.id); location.hash = "#/dict"; return; }

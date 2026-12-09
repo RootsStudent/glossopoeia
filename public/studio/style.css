@@ -559,3 +559,5 @@ button.iconbtn#g-menu { background: transparent; border: 0; color: #fff; padding
 .irrgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
 .irrcell { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--muted); }
 .irrcell .inp { padding: 7px 9px; font-size: 15px; }
+.exupd { margin: 0 0 12px; }
+.exupd p { margin: 0 0 10px; line-height: 1.45; }
