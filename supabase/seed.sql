@@ -1,0 +1,1 @@
+-- Intentionally empty: every user starts with a clean account.

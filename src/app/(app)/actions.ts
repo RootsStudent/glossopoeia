@@ -1,0 +1,179 @@
+'use server';
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import { requireUser } from '@/lib/supabase/server';
+import type { ProjectRole, Visibility } from '@/lib/types';
+import { studioUrl } from '@/lib/studio';
+import { createExampleCopy } from '@/lib/examples';
+
+const str = (f: FormData, k: string) => { const v = String(f.get(k) ?? '').trim(); return v || null; };
+function fail(message: string): never { throw new Error(message); }
+
+// ── projects ──
+export async function createProject(form: FormData) {
+  const { supabase, user } = await requireUser();
+  const name = str(form, 'name') ?? fail('Give the project a name.');
+  const { data: project, error } = await supabase.from('projects')
+    .insert({ owner_id: user.id, name, description: str(form, 'description'), folder_id: str(form, 'folder_id') })
+    .select('id').single();
+  if (error) fail(error.message);
+  redirect(studioUrl(project.id));
+}
+
+export async function freshExampleCopy() {
+  const { supabase, user } = await requireUser();
+  const id = await createExampleCopy(supabase, user.id);
+  if (!id) fail('Could not create the example. Try again.');
+  redirect(studioUrl(id));
+}
+
+export async function updateProject(projectId: string, patch: { name?: string; description?: string | null; folder_id?: string | null }) {
+  const { supabase } = await requireUser();
+  const { error } = await supabase.from('projects').update(patch).eq('id', projectId);
+  if (error) fail(error.message);
+  revalidatePath('/dashboard');
+}
+
+export async function deleteProject(projectId: string) {
+  const { supabase } = await requireUser();
+  const { error } = await supabase.from('projects').delete().eq('id', projectId);
+  if (error) fail(error.message);
+  revalidatePath('/', 'layout');
+}
+
+// ── folders ──
+export async function createFolder(form: FormData) {
+  const { supabase, user } = await requireUser();
+  const name = str(form, 'name') ?? fail('Folder name required.');
+  const { error } = await supabase.from('folders').insert({ owner_id: user.id, name });
+  if (error) fail(error.message);
+  revalidatePath('/dashboard');
+}
+export async function renameFolder(form: FormData) {
+  const { supabase } = await requireUser();
+  const id = str(form, 'id') ?? fail('Folder missing.');
+  const name = str(form, 'name') ?? fail('Folder name required.');
+  const { error } = await supabase.from('folders').update({ name: name.slice(0, 120) }).eq('id', id);
+  if (error) fail(error.message);
+  revalidatePath('/dashboard');
+}
+export async function removeFolder(form: FormData) {
+  const { supabase } = await requireUser();
+  const id = str(form, 'id') ?? fail('Folder missing.');
+  await supabase.from('folders').delete().eq('id', id);
+  revalidatePath('/dashboard');
+  redirect('/dashboard');
+}
+export async function deleteFolder(id: string) {
+  const { supabase } = await requireUser();
+  await supabase.from('folders').delete().eq('id', id);
+  revalidatePath('/dashboard');
+}
+export async function moveProjectToFolder(projectId: string, folderId: string | null) {
+  await updateProject(projectId, { folder_id: folderId });
+}
+
+// ── sharing ──
+export async function setVisibility(projectId: string, visibility: Visibility) {
+  const { supabase } = await requireUser();
+  const { error } = await supabase.from('projects').update({ visibility }).eq('id', projectId);
+  if (error) fail(error.message);
+  revalidatePath(`/p/${projectId}/settings`);
+}
+export async function regenerateShareLink(projectId: string) {
+  const { supabase } = await requireUser();
+  const token = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
+  const { error } = await supabase.from('projects').update({ share_token: token }).eq('id', projectId);
+  if (error) fail(error.message);
+  revalidatePath(`/p/${projectId}/settings`);
+}
+export async function inviteMember(form: FormData) {
+  const { supabase, user } = await requireUser();
+  const projectId = str(form, 'project_id') ?? fail('Missing project');
+  const role = (str(form, 'role') ?? 'viewer') as ProjectRole;
+  const { error } = await supabase.from('project_invitations').insert({
+    project_id: projectId, email: str(form, 'email'), role: role === 'owner' ? 'editor' : role, invited_by: user.id,
+  });
+  if (error) fail(error.message);
+  revalidatePath(`/p/${projectId}/settings`);
+}
+export async function revokeInvitation(id: string, projectId: string) {
+  const { supabase } = await requireUser();
+  await supabase.from('project_invitations').delete().eq('id', id);
+  revalidatePath(`/p/${projectId}/settings`);
+}
+export async function setMemberRole(projectId: string, userId: string, role: ProjectRole) {
+  const { supabase } = await requireUser();
+  const { error } = await supabase.from('project_members').update({ role }).match({ project_id: projectId, user_id: userId });
+  if (error) fail(error.message);
+  revalidatePath(`/p/${projectId}/settings`);
+}
+export async function removeMember(projectId: string, userId: string) {
+  const { supabase, user } = await requireUser();
+  const { error } = await supabase.from('project_members').delete().match({ project_id: projectId, user_id: userId });
+  if (error) fail(error.message);
+  revalidatePath(userId === user.id ? '/' : `/p/${projectId}/settings`, userId === user.id ? 'layout' : 'page');
+  return { left: userId === user.id };
+}
+export async function joinByLink(form: FormData) {
+  const { supabase } = await requireUser();
+  let token = str(form, 'token') ?? fail('Paste a share link or code.');
+  const m = token.match(/\/(join|invite)\/([A-Za-z0-9-]+)/);
+  const isInvite = m?.[1] === 'invite';
+  if (m) token = m[2];
+  const { data, error } = await supabase.rpc(isInvite ? 'accept_invitation' : 'join_project_by_link',
+    isInvite ? { p_token: token } : { p_share_token: token });
+  if (error) {
+    // a bare code could be either kind
+    if (!m) {
+      const retry = await supabase.rpc('accept_invitation', { p_token: token });
+      if (!retry.error) redirect(studioUrl(retry.data as string));
+    }
+    redirect('/dashboard?error=' + encodeURIComponent(error.message));
+  }
+  redirect(studioUrl(data as string));
+}
+
+// ── profile ──
+export async function saveProfile(form: FormData) {
+  const { supabase, user } = await requireUser();
+  const username = str(form, 'username')?.toLowerCase() ?? null;
+  const { error } = await supabase.from('profiles').update({
+    display_name: str(form, 'display_name'), username, bio: str(form, 'bio'),
+  }).eq('id', user.id);
+  if (error) redirect('/settings?error=' + encodeURIComponent(error.code === '23505' ? 'That username is taken.' :
+    error.code === '23514' ? 'Usernames use 3–32 lowercase letters, digits or underscores.' : error.message));
+  revalidatePath('/', 'layout');
+  redirect('/settings?saved=1');
+}
+export async function saveAvatarPath(path: string | null) {
+  const { supabase, user } = await requireUser();
+  await supabase.from('profiles').update({ avatar_path: path }).eq('id', user.id);
+  revalidatePath('/', 'layout');
+}
+export async function saveSettings(settings: Record<string, unknown>) {
+  const { supabase, user } = await requireUser();
+  const { data } = await supabase.from('profiles').select('settings').eq('id', user.id).single();
+  await supabase.from('profiles').update({ settings: { ...(data?.settings ?? {}), ...settings } }).eq('id', user.id);
+}
+export async function changePassword(form: FormData) {
+  const { supabase } = await requireUser();
+  const pw = String(form.get('password') ?? '');
+  if (pw.length < 8) redirect('/settings/password?error=' + encodeURIComponent('Use at least 8 characters.'));
+  if (pw !== String(form.get('confirm') ?? '')) redirect('/settings/password?error=' + encodeURIComponent('Passwords do not match.'));
+  const { error } = await supabase.auth.updateUser({ password: pw });
+  if (error) redirect('/settings/password?error=' + encodeURIComponent(error.message));
+  redirect('/settings?saved=1');
+}
+
+// ── account ──
+export async function deleteAccount(form: FormData) {
+  const { supabase, user } = await requireUser();
+  if (String(form.get('confirm') ?? '').trim().toUpperCase() !== 'DELETE') redirect('/settings?error=' + encodeURIComponent('Type DELETE to confirm.'));
+  const { data: files } = await supabase.storage.from('avatars').list(user.id);
+  if (files?.length) await supabase.storage.from('avatars').remove(files.map(f => `${user.id}/${f.name}`));
+  const { error } = await supabase.rpc('delete_my_account');
+  if (error) redirect('/settings?error=' + encodeURIComponent(/function|does not exist/i.test(error.message) ? 'Account deletion is not set up on this site yet (run supabase/fix-6.sql).' : error.message));
+  await supabase.auth.signOut();
+  redirect('/?deleted=1');
+}

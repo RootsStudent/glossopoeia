@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Glossopoeia Studio</title>
+<meta name="description" content="Build constructed languages: dictionaries, sound changes, language families, grammar, word histories and lessons, saved to your Glossopoeia account.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="theme-color" content="#1d5b68">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Glossopoeia">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="Glossopoeia Studio">
+<meta property="og:description" content="Dictionaries, sound changes, language families, grammar and lessons for constructed languages.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="appbar">
+  <div class="wrap bar">
+    <button class="iconbtn" id="g-menu" type="button" aria-label="Menu" title="Menu" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <select id="langSel" class="langsel" aria-label="Current language"></select>
+    <span class="sub" id="sub"></span>
+    <span id="g-sync" class="gsync" role="status" aria-live="polite" hidden></span>
+    <a class="iconbtn" id="g-share" href="/dashboard" aria-label="Share and members" title="Share and members" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.4.1 4 1.6 4.5 4.3"/></svg></a>
+    <a class="iconbtn" id="g-view" href="" aria-label="View mode: see what viewers see" title="View mode" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></a>
+    <a class="iconbtn" href="#/guide" aria-label="Guide" title="Guide"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2 1-1.2 1.9v.6"/><circle cx="12" cy="17.3" r=".6" class="dot"/></svg></a>
+    <a class="iconbtn" href="#/more" aria-label="Settings and data" title="Settings and data"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></a>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Sections">
+  <a href="#/dict" data-t="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h9.5a2.5 2.5 0 0 1 2.5 2.5v12.5H7.5A2.5 2.5 0 0 1 5 17z"/><path d="M5 17a2.5 2.5 0 0 1 2.5-2.5H17M9 8.5h5"/></svg><span>Dictionary</span></a>
+  <a href="#/grammar" data-t="grammar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4M9 12h6M9 15.5h6M9 8.5h2"/></svg><span>Grammar</span></a>
+  <a href="#/translate" data-t="translate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5h9M8 3.5V5M5.5 5c.6 3.2 2.6 5.6 5.5 7M10.5 5c-.7 3.4-2.9 6.2-6.5 8"/><path d="M12 20.5l4-9.5 4 9.5M13.4 17.4h5.2"/></svg><span>Translate</span></a>
+  <a href="#/learn" data-t="learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.5c1.5 1.6 3.3 2.4 5.5 2.4s4-.8 5.5-2.4V11M21.5 9v5"/></svg><span>Learn</span></a>
+  <a href="#/sc" data-t="sc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8c2.5-2.5 4.5-2.5 6 0s3.5 2.5 6 0 4.5-2.5 6 0"/><path d="M3 16h14M14 13l3 3-3 3"/></svg><span>Changes</span></a>
+  <a href="#/langs" data-t="langs"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.8" r="2"/><circle cx="5.5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="18.5" cy="19" r="2"/><path d="M12 6.8v10.2M12 11c-4 0-6.5 2-6.5 6M12 11c4 0 6.5 2 6.5 6"/></svg><span>Languages</span></a>
+</nav>
+
+<main class="wrap" id="main">
+  <div id="boot" class="boot" role="status">Loading…</div>
+
+  <!-- WELCOME -->
+  <section id="v-welcome" class="view" hidden>
+    <div id="w-site"></div>
+    <div id="w-generic">
+      <div class="hero">
+        <img src="icons/icon-512.png" alt="" width="72" height="72">
+        <h1>Glossopoeia</h1>
+        <p>Build languages the way real ones grow: write a dictionary, run it through centuries of sound changes, split it into a family, borrow between languages, document the grammar and learn it with lessons.</p>
+      </div>
+      <ul class="features">
+        <li><b>Dictionary</b> with roots, compounds and links between related words.</li>
+        <li><b>Sound changes</b> that re-evolve every word, in stages with dates.</li>
+        <li><b>Families</b>: split a language at any rule, borrow words at any year.</li>
+        <li><b>Grammar</b> pages with tables and glossed examples, and every inflected form.</li>
+        <li><b>Learn</b> with short lessons, streaks and practice.</li>
+        <li><b>Saved to your account</b>: on every device you sign in on, shareable with collaborators, and usable offline.</li>
+      </ul>
+    </div>
+    <div id="w-own">
+      <h2 class="small">Get started</h2>
+      <div class="startgrid">
+        <a class="card startcard" href="#/newlang"><b>Create a language</b><span>Start from nothing, with your own sounds and rules.</span></a>
+        <button class="card startcard" id="w-example" type="button"><b>Explore an example</b><span>Examplish: a family of five languages, from simple to complex, that uses every feature.</span></button>
+        <a class="card startcard" href="#/more"><b>Import a backup</b><span>Open a backup or a language file someone shared.</span></a>
+        <a class="card startcard" href="#/guide"><b>Read the guide</b><span>How everything works, with examples.</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- GUIDE -->
+  <section id="v-guide" class="view prose" hidden>
+    <h2>Guide</h2>
+    <nav class="toc" aria-label="Guide sections">
+      <a class="tocitem" href="#/guide" data-jump="g-start">Getting started</a>
+      <a class="tocitem" href="#/guide" data-jump="g-words">Words</a>
+      <a class="tocitem" href="#/guide" data-jump="g-sc">Sound changes</a>
+      <a class="tocitem" href="#/guide" data-jump="g-fam">Families and borrowing</a>
+      <a class="tocitem" href="#/guide" data-jump="g-struct">Word classes</a>
+      <a class="tocitem" href="#/guide" data-jump="g-forms">Forms</a>
+      <a class="tocitem" href="#/guide" data-jump="g-gram">Grammar</a>
+      <a class="tocitem" href="#/guide" data-jump="g-learn">Learn</a>
+      <a class="tocitem" href="#/guide" data-jump="g-data">Your data and sharing</a>
+    </nav>
+
+    <h3 id="g-start">Getting started</h3>
+    <p>Everything belongs to a <b>language</b>. Choose the current language from the menu at the top. A language has an <b>earliest form</b> (for example a proto-language) and a <b>latest form</b>. You write words in the earliest form, and the sound changes work out the latest form automatically.</p>
+    <p>Create a language under <b>Languages → New language</b>, or add the Examplish example from the home screen to see finished ones.</p>
+
+    <h3 id="g-words">Words</h3>
+    <ul>
+      <li>Tap <b>+</b> in the Dictionary to add a word: a <b>new root</b>, a <b>compound</b> of existing words (modifier first, head last), or the <b>same form</b> as another word used differently.</li>
+      <li>Every entry links to the words it is built from and every word built from it. Tap the earliest form to see the whole word family.</li>
+      <li><b>Word history</b> tells a word's story: what it is made of, every sound change that shaped it, and its path through other languages.</li>
+      <li>The <b>time machine</b> on an entry shows the word in any year.</li>
+      <li>Search a meaning, a form or IPA. Inflected forms are found too: searching a plural or a past tense shows the dictionary word, with the form it matched. Start with <code>*</code> to search earliest forms only. Search one language or all of them.</li>
+    </ul>
+
+    <h4>Meaning over time</h4>
+    <p>Open a word, tap <b>Edit</b>, then <b>Meaning over time</b>. Add what happened and when: it <b>gains a meaning</b> (death also becomes an intensifier, "death awesome"), its <b>meaning changes</b>, it <b>loses a meaning</b>, or it <b>falls out of use</b> (and can come back). A new meaning can have its own part of speech. The dictionary shows today's meanings, searching an old or new meaning finds the word, the time machine shows what it meant in any year, and Word history tells the story.</p>
+
+    <h3 id="g-sc">Sound changes</h3>
+    <p>Rules run from top to bottom on every word. After editing, press <b>Apply</b> to re-evolve the dictionary. <b>Check collisions</b> lists words that would end up sounding the same.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Write</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>p &gt; b / V _ V</code></td><td>p becomes b between vowels</td></tr>
+        <tr><td><code>{p t k} &gt; {b d g}</code></td><td>sets change item by item</td></tr>
+        <tr><td><code>t &gt; ∅ / _ #</code></td><td>delete (∅ or 0); <code>#</code> is the edge of the word</td></tr>
+        <tr><td><code>∅ &gt; ə / s _ t</code></td><td>insert a sound</td></tr>
+        <tr><td><code>s k &gt; k s</code></td><td>metathesis: swap neighbours</td></tr>
+        <tr><td><code>C V &gt; %2 %1 / _ #</code></td><td>%1, %2 copy what each target part matched</td></tr>
+        <tr><td><code>C &gt; %1%1 / V _ V</code></td><td>gemination (doubling)</td></tr>
+        <tr><td><code>a &gt; e / _ i | i _</code></td><td>several environments, separated by |</td></tr>
+        <tr><td><code>k &gt; c / _ V // _ a</code></td><td>exception after //: not before a</td></tr>
+        <tr><td><code>e &gt; i / !j _</code></td><td>! means "not": not after j</td></tr>
+        <tr><td><code>a &gt; ə / _ C+ V</code></td><td><code>C+</code> one or more, <code>C*</code> any number, <code>(C)</code> optional</td></tr>
+        <tr><td><code>x &gt; y ; z &gt; w</code></td><td>several changes under one rule number, in turn</td></tr>
+        <tr><td><code>k &gt; c / _ i else k &gt; g</code></td><td>else: only the first part that changes the word applies</td></tr>
+        <tr><td><code>[voiceless stop] &gt; [voiced] / V _ V</code></td><td>feature matrices: p t k become b d g (each sound keeps its other features)</td></tr>
+        <tr><td><code>[stop] &gt; [fricative] / [vowel] _ [vowel]</code></td><td>matrices work in environments too</td></tr>
+        <tr><td><code>[stressed] &gt; [high]</code></td><td>stress is a feature: [stressed], [unstressed]</td></tr>
+        <tr><td><code>[!voiced] &gt; ∅ / _ #</code></td><td>! inside brackets means not</td></tr>
+        <tr><td><code>k &gt; h / _ $</code></td><td><code>$</code> is a syllable break</td></tr>
+        <tr><td><code>ltr: a &gt; b / a _</code></td><td>one match at a time, left to right: aaa → aba (also <code>rtl:</code>)</td></tr>
+        <tr><td><code>propagate: e &gt; i / _ i</code></td><td>repeat until nothing changes: eei → iii</td></tr>
+        <tr><td><code>cleanup: h &gt; ∅ / _ #</code></td><td>keeps applying after every later rule</td></tr>
+        <tr><td><code>stress initial</code></td><td>move the stress (penult, final, initial, antepenult)</td></tr>
+        <tr><td><code>syncope</code>, <code>glides</code></td><td>built-in: alternating pretonic syncope; high vowels next to vowels become glides</td></tr>
+        <tr><td><code>re /pattern/ &gt; $1</code></td><td>a regular expression, for anything else</td></tr>
+      </tbody>
+    </table></div>
+    <p><b>Stress.</b> While a word is being derived its stressed vowel is a capital letter. A lowercase <code>a</code> matches only unstressed a, <code>A</code> only stressed A, and the class <code>V</code> both. Choose where stress falls in <b>Sounds, stress and spelling</b>.</p>
+    <p><b>Features.</b> Every symbol you map to IPA gets features automatically: kind (consonant, vowel), voice, manner (stop, fricative, affricate, nasal, trill, tap, approximant, lateral), place (bilabial … glottal), height (high, mid, low), backness (front, central, back), rounding and stress. Shorthands: labial, coronal, dorsal, obstruent, sonorant, continuant, liquid, glide, syllabic. Declare your own under Features: <code>Feature +long</code>, <code>Feature tone: high-tone, low-tone</code>, <code>Symbol ā: vowel low central +long</code>. In a result, a matrix changes only the features it names and picks the sound that matches; <b>Show the feature table</b> lists every sound.</p>
+    <p><b>Classes.</b> Define classes such as <code>N = m n ŋ</code> under Sounds, stress and spelling, then use the name in rules. Use one symbol per sound inside rules and map symbols to spelling and IPA there too.</p>
+    <p><b>Stages and years.</b> Add a stage break after a group of rules and give it years such as <code>250–500</code>. Its rules are spread across those years, which is what the time machine, borrowing and the timeline use. <b>Group rules into stages by number</b> does this in one step: <code>1-5, 6-10</code>.</p>
+
+    <h3 id="g-fam">Families and borrowing</h3>
+    <ul>
+      <li><b>Split a language</b>: tap ⑂ on any rule, or use <b>Split into several languages</b> with lines like <code>26 Middle Examplish</code>. The new language starts with every word as it stood at that rule and has its own later rules.</li>
+      <li><b>Descends from</b>: under New language, pick a parent and the rule where it splits off. You can move, copy or leave out the parent's later rules.</li>
+      <li><b>Borrow</b> a word at a year: it enters in the form the source had that year, you adapt its sounds, and the receiving language's later rules change it from there.</li>
+      <li>The <b>timeline</b> on the Languages page shows what stage each language is in at any year.</li>
+    </ul>
+
+    <h3 id="g-struct">Word classes and properties</h3>
+    <p>Each language can have its own <b>parts of speech</b> (for example classifiers, postpositions or ideophones) and its own <b>word properties</b>: noun class, gender, animacy, declension, transitivity, register, anything. Set them on the language's page under <b>Word classes and properties</b>:</p>
+<pre>Noun class (N): I, II, III, IV
+Gender (N A): masculine, feminine, neuter
+Declension (N): a-stem, i-stem, irregular
+Source:</pre>
+    <p>A property with choices becomes a menu when adding a word; one without choices is free text. Properties show on entries, can be searched and filtered, export to CSV, and decide which forms tables a word uses.</p>
+
+    <h3 id="g-forms">Forms (paradigms)</h3>
+    <p>On a language's page, under <b>Forms</b>, describe how words inflect: case, number, possession, tense, agreement, anything. Each cell is the word, <code>V</code>, plus endings:</p>
+<pre>name: Class II nouns
+pos: N
+where: Noun class = II
+cols: Singular | Plural
+Nominative | V | V+lAr
+Genitive | V+in | V+lAr+in
+rules: A > e / {e i} C* _
+rules: A > a / {a o u} C* _</pre>
+    <ul>
+      <li><code>+</code> joins pieces into one word before the sound changes run, so endings evolve with the word; a space makes separate words; <code>V~</code> drops the last vowel; <code>-</code> leaves a cell empty.</li>
+      <li><code>pos:</code> which parts of speech; <code>where: Property = value</code> (or <code>!=</code>) which words; <code>if:</code> a pattern on the earliest form, such as <code>a$</code> for words ending in a.</li>
+      <li><code>rules:</code> lines are sound rules applied to the built form before the historical changes: vowel harmony (as above, with a capital letter as a placeholder), assimilation at morpheme boundaries, stem changes.</li>
+      <li><code>after:</code> lines apply to the finished modern form, for alternations that arose later, such as umlaut or sandhi.</li>
+      <li>Make as many tables as you like; a word shows every table that fits it. Open any word and tap <b>All forms</b>.</li>
+    </ul>
+    <h4>Grammar that changes over time</h4>
+    <p>Real grammars change: endings are replaced, forms are rebuilt by analogy, categories merge or disappear. Add <code>change</code> lines with an absolute year:</p>
+<pre>change 600: Genitive / Plural = V+ka
+change 750: * / Plural = [Singular]+s
+change 800: Dative / * = [Accusative]
+change 900: Locative / * = -
+from: 400
+until: 1200</pre>
+    <ul>
+      <li><code>change YEAR: Row / Column = form</code> remakes a cell from that year on. Use <code>*</code> for every row or every column.</li>
+      <li>The new form is built from the word <b>as it sounded that year</b> (<code>V</code>) plus new endings, then only the sound changes after that year apply to it, so old and new layers look different, as in real languages.</li>
+      <li><code>[Singular]</code>, <code>[Genitive]</code> or <code>[Genitive / Singular]</code> uses another cell's form at that time: analogy (rebuild the plural on the singular) or syncretism (<code>Dative = [Accusative]</code> merges two cases).</li>
+      <li><code>= -</code> loses a form (shown as lost from that year). <code>from:</code> and <code>until:</code> make a whole table appear or disappear.</li>
+      <li>Drag the year slider on <b>All forms</b> to watch the paradigm change; <b>All stages</b> marks remade forms with ⟳.</li>
+    </ul>
+
+    <h3 id="g-gram">Grammar</h3>
+    <p>Write the grammar in sections. Formatting: <code>**bold**</code>, <code>*italic*</code>, <code># heading</code>, <code>- list</code>, tables with <code>|</code>, and glossed examples:</p>
+<pre>```gloss
+tamu-ne
+person-PL
+'people'
+```</pre>
+    <p>Use <b>Print or save as PDF</b> to get a clean document.</p>
+
+    <h3 id="g-learn">Learn</h3>
+    <p>Lessons are lists of dictionary words and phrases. Playing one gives short exercises: picking meanings, choosing words, typing, matching pairs and building sentences. Wrong answers come back at the end. Phrases written in the earliest form follow your sound changes automatically. Use the number keys and Enter on a keyboard.</p>
+
+    <h3 id="g-data">Your data and sharing</h3>
+    <ul>
+      <li>Everything is saved to your Glossopoeia account as you work: the badge in the header shows Saving…, Saved or Offline. Sign in on any device to carry on.</li>
+      <li>A copy stays on this device, so the project opens without a connection. Changes made offline are saved when you reconnect. If someone else changed the project meanwhile, you choose whose version to keep.</li>
+      <li><b>Share</b> with the people button in the header: invite editors or viewers, or turn on a share link. Viewers can browse, learn and export, but not change anything.</li>
+      <li><b>Spreadsheets</b>: under Settings and data, download every language as an .xlsx file (dictionary, sound changes, tables, every inflected form and grammar), or one language as .xlsx or CSV.</li>
+      <li><b>Images</b>: every forms table and grammar table has Save as image. Grammar prints to PDF with its tables.</li>
+      <li><b>Backups</b>: export a backup file to keep your own copy, or share a single language as a file that someone else imports into their project.</li>
+      <li><b>Install</b>: on iPhone use Share → Add to Home Screen; on Android or a computer use Install app.</li>
+    </ul>
+  </section>
+
+  <!-- SEARCH -->
+  <section id="v-search" class="view" hidden>
+    <input id="q" class="search" type="search" placeholder="Search a meaning, word or root…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search">
+    <div class="chips" id="scopeChips" role="group" aria-label="Which languages"></div>
+    <div class="chips" id="fieldChips" role="group" aria-label="Search in"></div>
+    <div class="chips" id="posChips" role="group" aria-label="Part of speech"></div>
+    <div class="controls">
+      <select id="how" aria-label="Formation"></select>
+      <select id="prop" aria-label="Property" hidden></select>
+      <select id="sort" aria-label="Sort"><option value="rel">Best match</option><option value="now" id="o-now">Latest A–Z</option><option value="proto" id="o-proto">Earliest A–Z</option><option value="gloss">Meaning A–Z</option><option value="new">Newest first</option></select>
+      <span class="count" id="count" aria-live="polite"></span>
+    </div>
+    <div id="list"></div>
+    <button class="btn more" id="more" type="button" hidden>Show more</button>
+  </section>
+
+  <section id="v-detail" class="view" hidden></section>
+  <section id="v-ety" class="view" hidden></section>
+  <section id="v-forms" class="view" hidden></section>
+  <section id="v-grammar" class="view" hidden></section>
+  <section id="v-translate" class="view" hidden></section>
+  <section id="v-learn" class="view" hidden></section>
+  <section id="v-lesson" class="view lessonview" hidden></section>
+  <section id="v-lessonedit" class="view" hidden></section>
+
+  <!-- ADD / EDIT -->
+  <section id="v-add" class="view" hidden>
+    <button class="back" type="button" id="a-back">&larr; Back</button>
+    <h2 id="add-title">Add a word</h2>
+    <p class="hint" id="add-lang"></p>
+    <label class="lab" for="a-gloss">Meaning</label>
+    <input id="a-gloss" class="inp" autocomplete="off" placeholder="e.g. otter pelt">
+    <div class="row2">
+      <div><label class="lab" for="a-pos">Part of speech</label><select id="a-pos" class="inp"></select></div>
+      <div><label class="lab" for="a-note">Note (optional)</label><input id="a-note" class="inp" autocomplete="off"></div>
+    </div>
+    <div id="a-fields"></div>
+    <div id="a-hist"></div>
+    <div class="seg" id="a-method" role="group" aria-label="How is the word made">
+      <button data-m="root" type="button">New root</button><button data-m="comp" type="button">Compound</button><button data-m="zero" type="button">Same form</button>
+    </div>
+    <p class="hint" id="a-hint"></p>
+    <div id="a-p-root">
+      <label class="lab" for="a-proto" id="a-protolab">Earliest form</label>
+      <div class="inline"><input id="a-proto" class="inp mono" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="a-suggest" type="button">Suggest</button></div>
+    </div>
+    <div id="a-p-comp" hidden>
+      <label class="lab" for="a-pick">Add parts in order (modifier first, head last)</label>
+      <input id="a-pick" class="inp" autocomplete="off" placeholder="Search a word to add…">
+      <div id="a-picklist" class="picklist"></div>
+      <div id="a-chips" class="partchips"></div>
+      <div class="inline"><input id="a-raw" class="inp mono" placeholder="or type a piece of a form, e.g. ki" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Piece of a form"><button class="btn" id="a-rawadd" type="button">Add</button></div>
+    </div>
+    <div class="preview" id="a-preview" aria-live="polite"></div>
+    <div class="inline"><button class="btn primary" id="a-save" type="button">Save word</button><button class="btn" id="a-cancel" type="button">Cancel</button></div>
+  </section>
+
+  <!-- SOUND CHANGES -->
+  <section id="v-sc" class="view" hidden>
+    <div class="pagehead"><h2>Sound changes</h2></div>
+    <p class="hint" id="sc-lang"></p>
+    <p class="note" id="sc-ro" hidden>You can view this project but not change it. You can still try rules and test words here; they are not saved.</p>
+    <p class="hint">Rules run from top to bottom on every word. Tap ⑂ on a rule to split a new language off after it. Press <b>Apply</b> to re-evolve the dictionary.</p>
+    <div class="applybar" id="sc-bar"><span id="sc-status">No unsaved changes</span><span class="inline tight"><button class="btn" id="sc-check" type="button">Check collisions</button><button class="btn primary" id="sc-apply" type="button">Apply</button></span></div>
+    <div id="sc-report" class="report" hidden></div>
+    <div id="sc-rules"></div>
+
+    <h3>Add a rule</h3>
+    <input id="sc-text" class="inp mono" placeholder="{p t k} > {b d g} / V _ V" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="New rule">
+    <input id="sc-note" class="inp" placeholder="Note (optional)" autocomplete="off" aria-label="Note for the new rule">
+    <div class="inline"><select id="sc-pos" class="inp" aria-label="Insert position"></select><button class="btn primary" id="sc-add" type="button">Add rule</button><button class="btn" id="sc-addstage" type="button">Add stage break</button></div>
+
+    <details class="box"><summary>Test a word</summary>
+      <input id="sc-test" class="inp mono" value="" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Word to test">
+      <div id="sc-testout"></div>
+    </details>
+    <details class="box"><summary>Rule notation</summary>
+      <div class="help">
+        <ul>
+          <li><code>A &gt; B / L _ R</code>: A becomes B between L and R. Separate symbols with spaces.</li>
+          <li><code>{p t k} &gt; {b d g}</code> sets; <code>V</code>, <code>C</code> classes; <code>C+</code>, <code>C*</code>, <code>(C)</code>.</li>
+          <li><code>#</code> word edge, <code>∅</code> nothing (insert or delete), <code>!x</code> not x.</li>
+          <li><code>%1 %2</code> copy target parts (metathesis, doubling). <code>|</code> more environments. <code>//</code> exceptions.</li>
+          <li>Capitals are stressed vowels while deriving. <code>stress initial</code> moves stress.</li>
+          <li><code>[voiceless stop] &gt; [voiced] / V _ V</code> feature matrices; <code>[!stressed]</code> not; see the feature table under Sounds, stress and spelling.</li>
+          <li><code>$</code> a syllable break: <code>k &gt; h / _ $</code> changes k at the end of a syllable.</li>
+          <li><code>a &gt; b / _ i else a &gt; c</code>: the first part that changes the word wins.</li>
+          <li><b>Options</b> on each rule: apply one match at a time left to right or right to left, repeat until nothing changes, or keep applying after later rules (written as <code>ltr:</code>, <code>rtl:</code>, <code>propagate:</code>, <code>cleanup:</code> before the rule).</li>
+          <li><code>re /pattern/ &gt; $1</code> for anything else. See the <a href="#/guide">Guide</a> for examples.</li>
+        </ul>
+      </div>
+    </details>
+    <details class="box"><summary>Group rules into stages by number</summary>
+      <p class="hint">Example: <code>1-5, 6-10, 11-19</code> puts a stage break after rules 5, 10 and 19.</p>
+      <div class="inline"><input id="sc-ranges" class="inp mono" placeholder="1-2, 3-7, 8-12, 13-19" autocomplete="off" aria-label="Stage ranges"><button class="btn" id="sc-setranges" type="button">Set stages</button></div>
+    </details>
+    <details class="box"><summary>Split into several languages by rule number</summary>
+      <p class="hint">One language per line: the number of its <b>first rule</b>, then its name. With 100 rules, <code>26 Middle Examplish</code> and <code>71 Late Examplish</code> leave rules 1–25 here, give 26–70 to Middle Examplish and 71–100 to Late Examplish. Each new language starts with the words as they stood at that point.</p>
+      <textarea id="sc-split" class="inp mono" rows="3" spellcheck="false" placeholder="26 Middle Examplish&#10;71 Late Examplish" aria-label="Languages to split into"></textarea>
+      <button class="btn" id="sc-dosplit" type="button">Split into languages</button>
+    </details>
+    <details class="box"><summary>Paste several rules</summary>
+      <p class="hint">One rule per line, inserted at the position chosen above.</p>
+      <textarea id="sc-paste" class="inp mono" rows="5" spellcheck="false" aria-label="Rules to paste"></textarea>
+      <button class="btn" id="sc-pasteadd" type="button">Insert rules</button>
+    </details>
+    <details class="box"><summary>Sounds, stress and spelling</summary>
+      <label class="lab" for="sc-classes">Sound classes (name = symbols)</label>
+      <textarea id="sc-classes" class="inp mono" rows="4" spellcheck="false"></textarea>
+      <label class="lab" for="sc-stress">Stress</label>
+      <select id="sc-stress" class="inp"><option value="penult">Second-to-last syllable</option><option value="final">Last syllable</option><option value="initial">First syllable</option><option value="antepenult">Third-to-last syllable</option></select>
+      <label class="lab" for="sc-input">Spelling you type → internal symbols</label>
+      <textarea id="sc-input" class="inp mono" rows="2" spellcheck="false" placeholder="ng > ŋ"></textarea>
+      <label class="lab" for="sc-roman">Internal symbols → spelling</label>
+      <textarea id="sc-roman" class="inp mono" rows="5" spellcheck="false" placeholder="ŋ > ng"></textarea>
+      <label class="lab" for="sc-ipa">Internal symbols → IPA</label>
+      <textarea id="sc-ipa" class="inp mono" rows="4" spellcheck="false" placeholder="c > tʃ"></textarea>
+      <p class="hint">Spelling and IPA lines can have environments too, e.g. <code>s &gt; z / V _ V</code>.</p>
+      <label class="lab" for="sc-features">Features (optional)</label>
+      <p class="hint">Every sound you map to IPA already has features (voiced, stop, velar, high, front, round, stressed…). Add your own here:</p>
+      <textarea id="sc-features" class="inp mono" rows="4" spellcheck="false" placeholder="Feature +long&#10;Feature tone: high-tone, low-tone&#10;Symbol ā: vowel low central unround +long"></textarea>
+      <p class="err" id="sc-seterr" hidden></p>
+      <button class="btn" id="sc-ftable" type="button">Show the feature table</button>
+      <div id="sc-ftout" hidden></div>
+    </details>
+    <div class="inline"><button class="btn" id="sc-discard" type="button">Discard changes</button><button class="btn danger" id="sc-reset" type="button">Clear / reset the rules</button></div>
+  </section>
+
+  <section id="v-langs" class="view" hidden></section>
+  <section id="v-lang" class="view" hidden></section>
+
+  <!-- NEW / EDIT LANGUAGE -->
+  <section id="v-newlang" class="view" hidden>
+    <button class="back" id="n-back" type="button">&larr; Back</button>
+    <h2 id="n-title">New language</h2>
+    <label class="lab" for="n-name">Name</label>
+    <input id="n-name" class="inp" autocomplete="off" placeholder="e.g. Middle Examplish">
+    <label class="lab" for="n-fam">Family</label>
+    <select id="n-fam" class="inp"></select>
+    <input id="n-famnew" class="inp" autocomplete="off" placeholder="New family name" aria-label="New family name" hidden>
+    <div class="row2">
+      <div><label class="lab" for="n-lblA">Name of its earliest form</label><input id="n-lblA" class="inp" autocomplete="off" placeholder="e.g. Old Examplish"></div>
+      <div><label class="lab" for="n-lblB">Name of its latest form</label><input id="n-lblB" class="inp" autocomplete="off" placeholder="e.g. Examplish"></div>
+    </div>
+    <div class="seg" id="n-kind" role="group" aria-label="Kind"><button data-k="fresh" type="button">Starts fresh</button><button data-k="child" type="button">Descends from a language</button></div>
+    <div id="n-fresh">
+      <div class="row2">
+        <div><label class="lab" for="n-start">Year it begins</label><input id="n-start" class="inp" type="number" value="0" inputmode="numeric"></div>
+        <div><label class="lab" for="n-tpl">Sounds and spelling</label><select id="n-tpl" class="inp"></select></div>
+      </div>
+    </div>
+    <div id="n-child">
+      <label class="lab" for="n-parent">Parent language</label>
+      <select id="n-parent" class="inp"></select>
+      <label class="lab" for="n-rule">Splits off after rule number</label>
+      <input id="n-rule" class="inp" type="number" min="0" value="0" inputmode="numeric">
+      <p class="hint" id="n-ruleinfo"></p>
+      <label class="lab" for="n-later">The parent's later rules</label>
+      <select id="n-later" class="inp"><option value="move">Move them here (the parent ends at that rule)</option><option value="copy">Copy them here (the parent continues too)</option><option value="none">Leave them out (start with no rules)</option></select>
+    </div>
+    <label class="lab" for="n-note">Notes (optional)</label>
+    <textarea id="n-note" class="inp" rows="3"></textarea>
+    <div class="inline"><button class="btn primary" id="n-save" type="button">Create language</button><button class="btn" id="n-cancel" type="button">Cancel</button></div>
+  </section>
+
+  <!-- BORROW -->
+  <section id="v-borrow" class="view" hidden>
+    <button class="back" id="b-back" type="button">&larr; Back</button>
+    <h2>Borrow a word</h2>
+    <p class="hint">Take a word from one language into another at a chosen year. It enters in the form the source had that year, then changes with the receiving language's later sound changes.</p>
+    <div class="row2">
+      <div><label class="lab" for="b-from">From language</label><select id="b-from" class="inp"></select></div>
+      <div><label class="lab" for="b-to">Into language</label><select id="b-to" class="inp"></select></div>
+    </div>
+    <label class="lab" for="b-q">Word to borrow</label>
+    <input id="b-q" class="inp" autocomplete="off" placeholder="Search the source language…">
+    <div id="b-picklist" class="picklist"></div>
+    <div id="b-picked"></div>
+    <label class="lab" for="b-year">Year of borrowing</label>
+    <input id="b-year" class="inp" type="number" value="0" inputmode="numeric">
+    <p class="hint" id="b-yinfo"></p>
+    <div id="b-src"></div>
+    <label class="lab" for="b-adapt">Form in the new language (edit to adapt the sounds)</label>
+    <input id="b-adapt" class="inp mono" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="row2">
+      <div><label class="lab" for="b-gloss">Meaning</label><input id="b-gloss" class="inp" autocomplete="off"></div>
+      <div><label class="lab" for="b-pos">Part of speech</label><select id="b-pos" class="inp"></select></div>
+    </div>
+    <label class="lab" for="b-note">Note (optional)</label>
+    <input id="b-note" class="inp" autocomplete="off">
+    <div class="preview" id="b-preview" aria-live="polite"></div>
+    <div class="inline"><button class="btn primary" id="b-save" type="button">Add borrowed word</button><button class="btn" id="b-cancel" type="button">Cancel</button></div>
+  </section>
+
+  <!-- SETTINGS AND DATA -->
+  <section id="v-more" class="view" hidden>
+    <h2>Settings and data</h2>
+    <p id="more-stats" class="hint"></p>
+    <div class="card">
+      <h3>Backup</h3>
+      <p class="hint">Your work saves to your account automatically. Export a backup to keep your own copy, or import one into this project.</p>
+      <div class="inline"><button class="btn primary" id="m-export" type="button">Export backup</button><button class="btn" id="m-copy" type="button">Copy backup as text</button></div>
+      <label class="lab" for="m-mode">When importing</label>
+      <select id="m-mode" class="inp"><option value="merge">Merge: add what is missing, keep what I have</option><option value="replace">Replace everything in this project</option></select>
+      <label class="lab" for="m-import">Import a backup or shared language file</label>
+      <input id="m-import" type="file" accept="application/json,.json" class="inp">
+      <label class="lab" for="m-paste">Or paste backup text</label>
+      <textarea id="m-paste" class="inp mono" rows="3" spellcheck="false"></textarea>
+      <button class="btn" id="m-pasteimport" type="button">Import pasted text</button>
+    </div>
+    <div class="card" id="m-csvbox">
+      <h3>Spreadsheets</h3>
+      <p class="hint">Every word with its pronunciation, earliest form, meaning, formation and notes, plus the sound changes and forms tables, each on its own sheet. Opens in Excel, Numbers and Google Sheets.</p>
+      <div class="inline"><button class="btn primary" id="m-xlsxall" type="button">Download all languages (.xlsx)</button></div>
+      <div class="inline"><select id="m-csvlang" class="inp" aria-label="Language to export"></select><button class="btn" id="m-xlsx" type="button">This language (.xlsx)</button><button class="btn" id="m-csv" type="button">CSV</button></div>
+    </div>
+    <div class="card">
+      <h3>Example language</h3>
+      <p class="hint">Examplish: five example languages, from simple to complex, with sound changes, forms tables, grammar, lessons and translator rules.</p>
+      <button class="btn" id="m-example" type="button">Add the Examplish example</button>
+    </div>
+    <div class="card">
+      <h3>Install</h3>
+      <p class="hint" id="m-privacy">Install the studio as an app: on iPhone tap Share, then Add to Home Screen; on Android or a computer choose Install app from the browser menu. Your work stays in your account; a copy on this device lets it open offline.</p>
+      <p class="hint"><a href="#/guide">Read the guide</a></p>
+    </div>
+    <div hidden><button id="m-erase" type="button"></button></div>
+    <p class="hint center" id="m-ver"></p>
+  </section>
+</main>
+
+<a id="fab" class="fab" href="#/add" aria-label="Add a word" title="Add a word" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a>
+<div id="update" class="update" role="status" hidden><span>A new version is ready.</span><button class="btn primary small" id="update-go" type="button">Reload</button><button class="btn small" id="update-x" type="button" aria-label="Later">Later</button></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script src="evolve.js"></script>
+<script src="xlsx.js"></script>
+<script src="chart.js"></script>
+<script src="translate.js"></script>
+<script src="cloud.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
