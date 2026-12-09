@@ -2,7 +2,8 @@
    A rule set is an ordered list of rules and stage markers. Rules are written as
      A > B / L _ R        notation rule (sets {a b}, classes V C, # = word edge, !x = not x, ∅ = nothing)
      re /pattern/ > repl  regular-expression rule (JS regex, $1 in the replacement)
-     syncope | glides     built-in procedures
+     built-in commands    syncope, glides, apocope, aphaeresis, degeminate, hiatus, stress …,
+                          and shortcuts such as "final devoicing" (see MACROS)
    Several parts can share one rule number when separated by " ; " (run in turn) or " else " (the
    first part that changes the word wins).
    Lexurgy-style extras:
@@ -97,7 +98,7 @@
     Object.keys(BUILTIN_GROUPS).forEach(function (g) { addGroup(g, BUILTIN_GROUPS[g]); });
     var ipaPairs = parsePairs(cfg.ipa).filter(Array.isArray);
     function ipaOf(s) { return applyPairs(s.toLowerCase(), ipaPairs).replace(/[ːˑʰʷʲ̃]/g, ""); }
-    var all = new Set();
+    var all = new Set(), anyLong = false;
     Object.keys(classes).forEach(function (k) { classes[k].forEach(function (x) { all.add(x); }); });
     parsePairs(cfg.roman).forEach(function (p) { if (Array.isArray(p)) all.add(p[0]); });
     ipaPairs.forEach(function (p) { all.add(p[0]); });
@@ -106,11 +107,13 @@
       if (!base) return;
       var f = {}; Object.keys(base).forEach(function (k) { f[k] = base[k]; });
       if (f.kind === "vowel") f.stress = s !== s.toLowerCase() ? "stressed" : "unstressed";
+      if (/ː/.test(applyPairs(s.toLowerCase(), ipaPairs))) { f.long = "+long"; anyLong = true; }
       sym[s] = f;
       if (f.kind === "vowel" && s === s.toLowerCase() && s.toUpperCase() !== s && !sym[s.toUpperCase()]) {
         var F = {}; Object.keys(f).forEach(function (k) { F[k] = f[k]; }); F.stress = "stressed"; sym[s.toUpperCase()] = F;
       }
     });
+    if (anyLong) addGroup("long", ["+long", "-long"]);   // sounds written with ː in the IPA are long automatically
     /* declarations:  Feature tone: high-tone, low-tone   ·   Feature +long   ·   Symbol aa: vowel low central +long */
     String(cfg.features || "").split("\n").forEach(function (raw, li) {
       var l = raw.replace(/#.*$/, "").trim(); if (!l) return;
@@ -251,6 +254,7 @@
     var varItems = vi >= 0 ? T[vi].items : null;
     if (vi < 0) T.forEach(function (t, k) { if (vi < 0 && t.matrix) vi = k; });
     var rr = repl.trim(), Rt = rr === "∅" || rr === "0" || rr === "" ? [] : tokenize(repl).map(function (t) {
+      if (t === "∅" || t === "0") return { type: "ref", text: "" };   // ∅ inside a longer result deletes that sound
       if (/%\d/.test(t)) return { type: "ref", text: t };
       if (t[0] === "[") { var mm = t.match(/^\[([^\]]*)\]$/); if (!mm) throw new Error("Bad feature matrix " + t); return { type: "fmx", vals: mm[1].trim().split(/[\s,]+/).filter(Boolean) }; }
       return parseTok(t, classes);
@@ -388,10 +392,70 @@
     cs.forEach(function (c, i) { if (breaks[i]) out.push("."); out.push(c); });
     return out.join("");
   }
+  /* built-in commands written as ordinary rules */
+  var MACROS = {
+    "final devoicing": "[voiced obstruent] > [voiceless] / _ #",
+    "intervocalic voicing": "[voiceless obstruent] > [voiced] / [vowel] _ [vowel]",
+    "lenition": "[stop] > [fricative] / [vowel] _ [vowel]",
+    "palatalization": "[velar stop] > [palatal] / _ [front vowel]",
+    "vowel reduction": "[unstressed vowel] > [mid central]",
+    "umlaut": "[back vowel] > [front] / _ [consonant]* [high front vowel]",
+    "nasal assimilation": "n > m / _ [labial] ; n > ŋ / _ [velar]"
+  };
+  var BUILTINS = ["syncope", "glides", "apocope", "aphaeresis", "degeminate", "hiatus", "stress penult", "stress final", "stress initial", "stress antepenult", "stress weight"].concat(Object.keys(MACROS));
+  function isLongSym(c, F) { return !!(F && F.sym[c] && F.sym[c].long === "+long"); }
+  function isV(V, c) { return V.has(c) || V.has(c.toLowerCase()); }
+  function apocope(V) {   // a final unstressed vowel is lost (in words of two or more syllables)
+    return function (w) { var a = Array.from(w), n = a.length, last = a[n - 1]; if (n < 2 || !isV(V, last) || last !== last.toLowerCase() || syllables(w, V).syl.length < 2) return w; return a.slice(0, -1).join(""); };
+  }
+  function aphaeresis(V) { // a first unstressed vowel is lost before a consonant
+    return function (w) { var a = Array.from(w); if (a.length < 3 || !isV(V, a[0]) || a[0] !== a[0].toLowerCase() || isV(V, a[1]) || syllables(w, V).syl.length < 2) return w; return a.slice(1).join(""); };
+  }
+  function degeminate(V) { // double consonants become single
+    return function (w) { var a = Array.from(w), out = []; a.forEach(function (c, i) { if (i && c === a[i - 1] && !isV(V, c)) return; out.push(c); }); return out.join(""); };
+  }
+  function hiatus(V) {     // of two vowels side by side, the unstressed one is lost (the first, if both are)
+    return function (w) {
+      var a = Array.from(w), out = [];
+      for (var i = 0; i < a.length; i++) {
+        var c = a[i], nx = a[i + 1];
+        if (isV(V, c) && nx && isV(V, nx)) {
+          var cs = c !== c.toLowerCase(), ns = nx !== nx.toLowerCase();
+          if (cs && !ns) { out.push(c); i++; continue; }
+          continue;
+        }
+        out.push(c);
+      }
+      return out.join("");
+    };
+  }
+  function weightStress(V) { // Latin-style: the second-to-last syllable if it is heavy (long vowel or closed), otherwise the third-to-last
+    var F = FEAT;
+    return function (w) {
+      var a = Array.from(w.toLowerCase()), nuc = [];
+      a.forEach(function (c, i) { if (isV(V, c)) nuc.push(i); });
+      var N = nuc.length; if (!N) return w;
+      var k = N - 1;
+      if (N === 2) k = 0;
+      else if (N >= 3) {
+        var pen = nuc[N - 2], next = nuc[N - 1], heavy = isLongSym(a[pen], F) || isLongSym(a[pen].toUpperCase(), F) || next - pen > 2;
+        k = heavy ? N - 2 : N - 3;
+      }
+      a[nuc[k]] = a[nuc[k]].toUpperCase();
+      return a.join("");
+    };
+  }
   function compilePart(part, classes, V) {
     part = part.trim();
-    if (part === "syncope") return syncope(V);
-    if (part === "glides") return glides(V);
+    var key = part.toLowerCase().replace(/\s+/g, " ");
+    if (key === "syncope") return syncope(V);
+    if (key === "glides") return glides(V);
+    if (key === "apocope") return apocope(V);
+    if (key === "aphaeresis") return aphaeresis(V);
+    if (key === "degeminate" || key === "degemination") return degeminate(V);
+    if (key === "hiatus") return hiatus(V);
+    if (key === "stress weight") return weightStress(V);
+    if (MACROS[key]) { var fs = MACROS[key].split(" ; ").map(function (r) { return compileNotation(r, classes); }); return function (w, dir) { fs.forEach(function (f) { w = f(w, dir); }); return w; }; }
     var sm = part.match(/^stress\s+(penult|final|initial|antepenult)$/);
     if (sm) return restress(V, sm[1]);
     if (/^re\s/.test(part)) return compileRegexRule(part);
@@ -538,6 +602,6 @@
     return { derive: derive, errors: errors, items: items, ruleCount: n, classes: classes, span: span, dateOfRule: dateOfRule, knows: knows, applyRules: applyRules, spell: spell, features: feats, featureErrors: featureErrors, spellErrors: spellErrors };
   }
 
-  root.SoundEngine = { defaultConfig: defaultConfig, makeEngine: makeEngine, parseClasses: parseClasses, splitMods: splitMods };
+  root.SoundEngine = { defaultConfig: defaultConfig, makeEngine: makeEngine, parseClasses: parseClasses, splitMods: splitMods, builtins: BUILTINS, macros: MACROS };
   if (typeof module !== "undefined" && module.exports) module.exports = root.SoundEngine;
 })(typeof window !== "undefined" ? window : globalThis);

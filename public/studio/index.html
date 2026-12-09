@@ -107,40 +107,118 @@
     <p>Open a word, tap <b>Edit</b>, then <b>Meaning over time</b>. Add what happened and when: it <b>gains a meaning</b> (death also becomes an intensifier, "death awesome"), its <b>meaning changes</b>, it <b>loses a meaning</b>, or it <b>falls out of use</b> (and can come back). A new meaning can have its own part of speech. The dictionary shows today's meanings, searching an old or new meaning finds the word, the time machine shows what it meant in any year, and Word history tells the story.</p>
 
     <h3 id="g-sc">Sound changes</h3>
-    <p>Rules run from top to bottom on every word. After editing, press <b>Apply</b> to re-evolve the dictionary. <b>Check collisions</b> lists words that would end up sounding the same.</p>
+    <p>Each language has an ordered list of rules. Every word in the language runs through them from top to bottom, and what comes out is the word's latest form. After editing, press <b>Apply</b> to re-evolve the dictionary. <b>Check collisions</b> lists words that would end up sounding the same, and <b>Test a word</b> shows every step.</p>
+
+    <h4>How a word goes through the rules</h4>
+    <ol>
+      <li><b>Spelling in.</b> The earliest form you typed is turned into one symbol per sound using <b>Input spelling</b> (for example <code>sh &gt; ʃ</code>), and lowercased.</li>
+      <li><b>Syllables.</b> Every symbol in the class <code>V</code> is a vowel, and each vowel is the centre of one syllable. Everything else counts as a consonant.</li>
+      <li><b>Stress.</b> One syllable is stressed, using the setting under <b>Sounds, stress and spelling</b>, and its vowel is written as a capital letter while the rules run: <i>kalo</i> with stress on the first syllable is <code>kAlo</code>.</li>
+      <li><b>Rules.</b> Each rule rewrites the word, in order. A rule only sees the word as it is at that moment, so order matters: put <code>k &gt; c / _ i</code> before or after <code>e &gt; i</code> and you get different languages.</li>
+      <li><b>Spelling out.</b> The capital letters go back to lowercase, and the word is written with your <b>Spelling</b> and <b>IPA</b> mappings.</li>
+    </ol>
+
+    <h4>How it knows what is stressed</h4>
+    <p>Stress comes from the setting (first, second-to-last, last or third-to-last syllable). During the rules the stressed vowel is a capital, so:</p>
+    <ul>
+      <li><code>a</code> in a rule matches only <b>unstressed</b> a, <code>A</code> matches only <b>stressed</b> A, and the class <code>V</code> matches both. To list both in a set, write <code>{a A}</code>.</li>
+      <li>In feature brackets, use <code>[stressed]</code> and <code>[unstressed]</code>: <code>[unstressed vowel] &gt; ∅ / _ #</code>.</li>
+      <li>Move the stress partway through history with a built-in command such as <code>stress initial</code> or <code>stress weight</code> (below). Later rules see the new stress.</li>
+      <li>If a vowel is deleted, the stress stays with whatever capital is left; if the stressed vowel itself is deleted, the word simply has no stressed vowel until a <code>stress …</code> command puts one back.</li>
+    </ul>
+
+    <h4>How it knows what is long, voiced, a stop…</h4>
+    <p>Sounds get <b>features</b> from your IPA mapping. If <code>ŋ</code> is spelled in IPA as <code>ŋ</code>, the engine knows it is a voiced velar nasal. If <code>c</code> maps to <code>tʃ</code>, it knows c is a voiceless postalveolar affricate. Symbols with no IPA mapping are looked up as they are.</p>
+    <ul>
+      <li><b>Length is automatic:</b> any sound whose IPA contains <code>ː</code> (for example <code>ā &gt; aː</code>) is <code>[+long]</code>, and every other sound is <code>[-long]</code>. You don't need to declare anything. Write a long vowel as its own symbol (ā), not as two letters (aa), so a rule can change it as one sound.</li>
+      <li><b>Built-in features:</b> consonant, vowel; voiced, voiceless; stop, fricative, affricate, nasal, trill, tap, approximant, lateral; bilabial, labiodental, dental, alveolar, postalveolar, retroflex, palatal, velar, uvular, pharyngeal, glottal; high, mid, low; front, central, back; round, unround; stressed, unstressed; long.</li>
+      <li><b>Shorthands:</b> labial, coronal, dorsal, laryngeal, obstruent (stops, fricatives, affricates), sonorant, continuant, liquid, glide, syllabic.</li>
+      <li><b>Your own features:</b> under Features write <code>Feature tone: high-tone, low-tone</code> or <code>Feature +nasalized</code>, then <code>Symbol ã: +nasalized</code>. <b>Show the feature table</b> lists every sound with its features.</li>
+      <li>In a result, a matrix changes only the features it names, then picks the sound in your inventory that matches: <code>[voiceless stop] &gt; [voiced]</code> turns p t k into b d g. If no sound matches, the rule shows an error telling you which sound is missing.</li>
+    </ul>
+
+    <h4>Writing a rule</h4>
     <div class="tablewrap"><table>
       <thead><tr><th>Write</th><th>Meaning</th></tr></thead>
       <tbody>
-        <tr><td><code>p &gt; b / V _ V</code></td><td>p becomes b between vowels</td></tr>
+        <tr><td><code>p &gt; b / V _ V</code></td><td>p becomes b between vowels. <code>_</code> marks where the sound is</td></tr>
         <tr><td><code>{p t k} &gt; {b d g}</code></td><td>sets change item by item</td></tr>
         <tr><td><code>t &gt; ∅ / _ #</code></td><td>delete (∅ or 0); <code>#</code> is the edge of the word</td></tr>
         <tr><td><code>∅ &gt; ə / s _ t</code></td><td>insert a sound</td></tr>
         <tr><td><code>s k &gt; k s</code></td><td>metathesis: swap neighbours</td></tr>
-        <tr><td><code>C V &gt; %2 %1 / _ #</code></td><td>%1, %2 copy what each target part matched</td></tr>
+        <tr><td><code>C V &gt; %2 %1 / _ #</code></td><td><code>%1</code>, <code>%2</code> copy what each part of the target matched</td></tr>
         <tr><td><code>C &gt; %1%1 / V _ V</code></td><td>gemination (doubling)</td></tr>
-        <tr><td><code>a &gt; e / _ i | i _</code></td><td>several environments, separated by |</td></tr>
-        <tr><td><code>k &gt; c / _ V // _ a</code></td><td>exception after //: not before a</td></tr>
-        <tr><td><code>e &gt; i / !j _</code></td><td>! means "not": not after j</td></tr>
+        <tr><td><code>a &gt; e / _ i | i _</code></td><td>several environments, separated by <code>|</code></td></tr>
+        <tr><td><code>k &gt; c / _ V // _ a</code></td><td>exception after <code>//</code>: not before a</td></tr>
+        <tr><td><code>e &gt; i / !j _</code></td><td><code>!</code> means not: not after j</td></tr>
         <tr><td><code>a &gt; ə / _ C+ V</code></td><td><code>C+</code> one or more, <code>C*</code> any number, <code>(C)</code> optional</td></tr>
         <tr><td><code>x &gt; y ; z &gt; w</code></td><td>several changes under one rule number, in turn</td></tr>
-        <tr><td><code>k &gt; c / _ i else k &gt; g</code></td><td>else: only the first part that changes the word applies</td></tr>
-        <tr><td><code>[voiceless stop] &gt; [voiced] / V _ V</code></td><td>feature matrices: p t k become b d g (each sound keeps its other features)</td></tr>
+        <tr><td><code>k &gt; c / _ i else k &gt; g</code></td><td><code>else</code>: only the first part that changes the word applies</td></tr>
+        <tr><td><code>[voiceless stop] &gt; [voiced] / V _ V</code></td><td>feature matrices (see above)</td></tr>
         <tr><td><code>[stop] &gt; [fricative] / [vowel] _ [vowel]</code></td><td>matrices work in environments too</td></tr>
-        <tr><td><code>[stressed] &gt; [high]</code></td><td>stress is a feature: [stressed], [unstressed]</td></tr>
-        <tr><td><code>[!voiced] &gt; ∅ / _ #</code></td><td>! inside brackets means not</td></tr>
-        <tr><td><code>k &gt; h / _ $</code></td><td><code>$</code> is a syllable break</td></tr>
-        <tr><td><code>ltr: a &gt; b / a _</code></td><td>one match at a time, left to right: aaa → aba (also <code>rtl:</code>)</td></tr>
-        <tr><td><code>propagate: e &gt; i / _ i</code></td><td>repeat until nothing changes: eei → iii</td></tr>
-        <tr><td><code>cleanup: h &gt; ∅ / _ #</code></td><td>keeps applying after every later rule</td></tr>
-        <tr><td><code>stress initial</code></td><td>move the stress (penult, final, initial, antepenult)</td></tr>
-        <tr><td><code>syncope</code>, <code>glides</code></td><td>built-in: alternating pretonic syncope; high vowels next to vowels become glides</td></tr>
+        <tr><td><code>[!voiced] &gt; ∅ / _ #</code></td><td><code>!</code> inside brackets means not</td></tr>
+        <tr><td><code>[+long] &gt; [-long] / _ C C</code></td><td>long vowels shorten before two consonants</td></tr>
+        <tr><td><code>k &gt; h / _ $</code></td><td><code>$</code> is a syllable break (see below)</td></tr>
         <tr><td><code>re /pattern/ &gt; $1</code></td><td>a regular expression, for anything else</td></tr>
       </tbody>
     </table></div>
-    <p><b>Stress.</b> While a word is being derived its stressed vowel is a capital letter. A lowercase <code>a</code> matches only unstressed a, <code>A</code> only stressed A, and the class <code>V</code> both. Choose where stress falls in <b>Sounds, stress and spelling</b>.</p>
-    <p><b>Features.</b> Every symbol you map to IPA gets features automatically: kind (consonant, vowel), voice, manner (stop, fricative, affricate, nasal, trill, tap, approximant, lateral), place (bilabial … glottal), height (high, mid, low), backness (front, central, back), rounding and stress. Shorthands: labial, coronal, dorsal, obstruent, sonorant, continuant, liquid, glide, syllabic. Declare your own under Features: <code>Feature +long</code>, <code>Feature tone: high-tone, low-tone</code>, <code>Symbol ā: vowel low central +long</code>. In a result, a matrix changes only the features it names and picks the sound that matches; <b>Show the feature table</b> lists every sound.</p>
-    <p><b>Classes.</b> Define classes such as <code>N = m n ŋ</code> under Sounds, stress and spelling, then use the name in rules. Use one symbol per sound inside rules and map symbols to spelling and IPA there too.</p>
-    <p><b>Stages and years.</b> Add a stage break after a group of rules and give it years such as <code>250–500</code>. Its rules are spread across those years, which is what the time machine, borrowing and the timeline use. <b>Group rules into stages by number</b> does this in one step: <code>1-5, 6-10</code>.</p>
+    <p><b>Syllable breaks.</b> For <code>$</code>, a word is split before the last consonant ahead of each vowel: <i>kanta</i> is <i>kan.ta</i>, <i>kapra</i> is <i>kap.ra</i>, <i>aia</i> is <i>a.i.a</i>.</p>
+
+    <h4>Rule options</h4>
+    <p>By default a rule changes every match at once, all looking at the word as it was before the rule. Put an option and a colon in front to change that (you can also pick them in the rule's options):</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Write</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>ltr: a &gt; i / i C _</code></td><td>one match at a time from the left, so each change can trigger the next: <i>sirakaba</i> → <i>sirikibi</i></td></tr>
+        <tr><td><code>rtl: o &gt; a / _ C o</code></td><td>the same from the right</td></tr>
+        <tr><td><code>propagate: e &gt; i / _ C i</code></td><td>repeat until nothing changes: <i>ekekiki</i> → <i>ikikiki</i></td></tr>
+        <tr><td><code>cleanup: h &gt; ∅ / _ #</code></td><td>keeps applying after every later rule, so it stays true for the rest of history</td></tr>
+        <tr><td><code>propagate ltr: …</code></td><td>options can be combined</td></tr>
+      </tbody>
+    </table></div>
+
+    <h4>Built-in commands</h4>
+    <p>Type these on their own as a rule. The ones marked <i>shortcut</i> are written out as ordinary rules for you; the result is the same as typing the rule shown.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>stress initial</code>, <code>stress penult</code>, <code>stress final</code>, <code>stress antepenult</code></td><td>move the stress to the first, second-to-last, last or third-to-last syllable</td></tr>
+        <tr><td><code>stress weight</code></td><td>Latin-style: stress the second-to-last syllable if it is heavy (a long vowel, or followed by two consonants), otherwise the third-to-last</td></tr>
+        <tr><td><code>syncope</code></td><td>unstressed vowels before the stress drop out, every other syllable counting back from it</td></tr>
+        <tr><td><code>apocope</code></td><td>a final unstressed vowel is lost (in words of two or more syllables)</td></tr>
+        <tr><td><code>aphaeresis</code></td><td>a first unstressed vowel is lost before a consonant: <i>amina</i> → <i>mina</i></td></tr>
+        <tr><td><code>glides</code></td><td>i and u next to another vowel become y and w</td></tr>
+        <tr><td><code>hiatus</code></td><td>of two vowels side by side, the unstressed one is lost (the first, if both are)</td></tr>
+        <tr><td><code>degeminate</code></td><td>double consonants become single: <i>kotta</i> → <i>kota</i></td></tr>
+        <tr><td><code>final devoicing</code></td><td><i>shortcut</i> for <code>[voiced obstruent] &gt; [voiceless] / _ #</code></td></tr>
+        <tr><td><code>intervocalic voicing</code></td><td><i>shortcut</i> for <code>[voiceless obstruent] &gt; [voiced] / [vowel] _ [vowel]</code></td></tr>
+        <tr><td><code>lenition</code></td><td><i>shortcut</i> for <code>[stop] &gt; [fricative] / [vowel] _ [vowel]</code></td></tr>
+        <tr><td><code>palatalization</code></td><td><i>shortcut</i> for <code>[velar stop] &gt; [palatal] / _ [front vowel]</code></td></tr>
+        <tr><td><code>vowel reduction</code></td><td><i>shortcut</i> for <code>[unstressed vowel] &gt; [mid central]</code> (needs ə or another mid central vowel)</td></tr>
+        <tr><td><code>umlaut</code></td><td><i>shortcut</i> for <code>[back vowel] &gt; [front] / _ [consonant]* [high front vowel]</code></td></tr>
+        <tr><td><code>nasal assimilation</code></td><td><i>shortcut</i> for <code>n &gt; m / _ [labial] ; n &gt; ŋ / _ [velar]</code></td></tr>
+      </tbody>
+    </table></div>
+
+    <h4>Classes, stages and years</h4>
+    <p><b>Classes.</b> Define classes such as <code>N = m n ŋ</code> under Sounds, stress and spelling, then use the name in rules. <code>V</code> must list every vowel, including the capital (stressed) versions.</p>
+    <p><b>Stages and years.</b> Add a stage break after a group of rules and give it years such as <code>250–500</code>. Its rules are spread evenly across those years, which is what the time machine, borrowing and the timeline use. <b>Group rules into stages by number</b> does this in one step: <code>1-5, 6-10</code>.</p>
+    <p><b>Testing.</b> Open any word and tap its earliest form to see every rule that changed it, with the form before and after. Turn a rule off with its switch to see what the language would be like without it.</p>
+
+    <h4>Recipes</h4>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Change</th><th>Rule</th></tr></thead>
+      <tbody>
+        <tr><td>Stops become fricatives (p t k → f s x)</td><td><code>[voiceless stop] &gt; [fricative]</code></td></tr>
+        <tr><td>Final vowels lost after the stress</td><td><code>[unstressed vowel] &gt; ∅ / [stressed] C* _ #</code></td></tr>
+        <tr><td>Compensatory lengthening (h lost, vowel lengthens)</td><td><code>{a e i o u A E I O U} &gt; {ā ē ī ō ū Ā Ē Ī Ō Ū} / _ h C ; h &gt; ∅ / V _ C</code></td></tr>
+        <tr><td>Vowel harmony</td><td><code>propagate: [back vowel] &gt; [front] / [front vowel] C* _</code></td></tr>
+        <tr><td>Long vowels shorten in closed syllables</td><td><code>[+long] &gt; [-long] / _ C $</code></td></tr>
+        <tr><td>Nasal vowels (final n absorbed)</td><td><code>{a o A O} n &gt; {ã õ Ã Õ} ∅ / _ #</code></td></tr>
+        <tr><td>Word-final stops disappear</td><td><code>[stop] &gt; ∅ / _ #</code></td></tr>
+        <tr><td>s → h → nothing</td><td><code>s &gt; h / V _ V</code>, then a later rule <code>h &gt; ∅ / V _ V</code></td></tr>
+      </tbody>
+    </table></div>
 
     <h3 id="g-fam">Families and borrowing</h3>
     <ul>

@@ -76,3 +76,28 @@ test('spelling rules may have environments', () => {
   assert.equal(e.spell('asa').was, 'aza');
   assert.equal(e.spell('sac').was, 'sach');
 });
+
+test('built-in commands', () => {
+  const base = { classes: 'V = a e i o u ā ī ə A E I O U Ā Ī Ə\nC = p t k b d g m n ŋ s z f v x ɣ c l r j w', stress: 'penult', input: '', roman: '', ipa: 'ā > aː\nī > iː\nĀ > aː\nĪ > iː', features: '' };
+  const run = (rule: string, w: string) => { const e = W.makeEngine({ ...base, items: [{ t: 'r', text: rule, on: true }] }); assert.deepEqual(e.errors, [], rule); return e.derive(w); };
+  assert.equal(run('final devoicing', 'kabad').was, 'kabat');
+  assert.equal(run('intervocalic voicing', 'pata').was, 'pada');
+  assert.equal(run('palatalization', 'kiti').was, 'citi');
+  assert.equal(run('vowel reduction', 'banana').was, 'bənanə');
+  assert.equal(run('nasal assimilation', 'anpa').was, 'ampa');
+  assert.equal(run('apocope', 'banana').was, 'banan');
+  assert.equal(run('aphaeresis', 'amina').was, 'mina');
+  assert.equal(run('degeminate', 'kotta').was, 'kota');
+  assert.equal(run('hiatus', 'kao').was, 'ka');
+  assert.equal(run('stress weight', 'amīkus').form, 'amĪkus');
+  assert.equal(run('stress weight', 'domina').form, 'dOmina');
+});
+test('sounds written with ː in the IPA are long without declaring anything', () => {
+  const e = W.makeEngine({ classes: 'V = a ā A Ā\nC = k r t', stress: 'penult', input: '', roman: '', ipa: 'ā > aː\nĀ > aː', features: '', items: [{ t: 'r', text: '[+long] > [-long] / _ C C', on: true }] });
+  assert.deepEqual(e.errors, []);
+  assert.equal(e.derive('kārta').was, 'karta');
+});
+test('∅ inside a longer result deletes that sound', () => {
+  const e = W.makeEngine({ classes: 'V = a o ã õ A O Ã Õ\nC = p k l n', stress: 'penult', input: '', roman: '', ipa: '', features: '', items: [{ t: 'r', text: '{a o A O} n > {ã õ Ã Õ} ∅ / _ #', on: true }] });
+  assert.equal(e.derive('kalon').was, 'kalõ');
+});
