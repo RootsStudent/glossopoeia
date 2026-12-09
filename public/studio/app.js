@@ -2235,6 +2235,48 @@
     wrap.appendChild(ed);
     v.appendChild(wrap);
   }
+  /* grammar as a PDF, made in the app (the print dialog doesn't exist in home-screen apps and in-app browsers) */
+  function grammarDoc(L) {
+    var blocks = [], n = 0;
+    L.grammar.forEach(function (s) { n++; blocks.push({ t: "h2", text: n + ". " + (s.title || "Untitled") }); if (s.body) blocks.push({ t: "md", src: s.body }); });
+    (L.paradigms || []).forEach(function (p) {
+      n++;
+      var fits = RT[L.id] ? RT[L.id].entries.filter(function (e) { return paradigmsFor(e).some(function (q) { return q.id === p.id; }); }) : [];
+      if (!fits.length) return;
+      var cur = fits.filter(function (e) { return e.id === GF.ex[p.id]; })[0] || fits[0];
+      blocks.push({ t: "h2", text: n + ". " + p.name });
+      blocks.push({ t: "chart", data: paradigmChart(cur, p, null, GF.mode, null).data });
+    });
+    return { title: L.name + " grammar", subtitle: [L.lbl && L.lbl.a ? L.lbl.a + " to " + (L.lbl.b || L.name) : "", "Made with Glossarium"].filter(Boolean).join(" · "), footer: L.name + " grammar", blocks: blocks };
+  }
+  function pdfButton(L) {
+    var blob = null, name = slug(L.name) + "-grammar.pdf";
+    var b = h("button", { class: "btn", type: "button", text: "Save as PDF" });
+    function deliver() {
+      var f = null; try { f = new File([blob], name, { type: "application/pdf" }); } catch (e) {}
+      var touch = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+      if (touch && f && navigator.canShare && navigator.canShare({ files: [f] })) {
+        navigator.share({ files: [f], title: name }).then(function () { b.textContent = "Save as PDF"; }, function (e) {
+          // the share sheet needs a fresh tap after the PDF took a moment to make
+          if (e && e.name === "NotAllowedError") { b.textContent = "Tap to save the PDF"; toast("Your PDF is ready"); } else b.textContent = "Save as PDF";
+        });
+        return;
+      }
+      var url = URL.createObjectURL(blob), a = h("a", { href: url, download: name });
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 4000);
+      b.textContent = "Save as PDF";
+    }
+    b.onclick = function () {
+      if (blob) { deliver(); return; }
+      if (!window.GlossoPDF) { toast("Could not make the PDF. Reload and try again."); return; }
+      b.disabled = true; b.textContent = "Making the PDF…";
+      setTimeout(function () {
+        window.GlossoPDF.make(grammarDoc(L)).then(function (x) { blob = x; b.disabled = false; deliver(); }, function () { b.disabled = false; b.textContent = "Save as PDF"; toast("Could not make the PDF"); });
+      }, 30);
+    };
+    return b;
+  }
   function renderGrammar() {
     var v = clear($("v-grammar")), L = activeL(); if (!L) return;
     if (!L.grammar) L.grammar = [];
@@ -2242,7 +2284,7 @@
     v.appendChild(h("div", { class: "pagehead" }, h("h2", { text: "Grammar" }), h("span", { class: "hint", text: L.name })));
     var tools = h("div", { class: "inline noprint" });
     if (!ro) tools.appendChild(h("button", { class: "btn primary", type: "button", text: "Add a section", onclick: function () { var s = { id: uid(), title: "New section", body: "" }; L.grammar.push(s); GR.editing = s.id; saveWS(); renderGrammar(); } }));
-    if (L.grammar.length) tools.appendChild(h("button", { class: "btn", type: "button", text: "Print or save as PDF", onclick: function () { window.print(); } }));
+    if (L.grammar.length || (L.paradigms || []).length) tools.appendChild(pdfButton(L));
     v.appendChild(tools);
     if (!L.grammar.length && !(L.paradigms || []).length) {
       v.appendChild(h("div", { class: "card emptycard" }, h("p", { text: ro ? "This language has no grammar notes yet." : "Write the grammar of " + L.name + " here: sounds, nouns, verbs, word order and examples. Sections support tables and glossed examples." }),
