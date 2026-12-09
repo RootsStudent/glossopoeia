@@ -14,6 +14,7 @@
   var PREP_CASE = { "in": "loc", at: "loc", on: "loc", inside: "loc", "with": "ins", by: "ins", to: "dat", "for": "dat", toward: "dat", towards: "dat", from: "abl", of: "gen" };
   var NUMS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, twenty: 20, hundred: 100, thousand: 1000 };
   var PREP = "in on at to from with of for by under over into onto through near behind after across without about toward towards beside between inside outside around above below beneath among against along before during since until upon within like".split(" ");
+  var SUBORD = { because: 1, "if": 1, when: 1, "while": 1, so: 1, but: 1, then: 1, until: 1, after: 0, before: 0 };
   var CONJ = { and: 1, or: 1, but: 1, so: 1, because: 1, if: 1, when: 1, while: 1 };
   var MODAL = { can: 1, could: 1, must: 1, should: 1, may: 1, might: 1 };
   var BE = { am: "pres", is: "pres", are: "pres", was: "past", were: "past", be: "", been: "past", being: "" };
@@ -47,7 +48,8 @@
   /* ---------------- tokenizing ---------------- */
   function words(text) {
     var out = [];
-    String(text || "").replace(/[’‘`]/g, "'").replace(/[A-Za-zÀ-ÖØ-öø-ÿ0-9]+(?:'[A-Za-z]+)?/g, function (m) {
+    String(text || "").replace(/[’‘`]/g, "'").replace(/[A-Za-zÀ-ÖØ-öø-ÿ0-9]+(?:'[A-Za-z]+)?|,/g, function (m) {
+      if (m === ",") { out.push([",", ","]); return m; }
       var lw = m.toLowerCase(), r;
       if (lw === "won't") out.push(["will", m], ["not", m]);
       else if (lw === "can't" || lw === "cannot") out.push(["can", m], ["not", m]);
@@ -100,6 +102,7 @@
     for (i = 0; i < ws.length; i++) {
       var w = ws[i], lw = w[0], prev = toks[toks.length - 1], next = ws[i + 1] ? ws[i + 1][0] : "", t = null;
       if (lw === "'s") { if (prev) prev.gen = true; continue; }
+      if (lw === ",") { toks.push({ comma: true, lw: ",", en: ",", feat: {} }); continue; }
       // multi-word meanings in the dictionary ("a pleasant walk", "ice cream")
       for (var n = 3; n >= 2 && !t; n--) {
         if (i + n > ws.length) continue;
@@ -343,8 +346,27 @@
       var toks = classify(words(s), lx);
       toks.forEach(function (t) { t.i = idx++; });
       toks = verbGroups(toks, lx, notes);
-      var units = annotate(chunk(toks));
-      out.push({ text: s, kind: "cl", items: units, leaves: toks });
+      // "…because…", "if…": each clause gets its own subject, object and verb
+      var segs = [[]], joins = [], openSub = false;
+      toks.forEach(function (t, k) {
+        if (t.comma) { if (openSub && segs[segs.length - 1].length) { segs.push([]); openSub = false; } return; }
+        if (t.cat === "conj" && SUBORD[t.lemma] && k === 0) openSub = true;
+        if (t.cat === "conj" && SUBORD[t.lemma] && segs[segs.length - 1].length) { joins.push(t); segs.push([]); }
+        else if (t.cat === "conj" && SUBORD[t.lemma]) joins.push(t);
+        else segs[segs.length - 1].push(t);
+      });
+      var items;
+      toks = toks.filter(function (t) { return !t.comma; });
+      if (segs.length === 1) items = annotate(chunk(toks));
+      else {
+        items = [];
+        segs.forEach(function (seg, k) {
+          if (k > 0 && joins[k - 1]) { var j = joins[k - 1]; j.tags = ["conj", "w:" + j.lemma]; items.push({ kind: "w", items: [j], tok: j, idx: j.i, tags: j.tags, role: "conj" }); }
+          if (seg.length) items.push({ kind: "cl", items: annotate(chunk(seg)), tags: ["clause"], idx: seg[0].i });
+        });
+        if (joins.length >= segs.length) { var j0 = joins[0]; j0.tags = ["conj", "w:" + j0.lemma]; items.unshift({ kind: "w", items: [j0], tok: j0, idx: j0.i, tags: j0.tags, role: "conj" }); }
+      }
+      out.push({ text: s, kind: "cl", items: items, leaves: toks });
     });
     return { sentences: out, notes: notes };
   }

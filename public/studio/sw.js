@@ -1,5 +1,5 @@
 /* Conlang Workbench service worker: works offline, updates when a new version is uploaded. */
-var CACHE = "conlang-glosso-12";
+var CACHE = "conlang-glosso-13";
 var CORE = ["./index.html", "./style.css", "./evolve.js", "./app.js", "./xlsx.js", "./chart.js", "./translate.js", "./sounds.js", "./cloud.js", "./theme.js", "./manifest.webmanifest", "./examplish.json", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png", "./icons/favicon-64.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE.map(function (f) { return new Request(f, { cache: "reload" }); })); }));
