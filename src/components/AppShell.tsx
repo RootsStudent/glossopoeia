@@ -49,23 +49,24 @@ export function AppShell({ user, projects, children }: {
               <p className="font-serif text-[1.4rem] font-bold">Glossopoeia</p>
               <p className="mt-0.5 truncate text-sm opacity-80">{user.name}</p>
             </div>
-            <nav className="flex-1 overflow-y-auto px-3 pb-6 pt-2">
-              <Sec>Your projects</Sec>
-              {projects.length === 0 && <p className="mx-2.5 my-1 text-sm text-muted">No projects yet.</p>}
-              {projects.map(p => (
-                <NavLink key={p.id} href={studioUrl(p.id)} active={false}>{p.name}{p.shared ? ' · shared' : ''}</NavLink>
+            <nav className="flex-1 overflow-y-auto px-2.5 pb-6 pt-1">
+              <Sec>Projects</Sec>
+              {projects.slice(0, 4).map(p => (
+                <Row key={p.id} href={studioUrl(p.id)} icon="folder" extra={p.shared ? 'shared' : undefined}>{p.name}</Row>
               ))}
-              <NavLink href="/projects/new" active={path === '/projects/new'}>+ New project</NavLink>
-              <NavLink href="/dashboard" active={path === '/dashboard'}>Dashboard</NavLink>
-              <Sec>Account</Sec>
-              <NavLink href="/settings" active={path === '/settings'}>Account settings</NavLink>
-              <select aria-label="Appearance" className="input my-1.5 py-2.5" value={theme}
-                onChange={e => { const t = e.target.value as 'light' | 'dark' | 'system'; setTheme(t); applyTheme(t); }}>
-                <option value="system">Appearance: match this device</option>
-                <option value="light">Appearance: light</option>
-                <option value="dark">Appearance: dark</option>
-              </select>
-              <form action="/auth/signout" method="post" className="mt-3"><button className="btn-danger">Sign out</button></form>
+              <Row href="/dashboard" icon="grid" active={path === '/dashboard'}>All projects</Row>
+              <Row href="/projects/new" icon="plus" active={path === '/projects/new'}>New project</Row>
+              <Sec>You</Sec>
+              <Row href="/settings" icon="user" active={path === '/settings'}>Account</Row>
+              <button type="button" className={ROW} aria-label={`Appearance: ${THEME_NAME[theme]}. Tap to change.`}
+                onClick={() => { const t = THEME_NEXT[theme]; setTheme(t); applyTheme(t); }}>
+                <Icon name={theme === 'system' ? 'auto' : theme === 'light' ? 'sun' : 'moon'} />
+                <span className="min-w-0 flex-1 truncate">Appearance</span>
+                <span className="rounded-full border border-line bg-paper px-2.5 py-0.5 text-sm">{THEME_NAME[theme]}</span>
+              </button>
+              <form action="/auth/signout" method="post">
+                <button className={`${ROW} text-danger`}><Icon name="out" /><span className="flex-1">Sign out</span></button>
+              </form>
             </nav>
           </aside>
         </div>
@@ -76,10 +77,39 @@ export function AppShell({ user, projects, children }: {
   );
 }
 
+const ROW = 'flex min-h-[44px] w-full items-center gap-3.5 rounded-[10px] px-2.5 text-left text-base text-ink hover:bg-soft focus-visible:bg-soft focus-visible:outline-none';
+const THEME_NAME = { system: 'Auto', light: 'Light', dark: 'Dark' } as const;
+const THEME_NEXT = { system: 'light', light: 'dark', dark: 'system' } as const;
+
 function Sec({ children }: { children: React.ReactNode }) {
-  return <p className="mx-2 mb-1 mt-[18px] text-xs font-bold uppercase tracking-[0.08em] text-muted">{children}</p>;
+  return <p className="mx-2.5 mb-1 mt-4 text-xs font-bold uppercase tracking-[0.08em] text-muted">{children}</p>;
 }
 
-function NavLink({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
-  return <Link href={href} className={clsx('block rounded-[10px] px-2.5 py-[9px] text-ink hover:bg-soft', active ? 'bg-soft font-semibold text-accent' : '')}>{children}</Link>;
+function Row({ href, icon, active, extra, children }: { href: string; icon: IconName; active?: boolean; extra?: string; children: React.ReactNode }) {
+  return (
+    <Link href={href} className={clsx(ROW, active && 'bg-soft font-semibold')}>
+      <Icon name={icon} />
+      <span className="min-w-0 flex-1 truncate">{children}</span>
+      {extra && <span className="text-sm text-muted">{extra}</span>}
+    </Link>
+  );
+}
+
+type IconName = 'folder' | 'grid' | 'plus' | 'user' | 'sun' | 'moon' | 'auto' | 'out';
+const PATHS: Record<IconName, React.ReactNode> = {
+  folder: <path d="M3.5 6.5A1.5 1.5 0 0 1 5 5h4.3l2 2.2H19a1.5 1.5 0 0 1 1.5 1.5v9.8A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5z" />,
+  grid: <><rect x="4" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" /></>,
+  plus: <path d="M12 5v14M5 12h14" />,
+  user: <><circle cx="12" cy="8.5" r="3.5" /><path d="M5 19.5c1.2-3.5 4-5 7-5s5.8 1.5 7 5" /></>,
+  sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></>,
+  moon: <path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z" />,
+  auto: <><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none" /></>,
+  out: <><path d="M14 4.5h4.5v15H14" /><path d="M10 8l-4 4 4 4M6 12h9" /></>,
+};
+function Icon({ name }: { name: IconName }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-[22px] w-[22px] flex-none text-accent" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
+      {PATHS[name]}
+    </svg>
+  );
 }

@@ -61,20 +61,22 @@
         card.innerHTML = '<h3></h3><p class="hint"></p><div class="inline">' +
           '<a class="btn primary" href="/p/' + pid + '/settings">Share and members</a>' +
           (role === "preview" || role === "viewer" ? '' : '<a class="btn" id="g-preview" href="">View mode</a>') +
-          '<a class="btn" href="/dashboard">All projects</a><a class="btn" href="/settings">Account</a></div>' +
-          '<label class="lab" for="g-theme">Appearance</label><select id="g-theme" class="inp"><option value="system">Match this device</option><option value="light">Light</option><option value="dark">Dark</option></select>' +
-          '<form method="post" action="/auth/signout" class="inline"><button class="btn danger" type="submit">Sign out</button></form>';
+          '<button class="btn" id="g-theme" type="button"></button></div>';
         card.querySelector("h3").textContent = name || "This project";
         var pv = card.querySelector("#g-preview"); if (pv) pv.href = location.pathname + "?p=" + pid + "&view=1" + (location.hash || "");
-        card.querySelector("p").textContent = role === "preview" ? "View mode: this is what viewers see." : role === "viewer" ? "You can view this project. Ask the owner to make you an editor to change it." : "Saved to your Glossopoeia account as you work.";
+        card.querySelector("p").textContent = role === "preview" ? "View mode: this is what viewers see." : role === "viewer" ? "You can view this project. Ask the owner to make you an editor to change it." : "Saved to your Glossopoeia account as you work. Your projects, account and sign out are in the ☰ menu.";
         var head = more.querySelector("h2"); more.insertBefore(card, head ? head.nextSibling : more.firstChild);
-        var th = card.querySelector("#g-theme"), cur = "system";
-        try { cur = localStorage.getItem("theme") || "system"; } catch (e) {}
-        th.value = cur === "light" || cur === "dark" ? cur : "system";
-        th.onchange = function () {
-          try { localStorage.setItem("theme", th.value); } catch (e) {}
-          if (th.value === "system") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", th.value);
+        // appearance: one button that cycles Auto → Light → Dark
+        var th = card.querySelector("#g-theme");
+        function showTheme() { var c = "system"; try { c = localStorage.getItem("theme") || "system"; } catch (e) {} th.textContent = "Appearance: " + ({ system: "Auto", light: "Light", dark: "Dark" }[c] || "Auto"); }
+        th.onclick = function () {
+          var c = "system"; try { c = localStorage.getItem("theme") || "system"; } catch (e) {}
+          var nx = { system: "light", light: "dark", dark: "system" }[c] || "light";
+          try { localStorage.setItem("theme", nx); } catch (e) {}
+          if (nx === "system") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", nx);
+          showTheme();
         };
+        showTheme();
       }
       if (role === "viewer") status("View only", "ro");
       if (role === "preview") {
@@ -90,7 +92,24 @@
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
   }
 
-  /* ☰ menu: every project, this project's sharing, account, appearance, sign out */
+  /* ☰ menu: this project, a few recent projects, account. Short on purpose. */
+  var ICON = {
+    share: '<path d="M16 8a3 3 0 1 0-2.9-3.7L8.6 6.9a3 3 0 1 0 0 4.2l4.5 2.6A3 3 0 1 0 14 12l-4.5-2.6a3 3 0 0 0 0-.8L14 6"/>',
+    eye: '<path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+    gear: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+    book: '<path d="M5 4.5h9.5a2.5 2.5 0 0 1 2.5 2.5v12.5H7.5A2.5 2.5 0 0 1 5 17z"/><path d="M5 17a2.5 2.5 0 0 1 2.5-2.5H17"/>',
+    grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    user: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.2-3.5 4-5 7-5s5.8 1.5 7 5"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+    moon: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
+    auto: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/>',
+    sound: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+    mute: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
+    out: '<path d="M14 4.5h4.5v15H14"/><path d="M10 8l-4 4 4 4M6 12h9"/>',
+    folder: '<path d="M3.5 6.5A1.5 1.5 0 0 1 5 5h4.3l2 2.2H19a1.5 1.5 0 0 1 1.5 1.5v9.8A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5z"/>'
+  };
+  var THEMES = [["system", "Auto", "auto"], ["light", "Light", "sun"], ["dark", "Dark", "moon"]];
   function openMenu(name, role) {
     if (document.getElementById("g-drawer")) return;
     var wrap = document.createElement("div"); wrap.id = "g-drawer"; wrap.setAttribute("role", "dialog"); wrap.setAttribute("aria-modal", "true"); wrap.setAttribute("aria-label", "Menu");
@@ -100,46 +119,60 @@
     function esc(e) { if (e.key === "Escape") close(); }
     shade.onclick = close; document.addEventListener("keydown", esc);
     function el(tag, cls, text) { var x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; }
-    function linkTo(href, text, cls) { var a = el("a", cls || "gd-link", text); a.href = href; return a; }
-    var head = el("div", "gd-head"); head.appendChild(el("div", "gd-title", "Glossopoeia")); var who = el("div", "gd-who", ""); head.appendChild(who);
-    panel.appendChild(head);
+    function icon(k) { var sp = el("span", "gd-ic"); sp.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[k] + "</svg>"; return sp; }
+    function row(tag, k, text, extra) { var r = el(tag, "gd-row"); r.appendChild(icon(k)); var t = el("span", "gd-txt", text); r.appendChild(t); if (extra) r.appendChild(el("span", "gd-val", extra)); return r; }
+    function linkRow(href, k, text, extra) { var a = row("a", k, text, extra); a.href = href; return a; }
+    function btnRow(k, text, extra, fn) { var b = row("button", k, text, extra); b.type = "button"; b.onclick = fn; return b; }
+    function sec(text) { return el("p", "gd-sec", text); }
+
+    var head = el("div", "gd-head"); head.appendChild(el("div", "gd-title", "Glossopoeia")); var who = el("div", "gd-who", ""); head.appendChild(who); panel.appendChild(head);
     var body = el("nav", "gd-body");
-    body.appendChild(el("p", "gd-sec", "This project"));
-    var cur = el("p", "gd-cur", name || "This project"); body.appendChild(cur);
-    body.appendChild(linkTo("/p/" + pid + "/settings", "Share and members"));
-    if (role !== "viewer") body.appendChild(linkTo(location.pathname + "?p=" + pid + (role === "preview" ? "" : "&view=1") + location.hash, role === "preview" ? "Exit view mode" : "View mode (what viewers see)"));
-    body.appendChild(linkTo("#/more", "Settings and data"));
-    body.appendChild(el("p", "gd-sec", "Your projects"));
-    var list = el("div", "gd-list"); list.appendChild(el("p", "gd-muted", "Loading…")); body.appendChild(list);
-    body.appendChild(linkTo("/projects/new", "+ New project"));
-    body.appendChild(linkTo("/dashboard", "Dashboard"));
-    body.appendChild(el("p", "gd-sec", "Account"));
-    body.appendChild(linkTo("/settings", "Account settings"));
-    var th = el("select", "inp gd-theme"); th.setAttribute("aria-label", "Appearance");
-    [["system", "Appearance: match this device"], ["light", "Appearance: light"], ["dark", "Appearance: dark"]].forEach(function (o) { var op = el("option", null, o[1]); op.value = o[0]; th.appendChild(op); });
-    try { th.value = localStorage.getItem("theme") || "system"; } catch (e) {}
-    th.onchange = function () { try { localStorage.setItem("theme", th.value); } catch (e) {} if (th.value === "system") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", th.value); var t2 = document.getElementById("g-theme"); if (t2) t2.value = th.value; };
-    body.appendChild(th);
+
+    body.appendChild(sec(name || "This project"));
+    body.appendChild(linkRow("/p/" + pid + "/settings", "share", "Share and members"));
+    if (role !== "viewer") body.appendChild(linkRow(location.pathname + "?p=" + pid + (role === "preview" ? "" : "&view=1") + location.hash, "eye", role === "preview" ? "Exit view mode" : "View mode"));
+    body.appendChild(linkRow("#/more", "gear", "Settings and data"));
+    body.appendChild(linkRow("#/guide", "book", "Guide"));
+
+    body.appendChild(sec("Projects"));
+    var recent = el("div", "gd-recent"); body.appendChild(recent);
+    body.appendChild(linkRow("/dashboard", "grid", "All projects"));
+    body.appendChild(linkRow("/projects/new", "plus", "New project"));
+
+    body.appendChild(sec("You"));
+    body.appendChild(linkRow("/settings", "user", "Account"));
+    // one button that cycles the appearance
+    function curTheme() { var t = "system"; try { t = localStorage.getItem("theme") || "system"; } catch (e) {} return THEMES.filter(function (x) { return x[0] === t; })[0] || THEMES[0]; }
+    function applyTheme(t) { try { localStorage.setItem("theme", t); } catch (e) {} if (t === "system") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t); var t2 = document.getElementById("g-theme"); if (t2) t2.textContent = "Appearance: " + ({ system: "Auto", light: "Light", dark: "Dark" }[t]); }
+    var themeBtn = btnRow(curTheme()[2], "Appearance", curTheme()[1], function () {
+      var c = curTheme(), nx = THEMES[(THEMES.indexOf(c) + 1) % THEMES.length]; applyTheme(nx[0]);
+      themeBtn.querySelector(".gd-val").textContent = nx[1]; themeBtn.querySelector(".gd-ic").innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[nx[2]] + "</svg>";
+      themeBtn.setAttribute("aria-label", "Appearance: " + nx[1] + ". Tap to change.");
+    });
+    themeBtn.setAttribute("aria-label", "Appearance: " + curTheme()[1] + ". Tap to change.");
+    body.appendChild(themeBtn);
     if (window.GlossoSound) {
-      var snd = el("label", "gd-sound"), cb = el("input"); cb.type = "checkbox"; cb.checked = window.GlossoSound.get().on;
-      cb.onchange = function () { window.GlossoSound.set({ on: cb.checked }); if (cb.checked) window.GlossoSound.play("saved", true); };
-      snd.appendChild(cb); snd.appendChild(el("span", null, "Sound effects")); body.appendChild(snd);
-      body.appendChild(linkTo("#/more", "Volume and sound settings"));
+      var S = window.GlossoSound, sndBtn = btnRow(S.get().on ? "sound" : "mute", "Sound effects", S.get().on ? "On" : "Off", function () {
+        var on = !S.get().on; S.set({ on: on }); if (on) S.play("saved", true);
+        sndBtn.querySelector(".gd-val").textContent = on ? "On" : "Off"; sndBtn.querySelector(".gd-ic").innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[on ? "sound" : "mute"] + "</svg>";
+      });
+      body.appendChild(sndBtn);
     }
-    var out = el("form", "gd-out"); out.method = "post"; out.action = "/auth/signout"; var ob = el("button", "btn danger", "Sign out"); ob.type = "submit"; out.appendChild(ob); body.appendChild(out);
+    var out = el("form", "gd-out"); out.method = "post"; out.action = "/auth/signout";
+    var ob = row("button", "out", "Sign out"); ob.type = "submit"; ob.classList.add("danger"); out.appendChild(ob); body.appendChild(out);
+
     panel.appendChild(body);
     body.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("a")) close(); });
     wrap.appendChild(shade); wrap.appendChild(panel); document.body.appendChild(wrap);
+    var first = body.querySelector("a, button"); if (first) first.focus({ preventScroll: true });
+
     fetch("/api/projects", { credentials: "same-origin", cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (o) {
-      list.textContent = "";
-      if (!o) { list.appendChild(el("p", "gd-muted", "Couldn’t load your projects (offline?).")); return; }
+      if (!o) return;
       who.textContent = o.user || "";
-      o.projects.forEach(function (p) {
-        var a = linkTo("/studio/index.html?p=" + p.id, p.name + (p.shared ? " · shared" : ""), "gd-link" + (p.id === pid ? " on" : ""));
-        if (p.id === pid) a.setAttribute("aria-current", "page");
-        list.appendChild(a);
+      o.projects.filter(function (p) { return p.id !== pid; }).slice(0, 4).forEach(function (p) {
+        recent.appendChild(linkRow("/studio/index.html?p=" + p.id, "folder", p.name, p.shared ? "shared" : ""));
       });
-    }).catch(function () { list.textContent = ""; list.appendChild(el("p", "gd-muted", "Couldn’t load your projects (offline?).")); });
+    }).catch(function () {});
   }
 
   function fail(msg) {
