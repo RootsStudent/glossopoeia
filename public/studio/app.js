@@ -159,6 +159,7 @@
     var b = basicCfg(); c = c && typeof c === "object" ? c : {};
     ["classes", "input", "roman", "ipa", "features"].forEach(function (k) { if (typeof c[k] !== "string") c[k] = b[k] || ""; });
     if (["penult", "final", "initial", "antepenult"].indexOf(c.stress) < 0) c.stress = "penult";
+    c.syll = typeof c.syll === "string" ? c.syll.replace(/\s+/g, "").slice(0, 40) : "";
     c.items = (Array.isArray(c.items) ? c.items : []).filter(function (it) { return it && ((it.t === "r" && typeof it.text === "string") || (it.t === "s" && typeof it.name === "string")); })
       .map(function (it) { return it.t === "r" ? { t: "r", text: it.text, note: String(it.note || ""), on: it.on !== false } : { t: "s", name: it.name, years: String(it.years || "") }; });
     return c;
@@ -639,12 +640,14 @@
     var fl = fieldLabels(), box = clear($("fieldChips"));
     [["any", "Anything"], ["en", "English"], ["now", fl.b], ["early", fl.a]].forEach(function (f) { chip(box, f[0], f[1], st.field, function (k) { st.field = k; renderSearch(true); }); });
     var ps = clear($("prop")), L0 = activeL(), props = st.scope === "all" || !L0 ? [] : (L0.fields || []).filter(function (f) { return f.choices.length; });
-    ps.appendChild(opt("", "Any property")); props.forEach(function (f) { f.choices.forEach(function (c) { ps.appendChild(opt(f.name + "\u0001" + c, f.name + ": " + c)); }); });
-    ps.hidden = !props.length; if (!props.length) st.prop = ""; ps.value = st.prop;
+    // one tag filter: category values (Gender: masculine) and free tags together
+    ps.hidden = true; if (!props.length) st.prop = "";
     var tf = clear($("tagf")), tl = st.scope === "all" || !L0 ? [] : allTags(L0);
-    tf.appendChild(opt("", "Any tag")); tl.forEach(function (t) { tf.appendChild(opt(t.name, t.name + " (" + t.n + ")")); });
+    tf.appendChild(opt("", "Any tag"));
+    props.forEach(function (f) { var g = h("optgroup", { label: f.name }); f.choices.forEach(function (c) { g.appendChild(opt("p:" + f.name + "\u0001" + c, c)); }); tf.appendChild(g); });
+    if (tl.length) { var gt = h("optgroup", { label: props.length ? "Other tags" : "Tags" }); tl.forEach(function (t) { gt.appendChild(opt(t.name, t.name + " (" + t.n + ")")); }); tf.appendChild(gt); }
     if (st.tag && !tl.some(function (t) { return TG.norm(t.name) === TG.norm(st.tag); })) tf.appendChild(opt(st.tag, st.tag));
-    tf.hidden = !tl.length && !st.tag; tf.value = st.tag || "";
+    tf.hidden = !tl.length && !props.length && !st.tag; tf.value = st.prop ? "p:" + st.prop : st.tag || "";
     $("o-now").textContent = fl.b + " A–Z"; $("o-proto").textContent = fl.a + " A–Z";
     var sb = clear($("scopeChips"));
     chip(sb, "this", "This language", st.scope, function (k) { st.scope = k; renderSearchChips(); renderSearch(true); });
@@ -654,7 +657,7 @@
     var pb = $("posChips");
     POS_GROUPS.forEach(function (g) { chip(pb, g[0], g[1], st.pos, function (k) { st.pos = k; renderSearch(true); }); });
     HOW.forEach(function (x) { $("how").appendChild(h("option", { value: x[0], text: x[1] })); });
-    $("tagf").addEventListener("change", function () { st.tag = $("tagf").value; renderSearch(true); });
+    $("tagf").addEventListener("change", function () { var v = $("tagf").value; if (v.indexOf("p:") === 0) { st.prop = v.slice(2); st.tag = ""; } else { st.tag = v; st.prop = ""; } renderSearch(true); });
     var t; $("q").addEventListener("input", function (e) { st.q = e.target.value; if (st.q && st.sort === "now") { st.sort = "rel"; $("sort").value = "rel"; } clearTimeout(t); t = setTimeout(function () { renderSearch(true); }, 100); });
     $("how").onchange = function (e) { st.how = e.target.value; renderSearch(true); };
     $("prop").onchange = function (e) { st.prop = e.target.value; renderSearch(true); };
@@ -793,12 +796,15 @@
       e.hist.slice().sort(function (x, y) { return x.y - y.y; }).forEach(function (ev) { mh.appendChild(h("li", null, h("span", { class: "when", text: "Year " + yr(ev.y) }), h("span", { text: histText(ev, L).replace(/^In year [^ ]+ it /, "") }))); });
       v.appendChild(h("div", { class: "sect" }, h("h3", { text: "Meaning over time" }), mh));
     }
-    var fk = Object.keys(e.f || {});
-    if (fk.length) v.appendChild(h("div", { class: "props" }, fk.map(function (k) { return h("span", { class: "propchip" }, h("small", { text: k }), h("b", { text: e.f[k] })); })));
-    if ((e.tags || []).length || (e.autoTags || []).length) {
+    // one row of tags: category values first (Gender masculine), then free tags
+    var fk = Object.keys(e.f || {}), catk = fk.filter(function (k) { return (L.fields || []).some(function (f) { return f.name === k && f.choices.length; }); });
+    var txtk = fk.filter(function (k) { return catk.indexOf(k) < 0; });
+    if (txtk.length) v.appendChild(h("div", { class: "props" }, txtk.map(function (k) { return h("span", { class: "propchip" }, h("small", { text: k }), h("b", { text: e.f[k] })); })));
+    if (catk.length || (e.tags || []).length || (e.autoTags || []).length) {
       v.appendChild(h("div", { class: "chips tagchips", "aria-label": "Tags" },
+        catk.map(function (k) { return h("a", { class: "chip tag cat", href: "#/dict?tag=" + encodeURIComponent(e.f[k]), title: "Words with " + k + " " + e.f[k] }, /^(yes|true)$/i.test(String(e.f[k])) ? k : [h("small", { text: k }), " " + e.f[k]]); }).concat(
         (e.tags || []).map(function (t) { return h("a", { class: "chip tag", href: "#/dict?tag=" + encodeURIComponent(t), title: "Words tagged " + t }, t); })
-          .concat((e.autoTags || []).map(function (t) { return h("a", { class: "chip tag auto", href: "#/dict?tag=" + encodeURIComponent(t), title: "Tagged automatically by a rule in Grammar → Tags" }, t + " (auto)"); }))));
+          .concat((e.autoTags || []).map(function (t) { return h("a", { class: "chip tag auto", href: "#/dict?tag=" + encodeURIComponent(t), title: "Tagged automatically by a rule in Grammar → Tags" }, t + " (auto)"); })))));
     }
     if (e.note) v.appendChild(h("p", { class: "hint", text: e.note }));
     if (e.from && GLOB.get(e.from.id)) {
@@ -825,10 +831,10 @@
       var kb = h("div"); kids.slice(0, 12).forEach(function (k) { kb.appendChild(row(k, "", true)); });
       v.appendChild(h("div", { class: "sect" }, h("h3", { text: "In other languages (" + kids.length + ")" }), kb));
     }
-    v.appendChild(h("div", { class: "sect" }, h("h3", { text: "How it changed" }), histStrip(d, e.was, L),
-      h("details", { class: "box" }, h("summary", { text: "Every sound change (" + d.steps.length + ")" }), stepList(d))));
     var tm = timeMachine(e, L, eng);
     if (tm) v.appendChild(h("div", { class: "sect" }, h("h3", { text: "Time machine" }), tm));
+    v.appendChild(h("div", { class: "sect" }, h("h3", { text: "How it changed" }), histStrip(d, e.was, L),
+      h("details", { class: "box" }, h("summary", { text: "Every sound change (" + d.steps.length + ")" }), stepList(d))));
     if (e.mine && !L.pub) {
       var act = h("div", { class: "inline" });
       var del = h("button", { class: "btn danger", type: "button", text: "Delete this word" });
@@ -921,6 +927,7 @@
   /* tags on the edit form: chips, a box to add more, and the language's tags to tap */
   function drawTags() {
     var box = clear($("a-tags")), L = A.L; if (!L) return;
+    A.tags = A.tags || []; A.f = A.f || {};
     var have = h("div", { class: "chips tagchips" }), known = allTags(L);
     function redraw() { drawTags(); }
     A.tags.forEach(function (t, k) {
@@ -940,7 +947,19 @@
       sugg.appendChild(h("button", { class: "chip", type: "button", text: "+ " + t.name, onclick: function () { add(t.name); } }));
     });
     box.appendChild(h("label", { class: "lab", text: "Tags" }));
-    box.appendChild(h("p", { class: "hint", text: "Any labels you like. Forms tables and grammar rules can apply to words by their tags." }));
+    // tag categories (gender, noun class, declension…): one value from each
+    var cats = fieldsFor(L, $("a-pos").value).filter(function (f) { return f.choices.length; });
+    cats.forEach(function (f) {
+      var row = h("div", { class: "tagcat" }, h("span", { class: "tc-name", text: f.name }));
+      var vals = f.choices.slice(); if (A.f[f.name] && vals.indexOf(A.f[f.name]) < 0) vals.push(A.f[f.name]);
+      vals.forEach(function (c) {
+        var on = A.f[f.name] === c;
+        row.appendChild(h("button", { class: "chip" + (on ? " on" : ""), type: "button", "aria-pressed": on ? "true" : "false", text: c,
+          onclick: function () { if (on) delete A.f[f.name]; else A.f[f.name] = c; redraw(); } }));
+      });
+      box.appendChild(row);
+    });
+    box.appendChild(h("p", { class: "hint", text: (cats.length ? "Pick one value in each category. " : "") + "Add any other tags below. Forms tables, sound-change conditions and grammar rules can all use tags." + (L.pub ? "" : " Categories are set under Languages → this language → Parts of speech and tags.") }));
     if (A.tags.length) box.appendChild(have);
     box.appendChild(h("div", { class: "inline" }, inp, h("button", { class: "btn", type: "button", text: "Add", onclick: function () { add(inp.value); } })));
     box.appendChild(dl);
@@ -948,7 +967,8 @@
   }
   function drawFields() {
     var box = clear($("a-fields")), L = A.L; if (!L) return;
-    var fs = fieldsFor(L, $("a-pos").value);
+    var fs = fieldsFor(L, $("a-pos").value).filter(function (f) { return !f.choices.length; });
+    drawTags();
     if (!fs.length) return;
     var grid = h("div", { class: "row2" });
     fs.forEach(function (f) {
@@ -1030,6 +1050,10 @@
     if (/[\s\d]/.test(proto) && A.method !== "zero" && !A.fixed) out.push("Use letters only, with no spaces.");
     var bad = Array.from(proto.replace(/\s/g, "")).filter(function (c) { return !eng.knows(c); });
     if (bad.length) out.push("These symbols are not in this language's sound classes: " + Array.from(new Set(bad)).join(" ") + ". Rules cannot see them as vowels or consonants.");
+    else if (L.cfg.syll && A.method === "root" && !A.fixed && window.GlossoPhono) {
+      var d0 = eng.derive(proto, { uptoRule: 0 });
+      if (!GlossoPhono.sylCheck(L.cfg, d0.form)) out.push("Doesn't fit the syllable structure " + L.cfg.syll + ".");
+    }
     return out;
   }
   function preview() {
@@ -1054,6 +1078,14 @@
   }
   function suggestRoot() {
     var L = A.L || activeL(), rt = RT[L.id], cl = rt.eng.classes;
+    if (L.cfg.syll && window.GlossoPhono && GlossoPhono.sylRegex(L.cfg)) {
+      for (var t0 = 0; t0 < 400; t0++) {
+        var w0 = GlossoPhono.root(L.cfg), sp0 = rt.eng.derive(w0, { uptoRule: 0 }).was;
+        if (!w0 || rt.byProto.has(sp0)) continue;
+        var dd = rt.eng.derive(sp0); if (rt.entries.some(function (e) { return e.was === dd.was; })) continue;
+        return sp0;
+      }
+    }
     var Vs = Array.from(new Set((cl.V || ["a", "e", "i", "o", "u"]).map(function (x) { return x.toLowerCase(); }))).filter(function (x) { return /^\p{Ll}+$/u.test(x); });
     var Cs = (cl.C || "p t k m n s l w j".split(" ")).filter(function (x) { return /^\p{Ll}+$/u.test(x); });
     if (!Vs.length) Vs = ["a", "i", "u"]; if (!Cs.length) Cs = ["p", "t", "k", "m", "n", "s"];
@@ -1130,7 +1162,7 @@
     if (!draft) draft = clone(L.cfg);
     $("sc-lang").textContent = "Sound changes of " + L.name + (L.parent ? " (split from " + (getLang(L.parent.id) ? getLang(L.parent.id).name : "its parent") + " after rule " + L.parent.rule + ")" : "") + ".";
     if (typeof draft.features !== "string") draft.features = "";
-    $("sc-classes").value = draft.classes; $("sc-stress").value = draft.stress; $("sc-input").value = draft.input; $("sc-roman").value = draft.roman; $("sc-ipa").value = draft.ipa; $("sc-features").value = draft.features;
+    $("sc-classes").value = draft.classes; $("sc-stress").value = draft.stress; $("sc-syll").value = draft.syll || ""; $("sc-input").value = draft.input; $("sc-roman").value = draft.roman; $("sc-ipa").value = draft.ipa; $("sc-features").value = draft.features;
     $("sc-ro").hidden = !L.pub; $("sc-apply").hidden = !!L.pub; $("sc-dosplit").disabled = !!L.pub;
     if (!$("sc-test").value) { var fe = RT[L.id].entries[0]; $("sc-test").value = fe ? fe.proto.toLowerCase() : ""; }
     refreshDraft();
@@ -1280,6 +1312,7 @@
     $("sc-ftable").onclick = function () { var b = $("sc-ftout"); if (!b.hidden) { b.hidden = true; return; } b.hidden = false; drawFeatureTable(b); };
     [["sc-classes", "classes"], ["sc-input", "input"], ["sc-roman", "roman"], ["sc-ipa", "ipa"], ["sc-features", "features"]].forEach(function (p) { $(p[0]).addEventListener("change", function (e) { draft[p[1]] = e.target.value; refreshDraft(); }); });
     $("sc-stress").onchange = function (e) { draft.stress = e.target.value; refreshDraft(); };
+    $("sc-syll").oninput = function (e) { draft.syll = e.target.value.replace(/\s+/g, ""); markDirty(); };
     $("sc-check").onclick = function () { var r = draftAnalysis(); report($("sc-report"), "Check:", r.changed, r.cols, r.total); };
     $("sc-apply").onclick = function () {
       if (dEngine.errors.length) { toast("Fix the rules marked in red first"); return; }
@@ -1344,7 +1377,7 @@
     var C = {
       id: newLangId(name), name: name, fam: extra.fam !== undefined ? extra.fam : P.fam, start: P.start + splitYear, note: extra.note || "",
       lbl: { a: extra.lblA || "Early " + name, b: extra.lblB || name },
-      pos: clone(P.pos || []), fields: clone(P.fields || []), cfg: { classes: P.cfg.classes, stress: P.cfg.stress, input: P.cfg.input, roman: P.cfg.roman, ipa: P.cfg.ipa, features: P.cfg.features || "", items: mode === "none" ? [] : shiftItems(tail, splitYear) },
+      pos: clone(P.pos || []), fields: clone(P.fields || []), cfg: { classes: P.cfg.classes, stress: P.cfg.stress, syll: P.cfg.syll || "", input: P.cfg.input, roman: P.cfg.roman, ipa: P.cfg.ipa, features: P.cfg.features || "", items: mode === "none" ? [] : shiftItems(tail, splitYear) },
       words: recs, parent: { id: P.id, year: splitYear, rule: N }, paradigms: clone(P.paradigms || [])
     };
     if (mode === "move" && !P.pub) P.cfg.items = head;
@@ -1475,7 +1508,7 @@
   }
 
   /* ---------- new / edit language ---------- */
-  var NL = { kind: "fresh", edit: null };
+  var NL = { kind: "fresh", edit: null }, NL_NAME = "";
   function famOptions(sel, cur) {
     clear(sel); sel.appendChild(opt("", "No family", !cur));
     WS.families.forEach(function (f) { sel.appendChild(opt(f.id, f.name, f.id === cur)); });
@@ -1489,6 +1522,7 @@
   function initNL() {
     [].forEach.call($("n-kind").children, function (b) { b.onclick = function () { NL.kind = b.getAttribute("data-k"); syncNL(); }; });
     $("n-fam").onchange = function () { $("n-famnew").hidden = $("n-fam").value !== "__new"; };
+    $("n-tpl").onchange = syncNL;
     $("n-parent").onchange = ruleInfo; $("n-rule").oninput = ruleInfo;
     $("n-cancel").onclick = goBack; $("n-back").onclick = goBack; $("n-save").onclick = saveLang;
   }
@@ -1498,6 +1532,7 @@
     if (!WS.langs.length) NL.kind = "fresh";
     $("n-kind").hidden = ed || !WS.langs.length; $("n-fresh").hidden = ed ? !(NL.edit && !NL.edit.parent) : NL.kind !== "fresh"; $("n-child").hidden = ed || NL.kind !== "child";
     if (!ed) ruleInfo();
+    $("n-phono").hidden = ed || NL.kind !== "fresh" || $("n-tpl").value !== "basic";
   }
   function openNL(parentId, rule, editId) {
     var E = editId ? getLang(editId) : null;
@@ -1509,12 +1544,15 @@
     var par = parentId ? getLang(parentId) : null;
     famOptions($("n-fam"), E ? E.fam : par ? par.fam : WS.families.length ? WS.families[0].id : ""); $("n-famnew").hidden = true; $("n-famnew").value = "";
     $("n-start").value = E ? E.start : 0;
-    var tp = clear($("n-tpl")); tp.appendChild(opt("basic", "Basic letters (a–z)"));
+    var tp = clear($("n-tpl")); tp.appendChild(opt("basic", "Set up its sounds above"));
     WS.langs.forEach(function (L) { tp.appendChild(opt("s:" + L.id, "Copy sounds and spelling of " + L.name)); tp.appendChild(opt("r:" + L.id, "Copy sounds and all rules of " + L.name)); });
     var pp = clear($("n-parent")); WS.langs.forEach(function (L) { pp.appendChild(opt(L.id, L.name, par && L.id === par.id)); });
     if (par) pp.value = par.id;
     $("n-rule").value = rule != null ? rule : 0; $("n-later").value = "move";
     $("n-more").open = !!(E || parentId);
+    NL.ph = { cons: GlossoPhono.PRESETS.average.cons.split(" "), vow: GlossoPhono.PRESETS.average.vow.split(" "), syll: "(C)V(C)", stress: "penult", spell: {} };
+    var pp0 = clear($("n-phpanel")); pp0.appendChild(GlossoPhono.panel(h, NL.ph, null));
+    if (NL_NAME) { $("n-name").value = NL_NAME; NL_NAME = ""; }
     syncNL();
   }
   function saveLang() {
@@ -1536,6 +1574,11 @@
       draft = null; toast(name + " created with " + C.words.length.toLocaleString() + " words"); location.hash = "#/lang/" + C.id; return;
     }
     var cfg = basicCfg(), t = $("n-tpl").value;
+    if (t === "basic" && NL.ph) {
+      if (!NL.ph.vow.length || !NL.ph.cons.length) { toast("Choose at least one consonant and one vowel"); return; }
+      if (NL.ph.syll && !GlossoPhono.sylRegex({ syll: NL.ph.syll, classes: GlossoPhono.build(NL.ph).classes })) { toast("The syllable structure can use C, V, P, N, F, L, G, T, D and brackets"); return; }
+      cfg = GlossoPhono.build(NL.ph); delete cfg.features; cfg.features = "";
+    }
     if (t !== "basic") { var S = getLang(t.slice(2)); cfg = clone(S.cfg); if (t[0] === "s") cfg.items = []; }
     var L = { id: newLangId(name), name: name, fam: fam, start: num($("n-start").value, 0), note: note, lbl: { a: lblA, b: lblB }, cfg: cfg, words: [], parent: null, paradigms: (t !== "basic" && t[0] === "r") ? clone(getLang(t.slice(2)).paradigms || []) : [] };
     WS.langs.push(L); WS.active = L.id; saveWS(); rebuildAll(); draft = null; renderSearch(true); toast(name + " created. Add its first word!"); location.hash = "#/dict";
@@ -2041,14 +2084,14 @@
     return "name: " + p.name + "\npos: " + p.pos.join(" ") + (p.cond ? "\nif: " + p.cond : "") + (p.tags ? "\ntags: " + p.tags : "") + (p.where || []).map(function (w) { return "\nwhere: " + w[0] + " " + w[1] + " " + w[2]; }).join("") + (p.rules || []).map(function (r) { return "\nrules: " + r; }).join("") + (p.after || []).map(function (r) { return "\nafter: " + r; }).join("") + (p.from != null ? "\nfrom: " + p.from : "") + (p.until != null ? "\nuntil: " + p.until : "") + "\ncols: " + p.cols.join(" | ") + "\n" + p.rows.map(function (r) { return r.label + " | " + r.cells.join(" | "); }).join("\n") + (p.changes || []).map(function (c) { return "\nchange " + c.y + ": " + c.row + " / " + c.col + " = " + c.t; }).join("") + (p.tagcells || []).map(function (c) { return "\nwhen " + c.when + ": " + c.row + " / " + c.col + " = " + c.t; }).join("");
   }
   function structureSection(L) {
-    var box = h("div", { class: "sect" }, h("h3", { text: "Word classes and properties" }),
-      h("p", { class: "hint", text: "Make the dictionary fit your language: its own parts of speech, and properties each word can carry, such as noun class, gender, animacy or declension. Forms tables can then apply only to words with a property (where: Noun class = II)." }));
+    var box = h("div", { class: "sect" }, h("h3", { text: "Parts of speech and tags" }),
+      h("p", { class: "hint", text: "Tags are one system. A tag category such as gender, noun class or declension has a fixed set of values and each word takes one of them; any other tag is a free label (animate, formal, hard). Forms tables, conditions and grammar rules treat both the same way: masculine & !hard, Noun class = II." }));
     var pt = h("textarea", { class: "inp mono", rows: 6, spellcheck: "false", "aria-label": "Parts of speech" }); pt.value = posList(L).map(function (p) { return p[0] + " = " + p[1]; }).join("\n");
-    var ft = h("textarea", { class: "inp mono", rows: 4, spellcheck: "false", placeholder: "Noun class (N): I, II, III\nGender (N A): masculine, feminine, neuter\nDeclension (N): a-stem, i-stem\nEtymology note:", "aria-label": "Word properties" }); ft.value = fmtFields(L.fields);
+    var ft = h("textarea", { class: "inp mono", rows: 4, spellcheck: "false", placeholder: "Noun class (N): I, II, III\nGender (N A): masculine, feminine, neuter\nDeclension (N): a-stem, i-stem\nEtymology note:", "aria-label": "Tag categories" }); ft.value = fmtFields(L.fields);
     var msg = h("p", { class: "warn" });
-    box.appendChild(h("details", { class: "box" }, h("summary", { text: "Parts of speech (" + posList(L).length + ") and properties (" + (L.fields || []).length + ")" }),
+    box.appendChild(h("details", { class: "box" }, h("summary", { text: "Parts of speech (" + posList(L).length + ") and tag categories (" + (L.fields || []).filter(function (f) { return f.choices.length; }).length + ")" }),
       h("label", { class: "lab", text: "Parts of speech, one per line:  code = Name" }), pt,
-      h("label", { class: "lab", text: "Word properties, one per line:  Name (parts of speech): choice, choice. Leave the choices empty for free text." }), ft, msg,
+      h("label", { class: "lab", text: "Tag categories, one per line:  Name (parts of speech): value, value. Leave the values empty for a free-text detail instead." }), ft, msg,
       L.pub ? null : h("button", { class: "btn primary", type: "button", text: "Save", onclick: function () {
         var a1 = parsePos(pt.value); if (a1.err) { msg.textContent = a1.err; return; }
         var a2 = parseFields(ft.value); if (a2.err) { msg.textContent = a2.err; return; }
@@ -2076,7 +2119,7 @@
     }
     inp.oninput = function () { show(); if (!TG.parse(inp.value).error) put(inp.value); };
     ta.addEventListener("input", function () { if (document.activeElement === ta) { inp.value = cur(); show(); } });
-    var chips = h("div", { class: "chips tagpick" }), tags = allTags(L).slice(0, 30), neg = false;
+    var chips = h("div", { class: "chips tagpick" }), tags = (L.fields || []).filter(function (f) { return f.choices.length; }).reduce(function (o, f) { return o.concat(f.choices.map(function (c) { return { name: c, n: 0 }; })); }, []).concat(allTags(L)).slice(0, 40), neg = false;
     var notBtn = h("button", { class: "chip", type: "button", "aria-pressed": "false", text: "not…", title: "The next tag you tap is one the words must NOT have" });
     notBtn.onclick = function () { neg = !neg; notBtn.setAttribute("aria-pressed", neg ? "true" : "false"); };
     chips.appendChild(notBtn);
@@ -3006,12 +3049,12 @@
       nm.oninput = function () { tile.textContent = (Array.from(nm.value.trim())[0] || "?").toUpperCase(); };
       function go() {
         var v = nm.value.trim(); if (!v) { toast("Give it a name first"); nm.focus(); return; }
-        openNL(); $("n-name").value = v; saveLang();
+        NL_NAME = v; location.hash = "#/newlang";   // the sound system comes next
       }
       nm.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
       wf.appendChild(h("div", { class: "firstlang" }, tile, h("h2", { text: "Name your first language" }),
-        h("p", { text: "Give it a name and start adding words. Sounds, spelling, families and grammar can all come later." }),
-        h("div", { class: "inline" }, nm, h("button", { class: "btn primary big", type: "button", text: "Create", onclick: go })),
+        h("p", { text: "Name it, then set up its sounds: consonants, vowels, syllable structure, stress and spelling." }),
+        h("div", { class: "inline" }, nm, h("button", { class: "btn primary big", type: "button", text: "Next: sounds", onclick: go })),
         h("p", { class: "tut-or" }, "New to conlanging? ", link("#/tutorial", "Take the guided tutorial", "tut-link"), ": it walks you through making a proto-language step by step.")));
       setTimeout(function () { try { nm.focus({ preventScroll: true }); } catch (x) {} }, 50);
     }

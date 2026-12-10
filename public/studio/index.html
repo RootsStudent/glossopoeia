@@ -276,6 +276,7 @@ rules: A > a / {a o u} C* _</pre>
       <li>Make as many tables as you like; a word shows every table that fits it. Open any word and tap <b>All forms</b>.</li>
     </ul>
     <h4 id="g-tags">Tags and tag rules</h4>
+    <p><b>One system.</b> A <b>tag category</b> such as gender, noun class or declension has a fixed set of values, and each word takes one (set categories under Languages → a language → Parts of speech and tags). Any other tag is a free label. Both appear together on a word, in the dictionary filter and in conditions: <code>masculine &amp; !hard</code> and <code>Noun class = II</code> work the same way.</p>
     <p>Give words any tags you like: <i>animate</i>, <i>masculine</i>, <i>hard</i>, <i>formal</i>, <i>human</i>. Open a word, tap <b>Edit</b>, and add them under <b>Tags</b>. Then grammar can depend on them, so every word gets the right forms from its tags instead of one by one.</p>
 <pre>name: Hard masculine nouns
 pos: N
@@ -452,6 +453,8 @@ person-PL
       <textarea id="sc-classes" class="inp mono" rows="4" spellcheck="false"></textarea>
       <label class="lab" for="sc-stress">Stress</label>
       <select id="sc-stress" class="inp"><option value="penult">Second-to-last syllable</option><option value="final">Last syllable</option><option value="initial">First syllable</option><option value="antepenult">Third-to-last syllable</option></select>
+      <label class="lab" for="sc-syll">Syllable structure</label>
+      <input id="sc-syll" class="inp mono" placeholder="(C)V(C)" autocomplete="off" autocapitalize="off" spellcheck="false">
       <label class="lab" for="sc-input">Spelling you type → internal symbols</label>
       <textarea id="sc-input" class="inp mono" rows="2" spellcheck="false" placeholder="ng > ŋ"></textarea>
       <label class="lab" for="sc-roman">Internal symbols → spelling</label>
@@ -478,8 +481,8 @@ person-PL
     <h2 id="n-title">New language</h2>
     <label class="lab" for="n-name">Name</label>
     <input id="n-name" class="inp big" autocomplete="off" placeholder="e.g. Old Tuscan">
-    <p class="hint">That's all you need. Everything else has a sensible default and can be changed later.</p>
-    <details class="moreopts" id="n-more"><summary>More options: family, parent language, sounds, dates</summary>
+    <div id="n-phono"><p class="hint">Set up the sound system before you start: the studio uses it to spell, stress and check every word. All of it can be changed later in the Sounds tab.</p><div id="n-phpanel"></div></div>
+    <details class="moreopts" id="n-more"><summary>More options: family, parent language, dates, copying another language</summary>
     <label class="lab" for="n-fam">Family</label>
     <select id="n-fam" class="inp"></select>
     <input id="n-famnew" class="inp" autocomplete="off" placeholder="New family name" aria-label="New family name" hidden>
@@ -581,6 +584,7 @@ person-PL
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <script src="evolve.js"></script>
 <script src="tags.js"></script>
+<script src="phono.js"></script>
 <script src="tutorial.js"></script>
 <script src="xlsx.js"></script>
 <script src="chart.js"></script>

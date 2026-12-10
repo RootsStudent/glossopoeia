@@ -858,3 +858,25 @@ a.entry:hover, .lcard:hover, .startgrid .startcard:hover { box-shadow: var(--sha
 .search:focus-within { background-color: var(--surface); border-color: var(--line); box-shadow: var(--shadow); }
 .seg button[aria-pressed="true"] { box-shadow: none; }
 .chip, .chips button { border-width: 1px; font-weight: 500; }
+.tagcat { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
+.tagcat .tc-name { min-width: 96px; font: 500 13px var(--ui); color: var(--muted); }
+.tagcat .chip.on { background: var(--teal-soft); border-color: var(--teal); color: var(--ink); }
+.chip.tag.cat small { color: var(--muted); font-size: 11px; margin-right: 2px; }
+
+/* ---------- phonology set-up ---------- */
+#n-phono h3 { margin: 20px 0 8px; font: 600 15px var(--ui); }
+.phwrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.phchart { border-collapse: collapse; width: 100%; font-size: 13px; }
+.phchart th { font: 500 11.5px var(--ui); color: var(--muted); text-align: left; padding: 6px 8px; white-space: nowrap; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+.phchart tbody th { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); }
+.phchart td { padding: 4px; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); white-space: nowrap; min-width: 44px; }
+.phchart tr:last-child td, .phchart tr:last-child th { border-bottom: 0; }
+.ph { min-width: 34px; height: 34px; margin: 1px; padding: 0 6px; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--muted); font: 18px var(--head); cursor: pointer; opacity: .55; }
+.ph:hover { border-color: var(--line-2); opacity: 1; }
+.ph.on { background: var(--teal-soft); border-color: var(--teal); color: var(--ink); opacity: 1; font-weight: 600; }
+.phspell { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+.phspell label { display: flex; align-items: center; gap: 8px; }
+.phspell .ipa { min-width: 40px; font: 17px var(--head); }
+.phspell .inp { padding: 7px 10px; }
+#n-phono .chips .chip.on { background: var(--teal-soft); border-color: var(--teal); }
+#n-phono .chips { margin: 8px 0; align-items: center; }
