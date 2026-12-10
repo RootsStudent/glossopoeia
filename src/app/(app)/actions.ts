@@ -79,6 +79,8 @@ export async function setVisibility(projectId: string, visibility: Visibility) {
   const { error } = await supabase.from('projects').update({ visibility }).eq('id', projectId);
   if (error) fail(error.message);
   revalidatePath(`/p/${projectId}/settings`);
+  revalidatePath('/explore', 'layout');
+  revalidatePath('/dashboard');
 }
 export async function regenerateShareLink(projectId: string) {
   const { supabase } = await requireUser();
@@ -143,6 +145,11 @@ export async function saveProfile(form: FormData) {
   }).eq('id', user.id);
   if (error) redirect('/settings?error=' + encodeURIComponent(error.code === '23505' ? 'That username is taken.' :
     error.code === '23514' ? 'Usernames use 3–32 lowercase letters, digits or underscores.' : error.message));
+  // the Supabase Users list (and the account itself) keep the name given at sign-up; keep it in step
+  const dn = str(form, 'display_name');
+  if (dn !== ((user.user_metadata as { display_name?: string } | null)?.display_name ?? null)) {
+    await supabase.auth.updateUser({ data: { display_name: dn, full_name: dn } }).catch(() => null);
+  }
   revalidatePath('/', 'layout');
   redirect('/settings?saved=1');
 }

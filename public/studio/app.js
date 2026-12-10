@@ -130,7 +130,7 @@
   }
   function newLearn() { return { xp: 0, streak: 0, last: "", done: {} }; }
   function canEdit(L) {
-    if (L && L.pub) { toast(window.GlossoCloud ? "You can view this project but not change it. Ask the owner to make you an editor." : "This language is published on this site, so it can't be changed. Use “Make my own copy” on its page to edit a copy."); return false; }
+    if (L && L.pub) { toast(window.GlossoCloud && window.GlossoCloud.guest ? "This conlang is published for viewing. Make your own copy from its Explore page to change it." : window.GlossoCloud ? "You can view this project but not change it. Ask the owner to make you an editor." : "This language is published on this site, so it can't be changed. Use “Make my own copy” on its page to edit a copy."); return false; }
     return !!L;
   }
   function saveWS() {

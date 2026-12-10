@@ -5,6 +5,8 @@ import { studioUrl } from '@/lib/studio';
 import { createFolder, freshExampleCopy, joinByLink, removeFolder, renameFolder } from '../actions';
 import { ensureExampleCopy } from '@/lib/examples';
 import { ProjectActions } from '@/components/ProjectActions';
+import { myProjects } from '@/lib/data';
+import { ExploreCard, type ExploreRow } from '@/components/ExploreCard';
 
 export const metadata = { title: 'Your projects' };
 
@@ -14,13 +16,15 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const { data: me } = await supabase.from('profiles').select('settings').eq('id', user.id).single();
   await ensureExampleCopy(supabase, user.id, me?.settings ?? null);
   const [{ data: projects }, { data: folders }, { data: sums }, { data: profile }] = await Promise.all([
-    supabase.from('projects').select('id, name, description, owner_id, folder_id, visibility, updated_at').order('updated_at', { ascending: false }),
+    myProjects(supabase, user.id, 'id, name, description, owner_id, folder_id, visibility, updated_at'),
     supabase.from('folders').select('id, name').order('position').order('name'),
     supabase.rpc('workspace_summaries'),
     supabase.from('profiles').select('display_name').eq('id', user.id).single(),
   ]);
   const sum = new Map(((sums ?? []) as { project_id: string; languages: string[]; words: number }[]).map(s => [s.project_id, s]));
-  const all = projects ?? [];
+  const all = (projects ?? []) as { id: string; name: string; description: string | null; owner_id: string; folder_id: string | null; visibility: string; updated_at: string }[];
+  const { data: favData } = await supabase.rpc('explore_projects', { p_q: '', p_sort: 'new', p_limit: 12, p_offset: 0, p_only_favorites: true });
+  const favorites = ((favData ?? []) as ExploreRow[]).filter(f => !all.some(p => p.id === f.id));
   const own = all.filter(p => p.owner_id === user.id);
   const fl = folders ?? [];
   const openFolder = folder ? fl.find(f => f.id === folder) ?? null : null;
@@ -39,7 +43,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         {p.description && <p className="mt-2 line-clamp-2 text-[15px]">{p.description}</p>}
         {p.owner_id === user.id ? (
           <ProjectActions id={p.id} name={p.name} description={p.description ?? null} folderId={p.folder_id} folders={fl}
-            left={<><span>{timeAgo(p.updated_at)}</span>{p.visibility !== 'private' && <span className="badge">{p.visibility === 'link' ? 'link' : 'public'}</span>}</>}
+            left={<><span>{timeAgo(p.updated_at)}</span>{p.visibility !== 'private' && <span className="badge">{p.visibility === 'link' ? 'link' : 'published'}</span>}</>}
             right={<><Link href={`/p/${p.id}/settings`} className="font-semibold text-accent">Share</Link><Link href={studioUrl(p.id)} className="btn-primary px-3 py-1.5 text-sm">Open</Link></>} />
         ) : (
           <div className="mt-auto flex flex-wrap items-center gap-2 pt-4 text-sm text-muted">
@@ -141,6 +145,16 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <ul className="grid gap-4 sm:grid-cols-2">{shared.map(p => card(p, false))}</ul>
         </section>
       )}
+
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <h2 className="h-serif text-2xl">Favourites</h2>
+          <Link href="/explore" className="font-semibold text-accent">Explore conlangs</Link>
+        </div>
+        {favorites.length
+          ? <ul className="grid gap-4 sm:grid-cols-2">{favorites.map(f => <ExploreCard key={f.id} p={f} signedIn avatarUrl={null} />)}</ul>
+          : <p className="text-muted">Conlangs you favourite on Explore show up here.</p>}
+      </section>
 
       <section className="grid gap-4 sm:grid-cols-2">
         <form action={joinByLink} className="card space-y-3 p-5">

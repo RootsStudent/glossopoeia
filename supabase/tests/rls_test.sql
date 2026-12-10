@@ -234,3 +234,39 @@ select pg_temp.check((select count(*) = 0 from auth.users where id = 'eeeeeeee-0
 select pg_temp.check((select count(*) = 0 from projects where id = '11111111-0000-0000-0000-0000000000e1'), 'their projects deleted with it');
 select pg_temp.check((select count(*) from projects) = (select n from others) and (select n from others) > 0, 'other people''s projects untouched');
 
+
+-- ── publishing, Explore and favourites ──
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-000000000001', false);
+insert into projects (id, owner_id, name, description) values ('11111111-0000-0000-0000-0000000000f1', 'aaaaaaaa-0000-0000-0000-000000000001', 'Zarvic', 'A desert language');
+select save_workspace('11111111-0000-0000-0000-0000000000f1', '{"v":2,"langs":[{"name":"Old Zarvic","note":"Desert speech","words":[{"proto":"ka"}],"cfg":{"items":[{"t":"r"},{"t":"s"}]}}]}', 0);
+select pg_temp.check((select published_at is null from projects where id = '11111111-0000-0000-0000-0000000000f1'), 'not published yet');
+select pg_temp.check((select count(*) = 0 from explore_projects('zarvic')), 'unpublished projects are not listed');
+update projects set visibility = 'public' where id = '11111111-0000-0000-0000-0000000000f1';
+select pg_temp.check((select published_at is not null from projects where id = '11111111-0000-0000-0000-0000000000f1'), 'publishing sets the date');
+reset role;
+set role anon;
+select set_config('request.jwt.claim.sub', '', false);
+select pg_temp.check((select count(*) = 1 from explore_projects('desert')), 'anyone finds it by description');
+select pg_temp.check((select count(*) = 1 from explore_projects('old zar')), 'and by language name');
+select pg_temp.check((select words = 1 and favorites = 0 and not favorited from explore_projects('zarvic')), 'listing shows counts');
+select pg_temp.check((select (explore_project('11111111-0000-0000-0000-0000000000f1')->'languages'->0->>'rules')::int = 1), 'detail counts rules');
+select pg_temp.check((select data is not null from workspaces where project_id = '11111111-0000-0000-0000-0000000000f1'), 'anyone can read a published workspace');
+select pg_temp.check((select explore_project('11111111-0000-0000-0000-0000000000d1') is null), 'no detail for a private project');
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub', 'cccccccc-0000-0000-0000-000000000003', false);
+insert into project_favorites (user_id, project_id) values ('cccccccc-0000-0000-0000-000000000003', '11111111-0000-0000-0000-0000000000f1');
+select pg_temp.check((select favorites = 1 and favorited from explore_projects('zarvic')), 'favourite counted and marked');
+select pg_temp.check((select count(*) = 1 from explore_projects('', 'popular', 30, 0, true)), 'favourites list');
+select pg_temp.expect_denied($$insert into project_favorites (user_id, project_id) values ('cccccccc-0000-0000-0000-000000000003', '11111111-0000-0000-0000-0000000000d1')$$, 'cannot favourite a private project');
+select pg_temp.expect_denied($$insert into project_favorites (user_id, project_id) values ('bbbbbbbb-0000-0000-0000-000000000002', '11111111-0000-0000-0000-0000000000f1')$$, 'cannot favourite for someone else');
+update projects set visibility = 'private' where id = '11111111-0000-0000-0000-0000000000f1';
+select pg_temp.check((select count(*) = 1 from explore_projects('zarvic')), 'only the owner can unpublish');
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-000000000001', false);
+update projects set visibility = 'private' where id = '11111111-0000-0000-0000-0000000000f1';
+select pg_temp.check((select published_at is null from projects where id = '11111111-0000-0000-0000-0000000000f1'), 'unpublishing clears the date');
+select set_config('request.jwt.claim.sub', 'cccccccc-0000-0000-0000-000000000003', false);
+select pg_temp.check((select count(*) = 0 from explore_projects('zarvic')), 'unpublished project leaves Explore');
+reset role;

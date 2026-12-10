@@ -3,7 +3,8 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr';
 type CookieToSet = { name: string; value: string; options?: CookieOptions };
 import { NextResponse, type NextRequest } from 'next/server';
 
-const PUBLIC = ['/login', '/signup', '/forgot-password', '/auth', '/privacy'];
+// /explore and published projects are open to everyone; /api/workspace checks access itself
+const PUBLIC = ['/login', '/signup', '/forgot-password', '/auth', '/privacy', '/explore', '/api/workspace'];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });

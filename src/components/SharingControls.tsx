@@ -7,7 +7,7 @@ import type { Invitation, ProjectRole, Visibility } from '@/lib/types';
 const VIS: { v: Visibility; t: string; d: string }[] = [
   { v: 'private', t: 'Private', d: 'Only you and invited members.' },
   { v: 'link', t: 'Anyone with the link', d: 'People who open the link can join as viewers.' },
-  { v: 'public', t: 'Public', d: 'Any signed-in user can view and study it.' },
+  { v: 'public', t: 'Published', d: 'Listed on Explore. Anyone can find it, view it, favourite it and make their own copy, even without an account.' },
 ];
 
 function useAction() {
@@ -26,7 +26,7 @@ export function SharingControls({ projectId, visibility, shareUrl }: { projectId
   const { pending, error, run } = useAction();
   return (
     <section>
-      <h2 className="mb-3 font-display text-2xl">Visibility</h2>
+      <h2 className="mb-3 font-display text-2xl">Visibility and publishing</h2>
       <div className="grid gap-3 sm:grid-cols-3">
         {VIS.map(o => (
           <button key={o.v} disabled={pending} onClick={() => run(() => setVisibility(projectId, o.v))}
@@ -35,6 +35,9 @@ export function SharingControls({ projectId, visibility, shareUrl }: { projectId
           </button>
         ))}
       </div>
+      {visibility === 'public' && (
+        <p className="mt-4 text-sm">Published. <a href={`/explore/${projectId}`} className="font-semibold text-accent">See its Explore page</a> · <a href="/explore" className="font-semibold text-accent">Browse Explore</a></p>
+      )}
       {visibility !== 'private' && (
         <div className="mt-4 flex gap-2">
           <input readOnly value={shareUrl} className="input font-mono text-xs" onFocus={e => e.currentTarget.select()} />

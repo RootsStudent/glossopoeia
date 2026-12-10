@@ -66,6 +66,7 @@ export function AppShell({ user, projects, children }: {
               ))}
               <Row href="/dashboard" icon="grid" active={path === '/dashboard'}>All projects</Row>
               <Row href="/projects/new" icon="plus" active={path === '/projects/new'}>New project</Row>
+              <Row href="/explore" icon="globe" active={path.startsWith('/explore')}>Explore conlangs</Row>
               <Sec>You</Sec>
               <Row href="/settings" icon="user" active={path === '/settings'}>Account</Row>
               <button type="button" className={ROW} aria-label={`Appearance: ${THEME_NAME[theme]}. Tap to change.`}
@@ -105,7 +106,7 @@ function Row({ href, icon, active, extra, children }: { href: string; icon: Icon
   );
 }
 
-type IconName = 'folder' | 'grid' | 'plus' | 'user' | 'sun' | 'moon' | 'auto' | 'out';
+type IconName = 'folder' | 'grid' | 'plus' | 'user' | 'sun' | 'moon' | 'auto' | 'out' | 'globe';
 const PATHS: Record<IconName, React.ReactNode> = {
   folder: <path d="M3.5 6.5A1.5 1.5 0 0 1 5 5h4.3l2 2.2H19a1.5 1.5 0 0 1 1.5 1.5v9.8A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5z" />,
   grid: <><rect x="4" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" /></>,
@@ -115,6 +116,7 @@ const PATHS: Record<IconName, React.ReactNode> = {
   moon: <path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z" />,
   auto: <><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none" /></>,
   out: <><path d="M14 4.5h4.5v15H14" /><path d="M10 8l-4 4 4 4M6 12h9" /></>,
+  globe: <><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5z" /></>,
 };
 function Icon({ name }: { name: IconName }) {
   return (

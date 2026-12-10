@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { myProjects } from '@/lib/data';
 
 // Projects for the studio's menu.
 export async function GET() {
@@ -7,7 +8,7 @@ export async function GET() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'sign in required' }, { status: 401 });
   const [{ data: projects }, { data: profile }] = await Promise.all([
-    supabase.from('projects').select('id, name, owner_id').order('updated_at', { ascending: false }).limit(50),
+    myProjects(supabase, user.id, 'id, name, owner_id', 50),
     supabase.from('profiles').select('display_name').eq('id', user.id).single(),
   ]);
   return NextResponse.json(

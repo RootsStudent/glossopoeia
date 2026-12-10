@@ -54,6 +54,7 @@
         eye.title = "Exit view mode"; eye.setAttribute("aria-label", eye.title); eye.classList.add("on");
       }
       if (role === "viewer") status("View only", "ro");
+      if (role === "guest") status("Published", "ro");
       if (role === "preview") {
         status("Viewer preview", "ro");
         var bar = document.createElement("div"); bar.className = "previewbar"; bar.setAttribute("role", "status");
@@ -82,9 +83,12 @@
     sound: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
     mute: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
     out: '<path d="M14 4.5h4.5v15H14"/><path d="M10 8l-4 4 4 4M6 12h9"/>',
+    globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5z"/>',
+    star: '<path d="M12 4l2.4 5 5.4.7-4 3.8 1 5.4L12 16.3 7.2 18.9l1-5.4-4-3.8 5.4-.7z"/>',
     folder: '<path d="M3.5 6.5A1.5 1.5 0 0 1 5 5h4.3l2 2.2H19a1.5 1.5 0 0 1 1.5 1.5v9.8A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5z"/>'
   };
   var THEMES = [["system", "Auto", "auto"], ["light", "Light", "sun"], ["dark", "Dark", "moon"]];
+  var PUBLISHED = false;
   function openMenu(name, role) {
     if (document.getElementById("g-drawer")) return;
     var wrap = document.createElement("div"); wrap.id = "g-drawer"; wrap.setAttribute("role", "dialog"); wrap.setAttribute("aria-modal", "true"); wrap.setAttribute("aria-label", "Menu");
@@ -103,8 +107,22 @@
     var head = el("div", "gd-head"); head.appendChild(el("div", "gd-title", "Glossarium")); var who = el("div", "gd-who", ""); head.appendChild(who); panel.appendChild(head);
     var body = el("nav", "gd-body");
 
+    if (role === "guest") {
+      // someone without an account looking at a published project
+      body.appendChild(sec(name || "This project"));
+      body.appendChild(linkRow("/explore/" + pid, "star", "About this conlang"));
+      body.appendChild(linkRow("#/guide", "book", "Guide"));
+      body.appendChild(sec("Glossarium"));
+      body.appendChild(linkRow("/explore", "globe", "Explore conlangs"));
+      body.appendChild(linkRow("/signup?next=" + encodeURIComponent("/explore/" + pid), "plus", "Create an account", ""));
+      body.appendChild(linkRow("/login?next=" + encodeURIComponent(location.pathname + location.search), "user", "Sign in"));
+      panel.appendChild(body); wrap.appendChild(shade); wrap.appendChild(panel); document.body.appendChild(wrap);
+      body.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("a")) close(); });
+      return;
+    }
     body.appendChild(sec(name || "This project"));
-    body.appendChild(linkRow("/p/" + pid + "/settings", "share", "Share and members"));
+    if (PUBLISHED) body.appendChild(linkRow("/explore/" + pid, "star", "Its Explore page"));
+    body.appendChild(linkRow("/p/" + pid + "/settings", "share", role === "viewer" ? "Sharing" : "Share and publish"));
     if (role !== "viewer") body.appendChild(linkRow(location.pathname + "?p=" + pid + (role === "preview" ? "" : "&view=1") + location.hash, "eye", role === "preview" ? "Exit view mode" : "View mode"));
     body.appendChild(linkRow("#/more", "gear", "Settings and data"));
     body.appendChild(linkRow("#/guide", "book", "Guide"));
@@ -113,6 +131,7 @@
     var recent = el("div", "gd-recent"); body.appendChild(recent);
     body.appendChild(linkRow("/dashboard", "grid", "All projects"));
     body.appendChild(linkRow("/projects/new", "plus", "New project"));
+    body.appendChild(linkRow("/explore", "globe", "Explore conlangs"));
 
     body.appendChild(sec("You"));
     body.appendChild(linkRow("/settings", "user", "Account"));
@@ -166,7 +185,8 @@
       if (r.status === 404 || r.status === 403) { fail("This project doesn't exist, or you don't have access to it."); return new Promise(function () {}); }
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json().then(function (o) {
-        version = o.version || 0; readOnly = o.role === "viewer" || preview; GC.readOnly = readOnly; GC.name = o.name || "";
+        version = o.version || 0; readOnly = o.role === "viewer" || o.role === "guest" || preview; GC.readOnly = readOnly; GC.name = o.name || "";
+        PUBLISHED = !!o.published; GC.guest = o.role === "guest";
         setupPage(o.name, preview ? "preview" : o.role);
         return cacheGet().then(function (c) {
           // edits made offline on this device that the server hasn't seen yet win
@@ -225,7 +245,7 @@
     projectId: pid, readOnly: false, name: "",
     load: load,
     save: function (str) {
-      if (readOnly) { if (!warnedRO) { warnedRO = true; say("You can view this project but not change it. Ask the owner to make you an editor."); } return Promise.resolve("cloud"); }
+      if (readOnly) { if (!warnedRO) { warnedRO = true; say(GC.guest ? "This is a published conlang, so it can't be changed here. Sign in and make your own copy from its Explore page to change it." : "You can view this project but not change it. Ask the owner to make you an editor."); } return Promise.resolve("cloud"); }
       pending = str;
       cachePut({ data: str, version: version, dirty: true });
       status("Unsaved…"); schedule(1200);

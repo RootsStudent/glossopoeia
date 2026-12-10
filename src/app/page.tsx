@@ -9,7 +9,7 @@ const FEATURES: [string, string][] = [
   ['Grammar', 'Written grammar, inflection tables as charts, glossed examples; print it or save the charts as images.'],
   ['Translate', 'Translate English with your dictionary and forms. Correct it and it learns your word order, and updates your grammar.'],
   ['Learn', 'Lessons built from your dictionary, with streaks and practice.'],
-  ['Share', 'Saved to your account, shared with editors and viewers, exported to spreadsheets.'],
+  ['Share and publish', 'Saved to your account, shared with editors and viewers, or published on Explore for anyone to find, favourite and copy.'],
 ];
 
 export default async function Landing({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
@@ -22,7 +22,8 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
       <header className="bg-header text-white">
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-5 py-4">
           <span className="h-serif text-2xl">Glossarium</span>
-          <Link href="/login" className="ml-auto rounded-lg px-3 py-1.5 font-semibold hover:bg-white/10">Sign in</Link>
+          <Link href="/explore" className="ml-auto rounded-lg px-3 py-1.5 font-semibold hover:bg-white/10">Explore</Link>
+          <Link href="/login" className="rounded-lg px-3 py-1.5 font-semibold hover:bg-white/10">Sign in</Link>
         </div>
       </header>
       {deleted && <p role="status" className="mx-auto mt-6 max-w-5xl px-5 text-muted">Your account and projects have been deleted.</p>}
@@ -38,6 +39,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
         </div>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/signup" className="btn-primary px-6">Create a free account</Link>
+          <Link href="/explore" className="btn-outline px-6">Explore published conlangs</Link>
           <Link href="/login" className="btn-outline px-6">Sign in</Link>
         </div>
       </section>
