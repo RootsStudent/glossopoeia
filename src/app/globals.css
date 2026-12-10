@@ -3,47 +3,47 @@
 @tailwind utilities;
 
 :root {
-  --paper: 243 246 247;
+  --paper: 244 245 250;
   --panel: 255 255 255;
-  --ink: 19 38 44;
-  --muted: 90 111 119;
-  --line: 216 225 228;
-  --accent: 29 91 104;
-  --soft: 224 238 241;
-  --ochre: 168 80 31;
-  --danger: 179 38 30;
-  --header: 29 91 104;
+  --ink: 28 31 51;
+  --muted: 104 109 140;
+  --line: 226 228 240;
+  --accent: 85 70 232;
+  --soft: 236 234 255;
+  --ochre: 217 87 47;
+  --danger: 200 50 50;
+  --header: 85 70 232;
   color-scheme: light;
 }
 .dark {
-  --paper: 13 24 28;
-  --panel: 20 35 40;
-  --ink: 228 238 241;
-  --muted: 147 169 176;
-  --line: 38 57 63;
-  --accent: 108 188 203;
-  --soft: 23 56 64;
-  --ochre: 235 157 108;
-  --danger: 255 147 137;
-  --header: 16 52 60;
+  --paper: 16 18 26;
+  --panel: 25 28 39;
+  --ink: 233 235 245;
+  --muted: 150 156 186;
+  --line: 44 48 66;
+  --accent: 160 150 255;
+  --soft: 40 38 78;
+  --ochre: 245 150 110;
+  --danger: 255 140 130;
+  --header: 32 30 70;
   color-scheme: dark;
 }
 html, body { @apply bg-paper text-ink antialiased; }
 ::selection { background: rgb(var(--accent) / 0.2); }
 
 @layer components {
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[15px] font-semibold transition
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-[15px] font-bold transition
          disabled:opacity-50 disabled:pointer-events-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent; }
   .btn-primary { @apply btn bg-accent text-white hover:brightness-110 dark:text-paper; }
   .btn-outline { @apply btn border-[1.5px] border-accent bg-panel text-accent hover:bg-soft; }
   .btn-ghost { @apply btn text-ink hover:bg-soft; }
   .btn-danger { @apply btn border-[1.5px] border-danger bg-panel text-danger hover:bg-danger/5; }
   .btn-icon { @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-panel text-sm text-ink hover:bg-soft disabled:opacity-40; }
-  .input { @apply w-full rounded-xl border border-line bg-panel px-4 py-3 text-[16px] text-ink placeholder:text-muted/70
+  .input { @apply w-full rounded-2xl border border-line bg-panel px-4 py-3 text-[16px] text-ink placeholder:text-muted/70
            focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20; }
   .input-mono { @apply input bg-paper font-mono tracking-wide; }
   .label { @apply mb-1.5 block text-sm font-semibold text-muted; }
-  .card { @apply rounded-xl border border-line bg-panel shadow-[0_1px_2px_rgba(16,40,48,.06),0_2px_8px_rgba(16,40,48,.05)]; }
+  .card { @apply rounded-[20px] border border-line/60 bg-panel shadow-[0_1px_2px_rgba(28,31,51,.05),0_6px_18px_rgba(28,31,51,.06)]; }
   .eyebrow { @apply text-sm text-muted; }
   .chip { @apply inline-flex items-center rounded-lg border border-line bg-panel px-4 py-1.5 text-[15px] text-ink transition hover:border-accent; }
   .chip-on { @apply border-accent bg-accent text-white dark:text-paper; }

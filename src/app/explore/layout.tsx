@@ -20,15 +20,14 @@ export default async function ExploreLayout({ children }: { children: React.Reac
     );
   }
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-30 bg-header text-white" style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
-        <div className="mx-auto flex h-14 max-w-5xl items-center gap-2 px-4">
-          <Link href="/" className="font-serif text-[1.15rem] font-bold">Glossarium</Link>
-          <Link href="/explore" className="ml-auto rounded-lg px-3 py-1.5 font-semibold hover:bg-white/10">Explore</Link>
-          <Link href="/login?next=/explore" className="rounded-lg px-3 py-1.5 font-semibold hover:bg-white/10">Sign in</Link>
-        </div>
+    <div className="x-body" style={{ minHeight: '100vh' }}>
+      <header className="x-top" style={{ position: 'sticky' }}>
+        <Link href="/" className="x-brand"><img src="/studio/icons/icon-192.png" alt="" />Glossarium</Link>
+        <span style={{ flex: 1 }} />
+        <Link href="/explore" className="x-btn x-btn-sm">Explore</Link>
+        <Link href="/login?next=/explore" className="x-btn x-btn-primary x-btn-sm">Sign in</Link>
       </header>
-      <main className="mx-auto w-full max-w-5xl px-4 py-6 pb-16 sm:px-6">{children}</main>
+      <main className="x-main" style={{ maxWidth: 1100, margin: '0 auto' }}>{children}</main>
     </div>
   );
 }

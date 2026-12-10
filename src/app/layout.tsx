@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Gentium_Book_Plus } from 'next/font/google';
 import './globals.css';
+import './ui.css';
 
 const ling = Gentium_Book_Plus({ subsets: ['latin', 'latin-ext', 'greek', 'cyrillic'], weight: ['400', '700'], variable: '--font-ling' });
 

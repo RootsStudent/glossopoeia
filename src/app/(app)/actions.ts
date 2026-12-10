@@ -12,12 +12,22 @@ function fail(message: string): never { throw new Error(message); }
 // ── projects ──
 export async function createProject(form: FormData) {
   const { supabase, user } = await requireUser();
-  const name = str(form, 'name') ?? fail('Give the project a name.');
+  const start = str(form, 'start') ?? 'blank';
+  const folder_id = str(form, 'folder_id');
+  if (start === 'example') {
+    const id = await createExampleCopy(supabase, user.id);
+    if (!id) fail('Could not create the example. Try again.');
+    const name = str(form, 'name');
+    if (name || folder_id) await supabase.from('projects').update({ ...(name ? { name } : {}), folder_id }).eq('id', id!);
+    redirect(studioUrl(id!));
+  }
+  const name = str(form, 'name') ?? (start === 'tutorial' ? 'My proto-language' : 'Untitled conlang');
   const { data: project, error } = await supabase.from('projects')
-    .insert({ owner_id: user.id, name, description: str(form, 'description'), folder_id: str(form, 'folder_id') })
+    .insert({ owner_id: user.id, name, description: str(form, 'description'), folder_id })
     .select('id').single();
   if (error) fail(error.message);
-  redirect(studioUrl(project.id));
+  // the guided start opens the studio's step-by-step proto-language tutorial
+  redirect(studioUrl(project.id) + (start === 'tutorial' ? '#/tutorial' : ''));
 }
 
 export async function freshExampleCopy() {

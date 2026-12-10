@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { timeAgo } from '@/lib/format';
+import { tileColor, tileGradient, tileLetter } from '@/lib/tile';
 import { FavoriteButton } from './FavoriteButton';
 
 export interface ExploreRow {
@@ -8,22 +9,31 @@ export interface ExploreRow {
 }
 
 export function ExploreCard({ p, signedIn, avatarUrl }: { p: ExploreRow; signedIn: boolean; avatarUrl: string | null }) {
+  const letters = p.languages.length ? p.languages.map(l => tileLetter(l)).join('') : tileLetter(p.name);
   return (
-    <li className="card flex flex-col p-5 transition hover:border-accent">
-      <Link href={`/explore/${p.id}`} className="h-serif text-2xl leading-tight hover:text-accent">{p.name}</Link>
-      <p className="mt-1 flex items-center gap-2 text-sm text-muted">
-        {avatarUrl ? <img src={avatarUrl} alt="" className="h-5 w-5 rounded-full object-cover" /> : null}
-        <span>by {p.owner_name}</span>
-        {p.published_at && <span>· {timeAgo(p.published_at)}</span>}
-      </p>
-      <p className="mt-2 text-muted">
-        {p.languages.length ? p.languages.slice(0, 4).join(' · ') + (p.languages.length > 4 ? ` +${p.languages.length - 4}` : '') : 'No languages yet'}
-        {' · '}{p.words.toLocaleString()} {p.words === 1 ? 'word' : 'words'}
-      </p>
-      {p.description && <p className="mt-2 line-clamp-3 text-[15px]">{p.description}</p>}
-      <div className="mt-auto flex items-center gap-2 pt-4">
-        <FavoriteButton projectId={p.id} favorited={p.favorited} count={p.favorites} signedIn={signedIn} />
-        <Link href={`/explore/${p.id}`} className="btn-primary ml-auto px-3 py-1.5 text-sm">View</Link>
+    <li className="x-pcard">
+      <div className="top" style={{ background: tileGradient(p.id) }}>
+        <span className="glyphs" aria-hidden>{letters.slice(0, 6)}</span>
+        <span className="x-tile" style={{ background: 'rgba(255,255,255,.22)', boxShadow: 'none' }} aria-hidden>{tileLetter(p.name)}</span>
+      </div>
+      <div className="body">
+        <Link href={`/explore/${p.id}`} className="name">{p.name}</Link>
+        <span className="x-muted" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13.5 }}>
+          {avatarUrl
+            ? <img src={avatarUrl} alt="" style={{ width: 20, height: 20, borderRadius: 999, objectFit: 'cover' }} />
+            : <span className="x-tile sm" style={{ width: 20, height: 20, fontSize: 11, borderRadius: 999, background: tileColor(p.owner_name) }} aria-hidden>{tileLetter(p.owner_name)}</span>}
+          by {p.owner_name}{p.published_at && <> · {timeAgo(p.published_at)}</>}
+        </span>
+        <div className="langs">
+          {p.languages.slice(0, 3).map((l, i) => <span key={i} className="lang">{l}</span>)}
+          {p.languages.length > 3 && <span className="lang">+{p.languages.length - 3}</span>}
+        </div>
+        {p.description && <p className="desc">{p.description}</p>}
+        <div className="foot">
+          <FavoriteButton projectId={p.id} favorited={p.favorited} count={p.favorites} signedIn={signedIn} />
+          <span className="x-words">{p.words.toLocaleString()} words</span>
+          <Link href={`/explore/${p.id}`} className="x-btn x-btn-primary x-btn-sm open">View</Link>
+        </div>
       </div>
     </li>
   );

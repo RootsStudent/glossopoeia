@@ -27,49 +27,47 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
   };
 
   return (
-    <div className="space-y-6 fade-in">
-      <header>
-        <p className="eyebrow">Published on Glossarium</p>
-        <h1 className="h-serif text-[34px]">Explore conlangs</h1>
-        <p className="mt-1 max-w-2xl text-muted">Constructed languages people have published: open one to browse its dictionary, sound changes and grammar, favourite it, or make your own copy to build on.</p>
-      </header>
+    <div className="fade-in">
+      <section className="x-hero" style={{ background: 'linear-gradient(135deg, #0f9aa8, #5546e8 60%, #9b3fd1)' }}>
+        <h1>{favs ? 'Your favourites' : 'Explore conlangs'}</h1>
+        <p>{favs ? 'Conlangs you hearted. Open one to browse it or copy it to build on.' : 'Languages people have published. Browse their dictionaries, sound changes and grammar, favourite them, or copy one to build on.'}</p>
+        <form action="/explore" className="x-inline" role="search" style={{ marginTop: 16 }}>
+          {favs && <input type="hidden" name="tab" value="favorites" />}
+          <input name="q" defaultValue={q} placeholder="Search by name, language or author" aria-label="Search conlangs" className="x-input" style={{ flex: '1 1 220px' }} />
+          <select name="sort" defaultValue={sort} aria-label="Sort by" className="x-input" style={{ flex: '0 1 190px' }}>
+            {SORTS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}
+          </select>
+          <button className="x-btn" style={{ background: '#fff', color: '#1c1f33' }}>Search</button>
+        </form>
+      </section>
 
-      <form action="/explore" className="flex flex-wrap gap-2" role="search">
-        {favs && <input type="hidden" name="tab" value="favorites" />}
-        <input name="q" defaultValue={q} placeholder="Search by name, language, description or author" aria-label="Search conlangs" className="input min-w-0 flex-1" />
-        <select name="sort" defaultValue={sort} aria-label="Sort by" className="input w-auto">
-          {SORTS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}
-        </select>
-        <button className="btn-primary">Search</button>
-      </form>
+      <div className="x-row-between" style={{ marginTop: 20 }}>
+        <span className="x-seg" role="group" aria-label="Show">
+          <Link href={href({ tab: undefined, page: 1 })} aria-current={!favs ? 'page' : undefined}>All</Link>
+          <Link href={user ? href({ tab: 'favorites', page: 1 }) : '/login?next=/explore?tab=favorites'} aria-current={favs ? 'page' : undefined}>♥ Favourites</Link>
+        </span>
+        {total > 0 && <span className="x-muted" style={{ fontSize: 14 }}>{Number(total).toLocaleString()} {Number(total) === 1 ? 'conlang' : 'conlangs'}</span>}
+      </div>
 
-      <nav className="flex gap-2" aria-label="Show">
-        <Link href={href({ tab: undefined, page: 1 })} aria-current={!favs ? 'page' : undefined} className={`rounded-full border px-4 py-1.5 font-semibold ${!favs ? 'border-accent bg-soft text-accent' : 'border-line text-muted'}`}>All</Link>
-        {user
-          ? <Link href={href({ tab: 'favorites', page: 1 })} aria-current={favs ? 'page' : undefined} className={`rounded-full border px-4 py-1.5 font-semibold ${favs ? 'border-accent bg-soft text-accent' : 'border-line text-muted'}`}>Your favourites</Link>
-          : <Link href="/login?next=/explore?tab=favorites" className="rounded-full border border-line px-4 py-1.5 font-semibold text-muted">Your favourites</Link>}
-        {total > 0 && <span className="ml-auto self-center text-sm text-muted">{Number(total).toLocaleString()} {Number(total) === 1 ? 'conlang' : 'conlangs'}</span>}
-      </nav>
-
-      {error && <p role="alert" className="rounded-xl border border-danger/30 bg-danger/5 px-4 py-3 text-danger">Explore couldn&rsquo;t load. Try again in a moment.</p>}
+      {error && <p role="alert" className="x-alert" style={{ marginTop: 16 }}>Explore couldn&rsquo;t load. Try again in a moment.</p>}
       {!error && rows.length === 0 && (
-        <div className="card space-y-2 p-8 text-center">
-          <p className="h-serif text-2xl">{favs ? 'No favourites yet' : q ? 'Nothing matches' : 'Nothing published yet'}</p>
-          <p className="text-muted">{favs ? 'Tap the heart on a conlang to keep it here.' : q ? 'Try another word, or a language name.' : 'Publish one of your projects from its Share page and it will appear here.'}</p>
+        <div className="x-card x-empty" style={{ marginTop: 16 }}>
+          <b>{favs ? 'No favourites yet' : q ? 'Nothing matches' : 'Nothing published yet'}</b>
+          <span className="x-muted">{favs ? 'Tap the heart on a conlang to keep it here.' : q ? 'Try another word, or a language name.' : 'Publish one of your conlangs from its Share page and it will appear here.'}</span>
         </div>
       )}
-      <ul className="grid gap-4 sm:grid-cols-2">
+      <ul className="x-grid" style={{ marginTop: 16 }}>
         {rows.map(p => <ExploreCard key={p.id} p={p} signedIn={!!user} avatarUrl={avatar(p.owner_avatar)} />)}
       </ul>
 
       {pages > 1 && (
-        <nav className="flex items-center justify-center gap-3" aria-label="Pages">
-          {page > 1 ? <Link href={href({ page: page - 1 })} className="btn-outline">Previous</Link> : <span />}
-          <span className="text-sm text-muted">Page {page} of {pages}</span>
-          {page < pages ? <Link href={href({ page: page + 1 })} className="btn-outline">Next</Link> : <span />}
+        <nav className="x-tools" style={{ justifyContent: 'center', marginTop: 22 }} aria-label="Pages">
+          {page > 1 && <Link href={href({ page: page - 1 })} className="x-btn">← Previous</Link>}
+          <span className="x-muted" style={{ fontSize: 14 }}>Page {page} of {pages}</span>
+          {page < pages && <Link href={href({ page: page + 1 })} className="x-btn">Next →</Link>}
         </nav>
       )}
-      {user && <p className="text-center text-sm text-muted">To publish a project, open <b>Share</b> on it and choose <b>Published</b>.</p>}
+      {user && <p className="x-muted" style={{ textAlign: 'center', fontSize: 14, marginTop: 22 }}>To publish a conlang, open <b>Share</b> on it and choose <b>Published</b>.</p>}
     </div>
   );
 }
