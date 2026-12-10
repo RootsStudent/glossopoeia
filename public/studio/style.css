@@ -767,3 +767,12 @@ button.iconbtn#g-menu { color: var(--ink); }
   .quests { padding: 14px 14px 12px; border-radius: 20px; }
 }
 .st { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--accent); }
+.qslim { display: flex; align-items: center; gap: 12px; width: 100%; margin: 4px 0 12px; padding: 8px 14px 8px 8px; border: 0; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.qslim:hover { box-shadow: 0 0 0 2px var(--teal-soft), var(--shadow); }
+.qring { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--gold) calc(var(--p) * 1%), var(--surface-2) 0); }
+.qring span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--surface); font: 800 11.5px var(--ui); }
+.qtxt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.qtxt b { font: 800 14.5px var(--ui); }
+.qtxt small { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qopen { flex: none; font-size: 24px; color: var(--muted); transform: rotate(90deg); }
+.quests .q-foot { display: flex; flex-wrap: wrap; gap: 4px 18px; }

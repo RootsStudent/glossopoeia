@@ -388,16 +388,40 @@
     ];
   }
   function level(xp) { return { lv: Math.floor(xp / 100) + 1, pct: xp % 100 }; }
+  function gameOn() { var st = learnState(); return st.game !== false; }
+  /* XP for the work itself: each new word, sound change, grammar section, forms table, lesson and tagged word.
+     Counted against the best so far, so deleting and re-adding doesn't farm XP. */
+  var XPFOR = [["words", 5, "word", "words"], ["rules", 5, "sound change", "sound changes"], ["gram", 10, "grammar section", "grammar sections"], ["tables", 15, "forms table", "forms tables"], ["lessons", 10, "lesson", "lessons"], ["tagged", 1, "tagged word", "tagged words"]];
+  function workCounts(L) {
+    var rt = RT[L.id], own = rt ? rt.entries.filter(function (e) { return e.lang === L.id; }) : [];
+    return { words: own.length, rules: (L.cfg && L.cfg.items || []).filter(function (it) { return it.t === "r"; }).length, gram: (L.grammar || []).length,
+      tables: (L.paradigms || []).filter(function (p) { return !p.origin || p.origin === L.id; }).length, lessons: (L.lessons || []).length, tagged: own.filter(function (e) { return (e.tags || []).length; }).length };
+  }
+  function checkWork() {
+    var L = activeL(); if (!L || L.pub || (window.GlossoCloud && window.GlossoCloud.readOnly)) return;
+    var st = learnState(); st.best = st.best || {};
+    var c = workCounts(L), b = st.best[L.id], gain = 0, what = [];
+    if (!b) { st.best[L.id] = c; saveWS(); return; }   // the first look at a language just records where it stands
+    XPFOR.forEach(function (x) { var d = c[x[0]] - (b[x[0]] || 0); if (d > 0) { gain += d * x[1]; what.push(d + " " + (d === 1 ? x[2] : x[3])); b[x[0]] = c[x[0]]; } });
+    if (!gain) return;
+    var before = level(st.xp || 0).lv; st.xp = (st.xp || 0) + gain; saveWS();
+    if (!gameOn()) return;
+    var after = level(st.xp).lv;
+    if (after > before) { toast("Level " + after + "! +" + gain + " XP"); celebrate(); }
+    else toast("+" + gain + " XP · " + what.join(", "));
+  }
   function questsSeen(L) { var st = learnState(); st.quests = st.quests || {}; return st.quests; }
   /* award XP for quests that have just been completed (once each) */
   function checkQuests() {
+    checkWork();
     var L = activeL(); if (!L || L.pub || (window.GlossoCloud && window.GlossoCloud.readOnly)) return;
-    var seen = questsSeen(L), st = learnState(), got = [];
+    var seen = questsSeen(L), st = learnState(), got = [], first = !seen["_init:" + L.id];
+    seen["_init:" + L.id] = 1;
     questList(L).forEach(function (q) { var k = L.id + ":" + q.id; if (q.done && !seen[k]) { seen[k] = 1; got.push(q); } });
-    if (!got.length) return;
-    // the first time a project is opened, quests already done count quietly
-    if (!seen["_init:" + L.id]) { seen["_init:" + L.id] = 1; st.xp = (st.xp || 0) + got.length * QXP; saveWS(); return; }
+    if (!got.length) { if (first) saveWS(); return; }
     st.xp = (st.xp || 0) + got.length * QXP; saveWS();
+    // the first time a language is opened, quests it has already done count quietly
+    if (first || !gameOn()) return;
     toast("Quest complete: " + got[0].t + " · +" + got.length * QXP + " XP");
     celebrate();
   }
@@ -417,7 +441,7 @@
   }
   /* the XP chip in the top bar and the progress card in the sidebar */
   function renderGame() {
-    var L = activeL(), st = learnState(), lv = level(st.xp || 0), ro = !L || L.pub || (window.GlossoCloud && window.GlossoCloud.readOnly);
+    var L = activeL(), st = learnState(), lv = level(st.xp || 0), ro = !L || L.pub || (window.GlossoCloud && window.GlossoCloud.readOnly) || !gameOn();
     $("xpChip").hidden = !!ro; $("xpLv").textContent = "Lv " + lv.lv; $("xpTxt").textContent = (st.xp || 0).toLocaleString() + " XP";
     var foot = clear($("side-foot"));
     if (ro || !L) return;
@@ -430,10 +454,18 @@
   }
   /* the quest board at the top of Words, until every quest is done or it is folded away */
   function questBoard(L) {
-    if (!L || L.pub || (window.GlossoCloud && window.GlossoCloud.readOnly)) return null;
+    if (!L || L.pub || (window.GlossoCloud && window.GlossoCloud.readOnly) || !gameOn()) return null;
     var qs = questList(L), done = qs.filter(function (q) { return q.done; }).length, st = learnState();
     st.quests = st.quests || {};
     if (done === qs.length || st.quests["hide:" + L.id]) return null;
+    var next = qs.filter(function (q) { return !q.done; })[0];
+    if (!QB_OPEN[L.id]) {
+      // folded: one line with the progress and the next idea; quests are suggestions, not chores
+      return h("button", { class: "qslim", type: "button", "aria-expanded": "false", onclick: function () { QB_OPEN[L.id] = true; renderSearch(false); } },
+        h("span", { class: "qring", style: "--p:" + Math.round(done / qs.length * 100) }, h("span", { text: done + "/" + qs.length })),
+        h("span", { class: "qtxt" }, h("b", { text: "Quests" }), h("small", { text: "Next idea: " + next.t + " · +" + QXP + " XP" })),
+        h("span", { class: "qopen", "aria-hidden": "true", text: "›" }));
+    }
     var ul = h("ul"), all = !!QB_ALL[L.id], shownQ = all ? qs : qs.filter(function (q) { return !q.done; }).slice(0, 3);
     shownQ.forEach(function (q) {
       ul.appendChild(h("li", { class: q.done ? "done" : "" }, h("a", { href: q.href },
@@ -443,11 +475,13 @@
     });
     return h("section", { class: "quests", "aria-label": "Quests" },
       h("div", { class: "q-top" }, langTile(L), h("div", null, h("b", { text: "Quests for " + L.name }), h("small", { text: done + " of " + qs.length + " done · +" + QXP + " XP each" })),
-        h("button", { class: "q-x", type: "button", text: "Hide", onclick: function () { st.quests["hide:" + L.id] = 1; saveWS(); renderSearch(false); } })),
+        h("button", { class: "q-x", type: "button", text: "Fold", onclick: function () { QB_OPEN[L.id] = false; renderSearch(false); } })),
       h("div", { class: "q-bar" }, h("i", { style: "width:" + Math.round(done / qs.length * 100) + "%" })), ul,
-      h("button", { class: "q-more", type: "button", text: all ? "Show only what's next" : "Show all " + qs.length + " quests", onclick: function () { QB_ALL[L.id] = !all; renderSearch(false); } }));
+      h("div", { class: "q-foot" },
+        h("button", { class: "q-more", type: "button", text: all ? "Show only what's next" : "Show all " + qs.length + " quests", onclick: function () { QB_ALL[L.id] = !all; renderSearch(false); } }),
+        h("button", { class: "q-more", type: "button", text: "Hide quests for " + L.name, onclick: function () { st.quests["hide:" + L.id] = 1; saveWS(); renderSearch(false); toast("Quests hidden. Turn them back on in Settings and data."); } })));
   }
-  var QB_ALL = {};
+  var QB_ALL = {}, QB_OPEN = {};
   function renderHeader() {
     var sel = clear($("langSel")), groups = {}, order = [];
     var pill = $("langPill"), L0 = activeL();
@@ -2765,8 +2799,8 @@
   function soundCard() {
     var box = $("m-sound"); if (!box || !window.GlossoSound) return;
     var S = window.GlossoSound, p = S.get();
-    clear(box).appendChild(h("h3", { text: "Sound" }));
-    box.appendChild(h("p", { class: "hint", text: "Short sound effects for lessons and actions. These settings are saved on this device." }));
+    clear(box).appendChild(h("h3", { text: "Game and sound" }));
+    box.appendChild(h("p", { class: "hint", text: "Quests and XP are just for fun: turn them off and nothing else changes. Sound settings are saved on this device." }));
     function check(key, text) {
       var cb = h("input", { type: "checkbox", id: "snd-" + key }); cb.checked = !!p[key];
       cb.onchange = function () { var o = {}; o[key] = cb.checked; S.set(o); p = S.get(); sync(); };
@@ -2778,6 +2812,13 @@
     var groups = h("div", { class: "sndgroups" }, check("lessons", "Lessons: right, wrong and finished"), check("app", "Saving words and rules, and when the translator learns"), check("taps", "A soft click on every tap"));
     var volrow = h("div", { class: "sndvol" }, h("label", { class: "lab", "for": "snd-vol", text: "Volume" }), vol, vtxt);
     function sync() { groups.hidden = volrow.hidden = !p.on; }
+    var st0 = learnState(), gcb = h("input", { type: "checkbox", id: "game-on" }); gcb.checked = st0.game !== false;
+    gcb.onchange = function () {
+      st0.game = gcb.checked; st0.quests = st0.quests || {};
+      if (gcb.checked) WS.langs.forEach(function (L) { delete st0.quests["hide:" + L.id]; });
+      saveWS(); renderGame(); renderSearch(false); toast(gcb.checked ? "Quests and XP are on" : "Quests and XP are off");
+    };
+    box.appendChild(h("label", { class: "sndrow", "for": "game-on" }, gcb, h("span", { text: "Quests and XP (level, quest board, XP for new words and rules)" })));
     box.appendChild(check("on", "Sound effects"));
     box.appendChild(volrow); box.appendChild(groups);
     var demo = ["correct", "wrong", "perfect", "learned"], di = 0;
