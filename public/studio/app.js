@@ -1245,6 +1245,7 @@
     function branches(k) {
       return kids.filter(function (c) { return c.parent.rule === k; }).map(function (c) { return h("div", { class: "branch" }, "⑂ ", link("#/lang/" + c.id, c.name), " splits off after this point"); });
     }
+    if (draft.items.length) box.appendChild(h("div", { class: "rhead", "aria-hidden": "true" }, h("span", { text: "#" }), h("span", { text: "Change" }), h("span"), h("span", { text: "Environment" }), h("span", { text: "On" }), h("span")));
     branches(0).forEach(function (b) { box.appendChild(b); });
     var pos = clear($("sc-pos"));
     draft.items.forEach(function (it, idx) {
@@ -1264,7 +1265,12 @@
       }
       if (it.on) n++;
       var rm = ruleMods(it.text);
-      var rt = h("input", { class: "rt", value: rm.body, spellcheck: "false", autocapitalize: "off", "aria-label": "Rule " + n, onchange: function (e) { it.text = withMods(ruleMods(it.text).mods, e.target.value); refreshDraft(); } });
+      // the change and its environment in two fields; joined back as "change / environment"
+      var sp0 = splitEnv(rm.body);
+      var rt = h("input", { class: "rt", value: sp0[0], spellcheck: "false", autocapitalize: "off", "aria-label": "Rule " + n + ": change" });
+      var re0 = h("input", { class: "rt re", value: sp0[1], placeholder: "everywhere", spellcheck: "false", autocapitalize: "off", "aria-label": "Rule " + n + ": environment" });
+      var commit = function () { var ch = rt.value.trim(), en = re0.value.trim(); it.text = withMods(ruleMods(it.text).mods, en ? ch + " / " + en : ch); refreshDraft(); };
+      rt.onchange = commit; re0.onchange = commit;
       var setMod = function (patch) { var cur = ruleMods(it.text), m = cur.mods; Object.keys(patch).forEach(function (k) { m[k] = patch[k]; }); if (patch.ltr) m.rtl = false; if (patch.rtl) m.ltr = false; it.text = withMods(m, cur.body); refreshDraft(); };
       var how = h("select", { class: "inp small", "aria-label": "How rule " + n + " applies", onchange: function (e) { setMod({ ltr: e.target.value === "ltr", rtl: e.target.value === "rtl" }); } },
         opt("", "All matches at once", !rm.mods.ltr && !rm.mods.rtl), opt("ltr", "One at a time, left to right", !!rm.mods.ltr), opt("rtl", "One at a time, right to left", !!rm.mods.rtl));
@@ -1275,13 +1281,15 @@
       var rn = h("input", { class: "rn", value: it.note || "", placeholder: "note", "aria-label": "Note", onchange: function (e) { it.note = e.target.value; markDirty(); } });
       var tg = h("input", { type: "checkbox", checked: it.on ? true : null, "aria-label": "Enabled", onchange: function (e) { it.on = e.target.checked; refreshDraft(); } });
       box.appendChild(h("div", { class: "rule" + (it.on ? "" : " off") + (errs[idx] ? " bad" : "") },
-        h("div", { class: "rline" }, h("span", { class: "num", text: it.on ? n : "–" }), rt, tg, btns), rn, ropts,
+        h("div", { class: "rline" }, h("span", { class: "num", text: it.on ? n : "–" }), rt, h("span", { class: "rsl", "aria-hidden": "true", text: "/" }), re0, tg, btns),
+        h("div", { class: "rsub" }, rn, ropts),
         errs[idx] ? h("div", { class: "err", text: errs[idx] }) : null));
       if (it.on) branches(n).forEach(function (b) { box.appendChild(b); });
     });
     pos.appendChild(opt(draft.items.length, "At the end", true)); pos.value = draft.items.length;
     if (!draft.items.length) box.appendChild(h("div", { class: "empty", text: "No rules yet. Add one below." }));
   }
+  function splitEnv(body) { var m = String(body).match(/^(.*?)\s+\/\s+(?!\/)([\s\S]*)$/); return m ? [m[1], m[2]] : [String(body), ""]; }
   function splitFrom(L, it) {
     if (dirty()) { toast("Apply or discard your changes first"); return; }
     var n = 0, hit = 0; L.cfg.items.forEach(function (x) { if (x.t === "r" && x.on) { n++; if (x.text === it.text && !hit) hit = n; } });
