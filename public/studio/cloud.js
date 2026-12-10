@@ -120,18 +120,21 @@
       body.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("a")) close(); });
       return;
     }
-    body.appendChild(sec(name || "This project"));
+    // the same menu as on the rest of the site, with this conlang's own section added
+    var nb = el("a", "gd-new"); nb.href = "/projects/new"; nb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'; nb.appendChild(document.createTextNode("New conlang")); body.appendChild(nb);
+    body.appendChild(linkRow("/dashboard", "grid", "Home"));
+    body.appendChild(linkRow("/explore", "globe", "Explore conlangs"));
+    body.appendChild(linkRow("/explore?tab=favorites", "star", "Favourites"));
+
+    body.appendChild(sec(name || "This conlang"));
     if (PUBLISHED) body.appendChild(linkRow("/explore/" + pid, "star", "Its Explore page"));
     body.appendChild(linkRow("/p/" + pid + "/settings", "share", role === "viewer" ? "Sharing" : "Share and publish"));
     if (role !== "viewer") body.appendChild(linkRow(location.pathname + "?p=" + pid + (role === "preview" ? "" : "&view=1") + location.hash, "eye", role === "preview" ? "Exit view mode" : "View mode"));
     body.appendChild(linkRow("#/more", "gear", "Settings and data"));
     body.appendChild(linkRow("#/guide", "book", "Guide"));
 
-    body.appendChild(sec("Projects"));
+    body.appendChild(sec("Recent"));
     var recent = el("div", "gd-recent"); body.appendChild(recent);
-    body.appendChild(linkRow("/dashboard", "grid", "All projects"));
-    body.appendChild(linkRow("/projects/new", "plus", "New project"));
-    body.appendChild(linkRow("/explore", "globe", "Explore conlangs"));
 
     body.appendChild(sec("You"));
     body.appendChild(linkRow("/settings", "user", "Account"));

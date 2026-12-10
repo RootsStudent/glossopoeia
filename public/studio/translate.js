@@ -810,7 +810,7 @@
       v.appendChild(seg);
       var ta = h("textarea", { class: "inp trin", rows: 3, id: "tr-in", spellcheck: TR.dir === "en" ? "true" : "false", autocapitalize: "sentences", placeholder: TR.dir === "en" ? "Type English, like: The big red dog sees the cat." : "Type " + L.name + " words" });
       ta.value = TR.dir === "en" ? TR.text : TR.back;
-      function go() { if (TR.dir === "en") { TR.text = ta.value; TR.an = ta.value.trim() ? translate(L, ta.value) : null; TR.fix = null; TR.qs = []; TR.learned = []; TR.gram = null; } else TR.back = ta.value; render(V); }
+      function go() { if (TR.dir === "en") { TR.text = ta.value; TR.an = ta.value.trim() ? translate(L, ta.value) : null; TR.fix = null; TR.qs = []; TR.learned = []; TR.gram = null; } else TR.back = ta.value; render(V); if (ta.value.trim() && api.quest) api.quest("tr"); }
       ta.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); go(); } });
       v.appendChild(h("div", { class: "card" }, ta, h("div", { class: "inline" }, h("button", { class: "btn primary", type: "button", text: "Translate", onclick: go }),
         ta.value ? h("button", { class: "btn", type: "button", text: "Clear", onclick: function () { if (TR.dir === "en") { TR.text = ""; TR.an = null; TR.fix = null; TR.qs = []; } else TR.back = ""; render(V); setTimeout(function () { var x = document.getElementById("tr-in"); if (x) x.focus(); }, 0); } }) : null)));
