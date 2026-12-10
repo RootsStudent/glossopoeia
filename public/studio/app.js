@@ -136,6 +136,7 @@
   function saveWS() {
     if (saving) { saveAgain = true; return true; }
     saving = true;
+    if (TUT) TUT.soon();
     store.set(JSON.stringify(serialize())).then(function (where) {
       if (where === "idb" && !cleanedOld) { cleanedOld = true; try { localStorage.removeItem(WS_KEY); } catch (e) {} }
     }, function () { toast("Could not save: this device's storage is full or blocked. Export a backup from More."); })
@@ -478,6 +479,7 @@
         h("button", { class: "q-x", type: "button", text: "Fold", onclick: function () { QB_OPEN[L.id] = false; renderSearch(false); } })),
       h("div", { class: "q-bar" }, h("i", { style: "width:" + Math.round(done / qs.length * 100) + "%" })), ul,
       h("div", { class: "q-foot" },
+        TUT && !TUT.finished() && !TUT.active() ? h("a", { class: "q-more", href: "#/tutorial", text: "🧭 Guided tutorial" }) : null,
         h("button", { class: "q-more", type: "button", text: all ? "Show only what's next" : "Show all " + qs.length + " quests", onclick: function () { QB_ALL[L.id] = !all; renderSearch(false); } }),
         h("button", { class: "q-more", type: "button", text: "Hide quests for " + L.name, onclick: function () { st.quests["hide:" + L.id] = 1; saveWS(); renderSearch(false); toast("Quests hidden. Turn them back on in Settings and data."); } })));
   }
@@ -3006,7 +3008,8 @@
     $("w-emptyhead").querySelector("p").textContent = ro0 ? "The owner hasn't added a language to this project yet." : "Start by creating its first language. You can add more later, split them into families, and borrow between them.";
     $("w-new").hidden = !!ro0; $("w-example").hidden = !!ro0;
     var wf = clear($("w-first"));
-    if (inAccount && !ro0) {
+    $("w-or").hidden = !!(TUT && TUT.active());
+    if (inAccount && !ro0 && !(TUT && TUT.active())) {
       // one field to get going: everything else gets a default
       var nm = h("input", { class: "inp", autocomplete: "off", placeholder: "e.g. Old Kelic", "aria-label": "Name of the first language", maxlength: "80" });
       var tile = h("span", { class: "ltile lg", style: "background:#5546e8", text: "?" });
@@ -3018,7 +3021,8 @@
       nm.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
       wf.appendChild(h("div", { class: "firstlang" }, tile, h("h2", { text: "Name your first language" }),
         h("p", { text: "Give it a name and start adding words. Sounds, spelling, families and grammar can all come later." }),
-        h("div", { class: "inline" }, nm, h("button", { class: "btn primary big", type: "button", text: "Create", onclick: go }))));
+        h("div", { class: "inline" }, nm, h("button", { class: "btn primary big", type: "button", text: "Create", onclick: go })),
+        h("p", { class: "tut-or" }, "New to conlanging? ", link("#/tutorial", "Take the guided tutorial", "tut-link"), ": it walks you through making a proto-language step by step.")));
       setTimeout(function () { try { nm.focus({ preventScroll: true }); } catch (x) {} }, 50);
     }
     if (inAccount) { $("w-generic").hidden = true; return; }
@@ -3055,6 +3059,7 @@
 
   /* ---------- routing ---------- */
   var VIEWS = ["welcome", "guide", "grammar", "translate", "learn", "lesson", "lessonedit", "search", "detail", "ety", "forms", "add", "sc", "langs", "lang", "newlang", "borrow", "more"];
+  var TUT = null;
   var TABOF = { translate: "translate", grammar: "grammar", learn: "learn", lesson: "learn", lessonedit: "learn", welcome: "", guide: "guide", search: "search", detail: "search", ety: "search", forms: "search", add: "search", borrow: "langs", sc: "sc", langs: "langs", lang: "langs", newlang: "langs", more: "" };
   var NEEDS_LANG = { "": 1, dict: 1, e: 1, root: 1, ety: 1, forms: 1, add: 1, edit: 1, sc: 1, grammar: 1, translate: 1, learn: 1, lesson: 1, lessonedit: 1 };
   function show(name) {
@@ -3065,6 +3070,7 @@
     $("fab").hidden = !((name === "search" || name === "detail") && activeL() && !activeL().pub);
     $("side-new").hidden = !(activeL() && !activeL().pub);
     checkQuests(); renderGame();
+    currentView = name; if (TUT) TUT.check(name);
     document.body.classList.toggle("inlesson", name === "lesson");
     if (name !== "search") { var el = $("v-" + name); el.setAttribute("tabindex", "-1"); try { el.focus({ preventScroll: true }); } catch (x) {} }
     currentView = name;
@@ -3104,6 +3110,7 @@
       else if (r === "lesson") { renderLessonStart(path[1], path[2]); show("lesson"); }
       else if (r === "lessonedit") { renderLessonEdit(path[1], path[2]); show("lessonedit"); }
       else if (r === "guide") show("guide");
+      else if (r === "tutorial") { if (window.GlossoCloud && window.GlossoCloud.readOnly) { location.replace("#/"); return; } TUT.start(); }
       else if (r === "e") { renderDetail(path[1]); show("detail"); }
       else if (r === "root") { renderRoot(path[1], decodeURIComponent(path[2] || "")); show("detail"); }
       else if (r === "ety") { renderEty(path[1]); show("ety"); }
@@ -3144,6 +3151,24 @@
     formIndex: formIndex, fold: fold, litGloss: litGloss, catOf: trCat, uid: uid, entry: function (id) { return GLOB.get(id); },
     prefillAdd: function (gloss, cat) { ADD_PREFILL = { gloss: gloss, pos: { noun: "N", verb: "Vt", adj: "A", adv: "ADV", pron: "PRON", det: "DET", num: "NUM", adp: "ADP", conj: "CONJ" }[cat] || "" }; }
   });
+
+  TUT = window.GlossoTutorial ? window.GlossoTutorial({
+    h: h, toast: toast, saveWS: saveWS, learnState: learnState, getLang: getLang, langs: function () { return WS.langs; }, RT: function () { return RT; },
+    celebrate: celebrate, renderGame: renderGame, gameOn: gameOn, view: function () { return currentView; },
+    readOnly: function () { return !!(window.GlossoCloud && window.GlossoCloud.readOnly); },
+    projectName: function () { return (window.GlossoCloud && window.GlossoCloud.name) || ""; },
+    setActive: function (id) { if (WS.active !== id) setActive(id); },
+    createLang: function (name) { openNL(); $("n-name").value = name; saveLang(); return WS.active; },
+    setClasses: function (L, text) {
+      if (L.id === WS.active && dirty()) { draft.classes = text; refreshDraft(); toast("Starter sounds filled in: tap Apply to keep them"); return; }
+      L.cfg.classes = text; draft = null; saveWS(); rebuildAll(); renderSearch(true); if (currentView === "sc") openSC();
+    },
+    split: function (P, name) {
+      if (P.id === WS.active && dirty()) { toast("Apply or discard your sound-change edits first"); return null; }
+      var C = splitLang(P, RT[P.id].eng.ruleCount, name, "copy", { fam: P.fam && getFam(P.fam) && !getFam(P.fam).pub ? P.fam : "", note: "", lblA: "", lblB: "" });
+      draft = null; toast(name + " split off with " + C.words.length.toLocaleString() + " words"); return C;
+    }
+  }) : null;
 
   window.GlossoStudio = { translate: function (langId, text) { if (langId && getLang(langId)) WS.active = langId; return TRUI.example(text); } };
 

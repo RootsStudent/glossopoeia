@@ -81,7 +81,7 @@
     </div>
     <div id="w-own">
       <div id="w-first"></div>
-      <h2 class="small">Or</h2>
+      <h2 class="small" id="w-or">Or</h2>
       <div class="startgrid">
         <a class="card startcard" id="w-new" href="#/newlang"><b>Set up a language in detail</b><span>Choose its family, sounds, spelling and starting year.</span></a>
         <button class="card startcard" id="w-example" type="button"><b>Explore an example</b><span>Latin to Italian: Vulgar Latin evolving into Italian through real sound changes.</span></button>
@@ -94,6 +94,7 @@
   <!-- GUIDE -->
   <section id="v-guide" class="view prose" hidden>
     <h2>Guide</h2>
+    <div class="tutcall"><span aria-hidden="true">🧭</span><div><b>Guided tutorial</b><small>Build a proto-language step by step: sounds, words, sound changes and a daughter language.</small></div><a class="btn primary" href="#/tutorial">Start</a></div>
     <nav class="toc" aria-label="Guide sections">
       <a class="tocitem" href="#/guide" data-jump="g-start">Getting started</a>
       <a class="tocitem" href="#/guide" data-jump="g-words">Words</a>
@@ -578,6 +579,7 @@ person-PL
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <script src="evolve.js"></script>
 <script src="tags.js"></script>
+<script src="tutorial.js"></script>
 <script src="xlsx.js"></script>
 <script src="chart.js"></script>
 <script src="pdf.js"></script>
