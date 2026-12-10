@@ -160,6 +160,14 @@
   };
   Doc.prototype.gloss = function (lines) {
     lines = lines.filter(function (x) { return x.trim(); });
+    // labelled examples (text: ipa: morph: gloss: tr: note:) become the short form, with text and IPA first
+    var f = {}, self0 = this;
+    if (lines.some(function (l) { return /^\s*(text|ipa|morph|seg|gloss|tr|trans|note)\s*:/i.test(l); })) {
+      lines.forEach(function (l) { var m = l.match(/^\s*(text|ipa|morph|seg|gloss|tr|trans|note)\s*:\s*(.*)$/i); if (m) { var k = m[1].toLowerCase(); k = k === "seg" ? "morph" : k === "trans" ? "tr" : k; f[k] = m[2].trim(); } });
+      if (f.text && f.morph) self0.text(runs("*" + f.text + "*"), { indent: 14, size: 10.5 });
+      if (f.ipa) self0.text(runs(/^[\[\/]/.test(f.ipa) ? f.ipa : "[" + f.ipa + "]"), { indent: 14, size: 10 });
+      lines = [f.morph || f.text || "", f.gloss || ""].concat(f.tr ? [/^['‘"“]/.test(f.tr) ? f.tr : "‘" + f.tr + "’"] : []).concat(f.note ? [f.note] : []);
+    }
     var a = (lines[0] || "").trim().split(/\s+/), b = (lines[1] || "").trim().split(/\s+/), g = this.g, self = this, size = 10.5;
     var cols = a.map(function (w, k) {
       g.font = "600 " + size + "px " + self.F.head; var w1 = g.measureText(w).width;
