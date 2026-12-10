@@ -561,3 +561,13 @@ button.iconbtn#g-menu { background: transparent; border: 0; color: #fff; padding
 .irrcell .inp { padding: 7px 9px; font-size: 15px; }
 .exupd { margin: 0 0 12px; }
 .exupd p { margin: 0 0 10px; line-height: 1.45; }
+.chip.tag { background: var(--teal-soft); border-color: transparent; color: var(--accent, var(--teal)); text-decoration: none; }
+.chip.tag.auto { background: transparent; border: 1px dashed var(--line); color: var(--muted); }
+.chip.tag.on { font-weight: 600; }
+.tagchips { margin: 8px 0; }
+.tagpick { margin-top: 6px; }
+.tagbuild { margin: 6px 0 10px; }
+.tagbuild .hint, .tagbuild .warn { margin: 4px 0 0; }
+.tagrules { margin: 6px 0 12px; padding-left: 20px; }
+.tagrules li { margin: 3px 0; }
+.chip.tag { text-transform: none; letter-spacing: 0; font-size: 14px; padding: 4px 10px; }

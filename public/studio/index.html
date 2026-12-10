@@ -260,6 +260,24 @@ rules: A > a / {a o u} C* _</pre>
       <li><code>after:</code> lines apply to the finished modern form, for alternations that arose later, such as umlaut or sandhi.</li>
       <li>Make as many tables as you like; a word shows every table that fits it. Open any word and tap <b>All forms</b>.</li>
     </ul>
+    <h4 id="g-tags">Tags and tag rules</h4>
+    <p>Give words any tags you like: <i>animate</i>, <i>masculine</i>, <i>hard</i>, <i>formal</i>, <i>human</i>. Open a word, tap <b>Edit</b>, and add them under <b>Tags</b>. Then grammar can depend on them, so every word gets the right forms from its tags instead of one by one.</p>
+<pre>name: Hard masculine nouns
+pos: N
+tags: masculine &amp; hard
+cols: Singular | Plural
+Forms | V | V~+i
+rules: [animate] i &gt; e / _ #
+when animate: Accusative / * = [Genitive]</pre>
+    <ul>
+      <li><code>tags:</code> says which words use the table. Combine tags with <code>&amp;</code> (and), <code>|</code> (or), <code>!</code> (not) and brackets, or in words: <code>masculine and hard</code>, <code>masculine but not hard</code>, <code>animate or human</code>, <code>(noun | pronoun) &amp; !inanimate</code>. The table editor has a picker that writes this for you.</li>
+      <li>A tag can also be a property value (<code>feminine</code> matches Gender = feminine), a property test (<code>Gender=feminine</code>, <code>Gender!=feminine</code>), a part of speech (<code>noun</code>, <code>pos:N</code>), an ending (<code>ends:a</code>, <code>starts:s</code>), or a pattern on the oldest form (<code>proto:us$</code>).</li>
+      <li>A <code>rules:</code> or <code>after:</code> line that starts with a condition in square brackets only applies to those words: <code>rules: [masculine &amp; !hard] a &gt; e / _ #</code>.</li>
+      <li><code>when animate: Accusative / * = [Genitive]</code> gives words with those tags a different form in a cell (here, animate nouns use the genitive as accusative, as in Russian). Use <code>*</code> for every row or column, a template like <code>V~+i</code>, a copy of another cell in brackets, or <code>-</code> for no form.</li>
+      <li><b>Grammar → Tags</b> lists every tag and every rule that uses one, and can tag words automatically: a line <code>feminine = noun &amp; ends:a</code> tags every noun ending in -a. Automatic tags show on the word as <i>(auto)</i>.</li>
+      <li>The translator follows tags too: an article tagged <i>masculine</i> goes with nouns tagged <i>masculine</i>, and a column named after a tag (<i>Animate</i>) is used only for words with that tag.</li>
+      <li>In the dictionary, tap a tag on a word, or use <b>More filters</b>, to list every word with that tag.</li>
+    </ul>
     <h4>Grammar that changes over time</h4>
     <p>Real grammars change: endings are replaced, forms are rebuilt by analogy, categories merge or disappear. Add <code>change</code> lines with an absolute year:</p>
 <pre>change 600: Genitive / Plural = V+ka
@@ -311,6 +329,7 @@ person-PL
       <div class="controls">
         <select id="how" aria-label="Formation"></select>
         <select id="prop" aria-label="Property" hidden></select>
+        <select id="tagf" aria-label="Tag" hidden></select>
       <select id="sort" aria-label="Sort"><option value="rel">Best match</option><option value="now" id="o-now">Latest A–Z</option><option value="proto" id="o-proto">Earliest A–Z</option><option value="gloss">Meaning A–Z</option><option value="new">Newest first</option></select>
       </div>
     </details>
@@ -339,6 +358,7 @@ person-PL
       <div><label class="lab" for="a-note">Note (optional)</label><input id="a-note" class="inp" autocomplete="off"></div>
     </div>
     <div id="a-fields"></div>
+    <div id="a-tags"></div>
     <div id="a-hist"></div>
     <div id="a-irr"></div>
     <div class="seg" id="a-method" role="group" aria-label="How is the word made">
@@ -539,6 +559,7 @@ person-PL
 <div id="update" class="update" role="status" hidden><span>A new version is ready.</span><button class="btn primary small" id="update-go" type="button">Reload</button><button class="btn small" id="update-x" type="button" aria-label="Later">Later</button></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <script src="evolve.js"></script>
+<script src="tags.js"></script>
 <script src="xlsx.js"></script>
 <script src="chart.js"></script>
 <script src="pdf.js"></script>

@@ -169,10 +169,13 @@
     L.lbl = L.lbl && typeof L.lbl === "object" ? { a: String(L.lbl.a || ""), b: String(L.lbl.b || "") } : { a: "", b: "" };
     L.cfg = sanitizeCfg(L.cfg);
     L.parent = L.parent && typeof L.parent.id === "string" ? { id: slug(L.parent.id), year: num(L.parent.year, 0), rule: Math.max(0, parseInt(L.parent.rule, 10) || 0) } : null;
+    L.autotags = typeof L.autotags === "string" ? L.autotags.slice(0, 6000) : "";
     L.paradigms = (Array.isArray(L.paradigms) ? L.paradigms : null);
     if (L.paradigms) L.paradigms = L.paradigms.filter(function (p) { return p && typeof p.name === "string" && Array.isArray(p.cols) && Array.isArray(p.rows); }).map(function (p) {
       return { id: String(p.id || slug(p.name)), name: p.name, pos: Array.isArray(p.pos) ? p.pos.map(String) : [], where: Array.isArray(p.where) ? p.where.filter(Array.isArray).map(function (x) { return [String(x[0]), String(x[1]), String(x[2])]; }) : [], rules: Array.isArray(p.rules) ? p.rules.map(String) : [], after: Array.isArray(p.after) ? p.after.map(String) : [],
         changes: Array.isArray(p.changes) ? p.changes.filter(function (c) { return c && isFinite(c.y); }).map(function (c) { return { y: +c.y, row: String(c.row || "*"), col: String(c.col || "*"), t: String(c.t || "-") }; }) : [],
+        tags: typeof p.tags === "string" ? p.tags.slice(0, 500) : "",
+        tagcells: Array.isArray(p.tagcells) ? p.tagcells.filter(function (c) { return c && typeof c.when === "string"; }).slice(0, 200).map(function (c) { return { when: c.when.slice(0, 500), row: String(c.row || "*"), col: String(c.col || "*"), t: String(c.t || "-") }; }) : [],
         from: p.from != null && isFinite(p.from) ? +p.from : null, until: p.until != null && isFinite(p.until) ? +p.until : null, cond: String(p.cond || ""), origin: typeof p.origin === "string" ? p.origin : L.id,
         cols: p.cols.map(String), rows: p.rows.filter(function (r) { return r && Array.isArray(r.cells); }).map(function (r) { return { label: String(r.label || ""), cells: r.cells.map(String) }; }) };
     });
@@ -202,6 +205,7 @@
       if (w.forms && typeof w.forms === "object" && !Array.isArray(w.forms)) { var fo = {}, nf = 0; Object.keys(w.forms).slice(0, 300).forEach(function (k) { var v = String(w.forms[k] || "").trim(); if (v) { fo[String(k).slice(0, 200)] = v.slice(0, 120); nf++; } }); if (nf) o.forms = fo; }
       if (Array.isArray(w.irr)) { var ir = w.irr.filter(function (x) { return x && isFinite(x.y) && typeof x.rule === "string" && x.rule.trim(); }).slice(0, 20).map(function (x) { var o3 = { y: +x.y, rule: x.rule.trim().slice(0, 300) }; if (x.n) o3.n = String(x.n).slice(0, 300); return o3; }); if (ir.length) o.irr = ir; }
       if (Array.isArray(w.hist)) { var hh = w.hist.filter(function (x) { return x && isFinite(x.y) && ["add", "shift", "lose", "obsolete", "revive"].indexOf(x.k) >= 0; }).map(function (x) { var o2 = { y: +x.y, k: x.k }; if (x.g) o2.g = String(x.g); if (x.pos) o2.pos = String(x.pos); if (x.n) o2.n = String(x.n); return o2; }); if (hh.length) o.hist = hh; }
+      if (Array.isArray(w.tags)) { var tg = [], seenT = {}; w.tags.forEach(function (t) { var c = TG.clean(t), k = c.toLowerCase(); if (c && !seenT[k] && tg.length < 40) { seenT[k] = 1; tg.push(c); } }); if (tg.length) o.tags = tg; }
       if (w.raw) o.raw = true; if (w.entry) o.entry = num(w.entry, 0); if (w.inh) o.inh = true; if (w.t) o.t = num(w.t, 0);
       if (w.from && typeof w.from === "object" && typeof w.from.id === "string") o.from = { lang: String(w.from.lang || ""), id: w.from.id, year: num(w.from.year, 0), rule: w.from.rule != null ? parseInt(w.from.rule, 10) : undefined, form: String(w.from.form || ""), was: String(w.from.was || ""), ipa: String(w.from.ipa || "") };
       if (!o.uid) o.uid = uid();
@@ -283,12 +287,39 @@
     e._w = fold(e.was); e._p = fold(e.proto); e._g = fold(e.glossNow); e._i = fold(e.ipa.replace(/[\[\]ˈ]/g, ""));
     e._all = [e._w, e._p, e._i, e._g, fold(e.parts.map(function (x) { return x[0]; }).join(" ")), fold(Object.keys(e.f || {}).map(function (k) { return e.f[k]; }).join(" ")), fold(e.gloss + " " + (e.hist || []).map(function (x) { return x.g || ""; }).join(" "))].join(" | ");
   }
-  function mkEntry(L, w) { return { lang: L.id, local: "m" + w.uid, id: L.id + ".m" + w.uid, was: "", ipa: "", proto: w.proto, raw: !!w.raw, entry: w.entry || 0, pos: w.pos, gloss: w.gloss, how: w.how, parts: w.parts || [], note: w.note || "", mine: true, inh: !!w.inh, from: w.from || null, _t: w.t || 0, f: w.f || {}, hist: w.hist || [], irr: w.irr || [], forms: w.forms || null }; }
+  function mkEntry(L, w) { return { lang: L.id, local: "m" + w.uid, id: L.id + ".m" + w.uid, was: "", ipa: "", proto: w.proto, raw: !!w.raw, entry: w.entry || 0, pos: w.pos, gloss: w.gloss, how: w.how, parts: w.parts || [], note: w.note || "", mine: true, inh: !!w.inh, from: w.from || null, _t: w.t || 0, f: w.f || {}, hist: w.hist || [], irr: w.irr || [], forms: w.forms || null, tags: w.tags || [] }; }
   function wordExtra(e) {
     if (!e.irr || !e.irr.length || !RT[e.lang]) return null;
     var rt = RT[e.lang];
     if (!e._irrC || e._irrRev !== rt.rev) { e._irrC = rt.eng.compileWordRules(e.irr.map(function (r) { return { y: r.y - rt.L.start, rule: r.rule }; }), { proto: e.proto, after: e.entry > 0 ? e.entry : null, raw: e.raw }); e._irrRev = rt.rev; }
     return e._irrC.filter(function (x) { return !x.error; });
+  }
+  /* ---------- tags ---------- */
+  var TG = window.GlossoTags;
+  function tagCtx(e, L) { return { tags: e.tagSet || new Set(), f: e.f || {}, pos: e.pos, posName: posName(L || langOf(e), e.pos), was: e.was, proto: e.proto }; }
+  /* the word's own tags, plus any automatic ones (worked out from its own tags, properties, part of speech and spelling) */
+  function setTags(e, L, auto) {
+    var own = new Set((e.tags || []).map(TG.norm)); e.tagSet = own; e.autoTags = [];
+    if (auto && auto.length) {
+      var ctx = tagCtx(e, L);
+      auto.forEach(function (r) { var k = TG.norm(r.tag); if (k && !own.has(k) && TG.test(r.ast, ctx)) { e.autoTags.push(r.tag); } });
+      if (e.autoTags.length) { e.tagSet = new Set(own); e.autoTags.forEach(function (t) { e.tagSet.add(TG.norm(t)); }); }
+    }
+  }
+  function tagTest(cond, e) { return !cond || TG.test(cond, tagCtx(e)); }
+  /* rule lines in a table can start with a condition: "[masculine & !hard] a > e / _ #" */
+  function rulesFor(list, e) {
+    var out = [];
+    (list || []).forEach(function (line) { var c = TG.splitCond(line); if (!c.cond || (e && tagTest(c.cond, e))) out.push(c.rule); });
+    return out;
+  }
+  function allTags(L) {
+    var m = new Map(), rt = RT[L.id];
+    (rt ? rt.entries : []).forEach(function (e) {
+      (e.tags || []).forEach(function (t) { var k = TG.norm(t), x = m.get(k) || { name: t, n: 0, auto: 0 }; x.n++; m.set(k, x); });
+      (e.autoTags || []).forEach(function (t) { var k = TG.norm(t), x = m.get(k) || { name: t, n: 0, auto: 0 }; x.n++; x.auto++; m.set(k, x); });
+    });
+    return Array.from(m.values()).sort(function (a, b) { return b.n - a.n || a.name.localeCompare(b.name); });
   }
   function dopts(e, extra) { var o = { raw: e.raw }; if (e.entry > 0) o.after = e.entry; var x = wordExtra(e); if (x && x.length) o.extra = x; if (extra) Object.keys(extra).forEach(function (k) { o[k] = extra[k]; }); return o; }
   function rebuildLang(L) {
@@ -297,8 +328,10 @@
     REVC++;
     var rt = { rev: REVC, L: L, eng: eng, entries: list, byId: new Map(), byProto: new Map(), users: new Map() };
     RT[L.id] = rt;   // per-word irregular changes compile against this engine
+    var auto = TG.parseAuto(L.autotags).rules;
     list.forEach(function (e) {
       var d = eng.derive(e.proto, dopts(e)); e.was = d.was; e.ipa = d.ipa; prep(e);
+      setTags(e, L, auto);
       rt.byId.set(e.id, e);
       if (!rt.byProto.has(e.proto)) rt.byProto.set(e.proto, []);
       rt.byProto.get(e.proto).push(e);
@@ -409,6 +442,7 @@
     pool().forEach(function (e) {
       if (!posOk(e)) return;
       if (st.prop) { var pp = st.prop.split("\u0001"); if ((e.f || {})[pp[0]] !== pp[1]) return; }
+      if (st.tag && !(e.tagSet && e.tagSet.has(TG.norm(st.tag)))) return;
       if (st.how === "inh") { if (!e.inh) return; } else if (st.how !== "all" && e.how !== st.how) return;
       e._hit = null;
       if (q) { e._s = score(e, q, field); if (e._s > 3) { if (!formHit(e, q, field)) return; } } else e._s = 0;
@@ -452,7 +486,7 @@
     var r = results(), box = clear($("list")), sl = st.scope === "all";
     r.list.slice(0, st.shown).forEach(function (e) { box.appendChild(row(e, r.q, sl)); });
     $("count").textContent = r.list.length.toLocaleString() + (r.list.length === 1 ? " entry" : " entries") + (r.pending ? " · searching forms…" : "");
-    var nf = (st.scope === "all" ? 1 : 0) + (st.field && st.field !== "any" ? 1 : 0) + (st.how && st.how !== "all" ? 1 : 0) + (st.prop ? 1 : 0) + (st.sort && st.sort !== "rel" && st.sort !== "now" ? 1 : 0);
+    var nf = (st.tag ? 1 : 0) + (st.scope === "all" ? 1 : 0) + (st.field && st.field !== "any" ? 1 : 0) + (st.how && st.how !== "all" ? 1 : 0) + (st.prop ? 1 : 0) + (st.sort && st.sort !== "rel" && st.sort !== "now" ? 1 : 0);
     $("fcount").textContent = nf ? nf + " on" : "";
     if (!r.list.length) box.appendChild(h("div", { class: "empty", text: pool().length ? "Nothing matches. Try the meaning, or part of a form." : "This language has no words yet. Use Add to create the first one." }));
     $("more").hidden = r.list.length <= st.shown;
@@ -466,6 +500,10 @@
     var ps = clear($("prop")), L0 = activeL(), props = st.scope === "all" || !L0 ? [] : (L0.fields || []).filter(function (f) { return f.choices.length; });
     ps.appendChild(opt("", "Any property")); props.forEach(function (f) { f.choices.forEach(function (c) { ps.appendChild(opt(f.name + "\u0001" + c, f.name + ": " + c)); }); });
     ps.hidden = !props.length; if (!props.length) st.prop = ""; ps.value = st.prop;
+    var tf = clear($("tagf")), tl = st.scope === "all" || !L0 ? [] : allTags(L0);
+    tf.appendChild(opt("", "Any tag")); tl.forEach(function (t) { tf.appendChild(opt(t.name, t.name + " (" + t.n + ")")); });
+    if (st.tag && !tl.some(function (t) { return TG.norm(t.name) === TG.norm(st.tag); })) tf.appendChild(opt(st.tag, st.tag));
+    tf.hidden = !tl.length && !st.tag; tf.value = st.tag || "";
     $("o-now").textContent = fl.b + " A–Z"; $("o-proto").textContent = fl.a + " A–Z";
     var sb = clear($("scopeChips"));
     chip(sb, "this", "This language", st.scope, function (k) { st.scope = k; renderSearchChips(); renderSearch(true); });
@@ -475,6 +513,7 @@
     var pb = $("posChips");
     POS_GROUPS.forEach(function (g) { chip(pb, g[0], g[1], st.pos, function (k) { st.pos = k; renderSearch(true); }); });
     HOW.forEach(function (x) { $("how").appendChild(h("option", { value: x[0], text: x[1] })); });
+    $("tagf").addEventListener("change", function () { st.tag = $("tagf").value; renderSearch(true); });
     var t; $("q").addEventListener("input", function (e) { st.q = e.target.value; if (st.q && st.sort === "now") { st.sort = "rel"; $("sort").value = "rel"; } clearTimeout(t); t = setTimeout(function () { renderSearch(true); }, 100); });
     $("how").onchange = function (e) { st.how = e.target.value; renderSearch(true); };
     $("prop").onchange = function (e) { st.prop = e.target.value; renderSearch(true); };
@@ -605,6 +644,11 @@
     }
     var fk = Object.keys(e.f || {});
     if (fk.length) v.appendChild(h("div", { class: "props" }, fk.map(function (k) { return h("span", { class: "propchip" }, h("small", { text: k }), h("b", { text: e.f[k] })); })));
+    if ((e.tags || []).length || (e.autoTags || []).length) {
+      v.appendChild(h("div", { class: "chips tagchips", "aria-label": "Tags" },
+        (e.tags || []).map(function (t) { return h("a", { class: "chip tag", href: "#/dict?tag=" + encodeURIComponent(t), title: "Words tagged " + t }, t); })
+          .concat((e.autoTags || []).map(function (t) { return h("a", { class: "chip tag auto", href: "#/dict?tag=" + encodeURIComponent(t), title: "Tagged automatically by a rule in Grammar → Tags" }, t + " (auto)"); }))));
+    }
     if (e.note) v.appendChild(h("p", { class: "hint", text: e.note }));
     if (e.from && GLOB.get(e.from.id)) {
       var s = GLOB.get(e.from.id);
@@ -723,6 +767,34 @@
         A.irr.push(ev); drawIrr(); preview();
       } })));
   }
+  /* tags on the edit form: chips, a box to add more, and the language's tags to tap */
+  function drawTags() {
+    var box = clear($("a-tags")), L = A.L; if (!L) return;
+    var have = h("div", { class: "chips tagchips" }), known = allTags(L);
+    function redraw() { drawTags(); }
+    A.tags.forEach(function (t, k) {
+      have.appendChild(h("button", { class: "chip tag on", type: "button", "aria-label": "Remove tag " + t, title: "Remove", onclick: function () { A.tags.splice(k, 1); redraw(); } }, t + " ×"));
+    });
+    var inp = h("input", { class: "inp", list: "a-taglist", autocomplete: "off", autocapitalize: "off", placeholder: "Add a tag: animate, formal, hard…", "aria-label": "Add a tag" });
+    var dl = h("datalist", { id: "a-taglist" });
+    known.forEach(function (t) { dl.appendChild(h("option", { value: t.name })); });
+    function add(v) {
+      String(v || "").split(/[,;]/).forEach(function (x) { var c = TG.clean(x); if (c && !A.tags.some(function (y) { return y.toLowerCase() === c.toLowerCase(); })) A.tags.push(c); });
+      redraw(); var n = $("a-tags").querySelector("input"); if (n) n.focus();
+    }
+    inp.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === ",") { ev.preventDefault(); var v0 = inp.value; inp.value = ""; add(v0); } });
+    inp.addEventListener("change", function () { var v0 = inp.value; if (v0.trim()) { inp.value = ""; setTimeout(function () { add(v0); }, 0); } });
+    var sugg = h("div", { class: "chips tagpick" });
+    known.filter(function (t) { return !A.tags.some(function (y) { return y.toLowerCase() === t.name.toLowerCase(); }); }).slice(0, 14).forEach(function (t) {
+      sugg.appendChild(h("button", { class: "chip", type: "button", text: "+ " + t.name, onclick: function () { add(t.name); } }));
+    });
+    box.appendChild(h("label", { class: "lab", text: "Tags" }));
+    box.appendChild(h("p", { class: "hint", text: "Any labels you like. Forms tables and grammar rules can apply to words by their tags." }));
+    if (A.tags.length) box.appendChild(have);
+    box.appendChild(h("div", { class: "inline" }, inp, h("button", { class: "btn", type: "button", text: "Add", onclick: function () { add(inp.value); } })));
+    box.appendChild(dl);
+    if (sugg.children.length) box.appendChild(sugg);
+  }
   function drawFields() {
     var box = clear($("a-fields")), L = A.L; if (!L) return;
     var fs = fieldsFor(L, $("a-pos").value);
@@ -759,6 +831,7 @@
     $("a-protolab").textContent = lb.a + " form (the earliest form; later forms follow from the sound changes)";
     $("a-gloss").value = rec ? rec.gloss : ""; fillPos($("a-pos"), L, rec ? rec.pos : posList(L)[0][0]); $("a-note").value = rec ? rec.note || "" : "";
     A.f = rec && rec.f ? clone(rec.f) : {}; drawFields();
+    A.tags = rec && rec.tags ? rec.tags.slice() : []; drawTags();
     A.hist = rec && rec.hist ? clone(rec.hist) : []; drawHist();
     A.irr = rec && rec.irr ? clone(rec.irr) : []; drawIrr();
     if (rec && (rec.how === "loan" || rec.inh || rec.how === "redup" || rec.how === "phrase")) A.fixed = rec;
@@ -855,6 +928,7 @@
     }
     if (A.hist && A.hist.length) rec.hist = A.hist; else delete rec.hist;
     if (A.irr && A.irr.length) rec.irr = A.irr; else delete rec.irr;
+    if (A.tags && A.tags.length) rec.tags = A.tags.slice(0, 40); else delete rec.tags;
     var keep = {}; fieldsFor(L, rec.pos).forEach(function (f) { if (A.f[f.name]) keep[f.name] = A.f[f.name]; });
     if (Object.keys(keep).length) rec.f = keep; else delete rec.f;
     if (old) L.words = L.words.map(function (m) { return m.uid === old.uid ? rec : m; }); else L.words.push(rec);
@@ -1735,9 +1809,18 @@
   var POSALIAS = { verb: ["Vt", "Vi"], verbs: ["Vt", "Vi"], noun: ["N"], nouns: ["N"], adj: ["A"], adjective: ["A"], any: [], all: [] };
   var PAR_EXAMPLE = "name: Noun cases\npos: N\ncols: Singular | Plural\nNominative | V | V+lAr\nGenitive | V+in | V+lAr+in\nrules: A > e / {e i} C* _\nrules: A > a / {a o u} C* _";
   function parseParadigm(text, L) {
-    var p = { name: "", pos: [], cond: "", where: [], rules: [], after: [], changes: [], from: null, until: null, cols: [], rows: [] }, err = null, codes = posList(L).map(function (x) { return x[0]; });
+    var p = { name: "", pos: [], cond: "", tags: "", tagcells: [], where: [], rules: [], after: [], changes: [], from: null, until: null, cols: [], rows: [] }, err = null, codes = posList(L).map(function (x) { return x[0]; });
     String(text).split("\n").forEach(function (raw) {
       var line = raw.trim(); if (!line || err) return;
+      // when <tags>: Row / Column = form   (a different form for words with these tags)
+      var wm = line.match(/^when\s+(.+?)\s*:\s*(.+?)\s*\/\s*(.+?)\s*=\s*(.*)$/i);
+      if (wm) {
+        var pw = TG.parse(wm[1]); if (pw.error) { err = "when " + wm[1] + ": " + pw.error; return; }
+        p.tagcells.push({ when: wm[1].trim(), row: wm[2].trim(), col: wm[3].trim(), t: wm[4].trim() || "-" }); return;
+      }
+      if (/^when\b/i.test(line)) { err = "Write it as  when masculine & !hard: Row / Column = form  (use * for every row or column)"; return; }
+      var tm = line.match(/^tags\s*:\s*(.*)$/i);
+      if (tm) { var pt = TG.parse(tm[1]); if (pt.error) { err = "tags: " + pt.error; return; } p.tags = tm[1].trim(); return; }
       var cm = line.match(/^change\s+(-?\d+(?:\.\d+)?)\s*:\s*(.+?)\s*\/\s*(.+?)\s*=\s*(.*)$/i);
       if (cm) { p.changes.push({ y: parseFloat(cm[1]), row: cm[2].trim(), col: cm[3].trim(), t: cm[4].trim() || "-" }); return; }
       if (/^change\b/i.test(line)) { err = "Write a change as  change 500: Row / Column = new form  (use * for every row or column)"; return; }
@@ -1783,7 +1866,14 @@
       for (var q = 0; q < refs.length; q++) if (!refCell(p, refs[q].slice(1, -1), 0, 0)) return { err: "change " + ch.y + ": can't find " + refs[q] + ". Use [Row / Column], [Column] or [Row]." };
     }
     var bad = null;
-    [["rules", p.rules], ["after", p.after]].forEach(function (g) {
+    [p.rules, p.after].forEach(function (list) { list.forEach(function (r) { var c = TG.splitCond(r); if (!bad && c.cond) { var pc = TG.parse(c.cond); if (pc.error) bad = "In [" + c.cond + "]: " + pc.error; } }); });
+    for (var tci = 0; tci < p.tagcells.length && !bad; tci++) {
+      var tcl = p.tagcells[tci];
+      if (tcl.row !== "*" && findRow(p, tcl.row) < 0) bad = "when " + tcl.when + ": there is no row “" + tcl.row + "”.";
+      else if (tcl.col !== "*" && findCol(p, tcl.col) < 0) bad = "when " + tcl.when + ": there is no column “" + tcl.col + "”.";
+    }
+    if (bad) return { err: bad };
+    [["rules", p.rules.map(function (r) { return TG.splitCond(r).rule; })], ["after", p.after.map(function (r) { return TG.splitCond(r).rule; })]].forEach(function (g) {
       if (bad || !g[1].length) return;
       var en = W.makeEngine({ classes: L.cfg.classes, stress: L.cfg.stress, input: "", roman: "", ipa: "", items: g[1].map(function (t) { return { t: "r", text: t, note: "", on: true }; }) });
       if (en.errors.length) bad = "In " + g[0] + ": “" + g[1][en.errors[0].n - 1] + "”: " + en.errors[0].msg;
@@ -1792,7 +1882,7 @@
     return { p: p };
   }
   function fmtParadigm(p) {
-    return "name: " + p.name + "\npos: " + p.pos.join(" ") + (p.cond ? "\nif: " + p.cond : "") + (p.where || []).map(function (w) { return "\nwhere: " + w[0] + " " + w[1] + " " + w[2]; }).join("") + (p.rules || []).map(function (r) { return "\nrules: " + r; }).join("") + (p.after || []).map(function (r) { return "\nafter: " + r; }).join("") + (p.from != null ? "\nfrom: " + p.from : "") + (p.until != null ? "\nuntil: " + p.until : "") + "\ncols: " + p.cols.join(" | ") + "\n" + p.rows.map(function (r) { return r.label + " | " + r.cells.join(" | "); }).join("\n") + (p.changes || []).map(function (c) { return "\nchange " + c.y + ": " + c.row + " / " + c.col + " = " + c.t; }).join("");
+    return "name: " + p.name + "\npos: " + p.pos.join(" ") + (p.cond ? "\nif: " + p.cond : "") + (p.tags ? "\ntags: " + p.tags : "") + (p.where || []).map(function (w) { return "\nwhere: " + w[0] + " " + w[1] + " " + w[2]; }).join("") + (p.rules || []).map(function (r) { return "\nrules: " + r; }).join("") + (p.after || []).map(function (r) { return "\nafter: " + r; }).join("") + (p.from != null ? "\nfrom: " + p.from : "") + (p.until != null ? "\nuntil: " + p.until : "") + "\ncols: " + p.cols.join(" | ") + "\n" + p.rows.map(function (r) { return r.label + " | " + r.cells.join(" | "); }).join("\n") + (p.changes || []).map(function (c) { return "\nchange " + c.y + ": " + c.row + " / " + c.col + " = " + c.t; }).join("") + (p.tagcells || []).map(function (c) { return "\nwhen " + c.when + ": " + c.row + " / " + c.col + " = " + c.t; }).join("");
   }
   function structureSection(L) {
     var box = h("div", { class: "sect" }, h("h3", { text: "Word classes and properties" }),
@@ -1811,19 +1901,52 @@
       } })));
     return box;
   }
+  /* "which words use this table": a tag condition with a plain-English reading and the language's tags to tap */
+  function tagBuilder(L, ta) {
+    function cur() { var m = ta.value.match(/^tags\s*:\s*(.*)$/im); return m ? m[1].trim() : ""; }
+    function put(v) {
+      v = v.trim();
+      if (/^tags\s*:/im.test(ta.value)) ta.value = v ? ta.value.replace(/^tags\s*:.*$/im, "tags: " + v) : ta.value.replace(/^tags\s*:.*\n?/im, "");
+      else if (v) ta.value = ta.value.replace(/^(pos\s*:.*)$/im, "$1\ntags: " + v) === ta.value ? "tags: " + v + "\n" + ta.value : ta.value.replace(/^(pos\s*:.*)$/im, "$1\ntags: " + v);
+    }
+    var inp = h("input", { class: "inp", autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: "Every word (type tags, e.g. masculine & !hard)", "aria-label": "Tags this table applies to" });
+    inp.value = cur();
+    var say = h("p", { class: "hint" });
+    function show() {
+      var v = inp.value.trim(), pr = TG.parse(v);
+      say.textContent = !v ? "Applies to every word of the parts of speech below." : pr.error ? "⚠ " + pr.error : "Applies to words that are " + TG.describe(v) + "."
+        + (RT[L.id] ? " (" + RT[L.id].entries.filter(function (e) { return tagTest(v, e); }).length + " words)" : "");
+      say.className = pr.error ? "warn" : "hint";
+    }
+    inp.oninput = function () { show(); if (!TG.parse(inp.value).error) put(inp.value); };
+    ta.addEventListener("input", function () { if (document.activeElement === ta) { inp.value = cur(); show(); } });
+    var chips = h("div", { class: "chips tagpick" }), tags = allTags(L).slice(0, 30), neg = false;
+    var notBtn = h("button", { class: "chip", type: "button", "aria-pressed": "false", text: "not…", title: "The next tag you tap is one the words must NOT have" });
+    notBtn.onclick = function () { neg = !neg; notBtn.setAttribute("aria-pressed", neg ? "true" : "false"); };
+    chips.appendChild(notBtn);
+    tags.forEach(function (t) {
+      chips.appendChild(h("button", { class: "chip", type: "button", text: t.name, onclick: function () {
+        var term = /[\s]/.test(t.name) ? '"' + t.name + '"' : t.name;
+        inp.value = (inp.value.trim() ? inp.value.trim() + " & " : "") + (neg ? "!" : "") + term;
+        neg = false; notBtn.setAttribute("aria-pressed", "false"); inp.oninput();
+      } }));
+    });
+    show();
+    return h("div", { class: "tagbuild" }, h("label", { class: "lab", text: "Which words use this table" }), inp, say, tags.length ? chips : h("p", { class: "hint", text: "Give words tags on their edit page (Tags), then choose them here." }));
+  }
   function paradigmSection(L, again) {
     again = again || function () { renderLang(L.id); };
     var box = h("div", { class: "sect", id: "forms-sect" }, h("h3", { text: "Forms (paradigms)" }),
-      h("p", { class: "hint", text: "Tables of inflected forms: cases, plurals, tenses, agreement, anything. Each cell is the word (V) plus endings; + joins pieces into one word before the sound changes run, a space makes a separate word, V~ drops the last vowel. Limit a table with pos:, where: (a property) or if: (a pattern). Add rules: lines for alternations such as vowel harmony, and after: lines for rules on the finished form. Open any word and tap All forms." }));
+      h("p", { class: "hint", text: "Tables of inflected forms: cases, plurals, tenses, agreement, anything. Each cell is the word (V) plus endings; + joins pieces into one word before the sound changes run, a space makes a separate word, V~ drops the last vowel. Limit a table with pos:, tags: (like masculine & !hard), where: (a property) or if: (a pattern). A line  when animate: Accusative / * = [Genitive]  gives words with those tags a different form, and a rule line can start with a condition:  rules: [masculine & hard] a > e / _ #. Add rules: lines for alternations such as vowel harmony, and after: lines for rules on the finished form. Open any word and tap All forms." }));
     (L.paradigms || []).forEach(function (p) {
       var ta = h("textarea", { class: "inp par", spellcheck: "false", autocapitalize: "off", "aria-label": p.name }); ta.value = fmtParadigm(p);
       var msg = h("p", { class: "warn" });
       var inh = p.origin && p.origin !== L.id && getLang(p.origin);
-      box.appendChild(h("details", { class: "box" }, h("summary", { text: p.name + (inh ? "  (from " + inh.name + ")" : "") }), ta, msg,
+      box.appendChild(h("details", { class: "box" }, h("summary", { text: p.name + (inh ? "  (from " + inh.name + ")" : "") + (p.tags ? "  · " + TG.describe(p.tags) : "") }), L.pub ? null : tagBuilder(L, ta), ta, msg,
         h("div", { class: "inline" },
           h("button", { class: "btn primary", type: "button", text: "Save", hidden: !!L.pub, onclick: function () {
             var r = parseParadigm(ta.value, L); if (r.err) { msg.textContent = r.err; return; }
-            p.name = r.p.name; p.pos = r.p.pos; p.cond = r.p.cond; p.where = r.p.where; p.rules = r.p.rules; p.after = r.p.after; p.changes = r.p.changes; p.from = r.p.from; p.until = r.p.until; p.cols = r.p.cols; p.rows = r.p.rows; delete FIDX[L.id]; saveWS(); toast("Saved"); again();
+            p.name = r.p.name; p.pos = r.p.pos; p.cond = r.p.cond; p.tags = r.p.tags; p.tagcells = r.p.tagcells; p.where = r.p.where; p.rules = r.p.rules; p.after = r.p.after; p.changes = r.p.changes; p.from = r.p.from; p.until = r.p.until; p.cols = r.p.cols; p.rows = r.p.rows; delete FIDX[L.id]; saveWS(); toast("Saved"); again();
           } }),
           h("button", { class: "btn danger", type: "button", text: "Delete", hidden: !!L.pub, onclick: function (ev) {
             var b = ev.target; if (b.getAttribute("data-c") !== "1") { b.setAttribute("data-c", "1"); b.textContent = "Tap again"; return; }
@@ -1833,7 +1956,7 @@
     if (L.pub) return box;
     var nta = h("textarea", { class: "inp par", spellcheck: "false", autocapitalize: "off", "aria-label": "New paradigm" }); nta.value = PAR_EXAMPLE;
     var nmsg = h("p", { class: "warn" });
-    box.appendChild(h("details", { class: "box" }, h("summary", { text: "Add a paradigm" }), nta, nmsg,
+    box.appendChild(h("details", { class: "box" }, h("summary", { text: "Add a paradigm" }), tagBuilder(L, nta), nta, nmsg,
       h("button", { class: "btn primary", type: "button", text: "Add", onclick: function () {
         var r = parseParadigm(nta.value, L); if (r.err) { nmsg.textContent = r.err; return; }
         r.p.id = slug(r.p.name) + "-" + uid().slice(-3); r.p.origin = L.id; L.paradigms.push(r.p); delete FIDX[L.id]; saveWS(); toast("Added"); again();
@@ -1881,7 +2004,7 @@
     var chain = ancestorChain(e), O = p.origin || e.lang, si = -1, pure = tmpl === "V", segs, early;
     chain.forEach(function (x, i) { if (x.lang === O) si = i; });
     if (si >= 0) {
-      var a = chain[si], cur = pure ? a.proto : preRules(p, a.lang, applyTemplate(tmpl, a.proto.toLowerCase(), function (m) { return m; }, vset(RT[a.lang].eng)));
+      var a = chain[si], cur = pure ? a.proto : preRules(p, a.lang, applyTemplate(tmpl, a.proto.toLowerCase(), function (m) { return m; }, vset(RT[a.lang].eng)), e);
       var oa = pure ? dopts(a) : (a.raw ? { raw: true, restress: true } : (a.entry > 0 ? { after: a.entry } : {}));
       if (!pure && a === e) { var xa = wordExtra(e); if (xa && xa.length) oa.extra = xa; }
       segs = evolveFrom(chain, si, cur, oa, year);
@@ -1892,7 +2015,7 @@
         for (var j = 0; j < path.length - 1; j++) c = RT[path[j].id].eng.derive(c, { raw: j > 0, uptoRule: path[j + 1].parent.rule }).form.toLowerCase();
         return c;
       };
-      var str = pure ? e.proto : preRules(p, e.lang, applyTemplate(tmpl, e.proto.toLowerCase(), conv, vset(rte.eng)));
+      var str = pure ? e.proto : preRules(p, e.lang, applyTemplate(tmpl, e.proto.toLowerCase(), conv, vset(rte.eng)), e);
       var o2 = pure ? dopts(e) : (e.raw ? { raw: true, restress: true } : (e.entry > 0 ? { after: e.entry } : {}));
       if (!pure) { var xb = wordExtra(e); if (xb && xb.length) o2.extra = xb; }
       if (year != null) o2.until = year - rte.L.start;
@@ -1918,6 +2041,12 @@
       .sort(function (a, b) { return a.c.y - b.c.y || a.i - b.i; }).map(function (x) { return x.c; });
   }
   /* a cell at `year` (null = latest). strict: ignore changes made in that very year (used for analogy) */
+  /* "when masculine & !hard: Plural = V~+i" lines: the last one that matches this word wins */
+  function tagCellFor(e, p, ri, ci) {
+    var out = null, rl = p.rows[ri].label, cl = p.cols[ci];
+    (p.tagcells || []).forEach(function (c) { if ((c.row === "*" || c.row === rl) && (c.col === "*" || c.col === cl) && tagTest(c.when, e)) out = c.t; });
+    return out;
+  }
   function formKey(p, ri, ci) { return p.id + "|" + p.rows[ri].label + "|" + p.cols[ci]; }
   function cellAt(e, p, ri, ci, year, strict, depth) {
     depth = depth || 0;
@@ -1928,8 +2057,10 @@
       return { segs: [{ L: Lo, d: dov }], d: dov, early: dov.was, pure: false, override: true };
     }
     var evs = changesFor(p, ri, ci).filter(function (c) { return year == null || (strict ? c.y < year : c.y <= year); });
-    var ev = evs.length ? evs[evs.length - 1] : null, r;
-    if (!ev || depth > 6) r = baseCell(e, p, p.rows[ri].cells[ci], year);
+    var ev = evs.length ? evs[evs.length - 1] : null, r, tc = tagCellFor(e, p, ri, ci);
+    // a "when" line can give words with certain tags a different form; one that copies another cell starts from the beginning
+    if (!ev && tc != null && /\[[^\]]+\]/.test(tc) && depth <= 6) ev = { y: (RT[e.lang] ? RT[e.lang].L.start : 0), t: tc, tag: true };
+    if (!ev || depth > 6) r = baseCell(e, p, tc != null ? tc : p.rows[ri].cells[ci], year);
     else {
       var t = String(ev.t || "").trim();
       if (!t || t === "-") return { lost: ev.y };
@@ -1950,15 +2081,16 @@
           if (rm) { var x = resolve(rm[1]); return x && !x.lost ? x.d.form.toLowerCase() : ""; }
           return m;
         }).join("");
-      }).join(" "));
+      }).join(" "), e);
       var o = { raw: true, restress: !single }, rel = ev.y - Lk.start; if (rel > 0) o.after = rel;
       var segs = evolveFrom(chain, k, built, o, year);
       var shown = RT[Lk.id].eng.spell(built.toLowerCase()).was;
-      r = { segs: stem.segs.concat([{ remade: ev, built: shown }]).concat(segs), d: segs[segs.length - 1].d, early: shown, remade: ev, pure: false };
+      r = ev.tag ? { segs: segs, d: segs[segs.length - 1].d, early: shown, pure: false, tagged: true } : { segs: stem.segs.concat([{ remade: ev, built: shown }]).concat(segs), d: segs[segs.length - 1].d, early: shown, remade: ev, pure: false };
     }
     if (!r || r.lost) return r;
-    if (!r.pure && p.after && p.after.length) {
-      var last = r.segs[r.segs.length - 1], Lz = last.L, dl = r.d, f2 = ruleEngine(Lz.id, p.after).applyRules(dl.form);
+    var aft = rulesFor(p.after, e);
+    if (!r.pure && aft.length) {
+      var last = r.segs[r.segs.length - 1], Lz = last.L, dl = r.d, f2 = ruleEngine(Lz.id, aft).applyRules(dl.form);
       if (f2 !== dl.form) { var sp = RT[Lz.id].eng.spell(f2); r.d = { was: sp.was, ipa: sp.ipa, form: f2, stages: dl.stages.concat([{ name: "After rules", form: f2 }]), steps: dl.steps }; r.segs[r.segs.length - 1] = { L: Lz, d: r.d }; }
     }
     return r;
@@ -1971,12 +2103,13 @@
     if (!RULE_ENGINES.has(key)) RULE_ENGINES.set(key, W.makeEngine({ classes: L.cfg.classes, stress: L.cfg.stress, input: "", roman: "", ipa: "", items: rules.map(function (t) { return { t: "r", text: t, note: "", on: true }; }) }));
     return RULE_ENGINES.get(key);
   }
-  function preRules(p, langId, str) { return p.rules && p.rules.length ? ruleEngine(langId, p.rules).applyRules(str) : str; }
+  function preRules(p, langId, str, e) { var rs = rulesFor(p.rules, e); return rs.length ? ruleEngine(langId, rs).applyRules(str) : str; }
   function paradigmsFor(e) {
     var L = langOf(e), pr = e.proto.toLowerCase();
     return (L.paradigms || []).filter(function (p) {
       if (p.pos.length && p.pos.indexOf(e.pos) < 0) return false;
       if (p.cond) { try { if (!new RegExp(p.cond).test(pr)) return false; } catch (x) { return false; } }
+      if (p.tags && !tagTest(p.tags, e)) return false;
       return (p.where || []).every(function (w) { var v = (e.f || {})[w[0]] || ""; return w[1] === "=" ? v === w[2] : v !== w[2]; });
     });
   }
@@ -2199,6 +2332,53 @@
   var GR = { editing: null };
   /* forms tables shown as grammar sections: a chart for an example word, and the table's definition */
   var GF = { ex: {}, mode: "spell" };
+  /* tags: which there are, automatic tag rules, and every grammar rule that depends on tags */
+  function gramTags(v, L, ro) {
+    var tags = allTags(L), ps = L.paradigms || [];
+    var used = [];
+    ps.forEach(function (p) {
+      if (p.tags) used.push([p.name, "used by words that are " + TG.describe(p.tags)]);
+      (p.tagcells || []).forEach(function (c) { used.push([p.name, (c.row === "*" ? "every row" : c.row) + " / " + (c.col === "*" ? "every column" : c.col) + " is " + c.t + " for words that are " + TG.describe(c.when)]); });
+      (p.rules || []).concat(p.after || []).forEach(function (r) { var c = TG.splitCond(r); if (c.cond) used.push([p.name, "the change " + c.rule + " applies to words that are " + TG.describe(c.cond)]); });
+    });
+    if (ro && !tags.length && !used.length) return;
+    var sec = h("section", { class: "gsec", id: "gram-tags" }, h("h3", { text: "Tags" }));
+    sec.appendChild(h("p", { class: "hint", text: "Tags are labels you give words (animate, masculine, hard, formal…). Forms tables, their rules and single forms can depend on them, so a word gets the right forms from its tags." }));
+    if (tags.length) {
+      var list = h("div", { class: "chips tagchips" });
+      tags.forEach(function (t) { list.appendChild(h("a", { class: "chip tag" + (t.auto === t.n ? " auto" : ""), href: "#/dict?tag=" + encodeURIComponent(t.name) }, t.name + " · " + t.n)); });
+      sec.appendChild(list);
+    } else sec.appendChild(h("p", { class: "hint", text: "No word has a tag yet. Open a word, tap Edit, and add tags under Tags." }));
+    if (used.length) {
+      var ul = h("ul", { class: "tagrules" });
+      used.forEach(function (u) { ul.appendChild(h("li", null, h("b", { text: u[0] + ": " }), h("span", { text: u[1] }))); });
+      sec.appendChild(h("h4", { text: "Rules that use tags" })); sec.appendChild(ul);
+    }
+    // automatic tags
+    var at = h("details", { class: "box", open: L.autotags ? true : null }, h("summary", { text: "Tag words automatically" }));
+    at.appendChild(h("p", { class: "hint", text: "One rule per line:  tag = condition. Every word that meets the condition gets the tag, so you don't have to tag each one. Conditions can use tags, properties (Gender=feminine), parts of speech (noun), endings (ends:a), the oldest form (proto:us$), and & | ! ( )." }));
+    var ta = h("textarea", { class: "inp mono", rows: 5, spellcheck: "false", autocapitalize: "off", disabled: ro ? true : null, placeholder: "feminine = noun & ends:a\nanimate = human | animal\nhard = ends:co | ends:go", "aria-label": "Automatic tag rules" });
+    ta.value = L.autotags || "";
+    var msg = h("p", { class: "hint" });
+    function check() {
+      var r = TG.parseAuto(ta.value);
+      if (r.errors.length) { msg.className = "warn"; msg.textContent = "Line " + r.errors[0].line + ": " + r.errors[0].msg; return r; }
+      msg.className = "hint";
+      var rt = RT[L.id], counts = r.rules.map(function (x) { return x.tag + ": " + (rt ? rt.entries.filter(function (e) { var c = tagCtx(e, L); c.tags = new Set((e.tags || []).map(TG.norm)); return TG.test(x.ast, c); }).length : 0) + " words"; });
+      msg.textContent = counts.length ? counts.join(" · ") : "";
+      return r;
+    }
+    ta.addEventListener("input", function () { clearTimeout(ta._t); ta._t = setTimeout(check, 250); });
+    at.appendChild(ta); at.appendChild(msg);
+    if (!ro) at.appendChild(h("button", { class: "btn primary", type: "button", text: "Save tag rules", onclick: function () {
+      var r = check(); if (r.errors.length) return;
+      L.autotags = ta.value.trim(); if (!saveWS()) return; rebuildOne(L); delete FIDX[L.id]; toast("Saved"); renderGrammar();
+      setTimeout(function () { var g = $("gram-tags"); if (g) g.scrollIntoView({ block: "start" }); }, 30);
+    } }));
+    check();
+    sec.appendChild(at);
+    v.appendChild(sec);
+  }
   function gramForms(v, L, ro) {
     var ps = L.paradigms || [], rt = RT[L.id];
     if (!ps.length && ro) return;
@@ -2289,7 +2469,7 @@
     if (!L.grammar.length && !(L.paradigms || []).length) {
       v.appendChild(h("div", { class: "card emptycard" }, h("p", { text: ro ? "This language has no grammar notes yet." : "Write the grammar of " + L.name + " here: sounds, nouns, verbs, word order and examples. Sections support tables and glossed examples." }),
         ro ? null : h("button", { class: "btn", type: "button", text: "Start from a template", onclick: function () { GRAMMAR_TEMPLATE.forEach(function (t) { L.grammar.push({ id: uid(), title: t[0], body: t[1] }); }); saveWS(); renderGrammar(); } })));
-      gramForms(v, L, ro);
+      gramForms(v, L, ro); gramTags(v, L, ro);
       return;
     }
     if (L.grammar.length + (L.paradigms || []).length > 2) {
@@ -2329,7 +2509,7 @@
       }
       v.appendChild(card);
     });
-    gramForms(v, L, ro);
+    gramForms(v, L, ro); gramTags(v, L, ro);
   }
 
   /* ---------- learn: lessons and practice ---------- */
@@ -2722,6 +2902,7 @@
       if (r === "" && SITE && !ownLangs().length) { renderWelcome(); show("welcome"); return; }
       if ((r === "add" || r === "edit") && activeL() && activeL().pub && !(r === "add" && query.from && GLOB.get(query.from) && !langOf(GLOB.get(query.from)).pub)) { toast("This language is published on this site and can't be changed. Make your own copy from its page."); location.replace("#/lang/" + activeL().id); return; }
       if (r === "welcome") { renderWelcome(); show("welcome"); }
+      else if (r === "dict" && query.tag != null) { st.tag = query.tag; renderSearchChips(); renderSearch(true); show("search"); var fd = $("filters"); if (fd && st.tag) fd.open = true; }
       else if (r === "dict") { if (SEARCH_REV !== DATA_REV) renderSearch(false); show("search"); }
       else if (r === "grammar") {
         if (query.lang && getLang(query.lang) && WS.active !== query.lang) { WS.active = query.lang; renderHeader(); }

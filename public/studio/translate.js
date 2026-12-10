@@ -499,21 +499,25 @@
   lab("1st first", "pers", "1"); lab("2nd second", "pers", "2"); lab("3rd third", "pers", "3");
   var NEUTRAL = { forms: 1, form: 1, basic: 1, base: 1, "default": 1, citation: 1, all: 1, plain: 1, normal: 1, person: 1, number: 1, tense: 1, "case": 1, nouns: 1, verbs: 1, noun: 1, verb: 1 };
   var DEFAULT = { num: "sg", tense: "pres", "case": "nom", neg: "no", poss: "none", pers: "3", gender: "m" };
-  function labelFeats(text) {
-    var out = [], unknown = 0;
+  /* ti: { have: Set of the word's tags, known: Set of every tag in the language } — a column or row
+     named after a tag (Animate, Formal) fits only words that have that tag */
+  function labelFeats(text, ti) {
+    var out = [], unknown = 0, tags = [];
     String(text || "").toLowerCase().replace(/[‘’'“”"()]/g, " ").split(/[\s,/·.+\-–]+/).filter(Boolean).forEach(function (w) {
       var m = w.match(/^([123])(sg|pl|du)$/);
       if (m) { out.push(["pers", m[1]], ["num", m[2]]); return; }
+      if (ti && ti.known && ti.known.has(w) && !LABEL[w]) { tags.push(w); return; }
       if (LABEL[w]) out.push(LABEL[w]); else if (!NEUTRAL[w]) unknown++;
     });
-    return { feats: out, unknown: unknown };
+    return { feats: out, unknown: unknown, tags: tags };
   }
   /* score one cell for a word with these features; null = does not fit */
-  function scoreCell(feat, labels) {
+  function scoreCell(feat, labels, ti) {
     var s = 0, expressed = {}, bad = false;
     labels.forEach(function (L) {
-      var lf = labelFeats(L);
+      var lf = labelFeats(L, ti);
       s -= lf.unknown;
+      lf.tags.forEach(function (tg) { if (ti.have && ti.have.has(tg)) s += 3; else bad = true; });
       lf.feats.forEach(function (fv) {
         var f = fv[0], v = fv[1], have = feat[f];
         // a prepositional form goes with the preposition, so the preposition is kept (con me)
@@ -601,10 +605,22 @@
       try { var r = api.cellAt(e, c.p, c.ri, c.ci, null); return r && !r.lost ? r.d.was : null; } catch (x) { return null; }
     }
     function cellName(c) { return c ? (c.p.rows.length > 1 ? c.p.rows[c.ri].label + ", " : "") + c.p.cols[c.ci] : "base form"; }
+    function tagSetOf(x) { var e = x && x.e && x.e.e; return (e && e.tagSet) || new Set(); }
+    function knownTags(L) {
+      var rt = api.RT()[L.id], k = KT[L.id];
+      if (k && k.rev === rt.rev) return k.set;
+      var set = new Set(); rt.entries.forEach(function (e) { if (e.tagSet) e.tagSet.forEach(function (x) { set.add(x); }); });
+      KT[L.id] = { rev: rt.rev, set: set }; return set;
+    }
+    var KT = {};
     function realize(L, t) {
       var T = trData(L), e = t.e && t.e.e;
       t.cell = null; t.ex = {};
       if (!e) { t.form = null; return; }
+      // the word's tags, and its noun's (an adjective or article follows the noun's tags)
+      var have = new Set(tagSetOf(t)), hd = t.headTok || t.agreeWith;
+      if (hd) tagSetOf(hd).forEach(function (x) { have.add(x); });
+      var ti = { have: have, known: knownTags(L) };
       var cells = cellsOf(L, e), ov = T.cells[C.sig(t)], best = null;
       if (ov) {
         if (ov.base) best = { c: null, ex: {} };
@@ -614,7 +630,7 @@
       function pick(feat) {
         var b = null;
         cells.forEach(function (c) {
-          var sc = C.scoreCell(feat, c.labels);
+          var sc = C.scoreCell(feat, c.labels, ti);
           if (sc && (!b || sc.s > b.s)) b = { c: c, s: sc.s, ex: sc.ex };
         });
         return b;
@@ -633,18 +649,28 @@
       t.form = f; t.cell = best.c; t.ex = best.ex || {};
     }
     function fieldsOf(t) { return (t && t.e && t.e.e && t.e.e.f) || {}; }
-    function genderOf(f) { var g = null; Object.keys(f).forEach(function (k) { if (/gender|genus/i.test(k)) { var v = String(f[k]).toLowerCase(); g = /^m/.test(v) ? "m" : /^f/.test(v) ? "f" : /^n/.test(v) ? "n" : g; } }); return g; }
+    function genderOf(f, tags) {
+      var g = null;
+      Object.keys(f).forEach(function (k) { if (/gender|genus/i.test(k)) { var v = String(f[k]).toLowerCase(); g = /^m/.test(v) ? "m" : /^f/.test(v) ? "f" : /^n/.test(v) ? "n" : g; } });
+      if (!g && tags) { if (tags.has("masculine")) g = "m"; else if (tags.has("feminine")) g = "f"; else if (tags.has("neuter")) g = "n"; }
+      return g;
+    }
     /* words that agree (articles, demonstratives): pick the dictionary word whose properties match the noun */
     function agree(L, t) {
       var T = trData(L), hd = t.headTok, alts = t.alts || [];
       if (alts.length < 2 || !hd || T.lex[t.lemma]) return;
-      var hf = fieldsOf(hd), num = t.feat.num === "pl" ? "plural" : "singular", best = null, bs = -1e9;
+      var hf = fieldsOf(hd), ht = tagSetOf(hd), num = t.feat.num === "pl" ? "plural" : "singular", best = null, bs = -1e9;
       alts.forEach(function (a) {
         var af = (a.e && a.e.f) || {}, sc = 0;
         Object.keys(af).forEach(function (k) {
           var v = String(af[k]).toLowerCase();
           if (/number/i.test(k)) sc += v.indexOf(num) === 0 ? 3 : -3;
           else if (hf[k] != null) sc += String(hf[k]).toLowerCase() === v ? 3 : -3;
+        });
+        // tags work the same way: an article tagged masculine goes with nouns tagged masculine
+        ((a.e && a.e.tagSet) ? Array.from(a.e.tagSet) : []).forEach(function (tg) {
+          if (tg === "singular" || tg === "plural") sc += tg === num ? 3 : -3;
+          else sc += ht.has(tg) ? 3 : -2;
         });
         if (sc > bs) { bs = sc; best = a; }
       });
@@ -657,7 +683,7 @@
           // an adjective after “is” agrees with the subject: la casa è bella
           if (t.cat === "adj" && !t.headTok) for (var j = k - 1; j >= 0; j--) { var x = s.leaves[j]; if (x.cat === "noun" || x.cat === "pron") { t.agreeWith = x; if (x.feat.num) t.feat.num = x.feat.num; break; } }
           agree(L, t);
-          var src = t.headTok || t.agreeWith, g = (src && src.cat === "pron" ? ({ she: "f" })[src.lemma] : genderOf(fieldsOf(src))) || genderOf(fieldsOf(t));
+          var src = t.headTok || t.agreeWith, g = (src && src.cat === "pron" ? ({ she: "f" })[src.lemma] : genderOf(fieldsOf(src), tagSetOf(src))) || genderOf(fieldsOf(t), tagSetOf(t));
           if (g) t.feat.gender = g;
         });
         s.leaves.forEach(function (t) { realize(L, t); });
