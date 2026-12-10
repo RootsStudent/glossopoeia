@@ -105,8 +105,8 @@
       for (var k = 0; k < i; k++) if (!t.got[STEPS[k].id]) { t.got[STEPS[k].id] = 1; gained++; }
       if (gained) {
         var s = st(); s.xp = (s.xp || 0) + gained * 15; api.saveWS();
-        if (i >= STEPS.length) { s.xp += 100; t.finished = true; t.on = true; api.saveWS(); api.celebrate(); api.toast("Tutorial complete! +100 XP"); }
-        else { api.toast("Step done: " + STEPS[i - 1].t + " · +" + gained * 15 + " XP"); if (api.gameOn()) api.celebrate(); }
+        if (i >= STEPS.length) { s.xp += 100; t.finished = true; t.on = true; api.saveWS(); api.celebrate(); api.toast("Tutorial complete"); }
+        else api.toast("Step done: " + STEPS[i - 1].t);
         api.renderGame();
       }
       render();

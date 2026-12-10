@@ -389,7 +389,7 @@
     ];
   }
   function level(xp) { return { lv: Math.floor(xp / 100) + 1, pct: xp % 100 }; }
-  function gameOn() { var st = learnState(); return st.game !== false; }
+  function gameOn() { var st = learnState(); return st.game === true; }   // XP is opt-in
   /* XP for the work itself: each new word, sound change, grammar section, forms table, lesson and tagged word.
      Counted against the best so far, so deleting and re-adding doesn't farm XP. */
   var XPFOR = [["words", 5, "word", "words"], ["rules", 5, "sound change", "sound changes"], ["gram", 10, "grammar section", "grammar sections"], ["tables", 15, "forms table", "forms tables"], ["lessons", 10, "lesson", "lessons"], ["tagged", 1, "tagged word", "tagged words"]];
@@ -408,24 +408,12 @@
     var before = level(st.xp || 0).lv; st.xp = (st.xp || 0) + gain; saveWS();
     if (!gameOn()) return;
     var after = level(st.xp).lv;
-    if (after > before) { toast("Level " + after + "! +" + gain + " XP"); celebrate(); }
-    else toast("+" + gain + " XP · " + what.join(", "));
+    // XP stays in the background: only a new level gets a quiet note
+    if (after > before) toast("Level " + after);
   }
   function questsSeen(L) { var st = learnState(); st.quests = st.quests || {}; return st.quests; }
-  /* award XP for quests that have just been completed (once each) */
-  function checkQuests() {
-    checkWork();
-    var L = activeL(); if (!L || L.pub || (window.GlossoCloud && window.GlossoCloud.readOnly)) return;
-    var seen = questsSeen(L), st = learnState(), got = [], first = !seen["_init:" + L.id];
-    seen["_init:" + L.id] = 1;
-    questList(L).forEach(function (q) { var k = L.id + ":" + q.id; if (q.done && !seen[k]) { seen[k] = 1; got.push(q); } });
-    if (!got.length) { if (first) saveWS(); return; }
-    st.xp = (st.xp || 0) + got.length * QXP; saveWS();
-    // the first time a language is opened, quests it has already done count quietly
-    if (first || !gameOn()) return;
-    toast("Quest complete: " + got[0].t + " · +" + got.length * QXP + " XP");
-    celebrate();
-  }
+  /* quests were retired: XP now comes only from the work itself */
+  function checkQuests() { checkWork(); }
   function noteQuest(key) {
     var L = activeL(); if (!L || L.pub) return;
     var st = learnState(); st.quests = st.quests || {};
@@ -433,7 +421,7 @@
   }
   function celebrate() {
     try { if (window.GlossoSound) window.GlossoSound.play("learned"); } catch (x) {}
-    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    return;   // no confetti: the studio stays quiet
     var cols = ["#ffd54d", "#5546e8", "#e0498f", "#2b8ee0", "#16975e", "#d9572f"];
     for (var i = 0; i < 40; i++) {
       var c = h("i", { class: "confetti", style: "left:" + (Math.random() * 100) + "vw;background:" + cols[i % cols.length] + ";animation-delay:" + (Math.random() * .4) + "s;animation-duration:" + (1.2 + Math.random() * .9) + "s" });
@@ -446,12 +434,10 @@
     $("xpChip").hidden = !!ro; $("xpLv").textContent = "Lv " + lv.lv; $("xpTxt").textContent = (st.xp || 0).toLocaleString() + " XP";
     var foot = clear($("side-foot"));
     if (ro || !L) return;
-    var qs = questList(L), done = qs.filter(function (q) { return q.done; }).length, next = qs.filter(function (q) { return !q.done; })[0];
-    foot.appendChild(h("a", { class: "side-xp", href: next ? next.href : "#/learn" },
+    foot.appendChild(h("a", { class: "side-xp", href: "#/learn" },
       h("span", { class: "row" }, h("span", { class: "xpchip" }, h("span", { class: "lv", text: "Lv " + lv.lv })), h("small", { text: (st.xp || 0) + " XP" })),
       h("span", { class: "bar2" }, h("i", { style: "width:" + lv.pct + "%" })),
-      h("span", { class: "q", text: next ? "Next quest: " + next.t : "All quests done for " + L.name + "!" }),
-      h("span", { class: "q", text: done + " of " + qs.length + " quests" })));
+      h("span", { class: "q", text: (100 - lv.pct) + " XP to level " + (lv.lv + 1) })));
   }
   /* the quest board at the top of Words, until every quest is done or it is folded away */
   function questBoard(L) {
@@ -636,7 +622,7 @@
   function renderSearch(reset) {
     SEARCH_REV = DATA_REV;
     exampleBanner();
-    var qb = clear($("questbox")), board = !st.q.trim() ? questBoard(activeL()) : null; if (board) qb.appendChild(board);
+    var qb = clear($("questbox")), board = null; if (board) qb.appendChild(board);
     if (reset) st.shown = PAGE;
     var r = results(), box = clear($("list")), sl = st.scope === "all";
     r.list.slice(0, st.shown).forEach(function (e) { box.appendChild(row(e, r.q, sl)); });
@@ -993,7 +979,7 @@
     $("a-pick").value = ""; clear($("a-picklist")); $("a-raw").value = "";
     $("add-title").textContent = rec ? "Edit word" : "Add a word";
     $("add-lang").textContent = "In " + L.name;
-    $("a-protolab").textContent = lb.a + " form (the earliest form; later forms follow from the sound changes)";
+    $("a-protolab").textContent = "Word" + (L.parent || (L.cfg.items || []).some(function (it) { return it.t === "r"; }) ? " (" + lb.a + " form, before the sound changes)" : "");
     $("a-gloss").value = rec ? rec.gloss : ""; fillPos($("a-pos"), L, rec ? rec.pos : posList(L)[0][0]); $("a-note").value = rec ? rec.note || "" : "";
     A.f = rec && rec.f ? clone(rec.f) : {}; drawFields();
     A.tags = rec && rec.tags ? rec.tags.slice() : []; drawTags();
@@ -1049,8 +1035,12 @@
   function preview() {
     var box = clear($("a-preview")), L = A.L; if (!L) return;
     var rt = RT[L.id], eng = rt.eng, proto = currentProto(), gloss = $("a-gloss").value.trim();
-    if (!proto) { box.appendChild(h("p", { class: "hint", text: "The modern form appears here as you type." })); return; }
+    var ipl = clear($("a-ipa"));
+    if (!proto) { ipl.appendChild(h("span", { class: "hint", text: "IPA appears here as you type the word." })); box.appendChild(h("p", { class: "hint", text: "The modern form appears here as you type." })); return; }
     var pr = problems(proto, L, eng), o = currentOpts(), d = eng.derive(proto, o);
+    var d0 = eng.derive(proto, Object.assign({}, o, { uptoRule: 0 }));
+    ipl.appendChild(h("span", { class: "k", text: "IPA" })); ipl.appendChild(h("span", { class: "ipa", text: "/" + String(d0.ipa || "").replace(/^[\/\[]|[\/\]]$/g, "") + "/" }));
+    if (d.was !== d0.was) ipl.appendChild(h("span", { class: "hint", text: " → " + d.was + " " + d.ipa }));
     box.appendChild(h("div", { class: "l1" }, h("span", { class: "was", text: d.was }), h("span", { class: "ipa", text: d.ipa })));
     box.appendChild(h("div", { class: "l3" }, h("span", { class: "proto", text: "*" + proto }), h("span", { text: gloss })));
     box.appendChild(histStrip(d, d.was, L));
@@ -2814,13 +2804,13 @@
     var groups = h("div", { class: "sndgroups" }, check("lessons", "Lessons: right, wrong and finished"), check("app", "Saving words and rules, and when the translator learns"), check("taps", "A soft click on every tap"));
     var volrow = h("div", { class: "sndvol" }, h("label", { class: "lab", "for": "snd-vol", text: "Volume" }), vol, vtxt);
     function sync() { groups.hidden = volrow.hidden = !p.on; }
-    var st0 = learnState(), gcb = h("input", { type: "checkbox", id: "game-on" }); gcb.checked = st0.game !== false;
+    var st0 = learnState(), gcb = h("input", { type: "checkbox", id: "game-on" }); gcb.checked = st0.game === true;
     gcb.onchange = function () {
       st0.game = gcb.checked; st0.quests = st0.quests || {};
       if (gcb.checked) WS.langs.forEach(function (L) { delete st0.quests["hide:" + L.id]; });
-      saveWS(); renderGame(); renderSearch(false); toast(gcb.checked ? "Quests and XP are on" : "Quests and XP are off");
+      saveWS(); renderGame(); renderSearch(false); toast(gcb.checked ? "XP is on" : "XP is off");
     };
-    box.appendChild(h("label", { class: "sndrow", "for": "game-on" }, gcb, h("span", { text: "Quests and XP (level, quest board, XP for new words and rules)" })));
+    box.appendChild(h("label", { class: "sndrow", "for": "game-on" }, gcb, h("span", { text: "Show XP and level (earned for new words, rules, grammar and lessons)" })));
     box.appendChild(check("on", "Sound effects"));
     box.appendChild(volrow); box.appendChild(groups);
     var demo = ["correct", "wrong", "perfect", "learned"], di = 0;

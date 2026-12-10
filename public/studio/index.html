@@ -111,7 +111,7 @@
     <p>Everything belongs to a <b>language</b>. Switch language with the language button at the top (it shows the language's coloured tile). A language has an <b>earliest form</b> (for example a proto-language) and a <b>latest form</b>. You write words in the earliest form, and the sound changes work out the latest form automatically.</p>
     <p>Create a language from the language button (<b>+ New language</b>), or add the Latin to Italian example from the home screen to see a finished one.</p>
     <p>The tabs follow the order you build a language in: <b>Words</b> (the dictionary), <b>Sounds</b> (sound changes over time), <b>Grammar</b> (descriptions and forms tables), <b>Translate</b> and <b>Learn</b>. On a computer they're in the sidebar, with <b>Languages</b> (the family tree) and this guide.</p>
-    <p><b>Quests</b> at the top of Words suggest what to do next, and each one earns XP. Lessons earn XP too. Hide the quest board when you don't need it.</p>
+    <p><b>XP</b> builds up quietly as you add words, sound changes, grammar and lessons. It is hidden unless you turn on “Show XP and level” under Settings and data.</p>
 
     <h3 id="g-words">Words</h3>
     <ul>
@@ -367,6 +367,18 @@ person-PL
     <button class="back" type="button" id="a-back">&larr; Back</button>
     <h2 id="add-title">Add a word</h2>
     <p class="hint" id="add-lang"></p>
+    <div id="a-p-root">
+      <label class="lab" for="a-proto" id="a-protolab">Earliest form</label>
+      <div class="inline"><input id="a-proto" class="inp mono big" placeholder="the word" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="a-suggest" type="button">Suggest</button></div>
+    </div>
+    <div id="a-p-comp" hidden>
+      <label class="lab" for="a-pick">Add parts in order (modifier first, head last)</label>
+      <input id="a-pick" class="inp" autocomplete="off" placeholder="Search a word to add…">
+      <div id="a-picklist" class="picklist"></div>
+      <div id="a-chips" class="partchips"></div>
+      <div class="inline"><input id="a-raw" class="inp mono" placeholder="or type a piece of a form, e.g. ki" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Piece of a form"><button class="btn" id="a-rawadd" type="button">Add</button></div>
+    </div>
+    <p class="ipaline" id="a-ipa" aria-live="polite"></p>
     <label class="lab" for="a-gloss">Meaning</label>
     <input id="a-gloss" class="inp" autocomplete="off" placeholder="e.g. otter pelt">
     <div class="row2">
@@ -377,21 +389,11 @@ person-PL
     <div id="a-tags"></div>
     <div id="a-hist"></div>
     <div id="a-irr"></div>
+    <label class="lab">How is the word made</label>
     <div class="seg" id="a-method" role="group" aria-label="How is the word made">
       <button data-m="root" type="button">New root</button><button data-m="comp" type="button">Compound</button><button data-m="zero" type="button">Same form</button>
     </div>
     <p class="hint" id="a-hint"></p>
-    <div id="a-p-root">
-      <label class="lab" for="a-proto" id="a-protolab">Earliest form</label>
-      <div class="inline"><input id="a-proto" class="inp mono" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="a-suggest" type="button">Suggest</button></div>
-    </div>
-    <div id="a-p-comp" hidden>
-      <label class="lab" for="a-pick">Add parts in order (modifier first, head last)</label>
-      <input id="a-pick" class="inp" autocomplete="off" placeholder="Search a word to add…">
-      <div id="a-picklist" class="picklist"></div>
-      <div id="a-chips" class="partchips"></div>
-      <div class="inline"><input id="a-raw" class="inp mono" placeholder="or type a piece of a form, e.g. ki" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Piece of a form"><button class="btn" id="a-rawadd" type="button">Add</button></div>
-    </div>
     <div class="preview" id="a-preview" aria-live="polite"></div>
     <div class="inline"><button class="btn primary" id="a-save" type="button">Save word</button><button class="btn" id="a-cancel" type="button">Cancel</button></div>
   </section>

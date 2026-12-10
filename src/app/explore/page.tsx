@@ -28,23 +28,23 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
 
   return (
     <div className="fade-in">
-      <section className="x-hero" style={{ background: 'linear-gradient(135deg, #0f9aa8, #5546e8 60%, #9b3fd1)' }}>
-        <h1>{favs ? 'Your favourites' : 'Explore conlangs'}</h1>
-        <p>{favs ? 'Conlangs you hearted. Open one to browse it or copy it to build on.' : 'Languages people have published. Browse their dictionaries, sound changes and grammar, favourite them, or copy one to build on.'}</p>
+      <section className="x-pagehead">
+        <h1 className="x-h1">{favs ? 'Your favourites' : 'Explore conlangs'}</h1>
+        <p className="x-muted" style={{ margin: '4px 0 0' }}>{favs ? 'Conlangs you hearted. Open one to browse it or copy it to build on.' : 'Published constructed languages: browse their lexicons, sound changes and grammars, favourite them, or copy one to build on.'}</p>
         <form action="/explore" className="x-inline" role="search" style={{ marginTop: 16 }}>
           {favs && <input type="hidden" name="tab" value="favorites" />}
           <input name="q" defaultValue={q} placeholder="Search by name, language or author" aria-label="Search conlangs" className="x-input" style={{ flex: '1 1 220px' }} />
           <select name="sort" defaultValue={sort} aria-label="Sort by" className="x-input" style={{ flex: '0 1 190px' }}>
             {SORTS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}
           </select>
-          <button className="x-btn" style={{ background: '#fff', color: '#1c1f33' }}>Search</button>
+          <button className="x-btn x-btn-primary">Search</button>
         </form>
       </section>
 
       <div className="x-row-between" style={{ marginTop: 20 }}>
         <span className="x-seg" role="group" aria-label="Show">
           <Link href={href({ tab: undefined, page: 1 })} aria-current={!favs ? 'page' : undefined}>All</Link>
-          <Link href={user ? href({ tab: 'favorites', page: 1 }) : '/login?next=/explore?tab=favorites'} aria-current={favs ? 'page' : undefined}>♥ Favourites</Link>
+          <Link href={user ? href({ tab: 'favorites', page: 1 }) : '/login?next=/explore?tab=favorites'} aria-current={favs ? 'page' : undefined}>Favourites</Link>
         </span>
         {total > 0 && <span className="x-muted" style={{ fontSize: 14 }}>{Number(total).toLocaleString()} {Number(total) === 1 ? 'conlang' : 'conlangs'}</span>}
       </div>
