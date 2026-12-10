@@ -21,7 +21,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
     <main className="min-h-screen">
       <header className="bg-header text-white">
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-5 py-4">
-          <span className="h-serif text-2xl">Glossarium</span>
+          <span className="h-serif text-[15px]">Glossarium</span>
           <Link href="/explore" className="ml-auto rounded-lg px-3 py-1.5 font-semibold hover:bg-white/10">Explore</Link>
           <Link href="/login" className="rounded-lg px-3 py-1.5 font-semibold hover:bg-white/10">Sign in</Link>
         </div>

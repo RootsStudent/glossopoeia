@@ -28,7 +28,7 @@ export default async function ProjectSettings({ params }: { params: Promise<{ pr
     <div className="mx-auto max-w-3xl space-y-10 fade-in">
       <header>
         <Link href={`/studio/index.html?p=${projectId}`} className="font-semibold text-accent">← Back to {project.name}</Link>
-        <h1 className="h-serif mt-2 text-[32px]">Sharing &amp; members</h1>
+        <h1 className="h-serif mt-1 text-xl">Sharing &amp; members</h1>
       </header>
 
       <div className="card flex flex-wrap items-center gap-3 p-5">
@@ -42,7 +42,7 @@ export default async function ProjectSettings({ params }: { params: Promise<{ pr
       {isOwner && <SharingControls projectId={projectId} visibility={project.visibility} shareUrl={`${origin}/join/${project.share_token}`} />}
 
       <section>
-        <h2 className="mb-3 h-serif text-2xl">Members</h2>
+        <h2 className="mb-3 h-serif text-[15px]">Members</h2>
         <ul className="divide-y divide-line rounded-lg border border-line bg-panel">
           <li className="flex items-center gap-3 px-4 py-3"><span className="font-medium">{name(project.owner_id)}</span><span className="ml-auto text-sm text-muted">Owner</span></li>
           {(members ?? []).map(m => (
@@ -53,7 +53,7 @@ export default async function ProjectSettings({ params }: { params: Promise<{ pr
 
       {isOwner && (
         <section>
-          <h2 className="mb-1 h-serif text-2xl">Invite people</h2>
+          <h2 className="mb-1 h-serif text-[15px]">Invite people</h2>
           <p className="mb-3 text-sm text-muted">Creates a private invitation link. If you enter an email, only that account can accept it. Send the link yourself; it expires after 14 days.</p>
           <form action={inviteMember} className="flex flex-wrap gap-2">
             <input type="hidden" name="project_id" value={projectId} />

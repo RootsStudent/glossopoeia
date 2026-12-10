@@ -26,7 +26,7 @@ export function SharingControls({ projectId, visibility, shareUrl }: { projectId
   const { pending, error, run } = useAction();
   return (
     <section>
-      <h2 className="mb-3 font-display text-2xl">Visibility and publishing</h2>
+      <h2 className="mb-3 font-display text-[15px]">Visibility and publishing</h2>
       <div className="grid gap-3 sm:grid-cols-3">
         {VIS.map(o => (
           <button key={o.v} disabled={pending} onClick={() => run(() => setVisibility(projectId, o.v))}
@@ -92,7 +92,7 @@ export function DangerZone({ projectId, projectName, isOwner, userId }: { projec
   const router = useRouter();
   return (
     <section className="rounded-lg border border-danger/30 p-5">
-      <h2 className="font-display text-xl text-danger">{isOwner ? 'Delete project' : 'Leave project'}</h2>
+      <h2 className="font-display text-[15px] text-danger">{isOwner ? 'Delete project' : 'Leave project'}</h2>
       {isOwner ? (
         <>
           <p className="mt-1 text-sm text-muted">Deletes every language, word, rule and stage in this project for all members. This cannot be undone. Type <strong>{projectName}</strong> to confirm.</p>

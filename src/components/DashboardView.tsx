@@ -21,7 +21,7 @@ export interface DashProps {
 }
 
 export function DashboardView(p: DashProps) {
-  const recent = [...p.mine, ...p.shared].sort((a, b) => b.updated_at.localeCompare(a.updated_at))[0];
+  const recentList = [...p.mine, ...p.shared].sort((a, b) => b.updated_at.localeCompare(a.updated_at)).slice(0, 4);
   const href = (o: Record<string, string | undefined>) => {
     const u = new URLSearchParams();
     const all: Record<string, string | undefined> = { folder: p.openFolder?.id, q: p.q || undefined, view: p.view === 'grid' ? undefined : p.view, sort: p.sort === 'recent' ? undefined : p.sort, ...o };
@@ -52,26 +52,27 @@ export function DashboardView(p: DashProps) {
       <header className="x-pagehead">
         <h1 className="x-h1">{p.openFolder ? p.openFolder.name : p.q ? 'Search' : 'Home'}</h1>
         {!p.openFolder && !p.q && (
-          <dl className="x-summary" aria-label="Summary">
-            <div><dt>Projects</dt><dd>{p.totals.projects}</dd></div>
-            <div><dt>Languages</dt><dd>{p.totals.languages}</dd></div>
-            <div><dt>Lexemes</dt><dd>{p.totals.words.toLocaleString()}</dd></div>
-            <div><dt>Published</dt><dd>{p.totals.published}</dd></div>
-          </dl>
+          <p className="x-meta" aria-label="Summary">
+            {p.totals.projects} {p.totals.projects === 1 ? 'project' : 'projects'} · {p.totals.languages} languages · {p.totals.words.toLocaleString()} lexemes · {p.totals.published} published
+          </p>
         )}
       </header>
       {p.error && <p role="alert" className="x-alert" style={{ marginTop: 16 }}>{p.error}</p>}
 
-      {!p.openFolder && !p.q && recent && (
-        <Link href={studioUrl(recent.id)} className="x-card x-continue">
-          <span className="x-tile" style={{ background: tileColor(recent.id) }} aria-hidden>{tileLetter(recent.name)}</span>
-          <span style={{ minWidth: 0 }}>
-            <span className="x-eyebrow">Recently edited</span>
-            <b>{recent.name}</b>
-            <span className="x-muted" style={{ fontSize: 14 }}>{recent.words.toLocaleString()} lexemes · edited {timeAgo(recent.updated_at)}</span>
-          </span>
-          <span className="x-btn x-btn-primary">Open</span>
-        </Link>
+      {!p.openFolder && !p.q && recentList.length > 0 && (
+        <section className="x-section x-recentsec" aria-label="Recent">
+          <h2 className="x-h2">Recent</h2>
+          <ul className="x-recent">
+            {recentList.map(r => (
+              <li key={r.id}>
+                <Link href={studioUrl(r.id)}>
+                  <span className="x-tile sm" style={{ background: tileColor(r.id) }} aria-hidden>{tileLetter(r.name)}</span>
+                  <span className="t"><b>{r.name}</b><small>{r.languages.length} {r.languages.length === 1 ? 'language' : 'languages'} · {r.words.toLocaleString()} lexemes · {timeAgo(r.updated_at)}</small></span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {p.openFolder ? (
@@ -202,8 +203,8 @@ function ProjectCard({ pr, own, folders }: { pr: DashProject; own: boolean; fold
         {pr.description && <p className="desc">{pr.description}</p>}
         {own ? (
           <ProjectActions id={pr.id} name={pr.name} description={pr.description} folderId={pr.folder_id} folders={folders}
-            left={<><span className="x-words">{pr.words.toLocaleString()} lexemes</span><span>· {timeAgo(pr.updated_at)}</span></>}
-            right={<><Link href={`/p/${pr.id}/settings`} className="x-link" style={{ fontSize: 13.5 }}>Share</Link><Link href={studioUrl(pr.id)} className="x-btn x-btn-primary x-btn-sm">Open</Link></>} />
+            left={<span className="x-words">{pr.words.toLocaleString()} lexemes · {timeAgo(pr.updated_at)}</span>}
+            right={<><Link href={`/p/${pr.id}/settings`} className="x-link" style={{ fontSize: 12.5 }}>Share</Link><Link href={studioUrl(pr.id)} className="x-btn x-btn-primary x-btn-sm">Open</Link></>} />
         ) : (
           <div className="foot">
             <span className="x-words">{pr.words.toLocaleString()} lexemes</span><span>· {timeAgo(pr.updated_at)}</span>
