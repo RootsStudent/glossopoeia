@@ -3566,7 +3566,13 @@
   });
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     var wantReload = false;
-    navigator.serviceWorker.addEventListener("controllerchange", function () { if (wantReload) location.reload(); });
+    // a new version took over: reload into it unless something is half-typed
+    var hadController = !!navigator.serviceWorker.controller, reloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (reloaded || !hadController) return;
+      var ae = document.activeElement, busy = (typeof dirty === "function" && draft && dirty()) || (ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && ae.value);
+      if (wantReload || !busy) { reloaded = true; location.reload(); } else $("update").hidden = false;
+    });
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("sw.js").then(function (reg) {
         function offer(wk) {
