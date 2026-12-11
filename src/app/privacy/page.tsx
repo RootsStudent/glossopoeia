@@ -7,7 +7,7 @@ export default function Privacy() {
     <main className="min-h-screen">
       <header className="bg-header text-white">
         <div className="mx-auto flex h-14 max-w-3xl items-center px-5">
-          <Link href="/" className="font-serif text-[1.15rem] font-bold">Glossarium</Link>
+          <Link href="/" className="font-serif text-[1.15rem] font-bold">Glossopoeia</Link>
         </div>
       </header>
       <article className="mx-auto max-w-3xl space-y-5 px-5 py-10 leading-relaxed">

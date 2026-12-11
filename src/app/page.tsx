@@ -19,7 +19,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
     <main className="min-h-screen">
       <header className="bg-header text-white">
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-5 py-4">
-          <span className="h-serif text-[15px]">Glossarium</span>
+          <span className="h-serif text-[15px]">Glossopoeia</span>
           <Link href="/explore" className="ml-auto rounded-lg px-3 py-1.5 font-semibold hover:bg-white/10">Explore</Link>
           <Link href="/login" className="rounded-lg px-3 py-1.5 font-semibold hover:bg-white/10">Sign in</Link>
         </div>
@@ -48,7 +48,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
       </section>
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-5xl flex-wrap gap-4 px-5 py-6 text-sm text-muted">
-          <span>Glossarium</span>
+          <span>Glossopoeia</span>
           <Link href="/privacy" className="hover:text-accent">Privacy</Link>
         </div>
       </footer>

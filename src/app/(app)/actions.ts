@@ -21,11 +21,14 @@ export async function createProject(form: FormData) {
     if (name || folder_id) await supabase.from('projects').update({ ...(name ? { name } : {}), folder_id }).eq('id', id!);
     redirect(studioUrl(id!));
   }
-  const name = str(form, 'name') ?? (start === 'tutorial' ? 'My proto-language' : 'Untitled conlang');
-  const { data: project, error } = await supabase.from('projects')
-    .insert({ owner_id: user.id, name, description: str(form, 'description'), folder_id })
-    .select('id').single();
-  if (error) fail(error.message);
+  const name = str(form, 'name') ?? (start === 'tutorial' ? 'My proto-language' : 'Untitled project');
+  const color = str(form, 'color');
+  const row: Record<string, unknown> = { owner_id: user.id, name, description: str(form, 'description'), folder_id };
+  if (color && /^[a-z]{3,12}$/.test(color)) row.color = color;
+  let { data: project, error } = await supabase.from('projects').insert(row).select('id').single();
+  // before the database update that adds colours, create the project without one
+  if (error && 'color' in row && /color/.test(error.message)) { delete row.color; ({ data: project, error } = await supabase.from('projects').insert(row).select('id').single()); }
+  if (error || !project) fail(error?.message ?? 'Could not create the project.');
   // the guided start opens the studio's step-by-step proto-language tutorial
   redirect(studioUrl(project.id) + (start === 'tutorial' ? '#/tutorial' : ''));
 }

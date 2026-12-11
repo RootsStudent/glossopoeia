@@ -1,4 +1,4 @@
-/* Glossarium: saves the studio workspace to the signed-in account, keeps a copy on this device for
+/* Glossopoeia: saves the studio workspace to the signed-in account, keeps a copy on this device for
    offline use, and syncs when the connection comes back. Loaded before app.js, which uses
    window.GlossoCloud as its storage when it exists. */
 (function () {
@@ -42,7 +42,7 @@
 
   function setupPage(name, role) {
     function go() {
-      if (name) document.title = name + " · Glossarium";
+      if (name) document.title = name + " · Glossopoeia";
       // the ☰ menu is global navigation (projects, Explore, account); on phones it also carries the project's items
       var menu = document.getElementById("g-menu");
       if (menu) { menu.hidden = false; menu.onclick = function () { openMenu(name, role); }; }
@@ -104,16 +104,16 @@
     function btnRow(k, text, extra, fn) { var b = row("button", k, text, extra); b.type = "button"; b.onclick = fn; return b; }
     function sec(text) { return el("p", "gd-sec", text); }
 
-    var head = el("div", "gd-head"); head.appendChild(el("div", "gd-title", "Glossarium")); var who = el("div", "gd-who", ""); head.appendChild(who); panel.appendChild(head);
+    var head = el("div", "gd-head"); var tt = el("div", "gd-title"); var mk = el("span", "gd-mk", "γ"); tt.appendChild(mk); tt.appendChild(document.createTextNode("Glossopoeia")); head.appendChild(tt); var who = el("div", "gd-who", ""); head.appendChild(who); panel.appendChild(head);
     var body = el("nav", "gd-body");
 
     if (role === "guest") {
       // someone without an account looking at a published project
       body.appendChild(sec(name || "This project"));
-      body.appendChild(linkRow("/explore/" + pid, "star", "About this conlang"));
+      body.appendChild(linkRow("/explore/" + pid, "star", "About this project"));
       body.appendChild(linkRow("#/guide", "book", "Guide"));
-      body.appendChild(sec("Glossarium"));
-      body.appendChild(linkRow("/explore", "globe", "Explore conlangs"));
+      body.appendChild(sec("Glossopoeia"));
+      body.appendChild(linkRow("/explore", "globe", "Explore published work"));
       body.appendChild(linkRow("/signup?next=" + encodeURIComponent("/explore/" + pid), "plus", "Create an account", ""));
       body.appendChild(linkRow("/login?next=" + encodeURIComponent(location.pathname + location.search), "user", "Sign in"));
       panel.appendChild(body); wrap.appendChild(shade); wrap.appendChild(panel); document.body.appendChild(wrap);
@@ -121,14 +121,17 @@
       return;
     }
     // the same menu as on the rest of the site, with this conlang's own section added
-    var nb = el("a", "gd-new"); nb.href = "/projects/new"; nb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'; nb.appendChild(document.createTextNode("New conlang")); body.appendChild(nb);
+    var nb = el("a", "gd-new"); nb.href = "/projects/new"; nb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'; nb.appendChild(document.createTextNode("New project")); body.appendChild(nb);
     body.appendChild(linkRow("/dashboard", "grid", "Home"));
-    body.appendChild(linkRow("/explore", "globe", "Explore conlangs"));
-    body.appendChild(linkRow("/explore?tab=favorites", "star", "Favourites"));
+    body.appendChild(linkRow("/projects", "folder", "My projects"));
+    body.appendChild(linkRow("/shared", "user", "Shared with me"));
+    body.appendChild(linkRow("/starred", "star", "Starred"));
+    body.appendChild(linkRow("/trash", "out", "Trash"));
+    body.appendChild(linkRow("/explore", "globe", "Explore published work"));
 
     // this project: on a computer these are in the sidebar, so the menu shows them on phones only
     var projSec = el("div", "gd-proj");
-    projSec.appendChild(sec(name || "This conlang"));
+    projSec.appendChild(sec(name || "This project"));
     if (PUBLISHED) projSec.appendChild(linkRow("/explore/" + pid, "star", "Its Explore page"));
     projSec.appendChild(linkRow("/p/" + pid + "/settings", "share", role === "viewer" ? "Sharing" : "Share and publish"));
     if (role !== "viewer") projSec.appendChild(linkRow(location.pathname + "?p=" + pid + (role === "preview" ? "" : "&view=1") + location.hash, "eye", role === "preview" ? "Exit view mode" : "View as a viewer"));
@@ -141,7 +144,7 @@
     var recent = el("div", "gd-recent"); body.appendChild(recent);
 
     body.appendChild(sec("You"));
-    body.appendChild(linkRow("/settings", "user", "Account"));
+    body.appendChild(linkRow("/settings", "user", "Account settings"));
     // one button that cycles the appearance
     function curTheme() { var t = "system"; try { t = localStorage.getItem("theme") || "system"; } catch (e) {} return THEMES.filter(function (x) { return x[0] === t; })[0] || THEMES[0]; }
     function applyTheme(t) { try { localStorage.setItem("theme", t); } catch (e) {} if (t === "system") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t); var t2 = document.getElementById("g-theme"); if (t2) t2.textContent = "Appearance: " + ({ system: "Auto", light: "Light", dark: "Dark" }[t]); }

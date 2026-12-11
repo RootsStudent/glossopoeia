@@ -1,7 +1,8 @@
 'use client';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { deleteProject, regenerateShareLink, removeMember, revokeInvitation, setMemberRole, setVisibility } from '@/app/(app)/actions';
+import { regenerateShareLink, removeMember, revokeInvitation, setMemberRole, setVisibility } from '@/app/(app)/actions';
+import { trashProject } from '@/app/(app)/library-actions';
 import type { Invitation, ProjectRole, Visibility } from '@/lib/types';
 
 const VIS: { v: Visibility; t: string; d: string }[] = [
@@ -95,10 +96,10 @@ export function DangerZone({ projectId, projectName, isOwner, userId }: { projec
       <h2 className="font-display text-[15px] text-danger">{isOwner ? 'Delete project' : 'Leave project'}</h2>
       {isOwner ? (
         <>
-          <p className="mt-1 text-sm text-muted">Deletes every language, word, rule and stage in this project for all members. This cannot be undone. Type <strong>{projectName}</strong> to confirm.</p>
+          <p className="mt-1 text-sm text-muted">Moves the project to your Trash, where it is hidden from everyone it is shared with. You can restore it for 30 days. Type <strong>{projectName}</strong> to confirm.</p>
           <div className="mt-3 flex gap-2">
             <input value={typed} onChange={e => setTyped(e.target.value)} className="input" aria-label="Type the project name to confirm" />
-            <button className="btn-danger border border-danger/40" disabled={pending || typed !== projectName} onClick={() => run(async () => { await deleteProject(projectId); window.location.assign('/dashboard'); })}>Delete forever</button>
+            <button className="btn-danger border border-danger/40" disabled={pending || typed !== projectName} onClick={() => run(async () => { await trashProject(projectId); window.location.assign('/trash'); })}>Move to Trash</button>
           </div>
         </>
       ) : (

@@ -6,7 +6,7 @@ import './ui.css';
 const ling = Gentium_Book_Plus({ subsets: ['latin', 'latin-ext', 'greek', 'cyrillic'], weight: ['400', '700'], variable: '--font-ling' });
 
 export const metadata: Metadata = {
-  title: { default: 'Glossarium', template: '%s · Glossarium' },
+  title: { default: 'Glossopoeia', template: '%s · Glossopoeia' },
   description: 'A studio for constructed languages and their histories.',
 };
 

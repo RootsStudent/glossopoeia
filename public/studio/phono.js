@@ -1,4 +1,4 @@
-/* Glossarium: phonology set-up.
+/* Glossopoeia: phonology set-up.
    IPA consonant and vowel charts to pick an inventory from, a syllable template, stress and spelling.
    build() turns the choice into a sound-engine config; sylCheck() tells whether a word fits the template. */
 (function (root) {

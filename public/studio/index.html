@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Glossarium Studio</title>
-<meta name="description" content="A workspace for constructed languages: lexicon, phonology, sound changes, language families and grammar, saved to your Glossarium account.">
+<title>Glossopoeia Studio</title>
+<meta name="description" content="A workspace for constructed languages: lexicon, phonology, sound changes, language families and grammar, saved to your Glossopoeia account.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#1d5b68">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Glossarium">
+<meta name="apple-mobile-web-app-title" content="Glossopoeia">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta property="og:title" content="Glossarium Studio">
+<meta property="og:title" content="Glossopoeia Studio">
 <meta property="og:description" content="Lexicon, phonology, sound changes, language families and grammar for constructed languages.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon-64.png">
@@ -24,13 +24,13 @@
 <header class="appbar">
   <div class="bar">
     <button class="iconbtn" id="g-menu" type="button" aria-label="Menu" title="Menu" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <a class="g-brand" id="g-brand" href="/dashboard" title="All projects">Glossarium</a>
+    <a class="g-brand" id="g-brand" href="/dashboard" title="All projects">Glossopoeia</a>
     <nav class="crumbs-top" aria-label="Where you are">
       <a class="cr-proj" id="cr-proj" href="#/langs" title="Languages and family"></a>
       <span class="cr-sep" aria-hidden="true">/</span>
       <button class="langpill" id="langPill" type="button" aria-haspopup="dialog" aria-label="Change language">
         <span class="ltile" id="lp-tile" aria-hidden="true">G</span>
-        <span class="lp-txt"><b id="lp-name">Glossarium</b><small id="sub"></small></span>
+        <span class="lp-txt"><b id="lp-name">Glossopoeia</b><small id="sub"></small></span>
         <svg class="caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>
       </button>
       <span class="cr-sep cr-secwrap" aria-hidden="true">/</span>
@@ -49,6 +49,7 @@
 <!-- The workspace sidebar: the language and its tools first, then the project.
      Global navigation (projects, Explore, account) is in the ☰ menu. -->
 <nav class="tabs" aria-label="Workspace">
+  <a class="side-brand side-only" href="/dashboard" title="All projects"><span class="mk" aria-hidden="true">γ</span>Glossopoeia</a>
   <button class="side-langbtn side-only" id="side-langbtn" type="button" aria-haspopup="dialog" aria-label="Change language"><span class="sl-k">Language</span><span class="sl-name" id="side-langname">—</span><span class="sl-meta" id="side-langmeta"></span></button>
   <a href="#/overview" data-t="overview"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M5 10h14M5 15h9M5 20h6"/></svg></span><span class="tl">Overview</span></a>
   <a href="#/dict" data-t="search"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h9.5a2.5 2.5 0 0 1 2.5 2.5v12.5H7.5A2.5 2.5 0 0 1 5 17z"/><path d="M5 17a2.5 2.5 0 0 1 2.5-2.5H17M9 8.5h5"/></svg></span><span class="tl">Lexicon</span></a>
@@ -73,7 +74,7 @@
     <div id="w-generic">
       <div class="hero">
         <img src="icons/icon-512.png" alt="" width="72" height="72">
-        <h1>Glossarium</h1>
+        <h1>Glossopoeia</h1>
         <p>Build languages the way real ones grow: write a dictionary, run it through centuries of sound changes, split it into a family, borrow between languages, and document the grammar.</p>
       </div>
       <ul class="features">
@@ -341,7 +342,7 @@ note: -ne marks animate plurals.
 
     <h3 id="g-data">Your data and sharing</h3>
     <ul>
-      <li>Everything is saved to your Glossarium account as you work: the badge in the header shows Saving…, Saved or Offline. Sign in on any device to carry on.</li>
+      <li>Everything is saved to your Glossopoeia account as you work: the badge in the header shows Saving…, Saved or Offline. Sign in on any device to carry on.</li>
       <li>A copy stays on this device, so the project opens without a connection. Changes made offline are saved when you reconnect. If someone else changed the project meanwhile, you choose whose version to keep.</li>
       <li><b>Share</b> from <b>Sharing</b> in the sidebar (or the ☰ menu on a phone): invite editors or viewers, or turn on a share link. Viewers can browse and export, but not change anything.</li>
       <li><b>Spreadsheets</b>: under Import and export, download every language as an .xlsx file (dictionary, sound changes, tables, every inflected form and grammar), or one language as .xlsx or CSV.</li>

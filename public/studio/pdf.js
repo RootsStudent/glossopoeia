@@ -1,4 +1,4 @@
-/* Glossarium: makes a PDF in the browser, without the print dialog (which phones and
+/* Glossopoeia: makes a PDF in the browser, without the print dialog (which phones and
    home-screen apps often don't have). Pages are laid out on a canvas, so any script or
    IPA symbol the browser can show comes out right, then stored in the PDF as images.
 
@@ -252,8 +252,8 @@
     push("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
     obj(1, function () { push("<< /Type /Catalog /Pages 2 0 R >>"); });
     obj(2, function () { push("<< /Type /Pages /Count " + n + " /Kids [" + pageIds.map(function (i) { return i + " 0 R"; }).join(" ") + "] >>"); });
-    var t = String(title || "Glossarium").replace(/[()\\]/g, "").replace(/[^\x20-\x7e]/g, "");
-    obj(3, function () { push("<< /Title (" + t + ") /Creator (Glossarium) >>"); });
+    var t = String(title || "Glossopoeia").replace(/[()\\]/g, "").replace(/[^\x20-\x7e]/g, "");
+    obj(3, function () { push("<< /Title (" + t + ") /Creator (Glossopoeia) >>"); });
     canvases.forEach(function (c, k) {
       var pid = pageIds[k], img = b64bytes(c.toDataURL("image/jpeg", 0.86));
       var content = "q " + PW.toFixed(2) + " 0 0 " + PH.toFixed(2) + " 0 0 cm /Im0 Do Q";

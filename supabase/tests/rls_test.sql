@@ -270,3 +270,63 @@ select pg_temp.check((select published_at is null from projects where id = '1111
 select set_config('request.jwt.claim.sub', 'cccccccc-0000-0000-0000-000000000003', false);
 select pg_temp.check((select count(*) = 0 from explore_projects('zarvic')), 'unpublished project leaves Explore');
 reset role;
+
+-- ── Trash and version history ──
+set role authenticated;
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-000000000001', false);
+insert into projects (id, owner_id, name, visibility) values ('11111111-0000-0000-0000-0000000000e1', 'aaaaaaaa-0000-0000-0000-000000000001', 'Trashlang', 'public');
+select save_workspace('11111111-0000-0000-0000-0000000000e1', '{"v":2,"langs":[{"name":"Trashic","words":[{"proto":"ta"}]}]}', 0);
+insert into project_members values ('11111111-0000-0000-0000-0000000000e1', 'bbbbbbbb-0000-0000-0000-000000000002', 'editor');
+-- version history: a save keeps what it replaces, at most one autosave per 15 minutes
+select save_workspace('11111111-0000-0000-0000-0000000000e1', '{"v":2,"langs":[{"name":"Trashic","words":[{"proto":"ta"},{"proto":"ka"}]}]}', 1);
+select save_workspace('11111111-0000-0000-0000-0000000000e1', '{"v":2,"langs":[{"name":"Trashic","words":[]}]}', 2);
+select pg_temp.check((select count(*) = 1 from workspace_snapshot_list('11111111-0000-0000-0000-0000000000e1')), 'one autosave snapshot within 15 minutes');
+select pg_temp.check((select words = 1 and version = 1 from workspace_snapshot_list('11111111-0000-0000-0000-0000000000e1')), 'snapshot holds the replaced content');
+select save_workspace('11111111-0000-0000-0000-0000000000e1', '{"v":2,"langs":[]}', 1, true);
+select pg_temp.check((select count(*) = 2 from workspace_snapshot_list('11111111-0000-0000-0000-0000000000e1')), 'an overwrite is always kept');
+select pg_temp.check((select reason = 'overwrite' from workspace_snapshot_list('11111111-0000-0000-0000-0000000000e1') limit 1), 'marked as an overwrite');
+select pg_temp.check(restore_workspace_snapshot('11111111-0000-0000-0000-0000000000e1', (select id from workspace_snapshot_list('11111111-0000-0000-0000-0000000000e1') order by id limit 1)) = 5, 'restore makes a new version');
+select pg_temp.check((select jsonb_array_length(data->'langs'->0->'words') = 1 from workspaces where project_id = '11111111-0000-0000-0000-0000000000e1'), 'restored content is back');
+select pg_temp.check((select count(*) = 3 from workspace_snapshot_list('11111111-0000-0000-0000-0000000000e1')), 'the restore can itself be undone');
+select pg_temp.expect_denied($$insert into workspace_snapshots (project_id, data, version, saved_at) values ('11111111-0000-0000-0000-0000000000e1', '{}', 1, now())$$, 'nobody writes snapshots directly');
+select set_config('request.jwt.claim.sub', 'cccccccc-0000-0000-0000-000000000003', false);
+select pg_temp.check((select count(*) = 0 from workspace_snapshot_list('11111111-0000-0000-0000-0000000000e1')), 'strangers see no history');
+select pg_temp.expect_denied($$select restore_workspace_snapshot('11111111-0000-0000-0000-0000000000e1', 1)$$, 'strangers cannot restore');
+-- trash
+select set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-0000-0000-000000000002', false);
+select pg_temp.expect_denied($$select trash_project('11111111-0000-0000-0000-0000000000e1')$$, 'an editor cannot delete the project');
+select pg_temp.expect_denied($$update projects set deleted_at = now() where id = '11111111-0000-0000-0000-0000000000e1'$$, 'nor by setting the column');
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-000000000001', false);
+select trash_project('11111111-0000-0000-0000-0000000000e1');
+select pg_temp.check((select deleted_at is not null from projects where id = '11111111-0000-0000-0000-0000000000e1'), 'owner moves it to the Trash');
+select pg_temp.check((select count(*) = 0 from explore_projects('trashlang')), 'trashed project leaves Explore');
+select pg_temp.expect_denied($$select save_workspace('11111111-0000-0000-0000-0000000000e1', '{"v":2,"langs":[]}', 5)$$, 'nobody edits a trashed project');
+select set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-0000-0000-000000000002', false);
+select pg_temp.check((select count(*) = 0 from projects where id = '11111111-0000-0000-0000-0000000000e1'), 'members no longer see it');
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-000000000001', false);
+select pg_temp.check((select purge_trash() = 0), 'recent trash is not purged');
+select restore_project('11111111-0000-0000-0000-0000000000e1');
+select pg_temp.check((select deleted_at is null from projects where id = '11111111-0000-0000-0000-0000000000e1'), 'restored');
+select set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-0000-0000-000000000002', false);
+select pg_temp.check((select count(*) = 1 from projects where id = '11111111-0000-0000-0000-0000000000e1'), 'members see it again');
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-000000000001', false);
+reset role;
+update projects set deleted_at = now() - interval '31 days' where id = '11111111-0000-0000-0000-0000000000e1';
+set role authenticated;
+select pg_temp.check((select purge_trash() = 1), 'old trash is purged');
+select pg_temp.check((select count(*) = 0 from workspace_snapshots where project_id = '11111111-0000-0000-0000-0000000000e1'), 'with its history');
+reset role;
+
+-- ── search across your own projects ──
+set role authenticated;
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-000000000001', false);
+insert into projects (id, owner_id, name) values ('11111111-0000-0000-0000-0000000000a9', 'aaaaaaaa-0000-0000-0000-000000000001', 'Searchable');
+select save_workspace('11111111-0000-0000-0000-0000000000a9', '{"v":2,"langs":[{"id":"qel","name":"Qelish","note":"river tongue","words":[{"uid":"w1","proto":"tamu","gloss":"river"},{"uid":"w2","proto":"kiri","gloss":"stone","f":{"Class":"VII agreement"}}],"cfg":{"items":[{"t":"r","text":"p > b / V_V","on":true},{"t":"s","name":"Old"},{"t":"r","text":"t > s / _i","on":false},{"t":"r","text":"k > x / _river","on":true}]},"grammar":[{"id":"g1","title":"Rivers","body":"The word [[tamu]] means river."}]}]}', 0);
+select pg_temp.check((select count(*) = 4 from search_my_content('river')), 'finds language, entry, rule and grammar');
+select pg_temp.check((select label = 'tamu' and item = 'qel.mw1' from search_my_content('river') where kind = 'entry'), 'entry carries its studio id');
+select pg_temp.check((select item = '2' from search_my_content('river') where kind = 'rule'), 'rule number counts enabled rules only');
+select pg_temp.check((select count(*) = 1 from search_my_content('VII agreement')), 'custom field values are searched');
+select pg_temp.check((select count(*) = 0 from search_my_content('r')), 'one letter finds nothing');
+select set_config('request.jwt.claim.sub', 'cccccccc-0000-0000-0000-000000000003', false);
+select pg_temp.check((select count(*) = 0 from search_my_content('river')), 'nobody else finds it');
+reset role;

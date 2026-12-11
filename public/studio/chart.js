@@ -59,7 +59,7 @@
         xx += colW[j];
       });
     });
-    ctx.fillStyle = C.muted; ctx.font = "12px " + SANS; ctx.textAlign = "right"; ctx.fillText("Glossarium", W - pad, H - 14);
+    ctx.fillStyle = C.muted; ctx.font = "12px " + SANS; ctx.textAlign = "right"; ctx.fillText("Glossopoeia", W - pad, H - 14);
     return cv;
   }
 

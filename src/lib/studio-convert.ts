@@ -11,7 +11,7 @@ const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,
 const STRESS: Record<string, string> = { initial: 'initial', final: 'final' };
 
 /**
- * Turns a project made with the earlier Glossarium screens into a studio workspace:
+ * Turns a project made with the earlier Glossopoeia screens into a studio workspace:
  * each language without a parent becomes a studio language whose words are its dictionary,
  * evolving into its first daughter through that daughter's sound changes.
  * Returns null when the project has no languages yet (the studio then shows its welcome screen).

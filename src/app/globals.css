@@ -3,29 +3,29 @@
 @tailwind utilities;
 
 :root {
-  --paper: 244 245 250;
+  --paper: 247 247 245;
   --panel: 255 255 255;
-  --ink: 28 31 51;
-  --muted: 104 109 140;
-  --line: 226 228 240;
-  --accent: 85 70 232;
-  --soft: 236 234 255;
-  --ochre: 217 87 47;
-  --danger: 200 50 50;
-  --header: 85 70 232;
+  --ink: 27 28 30;
+  --muted: 104 107 112;
+  --line: 229 229 224;
+  --accent: 47 74 122;
+  --soft: 231 236 245;
+  --ochre: 164 81 45;
+  --danger: 163 48 42;
+  --header: 47 74 122;
   color-scheme: light;
 }
 .dark {
-  --paper: 16 18 26;
-  --panel: 25 28 39;
-  --ink: 233 235 245;
-  --muted: 150 156 186;
-  --line: 44 48 66;
-  --accent: 160 150 255;
-  --soft: 40 38 78;
-  --ochre: 245 150 110;
-  --danger: 255 140 130;
-  --header: 32 30 70;
+  --paper: 21 22 24;
+  --panel: 28 29 32;
+  --ink: 231 231 228;
+  --muted: 160 162 167;
+  --line: 45 47 51;
+  --accent: 163 184 224;
+  --soft: 38 49 73;
+  --ochre: 227 150 110;
+  --danger: 233 164 158;
+  --header: 38 49 73;
   color-scheme: dark;
 }
 html, body { @apply bg-paper text-ink antialiased; }

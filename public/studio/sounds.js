@@ -1,4 +1,4 @@
-/* Glossarium sound effects: short tones made in the browser (no audio files).
+/* Glossopoeia sound effects: short tones made in the browser (no audio files).
    Settings are kept on this device: on/off, volume, and which groups of sounds play. */
 (function (root) {
   "use strict";

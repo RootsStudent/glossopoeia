@@ -491,7 +491,7 @@
     if (sh && GC0 && GC0.projectId && !GC0.guest) { sh.hidden = false; sh.href = "/p/" + GC0.projectId + "/settings"; }
     var sv = $("side-view");
     if (sv && GC0 && GC0.projectId && !GC0.readOnly) { sv.hidden = false; sv.href = location.pathname + "?p=" + GC0.projectId + "&view=1"; }
-    if (!WS.langs.length) { sel.appendChild(opt("", "No languages yet", true)); sel.disabled = true; $("sub").textContent = "No languages yet"; document.title = pname + " · Glossarium"; return; }
+    if (!WS.langs.length) { sel.appendChild(opt("", "No languages yet", true)); sel.disabled = true; $("sub").textContent = "No languages yet"; document.title = pname + " · Glossopoeia"; return; }
     sel.disabled = false;
     WS.langs.forEach(function (L) { var k = getFam(L.fam) ? L.fam : ""; if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(L); });
     order.forEach(function (k) {
@@ -502,7 +502,7 @@
     sel.value = WS.active;
     var rt = RT[WS.active], n = rt ? rt.entries.length : 0;
     $("sub").textContent = n.toLocaleString() + (n === 1 ? " entry" : " entries");
-    document.title = activeL().name + " · Glossarium";
+    document.title = activeL().name + " · Glossopoeia";
   }
   /* the language switcher: every language as a tile, plus managing them */
   /* the language switcher: the project's languages as a family tree (daughters under their parent).
@@ -2455,7 +2455,7 @@
   function importObj(o, mode) {
     var inc;
     if (o && o.app === "conlang-workbench" && o.ws && Array.isArray(o.ws.langs)) inc = clone(o.ws);
-    else { toast("That file is not a Glossarium or Conlang Workbench backup."); return Promise.resolve(); }
+    else { toast("That file is not a Glossopoeia or Conlang Workbench backup."); return Promise.resolve(); }
     return upgrade(inc).then(function (w) {
       if (!w.langs.length) { toast("That backup has no languages in it."); return; }
       var msg;
@@ -2514,7 +2514,7 @@
     if ($("m-pubbox")) $("m-pubbox").hidden = !ownLangs().length;
     soundCard();
     $("m-example").textContent = exampleLang() ? "Open the Latin to Italian example" : "Add the Latin to Italian example";
-    $("m-ver").textContent = "Glossarium Studio " + VERSION + " · based on Conlang Workbench";
+    $("m-ver").textContent = "Glossopoeia Studio " + VERSION + " · based on Conlang Workbench";
   }
   function initMore() {
     $("m-export").onclick = function () { saveFile(JSON.stringify(backupObj()), "conlang-backup-" + stamp() + ".json", "application/json"); };
@@ -3242,7 +3242,7 @@
       blocks.push({ t: "h2", text: n + ". " + p.name });
       blocks.push({ t: "chart", data: paradigmChart(cur, p, null, GF.mode, null).data });
     });
-    return { title: L.name + " grammar", subtitle: [L.lbl && L.lbl.a ? L.lbl.a + " to " + (L.lbl.b || L.name) : "", "Made with Glossarium"].filter(Boolean).join(" · "), footer: L.name + " grammar", blocks: blocks };
+    return { title: L.name + " grammar", subtitle: [L.lbl && L.lbl.a ? L.lbl.a + " to " + (L.lbl.b || L.name) : "", "Made with Glossopoeia"].filter(Boolean).join(" · "), footer: L.name + " grammar", blocks: blocks };
   }
   function pdfButton(L) {
     var blob = null, name = slug(L.name) + "-grammar.pdf";
@@ -3784,6 +3784,11 @@
       var hash = location.hash || "#/", qi = hash.indexOf("?"), path = (qi >= 0 ? hash.slice(1, qi) : hash.slice(1)).split("/").filter(Boolean), query = {};
       if (qi >= 0) hash.slice(qi + 1).split("&").forEach(function (kv) { var p = kv.split("="); try { query[p[0]] = decodeURIComponent(p[1] || ""); } catch (x) {} });
       var r = path[0] || "";
+      // links from search and elsewhere can name the language they are about
+      if (query.lang && getLang(query.lang) && WS.active !== query.lang && /^(sc|grammar|phon|overview|dict)$/.test(r)) {
+        WS.active = query.lang; saveWS(); draft = null; dEngine = null; BENCH.result = null; renderHeader(); renderSearchChips(); renderSearch(true);
+      }
+      if (r === "grammar" && query.s) GR.jump = query.s;
       if (!WS.langs.length && NEEDS_LANG[r]) {
         // an empty project: the tabs lead to creating its first language
         var ro0 = window.GlossoCloud && window.GlossoCloud.readOnly;

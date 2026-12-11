@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { ExploreCard, type ExploreRow } from '@/components/ExploreCard';
 
-export const metadata = { title: 'Explore conlangs', description: 'Browse, search and favourite constructed languages published on Glossarium.' };
+export const metadata = { title: 'Explore conlangs', description: 'Browse, search and favourite constructed languages published on Glossopoeia.' };
 const PAGE = 24;
 const SORTS: [string, string][] = [['popular', 'Most favourited'], ['new', 'Newest'], ['updated', 'Recently updated'], ['words', 'Most words']];
 

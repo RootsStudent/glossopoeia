@@ -1,4 +1,4 @@
-/* Glossarium sound-change engine.
+/* Glossopoeia sound-change engine.
    A rule set is an ordered list of rules and stage markers. Rules are written as
      A > B / L _ R        notation rule (sets {a b}, classes V C, # = word edge, !x = not x, * = nothing; ∅ and 0 also work)
      re /pattern/ > repl  regular-expression rule (JS regex, $1 in the replacement)

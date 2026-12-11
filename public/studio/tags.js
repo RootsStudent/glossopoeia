@@ -1,4 +1,4 @@
-/* Glossarium: word tags and tag conditions.
+/* Glossopoeia: word tags and tag conditions.
 
    Tags are free labels on words: animate, masculine, hard, formal, human, anything.
    A condition says which words something applies to, for example

@@ -1,18 +1,18 @@
-/* Glossarium site: a plain, file-browser look shared with the studio.
+/* Glossopoeia site: a plain, file-browser look shared with the studio.
    Plain CSS so it reads on its own; colours follow the light/dark choice (.dark on <html>). */
 :root {
-  --x-bg: #f8f9fa; --x-surface: #ffffff; --x-surface-2: #f1f3f4; --x-ink: #1f1f1f; --x-muted: #5f6368; --x-line: #dadce0; --x-line-2: #c4c7c5;
-  --x-primary: #0b57d0; --x-primary-2: #0842a0; --x-primary-3: #0842a0; --x-primary-soft: #d3e3fd; --x-on-primary: #fff;
+  --x-bg: #f7f7f5; --x-surface: #ffffff; --x-surface-2: #f1f1ee; --x-ink: #1b1c1e; --x-muted: #686b70; --x-line: #e5e5e0; --x-line-2: #d2d2cc;
+  --x-primary: #2f4a7a; --x-primary-2: #243b63; --x-primary-3: #1c2f50; --x-primary-soft: #e7ecf5; --x-on-primary: #fff;
   --x-accent: #b3261e; --x-accent-soft: #f9dedc; --x-gold: #b06000; --x-gold-soft: #feefc3; --x-ok: #146c2e; --x-ok-soft: #c4eed0; --x-bad: #b3261e; --x-bad-soft: #f9dedc;
   --x-head: "Gentium Plus", var(--font-ling), "Charis SIL", "Iowan Old Style", Palatino, Georgia, serif;
-  --x-ui: "Google Sans", Roboto, system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --x-ui: Inter, "Inter var", system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --x-shadow: 0 1px 2px rgba(60, 64, 67, .15), 0 1px 3px 1px rgba(60, 64, 67, .08);
   --x-shadow-up: 0 4px 8px 3px rgba(60, 64, 67, .15), 0 1px 3px rgba(60, 64, 67, .3);
   --x-side: 0px;
 }
 .dark {
-  --x-bg: #1b1b1b; --x-surface: #232425; --x-surface-2: #2d2f31; --x-ink: #e3e3e3; --x-muted: #a8abaf; --x-line: #3c4043; --x-line-2: #5f6368;
-  --x-primary: #a8c7fa; --x-primary-2: #c2d7fb; --x-primary-3: #7cacf8; --x-primary-soft: #0842a0; --x-on-primary: #062e6f;
+  --x-bg: #151618; --x-surface: #1c1d20; --x-surface-2: #232428; --x-ink: #e7e7e4; --x-muted: #a0a2a7; --x-line: #2d2f33; --x-line-2: #3b3e43;
+  --x-primary: #a3b8e0; --x-primary-2: #bccbea; --x-primary-3: #8aa3d3; --x-primary-soft: #263149; --x-on-primary: #10192b;
   --x-accent: #f2b8b5; --x-accent-soft: #601410; --x-gold: #fdd663; --x-gold-soft: #3c2f00; --x-ok: #6dd58c; --x-ok-soft: #0a3818; --x-bad: #f2b8b5; --x-bad-soft: #601410;
   --x-shadow: 0 1px 2px rgba(0, 0, 0, .5); --x-shadow-up: 0 4px 12px rgba(0, 0, 0, .6);
 }
@@ -364,3 +364,7 @@ details.x-folder[open] { grid-column: span 2; }
 .x-pcard .foot .x-words { flex: 1 0 100%; }
 .x-pcard .foot .open { margin-left: auto; }
 .x-pcard .foot .x-btn:not(.x-btn-primary) { border-color: transparent !important; padding: 2px 6px; }
+
+/* pages inside the main workspace frame keep its spacing */
+.w-main .mx-auto.max-w-3xl, .w-main .x-new-page { margin-left: 0; }
+.w-main .x-btn, .w-main .x-btn-sm { border-radius: 6px; }

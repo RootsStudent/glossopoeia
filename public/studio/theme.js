@@ -1,4 +1,4 @@
-/* Applies the light/dark choice made anywhere in Glossarium before the studio paints. */
+/* Applies the light/dark choice made anywhere in Glossopoeia before the studio paints. */
 (function () {
   try {
     var t = localStorage.getItem("theme");

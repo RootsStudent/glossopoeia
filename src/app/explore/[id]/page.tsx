@@ -23,7 +23,7 @@ async function load(id: string) {
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const r = await load((await params).id);
   if (!r?.d) return { title: 'Not found' };
-  return { title: r.d.name, description: r.d.description ?? `A constructed language by ${r.d.owner_name}, published on Glossarium.` };
+  return { title: r.d.name, description: r.d.description ?? `A constructed language by ${r.d.owner_name}, published on Glossopoeia.` };
 }
 
 export default async function ExploreProject({ params }: { params: Promise<{ id: string }> }) {
