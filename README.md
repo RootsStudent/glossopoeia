@@ -3,18 +3,19 @@
 A studio for constructed languages and their histories. Create a proto-language, evolve it through
 centuries of sound changes into a family of daughter languages, and document every word, form and rule.
 
-- **Dictionary** with roots, compounds, borrowings and meanings that change over time
-- **Sound changes** with stages, feature matrices, syllables and Lexurgy-style options
+- **Lexicon** with roots, compounds, borrowings and meanings that change over time; each entry is a full
+  record linked to its etymology, its sound history rule by rule, its paradigm and the grammar that cites it
+- **Sound changes** with stages, feature matrices, syllables and Lexurgy-style options, and a test bench that
+  shows what every rule and every unapplied edit does to the whole lexicon
 - **Families**: split languages at any rule, borrow between them, follow any word through time
-- **Grammar** with evolving inflection tables, charts and glossed examples
-- **Translate**: English to your language; it learns word order and forms from your corrections
-- **Learn**: lessons and practice built from the dictionary
+- **Grammar** with evolving inflection tables, charts, glossed examples and `[[word]]` links to the lexicon
 - **Accounts and sharing**: projects saved to your account, shared with editors and viewers, with a view mode
 - **Exports**: spreadsheets, CSV, chart images and backups
 
 Every new account gets its own copy of **Latin to Italian**, an example where Vulgar Latin evolves into Italian through real sound changes.
 The studio lives in `public/studio`; the website around it (accounts, projects, sharing) is the Next.js app in `src`.
-See **ARCHITECTURE.md** for the design and data model.
+See **ARCHITECTURE.md** for the design and data model, and **AUDIT.md** for the workspace's information architecture.
+Lessons and the translator are switched off for now (`FEATURES` in `public/studio/app.js`); their code and data are kept.
 
 ## Set up the database
 

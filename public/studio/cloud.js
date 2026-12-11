@@ -43,7 +43,7 @@
   function setupPage(name, role) {
     function go() {
       if (name) document.title = name + " · Glossarium";
-      // the ☰ menu has sharing, view mode, the guide and settings, so the header only keeps the language picker
+      // the ☰ menu is global navigation (projects, Explore, account); on phones it also carries the project's items
       var menu = document.getElementById("g-menu");
       if (menu) { menu.hidden = false; menu.onclick = function () { openMenu(name, role); }; }
       ["g-share", "g-guide", "g-more"].forEach(function (id) { var x = document.getElementById(id); if (x) x.hidden = true; });
@@ -126,12 +126,16 @@
     body.appendChild(linkRow("/explore", "globe", "Explore conlangs"));
     body.appendChild(linkRow("/explore?tab=favorites", "star", "Favourites"));
 
-    body.appendChild(sec(name || "This conlang"));
-    if (PUBLISHED) body.appendChild(linkRow("/explore/" + pid, "star", "Its Explore page"));
-    body.appendChild(linkRow("/p/" + pid + "/settings", "share", role === "viewer" ? "Sharing" : "Share and publish"));
-    if (role !== "viewer") body.appendChild(linkRow(location.pathname + "?p=" + pid + (role === "preview" ? "" : "&view=1") + location.hash, "eye", role === "preview" ? "Exit view mode" : "View mode"));
-    body.appendChild(linkRow("#/more", "gear", "Settings and data"));
-    body.appendChild(linkRow("#/guide", "book", "Guide"));
+    // this project: on a computer these are in the sidebar, so the menu shows them on phones only
+    var projSec = el("div", "gd-proj");
+    projSec.appendChild(sec(name || "This conlang"));
+    if (PUBLISHED) projSec.appendChild(linkRow("/explore/" + pid, "star", "Its Explore page"));
+    projSec.appendChild(linkRow("/p/" + pid + "/settings", "share", role === "viewer" ? "Sharing" : "Share and publish"));
+    if (role !== "viewer") projSec.appendChild(linkRow(location.pathname + "?p=" + pid + (role === "preview" ? "" : "&view=1") + location.hash, "eye", role === "preview" ? "Exit view mode" : "View as a viewer"));
+    projSec.appendChild(linkRow("#/more", "gear", "Import and export"));
+    projSec.appendChild(linkRow("#/guide", "book", "Guide"));
+    body.appendChild(projSec);
+
 
     body.appendChild(sec("Recent"));
     var recent = el("div", "gd-recent"); body.appendChild(recent);
@@ -148,7 +152,7 @@
     });
     themeBtn.setAttribute("aria-label", "Appearance: " + curTheme()[1] + ". Tap to change.");
     body.appendChild(themeBtn);
-    if (window.GlossoSound) {
+    if (false && window.GlossoSound) {   // sound effects are off in the workspace
       var S = window.GlossoSound, sndBtn = btnRow(S.get().on ? "sound" : "mute", "Sound effects", S.get().on ? "On" : "Off", function () {
         var on = !S.get().on; S.set({ on: on }); if (on) S.play("saved", true);
         sndBtn.querySelector(".gd-val").textContent = on ? "On" : "Off"; sndBtn.querySelector(".gd-ic").innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[on ? "sound" : "mute"] + "</svg>";

@@ -1,8 +1,11 @@
 "use strict";
 (function () {
   var W = window.SoundEngine;
-  var VERSION = "2.1";
+  var VERSION = "3.0";
   var WS_KEY = "conlang.ws.v1";
+  /* Learn (lessons) and Translate are switched off for now: their code and data are kept, nothing links to them.
+     Turn one back on here to bring back its route, its sidebar entry and its links. */
+  var FEATURES = { learn: false, translate: false };
   var POS_LABEL = { N: "noun", Vt: "verb (tr.)", Vi: "verb (intr.)", A: "adj.", PRON: "pron.", CONJ: "conj.", DET: "det.", NUM: "num.", POST: "postp.", ADP: "adp.", ADV: "adv.", INTJ: "interj.", PART: "particle" };
   var POS_FULL = { N: "Noun", Vt: "Transitive verb", Vi: "Intransitive verb", A: "Adjective", PRON: "Pronoun", CONJ: "Conjunction", DET: "Determiner", NUM: "Numeral", POST: "Postposition", ADP: "Adposition", ADV: "Adverb", INTJ: "Interjection", PART: "Particle" };
   var DEFAULT_POS = Object.keys(POS_FULL).map(function (k) { return [k, POS_FULL[k]]; });
@@ -65,7 +68,7 @@
   function clear(e) { while (e.firstChild) e.removeChild(e.firstChild); return e; }
   function fold(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/['’`]/g, ""); }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
-  function sfx(name) { if (window.GlossoSound) window.GlossoSound.play(name); }
+  function sfx(name) { /* sound effects are off in the workspace; lessons (when enabled) play their own */ if (FEATURES.learn && name === "learned" && window.GlossoSound) window.GlossoSound.play(name); }
   function toast(msg) {
     var t = $("toast"); t.textContent = msg; t.hidden = false;
     clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, Math.min(6000, 2200 + msg.length * 40));
@@ -172,6 +175,7 @@
     L.cfg = sanitizeCfg(L.cfg);
     L.parent = L.parent && typeof L.parent.id === "string" ? { id: slug(L.parent.id), year: num(L.parent.year, 0), rule: Math.max(0, parseInt(L.parent.rule, 10) || 0) } : null;
     L.autotags = typeof L.autotags === "string" ? L.autotags.slice(0, 6000) : "";
+    if (L.scTest != null) L.scTest = String(L.scTest).slice(0, 4000);   // the sound-change test bench's words
     L.paradigms = (Array.isArray(L.paradigms) ? L.paradigms : null);
     if (L.paradigms) L.paradigms = L.paradigms.filter(function (p) { return p && typeof p.name === "string" && Array.isArray(p.cols) && Array.isArray(p.rows); }).map(function (p) {
       return { id: String(p.id || slug(p.name)), name: p.name, pos: Array.isArray(p.pos) ? p.pos.map(String) : [], where: Array.isArray(p.where) ? p.where.filter(Array.isArray).map(function (x) { return [String(x[0]), String(x[1]), String(x[2])]; }) : [], rules: Array.isArray(p.rules) ? p.rules.map(String) : [], after: Array.isArray(p.after) ? p.after.map(String) : [],
@@ -414,7 +418,7 @@
   }
   function questsSeen(L) { var st = learnState(); st.quests = st.quests || {}; return st.quests; }
   /* quests were retired: XP now comes only from the work itself */
-  function checkQuests() { checkWork(); }
+  function checkQuests() { /* XP is no longer counted; stored values are kept */ }
   function noteQuest(key) {
     var L = activeL(); if (!L || L.pub) return;
     var st = learnState(); st.quests = st.quests || {};
@@ -430,7 +434,8 @@
     }
   }
   /* the XP chip in the top bar and the progress card in the sidebar */
-  function renderGame() {
+  function renderGame() { return; /* no XP or levels in the workspace */ }
+  function renderGameOld() {
     var L = activeL(), st = learnState(), lv = level(st.xp || 0), ro = !L || L.pub || (window.GlossoCloud && window.GlossoCloud.readOnly) || !gameOn();
     $("xpChip").hidden = !!ro; $("xpLv").textContent = "Lv " + lv.lv; $("xpTxt").textContent = (st.xp || 0).toLocaleString() + " XP";
     var foot = clear($("side-foot"));
@@ -475,10 +480,18 @@
     var sel = clear($("langSel")), groups = {}, order = [];
     var pill = $("langPill"), L0 = activeL();
     var t0 = langTile(L0); $("lp-tile").textContent = t0.textContent; $("lp-tile").setAttribute("style", t0.getAttribute("style") || "");
-    $("lp-name").textContent = L0 ? L0.name : (window.GlossoCloud && window.GlossoCloud.name) || "Glossarium";
-    $("side-lang").textContent = L0 ? L0.name : "Language";
-    pill.onclick = openLangSheet;
-    if (!WS.langs.length) { sel.appendChild(opt("", "No languages yet", true)); sel.disabled = true; $("sub").textContent = "No languages yet"; document.title = "Glossarium Studio"; return; }
+    var GC0 = window.GlossoCloud, pname = (GC0 && GC0.name) || "Project";
+    $("lp-name").textContent = L0 ? L0.name : "No language yet";
+    $("cr-proj").textContent = pname; $("side-proj").textContent = pname;
+    $("side-langname").textContent = L0 ? L0.name : "No language yet";
+    var P0 = L0 && L0.parent && getLang(L0.parent.id), F0 = L0 && getFam(L0.fam);
+    $("side-langmeta").textContent = L0 ? [F0 ? F0.name : null, P0 ? "from " + P0.name : null].filter(Boolean).join(" · ") || lab(L0).a + (lab(L0).a !== lab(L0).b ? " → " + lab(L0).b : "") : "";
+    pill.onclick = openLangSheet; $("side-langbtn").onclick = openLangSheet;
+    var sh = $("side-share");
+    if (sh && GC0 && GC0.projectId && !GC0.guest) { sh.hidden = false; sh.href = "/p/" + GC0.projectId + "/settings"; }
+    var sv = $("side-view");
+    if (sv && GC0 && GC0.projectId && !GC0.readOnly) { sv.hidden = false; sv.href = location.pathname + "?p=" + GC0.projectId + "&view=1"; }
+    if (!WS.langs.length) { sel.appendChild(opt("", "No languages yet", true)); sel.disabled = true; $("sub").textContent = "No languages yet"; document.title = pname + " · Glossarium"; return; }
     sel.disabled = false;
     WS.langs.forEach(function (L) { var k = getFam(L.fam) ? L.fam : ""; if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(L); });
     order.forEach(function (k) {
@@ -488,35 +501,63 @@
     });
     sel.value = WS.active;
     var rt = RT[WS.active], n = rt ? rt.entries.length : 0;
-    $("sub").textContent = n.toLocaleString() + (n === 1 ? " word" : " words") + (WS.langs.length > 1 ? " · " + WS.langs.length + " languages" : "");
+    $("sub").textContent = n.toLocaleString() + (n === 1 ? " entry" : " entries");
     document.title = activeL().name + " · Glossarium";
   }
   /* the language switcher: every language as a tile, plus managing them */
-  function openLangSheet() {
-    var old = $("langsheet"); if (old) old.remove();
+  /* the language switcher: the project's languages as a family tree (daughters under their parent).
+     Choosing one keeps you in the same tool. On a computer it opens beside the button as a menu. */
+  function langForest() {
+    var out = [], seen = {};
+    function walk(L, depth) {
+      if (seen[L.id]) return; seen[L.id] = 1; out.push({ L: L, depth: depth });
+      WS.langs.filter(function (c) { return c.parent && c.parent.id === L.id; }).sort(function (a2, b2) { return a2.parent.rule - b2.parent.rule; }).forEach(function (c) { walk(c, depth + 1); });
+    }
+    var fams = WS.families.map(function (f) { return f.id; }).concat([""]);
+    fams.forEach(function (k) {
+      var inFam = WS.langs.filter(function (L) { return (getFam(L.fam) ? L.fam : "") === k; });
+      var roots = inFam.filter(function (L) { var P = L.parent && getLang(L.parent.id); return !P; });
+      var start = out.length;
+      roots.forEach(function (L) { walk(L, 0); });
+      inFam.forEach(function (L) { walk(L, 0); });   // anything whose parent sits in another family
+      if (out.length > start) out.splice(start, 0, { fam: k });
+    });
+    return out;
+  }
+  function openLangSheet(ev) {
+    var old = $("langsheet"); if (old) { old.remove(); return; }
+    var anchor = ev && ev.currentTarget && ev.currentTarget.getBoundingClientRect ? ev.currentTarget : null;
     var shade = h("button", { class: "sh-shade", type: "button", "aria-label": "Close" });
-    var panel = h("div", { class: "sh-panel", role: "dialog", "aria-modal": "true", "aria-label": "Languages" }, h("div", { class: "sh-grab" }), h("h3", { text: "Languages" }));
+    var panel = h("div", { class: "sh-panel", role: "dialog", "aria-modal": "true", "aria-label": "Languages" }, h("div", { class: "sh-grab" }), h("div", { class: "sh-title", text: "Switch language" }));
     var wrap = h("div", { class: "sheet", id: "langsheet" }, shade, panel), prev = document.activeElement;
     function close() { wrap.remove(); document.removeEventListener("keydown", onKey); if (prev && prev.focus) prev.focus(); }
-    function onKey(e) { if (e.key === "Escape") close(); }
+    function onKey(e) {
+      if (e.key === "Escape") close();
+      else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        var bs = [].slice.call(panel.querySelectorAll("button.sh-lang")), i = bs.indexOf(document.activeElement);
+        e.preventDefault(); var j = i < 0 ? 0 : (i + (e.key === "ArrowDown" ? 1 : -1) + bs.length) % bs.length; if (bs[j]) bs[j].focus();
+      }
+    }
     shade.onclick = close; document.addEventListener("keydown", onKey); window.addEventListener("hashchange", function () { if (wrap.parentNode) close(); }, { once: true });
-    var groups = {}, order = [];
-    WS.langs.forEach(function (L) { var k = getFam(L.fam) ? L.fam : ""; if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(L); });
     if (!WS.langs.length) panel.appendChild(h("p", { class: "hint", text: "No languages yet." }));
-    order.forEach(function (k) {
-      var fam = getFam(k);
-      if (order.length > 1 || fam) panel.appendChild(h("div", { class: "sh-fam", text: fam ? fam.name : "No family" }));
-      groups[k].forEach(function (L) {
-        var rt = RT[L.id], n = rt ? rt.entries.length : 0;
-        panel.appendChild(h("button", { class: "sh-lang", type: "button", "aria-current": L.id === WS.active ? "true" : null, onclick: function () { close(); setActive(L.id); } },
-          langTile(L), h("span", null, h("b", { text: L.name }), h("small", { text: n.toLocaleString() + (n === 1 ? " word" : " words") + (L.pub ? " · view only" : "") }))));
-      });
+    var list = h("div", { class: "sh-list" }), multiFam = WS.families.length > 0;
+    langForest().forEach(function (x) {
+      if (x.fam != null) { if (multiFam) list.appendChild(h("div", { class: "sh-fam", text: getFam(x.fam) ? getFam(x.fam).name : "No family" })); return; }
+      var L = x.L, rt = RT[L.id], n = rt ? rt.entries.length : 0, P = L.parent && getLang(L.parent.id);
+      list.appendChild(h("button", { class: "sh-lang", type: "button", style: "--depth:" + x.depth, "aria-current": L.id === WS.active ? "true" : null, onclick: function () { close(); setActive(L.id); } },
+        x.depth ? h("span", { class: "sh-branch", "aria-hidden": "true", text: "└" }) : null,
+        h("span", { class: "sh-txt" }, h("b", { text: L.name }), h("small", { text: n.toLocaleString() + (n === 1 ? " entry" : " entries") + (P ? " · after rule " + L.parent.rule + " of " + P.name : "") + (L.pub ? " · view only" : "") }))));
     });
+    panel.appendChild(list);
     var ro = window.GlossoCloud && window.GlossoCloud.readOnly;
     panel.appendChild(h("div", { class: "sh-acts" },
-      ro ? null : h("a", { class: "btn primary", href: "#/newlang", onclick: close, text: "+ New language" }),
-      h("a", { class: "btn", href: "#/langs", onclick: close, text: "Family tree and settings" })));
+      ro ? null : h("a", { class: "btn small", href: "#/newlang", onclick: close, text: "New language" }),
+      h("a", { class: "btn small", href: "#/langs", onclick: close, text: "Languages and family" })));
     document.body.appendChild(wrap);
+    if (anchor && window.matchMedia && matchMedia("(min-width: 1000px)").matches) {
+      var r = anchor.getBoundingClientRect();
+      wrap.classList.add("pop"); panel.style.left = Math.round(r.left) + "px"; panel.style.top = Math.round(r.bottom + 4) + "px";
+    }
     var cur = panel.querySelector('[aria-current="true"]') || panel.querySelector("button.sh-lang"); if (cur) cur.focus();
   }
   function primary(rt, proto) {
@@ -577,6 +618,11 @@
     return pending;
   }
   function formHit(e, q, field) { var x = FHITS && FHITS.get(e.id); if (!x) return false; e._s = x.s; e._hit = x; return true; }
+  function tagFilterHit(tag, e) {
+    var f = e.f || {};
+    if (Object.keys(f).some(function (k) { return TG.norm(String(f[k])) === TG.norm(tag) || (/^(yes|true)$/i.test(String(f[k])) && TG.norm(k) === TG.norm(tag)); })) return true;
+    return false;
+  }
   function results() {
     var raw = st.q.trim(), field = st.field;
     if (raw[0] === "*") { field = "early"; raw = raw.slice(1); }
@@ -584,7 +630,8 @@
     pool().forEach(function (e) {
       if (!posOk(e)) return;
       if (st.prop) { var pp = st.prop.split("\u0001"); if ((e.f || {})[pp[0]] !== pp[1]) return; }
-      if (st.tag && !(e.tagSet && e.tagSet.has(TG.norm(st.tag)))) return;
+      // a tag filter matches free tags and also tag-category values (Gender: masculine), as conditions do elsewhere
+      if (st.tag && !(e.tagSet && e.tagSet.has(TG.norm(st.tag))) && !tagFilterHit(st.tag, e)) return;
       if (st.how === "inh") { if (!e.inh) return; } else if (st.how !== "all" && e.how !== st.how) return;
       e._hit = null;
       if (q) { e._s = score(e, q, field); if (e._s > 3) { if (!formHit(e, q, field)) return; } } else e._s = 0;
@@ -675,15 +722,20 @@
       fw.value = ""; gl.value = ""; clear(out); renderSearch(true); setTimeout(function () { var x = document.querySelector(".qadd input"); if (x) x.focus(); }, 0);
     }
     [fw, gl].forEach(function (x) { x.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); if (x === fw && !gl.value.trim()) gl.focus(); else add(); } }); });
-    return h("details", { class: "qadd", open: QA_OPEN ? true : null, ontoggle: function (ev) { QA_OPEN = ev.target.open; } }, h("summary", { text: "Quick add" }),
-      h("div", { class: "qa-row" }, fw, gl, ps, h("button", { class: "btn primary", type: "button", text: "Add", onclick: add })), out,
-      h("p", { class: "hint" }, "Enter moves on and adds. For compounds, tags or notes use ", link("#/add", "the full form"), "."));
+    // always there: the quickest way to add an entry is to type it where the entries are
+    return h("div", { class: "qadd", role: "group", "aria-label": "Quick entry" },
+      h("div", { class: "qa-row" }, h("span", { class: "qa-lab", text: "New" }), fw, gl, ps, h("button", { class: "btn", type: "button", text: "Add", onclick: add }), link("#/add", "Full form…", "qa-full")), out);
   }
   var QA_OPEN = false;
   function renderSearch(reset) {
     SEARCH_REV = DATA_REV;
     exampleBanner();
-    var qb = clear($("questbox")), board = null; if (board) qb.appendChild(board);
+    var L0 = activeL(), tools = clear($("lex-tools"));
+    $("lex-lang").textContent = st.scope === "all" ? "all languages" : L0 ? L0.name : "";
+    if (L0 && !L0.pub && !(window.GlossoCloud && window.GlossoCloud.readOnly)) {
+      tools.appendChild(h("a", { class: "btn primary small", href: "#/add", text: "New entry", title: "New entry (n)" }));
+      if (WS.langs.length > 1) tools.appendChild(h("a", { class: "btn small", href: "#/borrow?to=" + L0.id, text: "Borrow" }));
+    }
     if (reset) st.shown = PAGE;
     var r = results(), box = clear($("list")), sl = st.scope === "all";
     var qa = clear($("quickadd")), qf = quickAdd(); if (qf) qa.appendChild(qf);
@@ -697,6 +749,7 @@
     if (!r.list.length) box.appendChild(h("div", { class: "empty", text: pool().length ? "Nothing matches. Try the meaning, or part of a form." : "This language has no words yet. Tap + to add the first one." }));
     $("more").hidden = r.list.length <= st.shown;
     $("more").textContent = "Show more (" + (r.list.length - st.shown).toLocaleString() + " left)";
+    markSelected();
   }
   function mark(box, k) { [].forEach.call(box.children, function (c) { c.setAttribute("aria-pressed", c.getAttribute("data-k") === k ? "true" : "false"); }); }
   function chip(box, k, text, cur, fn) { box.appendChild(h("button", { class: "chip", type: "button", "data-k": k, "aria-pressed": k === cur ? "true" : "false", text: text, onclick: function () { fn(k); mark(box, k); } })); }
@@ -731,8 +784,13 @@
   }
   function setActive(id) {
     if (!getLang(id)) return;
-    WS.active = id; saveWS(); draft = null; dEngine = null; renderHeader(); renderSearchChips(); renderSearch(true);
-    if (/^#\/(sc|add|edit|borrow|grammar|translate|learn|dict)/.test(location.hash) || !location.hash || location.hash === "#/") route();
+    var changed = WS.active !== id;
+    WS.active = id; saveWS(); draft = null; dEngine = null; BENCH.result = null; renderHeader(); renderSearchChips(); renderSearch(true);
+    var r = (location.hash || "#/").slice(2).split(/[/?]/)[0];
+    // an entry belongs to one language: after switching, show the new language's lexicon instead
+    if (changed && /^(e|ety|forms|edit|root)$/.test(r)) { location.hash = "#/dict"; return; }
+    if (r === "lang") { location.hash = "#/overview"; return; }
+    route();
   }
 
   /* ---------- shared display pieces ---------- */
@@ -769,11 +827,20 @@
     box.appendChild(h("div", { class: "hstep final" }, h("small", { text: lb.b }), h("span", { text: finalText })));
     return box;
   }
-  function stepList(d) {
+  /* every rule that changed a form, in order. With a language, each rule number opens that rule in the sound-change editor */
+  function stepList(d, L) {
     if (!d.steps.length) return h("p", { class: "hint", text: "No sound change touches this word." });
-    var ol = h("ol", { class: "steps" });
-    d.steps.forEach(function (s) { ol.appendChild(h("li", { class: s.word ? "irr" : null }, s.word ? h("span", { class: "irrtag", text: "This word only" }) : null, h("code", { text: (s.word ? "" : "#" + s.n + " ") + s.text }), h("div", { class: "step-forms", text: s.before + " → " + s.after }))); });
-    return ol;
+    var linkable = L && L.id === WS.active;
+    var t = h("table", { class: "steptable" }), tb = h("tbody");
+    t.appendChild(h("thead", null, h("tr", null, h("th", { scope: "col", text: "Rule" }), h("th", { scope: "col", text: "Change" }), h("th", { scope: "col", text: "Before" }), h("th", { scope: "col", text: "After" }))));
+    d.steps.forEach(function (s) {
+      tb.appendChild(h("tr", { class: s.word ? "irr" : null },
+        h("td", { class: "c-n" }, s.word ? h("span", { class: "irrtag", text: "this word" }) : linkable ? h("a", { href: "#/sc?rule=" + s.n, title: "Open rule " + s.n + " in Sound changes", text: "#" + s.n }) : "#" + s.n),
+        h("td", null, h("code", { text: s.text })),
+        h("td", { class: "c-f" }, stressed(s.before)), h("td", { class: "c-f" }, stressed(s.after))));
+    });
+    t.appendChild(tb);
+    return h("div", { class: "tablewrap" }, t);
   }
   /* Back: go to the previous screen inside the app; if there is none (deep link), go to the parent screen */
   var navDepth = 0;
@@ -838,75 +905,165 @@
     }
     out.appendChild(rg); out.appendChild(val); return out;
   }
+  /* ---------- links between the grammar and the lexicon ---------- */
+  var LXI = { rev: -1, map: {} };
+  function lexIndex(L) {
+    if (LXI.rev !== DATA_REV) LXI = { rev: DATA_REV, map: {} };
+    if (!LXI.map[L.id]) {
+      var m = new Map(), rt = RT[L.id];
+      function put(k, e) { k = fold(k); if (k && !m.has(k)) m.set(k, e); }
+      // headwords first (a word's main sense before its zero-derived uses), then earliest forms
+      (rt ? rt.entries : []).forEach(function (e) { if (e.how !== "zero") put(e.was, e); });
+      (rt ? rt.entries : []).forEach(function (e) { put(e.was, e); });
+      (rt ? rt.entries : []).forEach(function (e) { put(e.proto, e); });
+      LXI.map[L.id] = m;
+    }
+    return LXI.map[L.id];
+  }
+  function lexFind(L, word) { if (!L || !RT[L.id] || !word) return null; return lexIndex(L).get(fold(String(word).replace(/^\*/, "").trim())) || null; }
+  var MD_LANG = null;   // the language whose lexicon [[links]] and glossed examples refer to while rendering
+  function wordLink(L, word, shown) {
+    var e = lexFind(L, word);
+    if (e) return h("a", { class: "lexlink", href: "#/e/" + e.id, title: e.was + " ‘" + e.glossNow + "’ · " + posName(L, e.pos).toLowerCase(), text: shown || word });
+    return h("span", { class: "lexlink missing", title: "Not in the lexicon of " + (L ? L.name : "this language"), text: shown || word });
+  }
+  /* the grammar sections that mention an entry: [[links]] to it, or glossed examples that use it */
+  function grammarRefs(e) {
+    var L = langOf(e), keys = {}, out = [];
+    [e.was, e.proto].forEach(function (k) { if (k) keys[fold(k)] = 1; });
+    (L.grammar || []).forEach(function (sec, i) {
+      var body = String(sec.body || ""), how = [];
+      var re = /\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g, m;
+      while ((m = re.exec(body))) if (keys[fold(m[1].replace(/^\*/, ""))]) { how.push("linked"); break; }
+      var gre = /```\s*gloss\s*\n([\s\S]*?)```/g, g, ex = 0;
+      while ((g = gre.exec(body))) {
+        var lines = g[1].split("\n").filter(function (x) { return x.trim(); }), mline = lines.filter(function (l) { return /^\s*(morph|seg|text)\s*:/i.test(l); }).map(function (l) { return l.replace(/^\s*\w+\s*:/, ""); }).join(" ");
+        if (!mline) mline = lines[0] || "";
+        var toks = mline.split(/\s+/).filter(Boolean);
+        if (toks.some(function (t) { var w = t.replace(/[.,;:!?“”"']/g, ""); return keys[fold(w.replace(/[-=]/g, ""))] || w.split(/[-=]/).some(function (sg) { return sg.length > 1 && keys[fold(sg)]; }); })) ex++;
+      }
+      if (ex) how.push(ex === 1 ? "in an example" : "in " + ex + " examples");
+      if (how.length) out.push({ sec: sec, n: i + 1, how: how.join(", ") });
+    });
+    return out;
+  }
+
+  /* ---------- the entry record: everything known about one word, in one place ---------- */
+  function recSec(title, body, extra) { return h("section", { class: "rec-sec" }, h("div", { class: "rec-sh" }, h("h3", { text: title }), extra || null), body); }
+  function dlRow(dl, k, v) { if (v == null || v === "" || (Array.isArray(v) && !v.length)) return; dl.appendChild(h("dt", { text: k })); dl.appendChild(h("dd", null, v)); }
   function renderDetail(id) {
     var v = clear($("v-detail")), e = GLOB.get(id);
-    v.appendChild(h("button", { class: "back", type: "button", text: "← Back", onclick: goBack }));
+    v.appendChild(h("div", { class: "rec-nav" }, h("button", { class: "back", type: "button", text: "← Back", onclick: goBack }), h("a", { class: "rec-close", href: "#/dict", title: "Close (Esc)", "aria-label": "Close the entry", text: "✕" })));
     if (!e) { v.appendChild(h("div", { class: "empty", text: "That entry no longer exists." })); return; }
-    var L = langOf(e), rt = RT[L.id], eng = rt.eng, d = eng.derive(e.proto, dopts(e));
-    v.appendChild(h("div", { class: "dhead" }, h("div", { class: "l1" }, h("span", { class: "was", text: e.was }), h("span", { class: "ipa", text: e.ipa }), h("span", { class: "pos", text: posName(langOf(e), e.pos) }), e.how === "loan" ? h("span", { class: "mine", text: "loan" }) : null, e.inh ? h("span", { class: "tag", text: "inherited" }) : null),
-      h("div", { class: "dgloss", text: e.glossNow }),
-      h("div", { class: "l3" }, h("a", { class: "proto", href: "#/root/" + L.id + "/" + enc(e.proto), text: protoShow(e) }), h("span", { text: HOW_LABEL[e.how] || e.how }), link("#/lang/" + L.id, L.name))));
-    // main actions as buttons; the occasional ones as quieter links
-    v.appendChild(h("div", { class: "inline" }, e.mine && !L.pub ? h("a", { class: "btn primary", href: "#/edit/" + e.id, text: "Edit" }) : null,
-      h("a", { class: "btn", href: "#/ety/" + e.id, text: "Word history" }), h("a", { class: "btn", href: "#/forms/" + e.id, text: "All forms" })));
-    var more = [];
-    if (!L.pub) more.push(h("a", { href: "#/add?from=" + e.id, text: "Build a word from this" }));
-    if (ownLangs().length) more.push(h("a", { href: "#/borrow?from=" + e.id, text: "Lend to another language" }));
-    if (more.length) v.appendChild(h("p", { class: "linkrow" }, more.map(function (x, k) { return [k ? h("span", { class: "dot", text: "·" }) : null, x]; })));
-    if (e.now.obsolete != null) v.appendChild(h("p", { class: "note", text: "No longer in use since year " + yr(e.now.obsolete) + "." }));
-    if ((e.hist || []).length) {
-      var mh = h("ol", { class: "senses" });
-      mh.appendChild(h("li", null, h("span", { class: "when", text: "Originally" }), h("b", { text: e.gloss }), h("span", { class: "meta", text: " " + posName(L, e.pos).toLowerCase() })));
-      e.hist.slice().sort(function (x, y) { return x.y - y.y; }).forEach(function (ev) { mh.appendChild(h("li", null, h("span", { class: "when", text: "Year " + yr(ev.y) }), h("span", { text: histText(ev, L).replace(/^In year [^ ]+ it /, "") }))); });
-      v.appendChild(h("div", { class: "sect" }, h("h3", { text: "Meaning over time" }), mh));
-    }
-    // one row of tags: category values first (Gender masculine), then free tags
+    var L = langOf(e), rt = RT[L.id], eng = rt.eng, d = eng.derive(e.proto, dopts(e)), lb = lab(L), editable = e.mine && !L.pub;
+    // heading: the headword as the language writes it today, its pronunciation, class and meaning
+    v.appendChild(h("header", { class: "rec-head" },
+      h("div", { class: "rec-hw" }, h("span", { class: "was", text: e.was }), h("span", { class: "ipa", text: e.ipa })),
+      h("div", { class: "rec-gram" }, h("span", { class: "pos", text: posName(L, e.pos).toLowerCase() }), h("span", { text: HOW_LABEL[e.how] || e.how }), h("span", { text: L.name }),
+        e.now.obsolete != null ? h("span", { class: "obs", text: "obsolete since " + yr(e.now.obsolete) }) : null),
+      h("p", { class: "rec-def", text: e.glossNow })));
+    // what can be done with this word, without leaving it
+    var tl = h("div", { class: "rec-tools", role: "toolbar", "aria-label": "Entry actions" });
+    if (editable) tl.appendChild(h("a", { class: "btn primary small", href: "#/edit/" + e.id, text: "Edit" }));
+    tl.appendChild(h("a", { class: "btn small", href: "#/ety/" + e.id, text: "Full history" }));
+    if (paradigmsFor(e).length) tl.appendChild(h("a", { class: "btn small", href: "#/forms/" + e.id, text: "All forms" }));
+    if (L.id === WS.active) tl.appendChild(h("a", { class: "btn small", href: "#/sc?word=" + enc(e.id), text: "Test in sound changes" }));
+    if (!L.pub) tl.appendChild(h("a", { class: "btn small", href: "#/add?from=" + e.id, text: "Derive" }));
+    if (ownLangs().length > 1 || (ownLangs().length && L.pub)) tl.appendChild(h("a", { class: "btn small", href: "#/borrow?from=" + e.id, text: "Lend" }));
+    v.appendChild(tl);
+
+    // lexical data
+    var dl = h("dl", { class: "rec-dl" });
+    dlRow(dl, "Headword", h("span", { class: "was sm", text: e.was }));
+    dlRow(dl, "Pronunciation", h("span", { class: "ipa", text: e.ipa }));
+    dlRow(dl, lb.a + " form", h("a", { class: "proto", href: "#/root/" + L.id + "/" + enc(e.proto), title: "Every word containing this form", text: protoShow(e) }));
+    dlRow(dl, "Part of speech", posName(L, e.pos));
+    dlRow(dl, "Formation", HOW_LABEL[e.how] || e.how);
+    if (e.entry > 0) dlRow(dl, "Entered", "year " + yr(L.start + e.entry));
     var fk = Object.keys(e.f || {}), catk = fk.filter(function (k) { return (L.fields || []).some(function (f) { return f.name === k && f.choices.length; }); });
-    var txtk = fk.filter(function (k) { return catk.indexOf(k) < 0; });
-    if (txtk.length) v.appendChild(h("div", { class: "props" }, txtk.map(function (k) { return h("span", { class: "propchip" }, h("small", { text: k }), h("b", { text: e.f[k] })); })));
-    if (catk.length || (e.tags || []).length || (e.autoTags || []).length) {
-      v.appendChild(h("div", { class: "chips tagchips", "aria-label": "Tags" },
-        catk.map(function (k) { return h("a", { class: "chip tag cat", href: "#/dict?tag=" + encodeURIComponent(e.f[k]), title: "Words with " + k + " " + e.f[k] }, /^(yes|true)$/i.test(String(e.f[k])) ? k : [h("small", { text: k }), " " + e.f[k]]); }).concat(
-        (e.tags || []).map(function (t) { return h("a", { class: "chip tag", href: "#/dict?tag=" + encodeURIComponent(t), title: "Words tagged " + t }, t); })
-          .concat((e.autoTags || []).map(function (t) { return h("a", { class: "chip tag auto", href: "#/dict?tag=" + encodeURIComponent(t), title: "Tagged automatically by a rule in Grammar → Tags" }, t + " (auto)"); })))));
-    }
-    if (e.note) v.appendChild(h("p", { class: "hint", text: e.note }));
-    if (e.from && GLOB.get(e.from.id)) {
-      var s = GLOB.get(e.from.id);
-      v.appendChild(h("div", { class: "sect" }, h("h3", { text: e.how === "loan" ? "Borrowed from" : "Inherited from" }), row(s, "", true)));
+    fk.filter(function (k) { return catk.indexOf(k) < 0; }).forEach(function (k) { dlRow(dl, k, String(e.f[k])); });
+    var tagEls = catk.map(function (k) { return h("a", { class: "chip tag cat", href: "#/dict?tag=" + encodeURIComponent(/^(yes|true)$/i.test(String(e.f[k])) ? k : e.f[k]), title: "Words with " + k + " " + e.f[k] }, /^(yes|true)$/i.test(String(e.f[k])) ? k : [h("small", { text: k }), " " + e.f[k]]); })
+      .concat((e.tags || []).map(function (t) { return h("a", { class: "chip tag", href: "#/dict?tag=" + encodeURIComponent(t), title: "Words tagged " + t }, t); }))
+      .concat((e.autoTags || []).map(function (t) { return h("a", { class: "chip tag auto", href: "#/dict?tag=" + encodeURIComponent(t), title: "Tagged automatically by a rule in Grammar → Tags" }, t + " (auto)"); }));
+    if (tagEls.length) dlRow(dl, "Tags", h("span", { class: "chips tagchips" }, tagEls));
+    if (e.note) dlRow(dl, "Note", e.note);
+    v.appendChild(recSec("Lexical data", dl));
+
+    // etymology: where the word comes from
+    var et = h("div");
+    var segs = originChain(e);
+    if (segs.length > 1) {
+      var ch = h("ol", { class: "lineage ety" });
+      segs.forEach(function (sg, k) {
+        ch.appendChild(h("li", { class: sg.e === e ? "here" : null }, sg.e === e ? h("b", { text: sg.L.name + " " }) : link("#/e/" + sg.e.id, sg.L.name + " "),
+          h("span", { class: "was sm", text: sg.e.was }), " ‘" + sg.e.glossNow + "’",
+          k < segs.length - 1 ? h("span", { class: "meta", text: " — " + segs[k + 1].how + " into " + segs[k + 1].L.name + " in year " + yr(segs[k + 1].since) }) : null));
+      });
+      et.appendChild(ch);
     }
     if (e.parts.length) {
       var pc = h("div", { class: "partchips" });
       e.parts.forEach(function (p, i) { if (i) pc.appendChild(h("span", { class: "plus", text: "+" })); pc.appendChild(partChip(rt, p)); });
-      v.appendChild(h("div", { class: "sect" }, h("h3", { text: e.how === "zero" ? "Same form as" : "Built from" }), pc));
+      et.appendChild(h("div", { class: "rec-row" }, h("span", { class: "rec-k", text: e.how === "zero" ? "Same form as" : "Built from" }), pc));
     }
+    if (!et.firstChild) et.appendChild(h("p", { class: "hint", text: e.how === "loan" ? "Borrowed; its source is not in this project." : "A root of " + L.name + ": no earlier source is recorded." }));
+    v.appendChild(recSec("Etymology", et));
+
+    // historical development inside this language: stage forms, then every rule that applied
+    var hd = h("div");
+    hd.appendChild(histStrip(d, e.was, L));
+    hd.appendChild(stepList(d, L));
+    var tm = timeMachine(e, L, eng);
+    if (tm) hd.appendChild(h("details", { class: "box" }, h("summary", { text: "Time machine: the word in any year" }), tm));
+    v.appendChild(recSec("Historical development", hd, h("span", { class: "rec-sx", text: d.steps.length + (d.steps.length === 1 ? " change" : " changes") })));
+
+    // inflection: the paradigm this word takes, from the grammar
+    var pars = paradigmsFor(e).filter(function (p) { return tableLive(p, null); });
+    if (pars.length) {
+      var inf = h("div"), first = paradigmChart(e, pars[0], null, "plain");
+      inf.appendChild(h("p", { class: "rec-row" }, h("span", { class: "rec-k", text: pars[0].name })));
+      inf.appendChild(first.el);
+      if (pars.length > 1) inf.appendChild(h("p", { class: "hint" }, "Also: " + pars.slice(1).map(function (p) { return p.name; }).join(", ") + ". "));
+      v.appendChild(recSec("Inflection", inf, h("span", null, link("#/forms/" + e.id, "All forms"), h("span", { class: "dot", text: " · " }), link("#/grammar?sec=forms", "Tables in Grammar"))));
+    }
+
+    // grammar sections that mention the word
+    var refs = grammarRefs(e);
+    if (refs.length) {
+      var ul = h("ul", { class: "reflist" });
+      refs.forEach(function (r) { ul.appendChild(h("li", null, h("a", { href: "#/grammar", text: r.n + ". " + r.sec.title, onclick: function () { GR.jump = r.sec.id; } }), h("span", { class: "meta", text: " — " + r.how }))); });
+      v.appendChild(recSec("Grammar references", ul));
+    }
+
+    // related entries: same form, derived words, words sharing a part, and the word in other languages
+    var rel = h("div"), any = false;
     var same = (rt.byProto.get(e.proto) || []).filter(function (x) { return x !== e; });
-    if (same.length) v.appendChild(h("div", { class: "sect" }, h("h3", { text: "Same form" }), list(rt, same, 8, "#/root/" + L.id + "/" + enc(e.proto))));
+    if (same.length) { any = true; rel.appendChild(h("h4", { text: "Same form (" + same.length + ")" })); rel.appendChild(list(rt, same, 8, "#/root/" + L.id + "/" + enc(e.proto))); }
     var users = rt.users.get(e.proto) || [];
-    if (users.length) v.appendChild(h("div", { class: "sect" }, h("h3", { text: "Words built from this (" + users.length + ")" }), list(rt, users, 10, "#/root/" + L.id + "/" + enc(e.proto), "See all " + users.length + " and their descendants")));
+    if (users.length) { any = true; rel.appendChild(h("h4", { text: "Derived words and compounds (" + users.length + ")" })); rel.appendChild(list(rt, users, 10, "#/root/" + L.id + "/" + enc(e.proto), "All " + users.length + " and their descendants")); }
     var seen = {};
     e.parts.forEach(function (p) {
       if (seen[p[1]] || e.how === "zero") return; seen[p[1]] = 1;
       var others = (rt.users.get(p[1]) || []).filter(function (x) { return x !== e; });
-      if (others.length) v.appendChild(h("div", { class: "sect" }, h("h3", { text: "More with *" + p[1] + (p[0] ? " ‘" + p[0] + "’" : "") + " (" + others.length + ")" }), list(rt, others, 5, "#/root/" + L.id + "/" + enc(p[1]))));
+      if (others.length) { any = true; rel.appendChild(h("h4", { text: "Also built from *" + p[1] + (p[0] ? " ‘" + p[0] + "’" : "") + " (" + others.length + ")" })); rel.appendChild(list(rt, others, 5, "#/root/" + L.id + "/" + enc(p[1]))); }
     });
     var kids = relatedFrom(e);
-    if (kids.length) {
-      var kb = h("div"); kids.slice(0, 12).forEach(function (k) { kb.appendChild(row(k, "", true)); });
-      v.appendChild(h("div", { class: "sect" }, h("h3", { text: "In other languages (" + kids.length + ")" }), kb));
+    if (kids.length) { any = true; var kb = h("div"); kids.slice(0, 12).forEach(function (k) { kb.appendChild(row(k, "", true)); }); rel.appendChild(h("h4", { text: "Descendants and borrowings in other languages (" + kids.length + ")" })); rel.appendChild(kb); }
+    if (any) v.appendChild(recSec("Related entries", rel));
+
+    if ((e.hist || []).length) {
+      var mh = h("ol", { class: "senses" });
+      mh.appendChild(h("li", null, h("span", { class: "when", text: "Originally" }), h("b", { text: e.gloss }), h("span", { class: "meta", text: " " + posName(L, e.pos).toLowerCase() })));
+      e.hist.slice().sort(function (x, y) { return x.y - y.y; }).forEach(function (ev) { mh.appendChild(h("li", null, h("span", { class: "when", text: "Year " + yr(ev.y) }), h("span", { text: histText(ev, L).replace(/^In year [^ ]+ it /, "") }))); });
+      v.appendChild(recSec("Meaning over time", mh));
     }
-    var tm = timeMachine(e, L, eng);
-    if (tm) v.appendChild(h("div", { class: "sect" }, h("h3", { text: "Time machine" }), tm));
-    v.appendChild(h("div", { class: "sect" }, h("h3", { text: "How it changed" }), histStrip(d, e.was, L),
-      h("details", { class: "box" }, h("summary", { text: "Every sound change (" + d.steps.length + ")" }), stepList(d))));
-    if (e.mine && !L.pub) {
-      var act = h("div", { class: "inline" });
-      var del = h("button", { class: "btn danger", type: "button", text: "Delete this word" });
+    if (editable) {
+      var del = h("button", { class: "btn danger small", type: "button", text: "Delete this entry" });
       del.onclick = function () {
-        if (del.getAttribute("data-c") !== "1") { del.setAttribute("data-c", "1"); del.textContent = "Tap again to delete"; return; }
-        L.words = L.words.filter(function (m) { return L.id + ".m" + m.uid !== e.id; }); saveWS(); rebuildOne(L); toast("Deleted"); location.hash = "#/";
+        if (del.getAttribute("data-c") !== "1") { del.setAttribute("data-c", "1"); del.textContent = "Click again to delete"; return; }
+        L.words = L.words.filter(function (m) { return L.id + ".m" + m.uid !== e.id; }); saveWS(); rebuildOne(L); toast("Deleted"); location.hash = "#/dict";
       };
-      act.appendChild(del); v.appendChild(h("div", { class: "sect" }, act));
+      v.appendChild(h("div", { class: "rec-foot" }, del));
     }
   }
   function renderRoot(langId, proto) {
@@ -1218,34 +1375,44 @@
     box.appendChild(h("div", { class: "tablewrap" }, t));
   }
   function markDirty() {
-    var d = dirty(); $("sc-status").textContent = d ? "Unsaved changes. Press Apply to re-evolve the dictionary." : "No unsaved changes";
+    var d = dirty(); $("sc-status").textContent = d ? "Draft: not applied to the lexicon yet. The test bench shows the effect." : "No unapplied changes";
     $("sc-bar").className = "applybar" + (d ? " dirty" : "");
   }
-  function openSC() {
-    var L = activeL();
+  function openSC(query) {
+    var L = activeL(); query = query || {};
     var stb = $("sc-subtabs"); if (stb && !stb.firstChild) stb.appendChild(soundTabs("sc"));
     if (!draft) draft = clone(L.cfg);
-    $("sc-lang").textContent = "Sound changes of " + L.name + (L.parent ? " (split from " + (getLang(L.parent.id) ? getLang(L.parent.id).name : "its parent") + " after rule " + L.parent.rule + ")" : "") + ".";
+    $("sc-lang").textContent = L.name + (L.parent ? " · continues " + (getLang(L.parent.id) ? getLang(L.parent.id).name : "its parent") + " after rule " + L.parent.rule : "");
     if (typeof draft.features !== "string") draft.features = "";
     $("sc-classes").value = draft.classes; $("sc-stress").value = draft.stress; $("sc-syll").value = draft.syll || ""; $("sc-input").value = draft.input; $("sc-roman").value = draft.roman; $("sc-ipa").value = draft.ipa; $("sc-features").value = draft.features;
     $("sc-ro").hidden = !L.pub; $("sc-apply").hidden = !!L.pub; $("sc-dosplit").disabled = !!L.pub;
-    if (!$("sc-test").value) { var fe = RT[L.id].entries[0]; $("sc-test").value = fe ? fe.proto.toLowerCase() : ""; }
+    if (BENCH.lang !== L.id) { BENCH = { lang: L.id, tab: "words", rule: null, result: null, timer: null, open: {} }; }
+    // from an entry: put the word at the top of the test bench
+    if (query.word && GLOB.get(query.word) && langOf(GLOB.get(query.word)) === L) {
+      var we = GLOB.get(query.word), list0 = benchWords(L).filter(function (x) { return x !== we.proto; });
+      list0.unshift(we.proto); setBenchWords(L, list0); BENCH.tab = "words"; BENCH.open = {}; BENCH.open[we.proto] = true;
+    }
+    if (query.rule) { BENCH.rule = parseInt(query.rule, 10) || null; if (BENCH.rule) BENCH.tab = "rule"; }
     refreshDraft();
+    if (query.rule) setTimeout(function () { var r = document.querySelector('.rule[data-n="' + BENCH.rule + '"]'); if (r) r.scrollIntoView({ block: "center" }); }, 40);
+    if (query.sec === "settings") setTimeout(function () { var d2 = $("sc-settings"); if (d2) { d2.open = true; d2.scrollIntoView({ block: "start" }); } }, 40);
+    if (query.word || query.rule || query.sec) { try { history.replaceState(history.state, "", location.pathname + location.search + "#/sc"); } catch (x) {} }
   }
   function refreshDraft() {
-    dEngine = W.makeEngine(draft); renderRules(); runTest(); markDirty();
+    dEngine = W.makeEngine(draft); BENCH.result = null; renderRules(); renderBench(); scheduleAnalysis(); markDirty();
     var fe = (dEngine.featureErrors || []).concat(dEngine.spellErrors || []), box = $("sc-seterr");
     if (box) { box.hidden = !fe.length; box.textContent = fe.join(" · "); }
     if ($("sc-ftout") && !$("sc-ftout").hidden) drawFeatureTable($("sc-ftout"));
   }
+  var RULE_EL = {};
   function renderRules() {
-    var L = activeL(), box = clear($("sc-rules")), errs = {}, n = 0, start = 1;
+    var L = activeL(), box = clear($("sc-rules")), errs = {}, n = 0, start = 1; RULE_EL = {};
     dEngine.errors.forEach(function (e) { errs[e.idx] = e.msg; });
     var kids = WS.langs.filter(function (c) { return c.parent && c.parent.id === L.id; });
     function branches(k) {
       return kids.filter(function (c) { return c.parent.rule === k; }).map(function (c) { return h("div", { class: "branch" }, "⑂ ", link("#/lang/" + c.id, c.name), " splits off after this point"); });
     }
-    if (draft.items.length) box.appendChild(h("div", { class: "rhead", "aria-hidden": "true" }, h("span", { text: "#" }), h("span", { text: "Change" }), h("span"), h("span", { text: "Environment" }), h("span", { text: "On" }), h("span")));
+    if (draft.items.length) box.appendChild(h("div", { class: "rhead", "aria-hidden": "true" }, h("span", { text: "#" }), h("span", { text: "Change" }), h("span"), h("span", { text: "Environment" }), h("span", { class: "rc-h", text: "Entries" }), h("span", { text: "On" }), h("span")));
     branches(0).forEach(function (b) { box.appendChild(b); });
     var pos = clear($("sc-pos"));
     draft.items.forEach(function (it, idx) {
@@ -1280,8 +1447,11 @@
       var ropts = h("details", { class: "ropts" + (sum ? " on" : "") }, h("summary", { text: sum ? "Options: " + sum : "Options" }), h("div", { class: "ropts-body" }, how, rep1, cln));
       var rn = h("input", { class: "rn", value: it.note || "", placeholder: "note", "aria-label": "Note", onchange: function (e) { it.note = e.target.value; markDirty(); } });
       var tg = h("input", { type: "checkbox", checked: it.on ? true : null, "aria-label": "Enabled", onchange: function (e) { it.on = e.target.checked; refreshDraft(); } });
-      box.appendChild(h("div", { class: "rule" + (it.on ? "" : " off") + (errs[idx] ? " bad" : "") },
-        h("div", { class: "rline" }, h("span", { class: "num", text: it.on ? n : "–" }), rt, h("span", { class: "rsl", "aria-hidden": "true", text: "/" }), re0, tg, btns),
+      var myN = n, numEl = it.on ? h("button", { class: "num", type: "button", title: "Show the entries rule " + n + " changes", text: n, onclick: function () { selectRule(myN); } }) : h("span", { class: "num", text: "–" });
+      var cnt = h("button", { class: "rcount", type: "button", title: "Entries this rule changes", onclick: function () { selectRule(myN); } });
+      if (it.on) RULE_EL[myN] = cnt;
+      box.appendChild(h("div", { class: "rule" + (it.on ? "" : " off") + (errs[idx] ? " bad" : "") + (it.on && BENCH.rule === myN ? " sel" : ""), "data-n": it.on ? myN : null },
+        h("div", { class: "rline" }, numEl, rt, h("span", { class: "rsl", "aria-hidden": "true", text: "/" }), re0, it.on ? cnt : h("span", { class: "rcount" }), tg, btns),
         h("div", { class: "rsub" }, rn, ropts),
         errs[idx] ? h("div", { class: "err", text: errs[idx] }) : null));
       if (it.on) branches(n).forEach(function (b) { box.appendChild(b); });
@@ -1301,12 +1471,132 @@
     return e.errors.length ? e.errors[0].msg : "";
   }
   function insertAt() { var p = parseInt($("sc-pos").value, 10); return isNaN(p) ? draft.items.length : p; }
-  function runTest() {
-    var w = $("sc-test").value.trim(), box = clear($("sc-testout"));
-    if (!w) return;
-    var d = dEngine.derive(w);
-    box.appendChild(h("div", { class: "l1 mt" }, h("span", { class: "was", text: d.was }), h("span", { class: "ipa", text: d.ipa })));
-    box.appendChild(histStrip(d, d.was, activeL())); box.appendChild(stepList(d));
+  /* ---------- the test bench: test words, the effect of the draft on the lexicon, and one rule's effect ---------- */
+  var BENCH = { lang: null, tab: "words", rule: null, result: null, timer: null, open: {} };
+  function benchWords(L) {
+    if (L.scTest == null) { var ents = RT[L.id].entries.filter(function (e) { return e.lang === L.id && e.how !== "zero"; }); return ents.slice(0, 6).map(function (e) { return e.proto; }); }
+    return String(L.scTest).split("\n").map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+  function setBenchWords(L, list) { L.scTest = list.slice(0, 60).join("\n"); if (canEdit(L)) saveWS(); }
+  function runTest() { renderBench(); }
+  /* one pass over the lexicon with the draft rules: what each rule changes, which entries end up different, which merge */
+  function benchAnalyse() {
+    var L = activeL(); if (!L || !dEngine) return null;
+    var ents = RT[L.id].entries.filter(function (e) { return e.lang === L.id; }), per = {}, changed = [], forms = new Map(), t0 = Date.now();
+    ents.forEach(function (e) {
+      var dd = dEngine.derive(e.proto, dopts(e)), seen = {};
+      dd.steps.forEach(function (st) {
+        if (st.word) return;
+        var k = st.n; if (!per[k]) per[k] = [];
+        if (seen[k]) { seen[k].after = st.after; return; }
+        seen[k] = { e: e, before: st.before, after: st.after }; per[k].push(seen[k]);
+      });
+      if (dd.was !== e.was) changed.push({ e: e, from: e.was, to: dd.was });
+      if (!forms.has(dd.was)) forms.set(dd.was, { protos: new Set(), list: [] });
+      var g = forms.get(dd.was); g.protos.add(e.proto); g.list.push(e);
+    });
+    var cols = []; forms.forEach(function (g, f) { if (g.protos.size > 1) cols.push({ form: f, list: g.list }); });
+    return { per: per, changed: changed, cols: cols, total: ents.length, ms: Date.now() - t0 };
+  }
+  function scheduleAnalysis() {
+    clearTimeout(BENCH.timer);
+    var L = activeL(), n = L && RT[L.id] ? RT[L.id].entries.length : 0;
+    if (n > 6000) { fillRuleCounts(); return; }   // very large lexicons: analyse on request
+    BENCH.timer = setTimeout(function () { if (!dEngine) return; BENCH.result = benchAnalyse(); fillRuleCounts(); renderBench(); }, n > 1500 ? 350 : 120);
+  }
+  function fillRuleCounts() {
+    var r = BENCH.result;
+    Object.keys(RULE_EL).forEach(function (k) {
+      var el = RULE_EL[k], c = r ? (r.per[k] || []).length : null;
+      el.textContent = c == null ? "" : c.toLocaleString();
+      el.className = "rcount" + (c === 0 ? " zero" : "");
+      el.title = c == null ? "" : c === 0 ? "This rule changes no entry" : "Rule " + k + " changes " + c + (c === 1 ? " entry" : " entries") + ": click to see them";
+    });
+  }
+  function selectRule(n) {
+    BENCH.rule = n; BENCH.tab = "rule";
+    [].forEach.call(document.querySelectorAll("#sc-rules .rule"), function (r) { r.classList.toggle("sel", r.getAttribute("data-n") === String(n)); });
+    renderBench();
+    if (window.matchMedia && !matchMedia("(min-width: 1200px)").matches) $("sc-bench").scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+  function ruleText(n) { var k = 0, t = ""; draft.items.forEach(function (it) { if (it.t === "r" && it.on) { k++; if (k === n) t = it.text; } }); return t; }
+  function renderBench() {
+    var box = $("sc-bench"); if (!box || !dEngine) return;
+    clear(box);
+    var L = activeL(), r = BENCH.result, rt = RT[L.id];
+    var tabs = [["words", "Test words"], ["lex", "Lexicon" + (r ? " (" + r.changed.length.toLocaleString() + ")" : "")]];
+    if (BENCH.rule) tabs.push(["rule", "Rule " + BENCH.rule]);
+    box.appendChild(h("div", { class: "bench-tabs", role: "tablist" }, tabs.map(function (t) {
+      return h("button", { type: "button", role: "tab", "aria-selected": BENCH.tab === t[0] ? "true" : "false", text: t[1], onclick: function () { BENCH.tab = t[0]; renderBench(); } });
+    })));
+    var body = h("div", { class: "bench-body" }); box.appendChild(body);
+    if (BENCH.tab === "words") {
+      var words = benchWords(L);
+      var ta = h("textarea", { class: "inp mono", rows: 3, spellcheck: "false", autocapitalize: "off", "aria-label": "Test words, one per line", placeholder: "Words to test, one per line (" + lab(L).a + " forms)" }); ta.value = words.join("\n");
+      ta.onchange = function () { setBenchWords(L, ta.value.split("\n")); renderBench(); };
+      var pick = h("input", { class: "inp small", placeholder: "Add an entry from the lexicon…", autocomplete: "off", "aria-label": "Add an entry to the test words" }), pl = h("div", { class: "picklist" });
+      pick.oninput = function () {
+        clear(pl); var k = fold(pick.value.trim()); if (!k) return;
+        rt.entries.filter(function (e) { return e.lang === L.id && (e._w.indexOf(k) === 0 || e._p.indexOf(k) === 0 || e._g.indexOf(k) >= 0); }).slice(0, 6).forEach(function (e) {
+          pl.appendChild(h("button", { class: "pickrow", type: "button", onclick: function () { var l2 = benchWords(L).filter(function (x) { return x !== e.proto; }); l2.unshift(e.proto); setBenchWords(L, l2); BENCH.open = {}; BENCH.open[e.proto] = true; renderBench(); } },
+            h("span", { class: "was sm", text: e.was }), h("span", { class: "g", text: " ‘" + e.glossNow + "’" })));
+        });
+      };
+      body.appendChild(ta); body.appendChild(h("div", { class: "inline tight" }, pick)); body.appendChild(pl);
+      if (!words.length) { body.appendChild(h("p", { class: "hint", text: "Add words to see them go through every stage." })); return; }
+      var stNames = null, rows = [];
+      words.forEach(function (w) {
+        var e = (rt.byProto.get(w) || []).filter(function (x) { return x.lang === L.id; })[0] || null, dd = dEngine.derive(w, e ? dopts(e) : undefined);
+        var mids = dd.stages.filter(function (x) { return x.name !== "Proto" && x.name !== "Entered" && x.name !== "Final"; });
+        if (!stNames) stNames = mids.map(function (x) { return x.name; });
+        rows.push({ w: w, e: e, d: dd, mids: mids });
+      });
+      var t = h("table", { class: "benchtable" }), hr = h("tr", null, h("th", { scope: "col", text: lab(L).a }));
+      (stNames || []).forEach(function (nm) { hr.appendChild(h("th", { scope: "col", text: nm })); });
+      hr.appendChild(h("th", { scope: "col", text: lab(L).b }));
+      t.appendChild(h("thead", null, hr));
+      var tb = h("tbody");
+      rows.forEach(function (x) {
+        var diff = x.e && x.e.was !== x.d.was;
+        var tr = h("tr", { class: "brow" + (BENCH.open[x.w] ? " open" : ""), tabindex: "0", title: "Show every step", onclick: function () { BENCH.open[x.w] = !BENCH.open[x.w]; renderBench(); } },
+          h("th", { scope: "row" }, x.e && x.e.raw ? h("span", { class: "mono" }, stressed(x.w)) : h("span", { class: "mono", text: x.w }), x.e ? h("small", { text: x.e.glossNow }) : null),
+          x.mids.map(function (m) { return h("td", null, stressed(m.form)); }),
+          h("td", { class: "out" }, h("b", { text: x.d.was }), h("small", { class: "ipa", text: x.d.ipa }), diff ? h("small", { class: "was-now", text: "now in lexicon: " + x.e.was }) : null));
+        tb.appendChild(tr);
+        if (BENCH.open[x.w]) tb.appendChild(h("tr", { class: "bsteps" }, h("td", { colspan: String(2 + (stNames || []).length) }, stepList(x.d, null), x.e ? h("p", { class: "hint" }, link("#/e/" + x.e.id, "Open the entry")) : null)));
+      });
+      t.appendChild(tb); body.appendChild(h("div", { class: "tablewrap" }, t));
+      return;
+    }
+    if (!r) { body.appendChild(h("p", { class: "hint" }, "Analysing the lexicon… ", h("button", { class: "btn small", type: "button", text: "Analyse now", onclick: function () { BENCH.result = benchAnalyse(); fillRuleCounts(); renderBench(); } }))); return; }
+    if (BENCH.tab === "lex") {
+      body.appendChild(h("p", { class: "bench-sum" }, h("b", { text: r.changed.length.toLocaleString() }), " of " + r.total.toLocaleString() + " entries would change. ",
+        r.cols.length ? h("span", { class: "warn", text: r.cols.length + (r.cols.length === 1 ? " merger" : " mergers") + " of different words." }) : h("span", { class: "okmsg", text: "No two different words merge." })));
+      if (r.cols.length) {
+        var cu = h("ul", { class: "mergers" });
+        r.cols.slice(0, 40).forEach(function (c) { cu.appendChild(h("li", null, h("b", { text: c.form }), " ← ", c.list.slice(0, 5).map(function (e, i) { return [i ? ", " : null, link("#/e/" + e.id, e.glossNow)]; }))); });
+        body.appendChild(cu);
+      }
+      if (!r.changed.length) { body.appendChild(h("p", { class: "hint", text: dirty() ? "Your edits don't change any entry." : "No unapplied edits: the lexicon already matches these rules." })); return; }
+      body.appendChild(diffTable(r.changed.map(function (c) { return { e: c.e, a: c.from, b: c.to }; }), "In the lexicon now", "With your edits"));
+      return;
+    }
+    // one rule's effect on the lexicon
+    var lst = r.per[BENCH.rule] || [];
+    body.appendChild(h("p", { class: "bench-sum" }, h("code", { text: ruleText(BENCH.rule) || "(no rule " + BENCH.rule + ")" })));
+    body.appendChild(h("p", { class: "hint" }, lst.length ? h("span", null, "Changes ", h("b", { text: lst.length.toLocaleString() }), " of " + r.total.toLocaleString() + " entries (forms just before and after this rule).") : "This rule changes no entry in the lexicon. Its environment may never occur, or an earlier rule removes what it needs."));
+    if (lst.length) body.appendChild(diffTable(lst.map(function (x) { return { e: x.e, a: x.before, b: x.after, st: true }; }), "Before", "After"));
+  }
+  function diffTable(items, ha, hb) {
+    var lim = BENCH.limit || 200, t = h("table", { class: "benchtable diff" }), tb = h("tbody");
+    t.appendChild(h("thead", null, h("tr", null, h("th", { scope: "col", text: "Entry" }), h("th", { scope: "col", text: ha }), h("th", { scope: "col", text: hb }))));
+    items.slice(0, lim).forEach(function (x) {
+      tb.appendChild(h("tr", null, h("td", null, h("a", { href: "#/e/" + x.e.id, text: x.e.was }), h("small", { text: x.e.glossNow })), h("td", { class: "c-f" }, x.st ? stressed(x.a) : x.a), h("td", { class: "c-f" }, x.st ? stressed(x.b) : h("b", { text: x.b }))));
+    });
+    t.appendChild(tb);
+    var wrap = h("div", { class: "tablewrap" }, t);
+    if (items.length > lim) wrap.appendChild(h("button", { class: "btn small", type: "button", text: "Show " + Math.min(items.length - lim, 500) + " more", onclick: function () { BENCH.limit = lim + 500; renderBench(); } }));
+    return wrap;
   }
   function collisionsIn(entries, derive) {
     var m = new Map();
@@ -1381,17 +1671,16 @@
       p.list.forEach(function (x) { var after = x.rule - 1 - off; cur = splitLang(cur, after, x.name, "move", {}); off += after; names.push(x.name); });
       draft = null; $("sc-split").value = ""; toast("Created " + names.join(", ")); location.hash = "#/langs";
     };
-    $("sc-test").addEventListener("input", runTest);
     $("sc-ftable").onclick = function () { var b = $("sc-ftout"); if (!b.hidden) { b.hidden = true; return; } b.hidden = false; drawFeatureTable(b); };
     [["sc-classes", "classes"], ["sc-input", "input"], ["sc-roman", "roman"], ["sc-ipa", "ipa"], ["sc-features", "features"]].forEach(function (p) { $(p[0]).addEventListener("change", function (e) { draft[p[1]] = e.target.value; refreshDraft(); }); });
     $("sc-stress").onchange = function (e) { draft.stress = e.target.value; refreshDraft(); };
     $("sc-syll").oninput = function (e) { draft.syll = e.target.value.replace(/\s+/g, ""); markDirty(); };
-    $("sc-check").onclick = function () { var r = draftAnalysis(); report($("sc-report"), "Check:", r.changed, r.cols, r.total); };
+    $("sc-check").onclick = function () { BENCH.result = benchAnalyse(); fillRuleCounts(); BENCH.tab = "lex"; renderBench(); $("sc-bench").scrollIntoView({ block: "nearest" }); };
     $("sc-apply").onclick = function () {
       if (dEngine.errors.length) { toast("Fix the rules marked in red first"); return; }
       var L = activeL(); if (!canEdit(L)) return;
       var r = draftAnalysis(); L.cfg = clone(draft); if (!saveWS()) return; rebuildOne(L);
-      report($("sc-report"), "Applied.", r.changed, r.cols, r.total); markDirty(); renderRules(); sfx("saved"); toast("Dictionary re-evolved");
+      report($("sc-report"), "Applied.", r.changed, r.cols, r.total); markDirty(); refreshDraft(); toast("Lexicon re-evolved");
     };
     $("sc-discard").onclick = function () { draft = null; openSC(); toast("Changes discarded"); };
     var rs = $("sc-reset");
@@ -1558,9 +1847,9 @@
   function panel(title, href, linkText, body) {
     return h("section", { class: "opanel" }, h("div", { class: "ophead" }, h("h3", { text: title }), href ? link(href, linkText || "Open", "olink") : null), body);
   }
+  /* the language page is the Overview of that language's workspace; redraw whichever is showing */
   function renderLang(id) {
-    var v = clear($("v-lang")), L = getLang(id);
-    renderOverviewInto(v, L, id === WS.active);
+    if (currentView === "grammar") renderGrammar(); else if (currentView === "overview") renderOverview();
   }
   function renderOverview() { renderOverviewInto(clear($("v-overview")), activeL(), true); }
   function renderOverviewInto(v, L, isActive) {
@@ -1574,7 +1863,7 @@
     var sub = [fam ? fam.name : null, lb.a !== lb.b ? lb.a + " → " + lb.b : null, rt.eng.span ? "years " + yr(L.start) + "–" + yr(L.start + rt.eng.span) : null].filter(Boolean).join(" · ");
     var acts = h("div", { class: "oacts" });
     if (!isActive) acts.appendChild(h("button", { class: "btn primary", type: "button", text: "Open workspace", onclick: function () { setActive(L.id); location.hash = "#/overview"; } }));
-    else if (!L.pub) acts.appendChild(h("a", { class: "btn primary", href: "#/add", text: "New word" }));
+    else if (!L.pub) acts.appendChild(h("a", { class: "btn primary", href: "#/add", text: "New entry" }));
     if (!L.pub) acts.appendChild(h("a", { class: "btn", href: "#/editlang/" + L.id, text: "Edit details" }));
     else if (!window.GlossoCloud) acts.appendChild(h("button", { class: "btn", type: "button", text: "Make my own copy", onclick: function () { copyLang(L); } }));
     v.appendChild(h("header", { class: "ohead" }, langTile(L, "lg"), h("div", { class: "ohtxt" }, h("h2", { text: L.name }), sub ? h("p", { class: "osub", text: sub }) : null), acts));
@@ -1583,8 +1872,8 @@
     if (L.pub) v.appendChild(h("p", { class: "hint", text: window.GlossoCloud ? "You can view this project: browse, learn and export it. To change it, ask the owner to make you an editor." : "This language is published on this site and can't be changed." }));
     // key figures
     var roots = own.filter(function (e) { return e.how === "root"; }).length;
-    var figs = [["Lexemes", own.length], ["Roots", roots], ["Sound changes", rules], ["Grammar sections", (L.grammar || []).length], ["Paradigms", (L.paradigms || []).length], ["Lessons", (L.lessons || []).length]];
-    v.appendChild(h("dl", { class: "ofigs" }, figs.map(function (f) { return h("div", null, h("dt", { text: f[0] }), h("dd", { text: f[1].toLocaleString() })); })));
+    var figs = [["Entries", own.length, "#/dict"], ["Roots", roots, "#/dict"], ["Sound changes", rules, "#/sc"], ["Grammar sections", (L.grammar || []).length, "#/grammar"], ["Paradigms", (L.paradigms || []).length, "#/grammar?sec=forms"]];
+    v.appendChild(h("dl", { class: "ofigs" }, figs.map(function (f) { return h("div", null, h("dt", { text: f[0] }), h("dd", null, isActive ? h("a", { href: f[2], text: f[1].toLocaleString() }) : f[1].toLocaleString())); })));
 
     var grid = h("div", { class: "ogrid" });
     // phonology
@@ -1596,18 +1885,28 @@
     grid.appendChild(panel("Phonology", isActive ? "#/phon" : null, "Phonology", ph));
     // history
     var hi = h("div");
-    if (P) hi.appendChild(h("p", { class: "oline" }, h("b", { text: "Descends from " }), link("#/lang/" + P.id, P.name), h("span", { class: "meta", text: " after rule " + L.parent.rule + ", year " + yr(L.parent.year + P.start) })));
+    // the whole lineage: every ancestor with the point where the next language split off, then this language
+    var chain = [], cur0 = L, guard = 0;
+    while (cur0.parent && getLang(cur0.parent.id) && guard++ < 20) { var up = getLang(cur0.parent.id); chain.unshift({ L: up, rule: cur0.parent.rule, year: cur0.parent.year + up.start }); cur0 = up; }
+    if (chain.length) {
+      var lin = h("ol", { class: "lineage" });
+      chain.forEach(function (c) { lin.appendChild(h("li", null, link("#/lang/" + c.L.id, c.L.name), h("span", { class: "meta", text: " · split after rule " + c.rule + ", year " + yr(c.year) }))); });
+      lin.appendChild(h("li", { class: "here" }, h("b", { text: L.name })));
+      hi.appendChild(h("div", { class: "oline" }, h("b", { text: "Lineage" }), lin));
+      var sis = WS.langs.filter(function (c) { return c !== L && c.parent && L.parent && c.parent.id === L.parent.id; });
+      if (sis.length) hi.appendChild(h("p", { class: "oline" }, h("b", { text: "Sisters " }), sis.map(function (c, k) { return [k ? ", " : null, link("#/lang/" + c.id, c.name)]; })));
+    }
     else hi.appendChild(h("p", { class: "oline" }, h("b", { text: "Origin " }), h("span", { text: "proto-language (no recorded parent)" })));
     var stages = rt.eng.items.filter(function (x) { return x.t === "s"; });
     if (stages.length) hi.appendChild(h("p", { class: "oline" }, h("b", { text: "Stages " }), h("span", { text: stages.map(function (s0) { return s0.name + (s0.end != null && s0.end !== s0.start ? " (" + yr(L.start + s0.start) + "–" + yr(L.start + s0.end) + ")" : ""); }).join(" → ") })));
-    if (kids.length) hi.appendChild(h("p", { class: "oline" }, h("b", { text: "Daughters " }), kids.map(function (c, k) { return [k ? ", " : null, link("#/lang/" + c.id, c.name)]; })));
+    if (kids.length) hi.appendChild(h("p", { class: "oline" }, h("b", { text: "Daughters " }), kids.map(function (c, k) { return [k ? ", " : null, link("#/lang/" + c.id, c.name), h("span", { class: "meta", text: " (after rule " + c.parent.rule + ")" })]; })));
     var loans = own.filter(function (e) { return e.how === "loan"; });
     if (loans.length) hi.appendChild(h("p", { class: "oline" }, h("b", { text: "Borrowings " }), h("span", { text: loans.length + " loanwords" })));
     var lk = [];
     if (!L.pub) lk.push(h("a", { href: "#/newlang?parent=" + L.id, text: "Split off a daughter" }), h("a", { href: "#/borrow?to=" + L.id, text: "Borrow into this" }));
     lk.push(h("a", { href: "#/borrow?from=" + L.id, text: "Lend from this" }));
     hi.appendChild(h("p", { class: "linkrow" }, lk.map(function (x, k) { return [k ? h("span", { class: "dot", text: "·" }) : null, x]; })));
-    grid.appendChild(panel("History", "#/langs", "Family tree", hi));
+    grid.appendChild(panel("Historical development", "#/langs", "Family tree", hi));
     // grammar documentation
     var gd = h("div");
     if ((L.grammar || []).length) gd.appendChild(h("ol", { class: "olist" }, L.grammar.map(function (g) { return h("li", null, h("a", { href: "#/grammar", "data-sec": g.id, text: g.title, onclick: function () { GR.jump = g.id; if (!isActive) setActive(L.id); } })); })));
@@ -1617,12 +1916,12 @@
     // recent entries
     var rec = L.words.slice(-8).reverse().map(function (w) { return rt.byId.get(L.id + ".m" + w.uid) || own.filter(function (e) { return e.local === "m" + w.uid; })[0]; }).filter(Boolean);
     var rl = h("ul", { class: "orecent" }, rec.map(function (e) { return h("li", null, h("a", { href: "#/e/" + enc(e.id) }, h("span", { class: "was", text: e.was }), h("span", { class: "g", text: e.gloss }), h("span", { class: "p", text: posName(L, e.pos) }))); }));
-    grid.appendChild(panel("Recently added", isActive ? "#/dict" : null, "Dictionary", rec.length ? rl : h("p", { class: "hint", text: L.pub ? "No words." : "No words yet." })));
+    grid.appendChild(panel("Recently added", isActive ? "#/dict" : null, "Lexicon", rec.length ? rl : h("p", { class: "hint", text: L.pub ? "No entries." : "No entries yet." })));
     v.appendChild(grid);
-    if (isActive) v.appendChild(h("p", { class: "linkrow oquick" }, [link("#/translate", "Translate"), link("#/learn", "Learn and practise"), link("#/sc", "Test a sound change")].map(function (x, k) { return [k ? h("span", { class: "dot", text: "·" }) : null, x]; })));
+
 
     // settings that belong to the language
-    var st0 = h("details", { class: "box osettings" }, h("summary", { text: "Language settings" }));
+    var st0 = h("details", { class: "box osettings" }, h("summary", { text: "Language settings: parts of speech, tag categories, sharing, deletion" }));
     st0.appendChild(structureSection(L));
     st0.appendChild(h("p", { class: "linkrow" }, h("a", { href: "#/lang/" + L.id, text: "Share as a file", onclick: function (ev) { ev.preventDefault(); shareLang(L); } })));
     if (!L.pub) {
@@ -1715,10 +2014,10 @@
     if (cls.length) row2("Natural classes", h("div", { class: "pcls" }, cls.map(function (k) { return h("span", null, h("b", { text: k + " " }), h("span", { class: "ipa", text: Array.from(new Set(rt.eng.classes[k].map(function (x) { return x.toLowerCase(); }))).map(function (x) { return ipaOf(L, x); }).join(" ") })); })));
     var sp2 = parsePairsText(L.cfg.roman).filter(function (p) { return Array.from(p[0].normalize("NFC")).length === 1; });
     var spAll = parsePairsText(L.cfg.roman).length;
-    if (spAll > sp2.length) row2("Spelling rules", h("span", { class: "hint", text: (spAll - sp2.length) + " more spelling rules for sequences (e.g. before i and e) are under Sound changes → Sounds, stress and spelling." }));
+    if (spAll > sp2.length) row2("Spelling rules", h("span", { class: "hint", text: (spAll - sp2.length) + " more spelling rules for sequences (e.g. before i and e) are in the orthography settings." }), " ", link("#/sc?sec=settings", "Open them", "olink"));
     row2("Spelling", sp2.length ? h("div", { class: "pcls" }, sp2.map(function (p) { return h("span", null, h("span", { class: "ipa", text: "/" + ipaOf(L, p[0]) + "/ " }), h("b", { text: p[1] })); })) : h("span", { class: "hint", text: "Every sound is written with its own symbol." }));
     v.appendChild(h("section", { class: "opanel" }, h("div", { class: "ophead" }, h("h3", { text: "Phonotactics, stress and spelling" })), info));
-    v.appendChild(h("p", { class: "hint" }, "Advanced settings (features, spelling rules with environments) are under ", link("#/sc", "Sound changes"), " → Sounds, stress and spelling."));
+    v.appendChild(h("p", { class: "hint" }, "Sound classes, orthography with environments and custom features: ", link("#/sc?sec=settings", "open the orthography settings"), " (with the sound changes, because the rules use them)."));
   }
   function soundTabs(cur) {
     return h("nav", { class: "subtabs", "aria-label": "Sounds" }, [["phon", "#/phon", "Phonology"], ["sc", "#/sc", "Sound changes"]].map(function (t) { return h("a", { href: t[1], "aria-current": t[0] === cur ? "page" : null, text: t[2] }); }));
@@ -2694,10 +2993,13 @@
 
   /* ---------- formatted text (a small, safe Markdown subset) ---------- */
   function mdInline(text, parent) {
-    var re = /(\*\*([^*]+)\*\*|\*([^*\s][^*]*?)\*|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\))/g, last = 0, m;
+    var re = /(\[\[([^\]|]+)(?:\|([^\]]+))?\]\]|\*\*([^*]+)\*\*|\*([^*\s][^*]*?)\*|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\))/g, last = 0, m;
     text = String(text || "");
     while ((m = re.exec(text))) {
       if (m.index > last) parent.appendChild(document.createTextNode(text.slice(last, m.index)));
+      // [[word]] or [[word|shown text]]: a link to the word's entry in the lexicon
+      if (m[2] != null) { parent.appendChild(wordLink(MD_LANG || activeL(), m[2].trim(), m[3] ? m[3].trim() : null)); last = re.lastIndex; continue; }
+      m = [m[0], null, m[4], m[5], m[6], m[7], m[8]];
       if (m[2] != null) parent.appendChild(h("strong", { text: m[2] }));
       else if (m[3] != null) parent.appendChild(h("em", { text: m[3] }));
       else if (m[4] != null) parent.appendChild(h("code", { text: m[4] }));
@@ -2735,6 +3037,17 @@
        tr: 'free translation'             note: a comment
      or the short form: segmented words, glosses, then translation lines. */
   var EXN = 0;
+  /* a segmented word in an example: the whole word links to its entry, or else each morpheme that is in the lexicon */
+  function glossWord(w) {
+    var L = MD_LANG || activeL(), b = h("b"), bare = w.replace(/[.,;:!?“”"'()]/g, "");
+    var whole = L && lexFind(L, bare.replace(/[-=]/g, ""));
+    if (whole) { b.appendChild(h("a", { class: "lexlink", href: "#/e/" + whole.id, title: whole.was + " ‘" + whole.glossNow + "’", text: w })); return b; }
+    w.split(/([-=])/).forEach(function (part) {
+      var e = /^[-=]$/.test(part) || part.replace(/[.,;:!?“”"'()]/g, "").length < 2 ? null : lexFind(L, part.replace(/[.,;:!?“”"'()]/g, ""));
+      b.appendChild(e ? h("a", { class: "lexlink", href: "#/e/" + e.id, title: e.was + " ‘" + e.glossNow + "’", text: part }) : document.createTextNode(part));
+    });
+    return b;
+  }
   function glossBlock(lines) {
     lines = lines.filter(function (x) { return x.trim(); });
     var f = {}, labelled = lines.some(function (l) { return /^\s*(text|ipa|morph|seg|gloss|tr|trans|note)\s*:/i.test(l); });
@@ -2745,7 +3058,7 @@
     if (f.text && f.morph) body.appendChild(h("div", { class: "gl-text", text: f.text }));
     if (f.ipa) body.appendChild(h("div", { class: "gl-ipa", text: /^[\[\/]/.test(f.ipa) ? f.ipa : "[" + f.ipa + "]" }));
     var row2 = h("div", { class: "gl-words" });
-    a.forEach(function (w, k) { row2.appendChild(h("span", { class: "gl-w" }, h("b", { text: w }), glossLabel(g[k] || ""))); });
+    a.forEach(function (w, k) { row2.appendChild(h("span", { class: "gl-w" }, glossWord(w), glossLabel(g[k] || ""))); });
     if (a.length) body.appendChild(row2);
     if (g.length && a.length && g.length !== a.length) body.appendChild(h("div", { class: "gl-warn noprint", text: a.length + " segmented words but " + g.length + " glosses" }));
     a.forEach(function (w, k) { var ms = w.split(/[-=]/).length, gs = (g[k] || "").split(/[-=]/).length; if (g[k] && ms !== gs && !body.querySelector(".gl-warn")) body.appendChild(h("div", { class: "gl-warn noprint", text: "“" + w + "” has " + ms + " morphemes but its gloss has " + gs }));; });
@@ -2959,10 +3272,32 @@
     };
     return b;
   }
+  /* the section editor's toolbar: find a word in the lexicon and link it, or add a glossed example built from it */
+  function insertText(ta, text) {
+    var a = ta.selectionStart || 0, b = ta.selectionEnd || 0, v = ta.value;
+    ta.value = v.slice(0, a) + text + v.slice(b); ta.focus(); ta.selectionStart = ta.selectionEnd = a + text.length;
+  }
+  function gramEditTools(L, ta) {
+    var q = h("input", { class: "inp small", placeholder: "Find a word in the lexicon…", autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": "Find a word to insert" });
+    var res = h("div", { class: "picklist" });
+    q.oninput = function () {
+      clear(res); var k = fold(q.value.trim()); if (!k) return;
+      RT[L.id].entries.filter(function (e) { return e._w.indexOf(k) === 0 || e._g.indexOf(k) >= 0 || e._p.indexOf(k) === 0; }).slice(0, 8).forEach(function (e) {
+        res.appendChild(h("div", { class: "pickrow" }, h("span", { class: "was sm", text: e.was }), h("span", { class: "g", text: " ‘" + e.glossNow + "’ " }),
+          h("button", { class: "btn small", type: "button", text: "Link", title: "Insert [[" + e.was + "]]", onclick: function () { insertText(ta, "[[" + e.was + "]]"); q.value = ""; clear(res); } }),
+          h("button", { class: "btn small", type: "button", text: "Example", title: "Insert a glossed example with this word", onclick: function () {
+            insertText(ta, "\n```gloss\ntext: " + e.was + "\nipa: " + e.ipa.replace(/^\[|\]$/g, "") + "\nmorph: " + e.was + "\ngloss: " + e.glossNow.split(/[;,]/)[0].trim().replace(/\s+/g, ".") + "\ntr: " + e.glossNow.split(/[;,]/)[0].trim() + "\n```\n"); q.value = ""; clear(res);
+          } })));
+      });
+      if (!res.firstChild) res.appendChild(h("p", { class: "hint", text: "No entry matches." }));
+    };
+    return h("div", { class: "gtools" }, h("div", { class: "inline tight" }, q,
+      h("button", { class: "btn small", type: "button", text: "Insert example", onclick: function () { insertText(ta, "\n```gloss\ntext: \nmorph: \ngloss: \ntr: \n```\n"); } })), res);
+  }
   function renderGrammar() {
     var v = clear($("v-grammar")), L = activeL(); if (!L) return;
     if (!L.grammar) L.grammar = [];
-    EXN = 0;
+    EXN = 0; MD_LANG = L;
     var ro = !!L.pub;
     v.appendChild(h("div", { class: "pagehead" }, h("h2", { text: "Grammar" }), h("span", { class: "hint", text: L.name })));
     var tools = h("div", { class: "inline noprint" });
@@ -2993,8 +3328,8 @@
         var ta = h("textarea", { class: "inp mono gedit", rows: 14, spellcheck: "true", "aria-label": "Section text" }); ta.value = s.body;
         var pv = h("div", { class: "gpreview" }), pvOn = false;
         var pvb = h("button", { class: "btn", type: "button", text: "Preview", onclick: function () { pvOn = !pvOn; pvb.textContent = pvOn ? "Edit text" : "Preview"; ta.hidden = pvOn; clear(pv); if (pvOn) pv.appendChild(md(ta.value)); } });
-        card.appendChild(h("div", { class: "card" }, ti, ta, pv,
-          h("p", { class: "hint", text: "**bold**, *italic*, # heading, - list, | table |, and ```gloss blocks (words, glosses, translation)." }),
+        card.appendChild(h("div", { class: "gedcard" }, ti, gramEditTools(L, ta), ta, pv,
+          h("p", { class: "hint", text: "**bold**, *italic*, # heading, - list, | table |, [[word]] links to the lexicon, and ```gloss blocks for glossed examples." }),
           h("div", { class: "inline" },
             h("button", { class: "btn primary", type: "button", text: "Save", onclick: function () { s.title = ti.value.trim() || "Untitled"; s.body = ta.value; GR.editing = null; saveWS(); renderGrammar(); } }), pvb,
             h("button", { class: "btn", type: "button", text: "Cancel", onclick: function () { GR.editing = null; renderGrammar(); } }),
@@ -3402,20 +3737,38 @@
   var TUT = null;
   var TABOF = { overview: "overview", phon: "phon", translate: "translate", grammar: "grammar", learn: "learn", lesson: "learn", lessonedit: "learn", welcome: "", guide: "guide", search: "search", detail: "search", ety: "search", forms: "search", add: "search", borrow: "langs", sc: "sc", langs: "langs", lang: "langs", newlang: "langs", more: "more" };
   var NEEDS_LANG = { overview: 1, phon: 1, "": 1, dict: 1, e: 1, root: 1, ety: 1, forms: 1, add: 1, edit: 1, sc: 1, grammar: 1, translate: 1, learn: 1, lesson: 1, lessonedit: 1 };
+  /* what the top bar's breadcrumb calls each screen */
+  var SECTION_NAME = { overview: "Overview", search: "Lexicon", detail: "Lexicon", ety: "Lexicon", forms: "Lexicon", add: "Lexicon", phon: "Phonology", sc: "Sound changes", grammar: "Grammar", langs: "Languages and family", lang: "Languages and family", newlang: "Languages and family", borrow: "Lexicon", more: "Import and export", guide: "Guide", translate: "Translate", learn: "Learn", lesson: "Learn", lessonedit: "Learn", welcome: "" };
+  /* on a wide screen an entry, its history, its paradigm and the entry form open beside the lexicon */
+  var SPLITV = { detail: 1, ety: 1, forms: 1, add: 1 };
+  function splitWide() { return !!(window.matchMedia && matchMedia("(min-width: 1100px)").matches); }
+  function markSelected() {
+    var m = (location.hash.match(/^#\/(?:e|ety|forms|edit)\/([^/?]+)/) || [])[1], id = m ? decodeURIComponent(m) : "";
+    [].forEach.call(document.querySelectorAll("#list [data-href], #list a.entry"), function (el) {
+      var href = el.getAttribute("data-href") || el.getAttribute("href") || "", on = !!id && href === "#/e/" + id;
+      if (on) el.setAttribute("aria-selected", "true"); else el.removeAttribute("aria-selected");
+    });
+    var cur = document.querySelector('#list [aria-selected="true"]');
+    if (cur && document.body.classList.contains("split")) { var box = $("v-search"), r = cur.getBoundingClientRect(), br = box.getBoundingClientRect(); if (r.top < br.top + 120 || r.bottom > br.bottom) cur.scrollIntoView({ block: "nearest" }); }
+  }
   function show(name) {
-    if (currentView === "search" && name !== "search") searchScroll = window.scrollY;
-    VIEWS.forEach(function (v) { $("v-" + v).hidden = v !== name; });
+    var split = !!SPLITV[name] && splitWide() && WS.langs.length > 0;
+    if (currentView === "search" && name !== "search" && !split) searchScroll = window.scrollY;
+    if (split && SEARCH_REV !== DATA_REV) renderSearch(false);
+    VIEWS.forEach(function (v) { $("v-" + v).hidden = !(v === name || (split && v === "search")); });
+    document.body.classList.toggle("split", split);
     // on phones Phonology lives under the Sounds tab, so that tab lights up for it too
     var narrow = window.matchMedia && matchMedia("(max-width: 999px)").matches;
     [].forEach.call(document.querySelectorAll(".tabs a"), function (a) { var t = TABOF[name]; if (t && (a.getAttribute("data-t") === t || (narrow && a.getAttribute("data-alt") === t))) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-    if (name === "search") window.scrollTo(0, currentView === "search" ? window.scrollY : searchScroll); else window.scrollTo(0, 0);
-    $("fab").hidden = !((name === "search" || name === "detail") && activeL() && !activeL().pub);
-    $("side-new").hidden = !(activeL() && !activeL().pub);
+    var sec = SECTION_NAME[name] || ""; $("cr-sec").textContent = sec; document.querySelector(".cr-secwrap").hidden = !sec;
+    if (split) { var pane = $("v-" + name); if (pane) pane.scrollTop = 0; }
+    else if (name === "search") window.scrollTo(0, currentView === "search" ? window.scrollY : searchScroll); else window.scrollTo(0, 0);
     checkQuests(); renderGame();
     currentView = name; if (TUT) TUT.check(name);
     document.body.classList.toggle("inlesson", name === "lesson");
     if (name !== "search") { var el = $("v-" + name); el.setAttribute("tabindex", "-1"); try { el.focus({ preventScroll: true }); } catch (x) {} }
     currentView = name;
+    markSelected();
   }
   function showError(err) {
     if (window.console) console.error(err);
@@ -3423,7 +3776,7 @@
     v.appendChild(h("h2", { text: "Something went wrong" }));
     v.appendChild(h("p", { class: "hint", text: "This screen could not be shown. Your data is safe. If it keeps happening, export a backup from More." }));
     v.appendChild(h("pre", { class: "errbox", text: String((err && err.message) || err) }));
-    v.appendChild(h("div", { class: "inline" }, link("#/", "Go to search", "btn primary")));
+    v.appendChild(h("div", { class: "inline" }, link("#/dict", "Go to the lexicon", "btn primary")));
     show("detail");
   }
   function route() {
@@ -3441,19 +3794,20 @@
       if ((r === "add" || r === "edit") && activeL() && activeL().pub && !(r === "add" && query.from && GLOB.get(query.from) && !langOf(GLOB.get(query.from)).pub)) { toast("This language is published on this site and can't be changed. Make your own copy from its page."); location.replace("#/lang/" + activeL().id); return; }
       if (r === "welcome") { renderWelcome(); show("welcome"); }
       else if (r === "dict" && query.tag != null) { st.tag = query.tag; renderSearchChips(); renderSearch(true); show("search"); var fd = $("filters"); if (fd && st.tag) fd.open = true; }
-      else if (r === "dict") { if (SEARCH_REV !== DATA_REV) renderSearch(false); show("search"); }
+      else if (r === "dict") { if (SEARCH_REV !== DATA_REV) renderSearch(false); show("search"); if (query.new === "1") setTimeout(function () { var x = document.querySelector(".qadd input"); if (x) x.focus(); }, 30); }
       else if (r === "grammar") {
         if (query.lang && getLang(query.lang) && WS.active !== query.lang) { WS.active = query.lang; renderHeader(); }
         renderGrammar(); show("grammar");
         if (GR.jump) { var gj = GR.jump; GR.jump = null; setTimeout(function () { var g = $("gs-" + gj); if (g) g.scrollIntoView({ block: "start" }); }, 30); }
         if (query.sec === "forms") setTimeout(function () { var g = $("gram-forms"); if (g) g.scrollIntoView({ block: "start" }); }, 30);
       }
+      else if ((r === "translate" && !FEATURES.translate) || (/^(learn|lesson|lessonedit)$/.test(r) && !FEATURES.learn)) { location.replace("#/overview"); return; }
       else if (r === "translate") { TRUI.render($("v-translate")); show("translate"); }
       else if (r === "learn") { renderLearn(); show("learn"); }
       else if (r === "lesson") { renderLessonStart(path[1], path[2]); show("lesson"); }
       else if (r === "lessonedit") { renderLessonEdit(path[1], path[2]); show("lessonedit"); }
       else if (r === "guide") show("guide");
-      else if (r === "overview") { renderOverview(); show("overview"); }
+      else if (r === "overview" || r === "") { renderOverview(); show("overview"); if (query.sec === "forms") setTimeout(function () { var fs = $("forms-sect"); if (fs) { var d1 = fs.closest("details"); if (d1) d1.open = true; fs.scrollIntoView({ block: "start" }); } }, 30); }
       else if (r === "phon") { renderPhon(); show("phon"); }
       else if (r === "tutorial") { if (window.GlossoCloud && window.GlossoCloud.readOnly) { location.replace("#/"); return; } TUT.start(); }
       else if (r === "e") { renderDetail(path[1]); show("detail"); }
@@ -3462,9 +3816,14 @@
       else if (r === "forms") { renderForms(path[1]); show("forms"); }
       else if (r === "add") { openAdd(null, query.from); show("add"); }
       else if (r === "edit") { openAdd(path[1]); show("add"); }
-      else if (r === "sc") { openSC(); show("sc"); }
+      else if (r === "sc") { openSC(query); show("sc"); }
       else if (r === "langs") { renderLangs(); show("langs"); }
-      else if (r === "lang") { renderLang(path[1]); show("lang"); if (query.sec === "forms") { var fs = $("forms-sect"); if (fs) setTimeout(function () { fs.scrollIntoView({ block: "start" }); var d0 = fs.querySelector("details:last-of-type"); if (d0 && !(getLang(path[1]) || {}).paradigms.length) d0.open = true; }, 30); } }
+      else if (r === "lang") {
+        // a language's page is its workspace's Overview
+        if (!getLang(path[1])) { location.replace("#/langs"); return; }
+        if (WS.active !== path[1]) { WS.active = path[1]; saveWS(); draft = null; dEngine = null; BENCH.result = null; renderHeader(); renderSearchChips(); renderSearch(true); }
+        location.replace("#/overview" + (query.sec ? "?sec=" + query.sec : "")); return;
+      }
       else if (r === "newlang") { openNL(query.parent, query.rule != null ? parseInt(query.rule, 10) : null, null); show("newlang"); }
       else if (r === "editlang") { if (!canEdit(getLang(path[1]))) { location.replace("#/lang/" + path[1]); return; } openNL(null, null, path[1]); show("newlang"); }
       else if (r === "borrow") {
@@ -3533,19 +3892,27 @@
     route();
   });
   /* keyboard: / search, n new word, g then d/o/p/s/g/l to jump, Ctrl/⌘ K search every language */
-  var gPending = 0;
+  var gPending = 0, KEYS_HELP = "/ search · n new entry · Ctrl+K search all languages · g then o d p s g f to jump · ↑ ↓ next entry · Esc close";
+  $("side-keys").onclick = function () { toast(KEYS_HELP); };
   document.addEventListener("keydown", function (ev) {
     var t = ev.target, typing = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
     if ((ev.ctrlKey || ev.metaKey) && (ev.key === "k" || ev.key === "K")) { ev.preventDefault(); st.scope = "all"; renderSearchChips(); location.hash = "#/dict"; setTimeout(function () { $("q").focus(); $("q").select(); renderSearch(true); }, 30); return; }
     if (typing || ev.ctrlKey || ev.metaKey || ev.altKey) return;
     if (gPending && Date.now() - gPending < 1200) {
-      var dest = { d: "#/dict", o: "#/overview", p: "#/phon", s: "#/sc", g: "#/grammar", l: "#/learn", t: "#/translate", f: "#/langs" }[ev.key];
+      var dest = { d: "#/dict", o: "#/overview", p: "#/phon", s: "#/sc", g: "#/grammar", f: "#/langs" }[ev.key];
       gPending = 0; if (dest) { ev.preventDefault(); location.hash = dest; } return;
     }
     if (ev.key === "g") { gPending = Date.now(); return; }
     if (ev.key === "/") { ev.preventDefault(); location.hash = "#/dict"; setTimeout(function () { $("q").focus(); }, 30); }
     else if (ev.key === "n" && activeL() && !activeL().pub) { ev.preventDefault(); location.hash = "#/add"; }
-    else if (ev.key === "?") { ev.preventDefault(); toast("/ search · n new word · Ctrl+K search all languages · g then o d p s g l t f to jump"); }
+    else if (ev.key === "?") { ev.preventDefault(); toast(KEYS_HELP); }
+    else if (document.body.classList.contains("split") && (ev.key === "Escape")) { ev.preventDefault(); location.hash = "#/dict"; }
+    else if (document.body.classList.contains("split") && (ev.key === "ArrowDown" || ev.key === "ArrowUp" || ev.key === "j" || ev.key === "k")) {
+      var rows = [].slice.call(document.querySelectorAll("#list [data-href], #list a.entry")), i = -1;
+      rows.forEach(function (r0, k) { if (r0.getAttribute("aria-selected") === "true") i = k; });
+      var j = i + (ev.key === "ArrowDown" || ev.key === "j" ? 1 : -1);
+      if (rows[j]) { ev.preventDefault(); location.replace(rows[j].getAttribute("data-href") || rows[j].getAttribute("href")); }
+    }
   });
   window.addEventListener("error", function (e) { if (e && e.message) toast("Something went wrong: " + e.message); });
   Promise.all([readStored().then(function (r) {

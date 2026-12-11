@@ -30,7 +30,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
 
       <section className="space-y-4">
         <h2 className="font-display text-[15px]">Preferences</h2>
-        <PreferenceControls initialGoal={profile?.settings?.daily_goal_xp ?? 30} />
+        <PreferenceControls />
       </section>
 
       <section className="space-y-2">
@@ -44,7 +44,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
 
       <section className="space-y-3">
         <h2 className="font-display text-[15px]">Delete account</h2>
-        <p className="text-sm text-muted">This permanently deletes your account, your profile and every project you own, including all their languages. Projects other people shared with you are not affected. Export anything you want to keep first (in a project, open Settings and data, then Export a backup).</p>
+        <p className="text-sm text-muted">This permanently deletes your account, your profile and every project you own, including all their languages. Projects other people shared with you are not affected. Export anything you want to keep first (in a project, open Import and export, then Export backup).</p>
         <form action={deleteAccount} className="flex flex-wrap gap-2">
           <input name="confirm" aria-label="Type DELETE to confirm" placeholder="Type DELETE to confirm" className="input max-w-xs" autoComplete="off" required />
           <button className="btn-danger">Delete my account</button>

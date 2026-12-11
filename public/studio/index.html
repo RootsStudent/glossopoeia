@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Glossarium Studio</title>
-<meta name="description" content="Build constructed languages: dictionaries, sound changes, language families, grammar, word histories and lessons, saved to your Glossarium account.">
+<meta name="description" content="A workspace for constructed languages: lexicon, phonology, sound changes, language families and grammar, saved to your Glossarium account.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#1d5b68">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Glossarium">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:title" content="Glossarium Studio">
-<meta property="og:description" content="Dictionaries, sound changes, language families, grammar and lessons for constructed languages.">
+<meta property="og:description" content="Lexicon, phonology, sound changes, language families and grammar for constructed languages.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon-64.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -24,38 +24,44 @@
 <header class="appbar">
   <div class="bar">
     <button class="iconbtn" id="g-menu" type="button" aria-label="Menu" title="Menu" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <button class="langpill" id="langPill" type="button" aria-haspopup="dialog" aria-label="Change language">
-      <span class="ltile" id="lp-tile" aria-hidden="true">G</span>
-      <span class="lp-txt"><b id="lp-name">Glossarium</b><small id="sub"></small></span>
-      <svg class="caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>
-    </button>
+    <a class="g-brand" id="g-brand" href="/dashboard" title="All projects">Glossarium</a>
+    <nav class="crumbs-top" aria-label="Where you are">
+      <a class="cr-proj" id="cr-proj" href="#/langs" title="Languages and family"></a>
+      <span class="cr-sep" aria-hidden="true">/</span>
+      <button class="langpill" id="langPill" type="button" aria-haspopup="dialog" aria-label="Change language">
+        <span class="ltile" id="lp-tile" aria-hidden="true">G</span>
+        <span class="lp-txt"><b id="lp-name">Glossarium</b><small id="sub"></small></span>
+        <svg class="caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>
+      </button>
+      <span class="cr-sep cr-secwrap" aria-hidden="true">/</span>
+      <span class="cr-sec" id="cr-sec"></span>
+    </nav>
     <select id="langSel" class="langsel" aria-label="Current language" tabindex="-1"></select>
     <span class="grow"></span>
-    <a class="xpchip" id="xpChip" href="#/learn" title="Your level and XP" hidden><span class="lv" id="xpLv">1</span><span id="xpTxt">0 XP</span></a>
     <span id="g-sync" class="gsync" role="status" aria-live="polite" hidden></span>
     <a class="iconbtn" id="g-share" href="/dashboard" aria-label="Share and publish" title="Share and publish" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.4.1 4 1.6 4.5 4.3"/></svg></a>
     <a class="iconbtn" id="g-view" href="" aria-label="View mode: see what viewers see" title="View mode" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></a>
-    <a class="iconbtn" id="g-guide" href="#/guide" aria-label="Guide" title="Guide"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2 1-1.2 1.9v.6"/><circle cx="12" cy="17.3" r=".6" class="dot"/></svg></a>
-    <a class="iconbtn" id="g-more" href="#/more" aria-label="Settings and data" title="Settings and data"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></a>
+    <a class="iconbtn" id="g-guide" href="#/guide" aria-label="Guide" title="Guide (?)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2 1-1.2 1.9v.6"/><circle cx="12" cy="17.3" r=".6" class="dot"/></svg></a>
+    <a class="iconbtn" id="g-more" href="#/more" aria-label="Import and export" title="Import and export" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/></svg></a>
   </div>
 </header>
 
-<nav class="tabs" aria-label="Sections">
-  <a class="side-brand side-only" id="side-brand" href="/dashboard"><img src="icons/icon-192.png" alt="" width="34" height="34">Glossarium</a>
-  <a class="side-new side-only" id="side-new" href="#/add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New word</a>
-  <span class="side-label side-only" id="side-lang">Language</span>
-  <a href="#/overview" data-t="overview"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.2"/><rect x="13" y="4" width="7" height="4.5" rx="1.2"/><rect x="13" y="10.5" width="7" height="9.5" rx="1.2"/><rect x="4" y="13" width="7" height="7" rx="1.2"/></svg></span><span class="tl">Overview</span></a>
-  <a href="#/dict" data-t="search"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h9.5a2.5 2.5 0 0 1 2.5 2.5v12.5H7.5A2.5 2.5 0 0 1 5 17z"/><path d="M5 17a2.5 2.5 0 0 1 2.5-2.5H17M9 8.5h5"/></svg></span><span class="tl"><span class="full">Dictionary</span><span class="short">Words</span></span></a>
+<!-- The workspace sidebar: the language and its tools first, then the project.
+     Global navigation (projects, Explore, account) is in the ☰ menu. -->
+<nav class="tabs" aria-label="Workspace">
+  <button class="side-langbtn side-only" id="side-langbtn" type="button" aria-haspopup="dialog" aria-label="Change language"><span class="sl-k">Language</span><span class="sl-name" id="side-langname">—</span><span class="sl-meta" id="side-langmeta"></span></button>
+  <a href="#/overview" data-t="overview"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M5 10h14M5 15h9M5 20h6"/></svg></span><span class="tl">Overview</span></a>
+  <a href="#/dict" data-t="search"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h9.5a2.5 2.5 0 0 1 2.5 2.5v12.5H7.5A2.5 2.5 0 0 1 5 17z"/><path d="M5 17a2.5 2.5 0 0 1 2.5-2.5H17M9 8.5h5"/></svg></span><span class="tl">Lexicon</span></a>
   <a href="#/phon" data-t="phon" class="side-only"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h2l2-6 3 12 3-9 2 6 1-3h3"/></svg></span><span class="tl">Phonology</span></a>
   <a href="#/sc" data-t="sc" data-alt="phon"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8c2.5-2.5 4.5-2.5 6 0s3.5 2.5 6 0 4.5-2.5 6 0"/><path d="M3 16h14M14 13l3 3-3 3"/></svg></span><span class="tl"><span class="full">Sound changes</span><span class="short">Sounds</span></span></a>
   <a href="#/grammar" data-t="grammar"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4M9 12h6M9 15.5h6M9 8.5h2"/></svg></span><span class="tl">Grammar</span></a>
-  <a href="#/translate" data-t="translate" class="side-only"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5h9M8 3.5V5M5.5 5c.6 3.2 2.6 5.6 5.5 7M10.5 5c-.7 3.4-2.9 6.2-6.5 8"/><path d="M12 20.5l4-9.5 4 9.5M13.4 17.4h5.2"/></svg></span><span class="tl">Translate</span></a>
-  <a href="#/learn" data-t="learn"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.5c1.5 1.6 3.3 2.4 5.5 2.4s4-.8 5.5-2.4V11M21.5 9v5"/></svg></span><span class="tl">Learn</span></a>
-  <span class="side-label side-only">Project</span>
-  <a href="#/langs" data-t="langs" class="side-only"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.8" r="2"/><circle cx="5.5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="18.5" cy="19" r="2"/><path d="M12 6.8v10.2M12 11c-4 0-6.5 2-6.5 6M12 11c4 0 6.5 2 6.5 6"/></svg></span><span class="tl">Languages and family tree</span></a>
-  <a href="#/more" data-t="more" class="side-only"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></span><span class="tl">Settings and data</span></a>
-  <a href="#/guide" data-t="guide" class="side-only"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2 1-1.2 1.9v.6"/></svg></span><span class="tl">Guide</span></a>
-  <div class="side-foot side-only" id="side-foot"></div>
+  <a href="#/langs" data-t="langs" class="bottom-only"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.8" r="2"/><circle cx="5.5" cy="19" r="2"/><circle cx="18.5" cy="19" r="2"/><path d="M12 6.8V11M12 11c-4 0-6.5 2-6.5 6M12 11c4 0 6.5 2 6.5 6"/></svg></span><span class="tl">Family</span></a>
+  <span class="side-label side-only" id="side-proj">Project</span>
+  <a href="#/langs" data-t="langs" class="side-only"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.8" r="2"/><circle cx="5.5" cy="19" r="2"/><circle cx="18.5" cy="19" r="2"/><path d="M12 6.8V11M12 11c-4 0-6.5 2-6.5 6M12 11c4 0 6.5 2 6.5 6"/></svg></span><span class="tl">Languages and family</span></a>
+  <a href="#/more" data-t="more" class="side-only"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4M5 19h14"/></svg></span><span class="tl">Import and export</span></a>
+  <a href="/dashboard" id="side-share" class="side-only" hidden><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.4.1 4 1.6 4.5 4.3"/></svg></span><span class="tl">Sharing</span></a>
+  <a href="" id="side-view" class="side-only" hidden><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="tl">View as a viewer</span></a>
+  <div class="side-foot side-only" id="side-foot"><a href="#/guide" data-t="guide">Guide</a><span aria-hidden="true">·</span><button type="button" id="side-keys">Keyboard</button></div>
 </nav>
 
 <main class="wrap" id="main">
@@ -68,15 +74,14 @@
       <div class="hero">
         <img src="icons/icon-512.png" alt="" width="72" height="72">
         <h1>Glossarium</h1>
-        <p>Build languages the way real ones grow: write a dictionary, run it through centuries of sound changes, split it into a family, borrow between languages, document the grammar and learn it with lessons.</p>
+        <p>Build languages the way real ones grow: write a dictionary, run it through centuries of sound changes, split it into a family, borrow between languages, and document the grammar.</p>
       </div>
       <ul class="features">
         <li><b>Dictionary</b> with roots, compounds and links between related words.</li>
         <li><b>Sound changes</b> that re-evolve every word, in stages with dates.</li>
         <li><b>Families</b>: split a language at any rule, borrow words at any year.</li>
         <li><b>Grammar</b> pages with tables and glossed examples, and every inflected form.</li>
-        <li><b>Learn</b> with short lessons, streaks and practice.</li>
-        <li><b>Saved to your account</b>: on every device you sign in on, shareable with collaborators, and usable offline.</li>
+            <li><b>Saved to your account</b>: on every device you sign in on, shareable with collaborators, and usable offline.</li>
       </ul>
     </div>
     <div id="w-emptyhead" class="emptyhead" hidden>
@@ -98,7 +103,7 @@
   <!-- GUIDE -->
   <section id="v-guide" class="view prose" hidden>
     <h2>Guide</h2>
-    <div class="tutcall"><span aria-hidden="true">🧭</span><div><b>Guided tutorial</b><small>Build a proto-language step by step: sounds, words, sound changes and a daughter language.</small></div><a class="btn primary" href="#/tutorial">Start</a></div>
+    <div class="tutcall"><div><b>Guided tutorial</b><small>Build a proto-language step by step: sounds, words, sound changes and a daughter language.</small></div><a class="btn primary" href="#/tutorial">Start</a></div>
     <nav class="toc" aria-label="Guide sections">
       <a class="tocitem" href="#/guide" data-jump="g-start">Getting started</a>
       <a class="tocitem" href="#/guide" data-jump="g-words">Words</a>
@@ -107,19 +112,18 @@
       <a class="tocitem" href="#/guide" data-jump="g-struct">Word classes</a>
       <a class="tocitem" href="#/guide" data-jump="g-forms">Forms</a>
       <a class="tocitem" href="#/guide" data-jump="g-gram">Grammar</a>
-      <a class="tocitem" href="#/guide" data-jump="g-learn">Learn</a>
       <a class="tocitem" href="#/guide" data-jump="g-data">Your data and sharing</a>
     </nav>
 
     <h3 id="g-start">Getting started</h3>
     <p>Everything belongs to a <b>language</b>. Switch language with the language button at the top (it shows the language's coloured tile). A language has an <b>earliest form</b> (for example a proto-language) and a <b>latest form</b>. You write words in the earliest form, and the sound changes work out the latest form automatically.</p>
     <p>Create a language from the language button (<b>+ New language</b>), or add the Latin to Italian example from the home screen to see a finished one.</p>
-    <p>The tabs follow the order you build a language in: <b>Words</b> (the dictionary), <b>Sounds</b> (sound changes over time), <b>Grammar</b> (descriptions and forms tables), <b>Translate</b> and <b>Learn</b>. On a computer they're in the sidebar, with <b>Languages</b> (the family tree) and this guide.</p>
-    <p><b>XP</b> builds up quietly as you add words, sound changes, grammar and lessons. It is hidden unless you turn on “Show XP and level” under Settings and data.</p>
+    <p>The workspace has three levels. The <b>top bar</b> shows where you are: project, language and section; the ☰ menu leads to your other projects and your account. The <b>sidebar</b> has the current language and its tools: <b>Overview</b>, <b>Lexicon</b>, <b>Phonology</b>, <b>Sound changes</b> and <b>Grammar</b>; below them, the project's <b>Languages and family</b> and <b>Import and export</b>. Actions for the page you are on are at the top of that page.</p>
+    <p>Switch language from the sidebar or the top bar: the switcher shows the family tree, and you stay in the same tool. On a computer, entries open beside the lexicon so you never lose your place.</p>
 
     <h3 id="g-words">Words</h3>
     <ul>
-      <li>Tap <b>+</b> on the <b>Words</b> tab to add a word: a <b>new root</b>, a <b>compound</b> of existing words (modifier first, head last), or the <b>same form</b> as another word used differently.</li>
+      <li>Add an entry from the <b>New</b> row at the top of the Lexicon (form, meaning, part of speech, Enter), or <b>New entry</b> for the full form: a <b>new root</b>, a <b>compound</b> of existing words (modifier first, head last), or the <b>same form</b> as another word used differently.</li>
       <li>Every entry links to the words it is built from and every word built from it. Tap the earliest form to see the whole word family.</li>
       <li><b>Word history</b> tells a word's story: what it is made of, every sound change that shaped it, and its path through other languages.</li>
       <li>The <b>time machine</b> on an entry shows the word in any year.</li>
@@ -132,7 +136,7 @@
     <p>Real words don't always follow the rules. Common words wear down (Latin <i>decem</i> should give Italian <i>diece</i>, but it became <i>dieci</i>), and analogy reshapes them. Open a word, tap <b>Edit</b>, then <b>Irregular changes</b>, and add a rule that only this word goes through, with the year it happened: <code>e &gt; i / _ #</code> in 1000. It applies to the word and all its forms, shows up as "This word only" in its history, and the time machine shows the word before and after.</p>
 
     <h3 id="g-sc">Sound changes</h3>
-    <p>Each language has an ordered list of rules. Every word in the language runs through them from top to bottom, and what comes out is the word's latest form. After editing, press <b>Apply</b> to re-evolve the dictionary. <b>Check collisions</b> lists words that would end up sounding the same, and <b>Test a word</b> shows every step.</p>
+    <p>Each language has an ordered list of rules. Every word in the language runs through them from top to bottom, and what comes out is the word's latest form. Edits are a draft until you press <b>Apply</b>, which re-evolves the lexicon; the test bench shows their effect first.</p>
 
     <h4>How a word goes through the rules</h4>
     <ol>
@@ -229,7 +233,7 @@
     <h4>Classes, stages and years</h4>
     <p><b>Classes.</b> Define classes such as <code>N = m n ŋ</code> under Sounds, stress and spelling, then use the name in rules. <code>V</code> must list every vowel, including the capital (stressed) versions.</p>
     <p><b>Stages and years.</b> Add a stage break after a group of rules and give it years such as <code>250–500</code>. Its rules are spread evenly across those years, which is what the time machine, borrowing and the timeline use. <b>Group rules into stages by number</b> does this in one step: <code>1-5, 6-10</code>.</p>
-    <p><b>Testing.</b> Open any word and tap its earliest form to see every rule that changed it, with the form before and after. Turn a rule off with its switch to see what the language would be like without it.</p>
+    <p><b>Testing.</b> The test bench beside the rules runs test words through every stage as you edit. Its <b>Lexicon</b> tab lists every entry your unapplied edits would change, old form and new, and warns when two words would merge. Every rule shows how many entries it changes; click the number to see them. From an entry, <b>Test in sound changes</b> sends the word to the test bench, and each rule in its history links back to the rule. Turn a rule off with its switch to see what the language would be like without it.</p>
 
     <h4>Recipes</h4>
     <div class="tablewrap"><table>
@@ -330,31 +334,38 @@ gloss: person-PL see-3SG
 tr: The people see.
 note: -ne marks animate plurals.
 ```</pre>
+    <p><b>Linking to the lexicon.</b> Write <code>[[fuoco]]</code> to link a word to its entry (or <code>[[fuoco|fire]]</code> to show other text). Words and morphemes in glossed examples that are in the lexicon are linked automatically, and each entry lists the grammar sections that mention it. In the section editor, search the lexicon to insert a link or a glossed example built from an entry; <b>Insert example</b> adds an empty one.</p>
     <p>The studio warns when the number of morphemes and glosses don't match. <b>Add sections from the topic list</b> offers phonotactics, noun classes, case, tense, aspect, mood, voice, agreement, clause types, questions, negation and more: pick only what your language needs. Use <b>Save as PDF</b> to get a clean document. It works on phones too.</p>
-    <p><b>Keyboard</b>: <code>/</code> search, <code>n</code> new word, <code>Ctrl K</code> search every language, <code>g</code> then <code>o d p s g l t f</code> to jump to Overview, Dictionary, Phonology, Sound changes, Grammar, Learn, Translate or the family tree, <code>?</code> for this list.</p>
+    <p><b>Keyboard</b>: <code>/</code> search, <code>n</code> new word, <code>Ctrl K</code> search every language, <code>g</code> then <code>o d p s g f</code> to jump to Overview, Lexicon, Phonology, Sound changes, Grammar or the family tree, <code>↑</code> <code>↓</code> to move between entries beside the lexicon, <code>Esc</code> to close an entry, <code>?</code> for this list.</p>
 
-    <h3 id="g-learn">Learn</h3>
-    <p>Lessons are lists of dictionary words and phrases. Playing one gives short exercises: picking meanings, choosing words, typing, matching pairs and building sentences. Wrong answers come back at the end. Phrases written in the earliest form follow your sound changes automatically. Use the number keys and Enter on a keyboard.</p>
 
     <h3 id="g-data">Your data and sharing</h3>
     <ul>
       <li>Everything is saved to your Glossarium account as you work: the badge in the header shows Saving…, Saved or Offline. Sign in on any device to carry on.</li>
       <li>A copy stays on this device, so the project opens without a connection. Changes made offline are saved when you reconnect. If someone else changed the project meanwhile, you choose whose version to keep.</li>
-      <li><b>Share</b> with the people button in the header: invite editors or viewers, or turn on a share link. Viewers can browse, learn and export, but not change anything.</li>
-      <li><b>Spreadsheets</b>: under Settings and data, download every language as an .xlsx file (dictionary, sound changes, tables, every inflected form and grammar), or one language as .xlsx or CSV.</li>
+      <li><b>Share</b> from <b>Sharing</b> in the sidebar (or the ☰ menu on a phone): invite editors or viewers, or turn on a share link. Viewers can browse and export, but not change anything.</li>
+      <li><b>Spreadsheets</b>: under Import and export, download every language as an .xlsx file (dictionary, sound changes, tables, every inflected form and grammar), or one language as .xlsx or CSV.</li>
       <li><b>Images</b>: every forms table and grammar table has Save as image. Grammar prints to PDF with its tables.</li>
       <li><b>Backups</b>: export a backup file to keep your own copy, or share a single language as a file that someone else imports into their project.</li>
       <li><b>Install</b>: on iPhone use Share → Add to Home Screen; on Android or a computer use Install app.</li>
     </ul>
   </section>
 
-  <!-- SEARCH -->
+  <!-- LEXICON -->
   <section id="v-search" class="view" hidden>
-    <div id="questbox"></div>
-    <input id="q" class="search" type="search" placeholder="Search a meaning, word or root   ( / )" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search">
-    <div class="chips" id="posChips" role="group" aria-label="Part of speech"></div>
+    <div class="pagehead lexhead">
+      <h2>Lexicon</h2><span class="phsub" id="lex-lang"></span>
+      <span class="count" id="count" aria-live="polite"></span>
+      <span class="grow"></span>
+      <div class="ptools" id="lex-tools"></div>
+    </div>
+    <div class="lexbar">
+      <input id="q" class="search" type="search" placeholder="Search headword, meaning, root or IPA   ( / )" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search the lexicon">
+      <div class="chips" id="posChips" role="group" aria-label="Part of speech"></div>
+      <div class="seg sm" id="dviewbtns" role="group" aria-label="Layout"></div>
+    </div>
     <details class="filters" id="filters">
-      <summary><span>More filters</span><span class="fcount" id="fcount"></span><span class="count" id="count" aria-live="polite"></span></summary>
+      <summary><span>Filters and sorting</span><span class="fcount" id="fcount"></span></summary>
       <div class="chips" id="scopeChips" role="group" aria-label="Which languages"></div>
       <div class="chips" id="fieldChips" role="group" aria-label="Search in"></div>
       <div class="controls">
@@ -365,7 +376,6 @@ note: -ne marks animate plurals.
       </div>
     </details>
     <div id="quickadd"></div>
-    <div class="dviewbar"><div class="seg sm" id="dviewbtns" role="group" aria-label="Layout"></div></div>
     <div id="list"></div>
     <button class="btn more" id="more" type="button" hidden>Show more</button>
   </section>
@@ -418,23 +428,21 @@ note: -ne marks animate plurals.
   <!-- SOUND CHANGES -->
   <section id="v-sc" class="view" hidden>
     <div id="sc-subtabs"></div>
-    <div class="pagehead"><h2>Sound changes</h2></div>
-    <p class="hint" id="sc-lang"></p>
+    <div class="pagehead"><h2>Sound changes</h2><span class="phsub" id="sc-lang"></span></div>
     <p class="note" id="sc-ro" hidden>You can view this project but not change it. You can still try rules and test words here; they are not saved.</p>
-    <p class="hint">Rules run from top to bottom on every word. Tap ⑂ on a rule to split a new language off after it. Press <b>Apply</b> to re-evolve the dictionary.</p>
-    <div class="applybar" id="sc-bar"><span id="sc-status">No unsaved changes</span><span class="inline tight"><button class="btn" id="sc-check" type="button">Check collisions</button><button class="btn primary" id="sc-apply" type="button">Apply</button></span></div>
+    <div class="applybar" id="sc-bar"><span id="sc-status">No unsaved changes</span><span class="inline tight"><button class="btn" id="sc-discard" type="button">Discard</button><button class="btn" id="sc-check" type="button">Check collisions</button><button class="btn primary" id="sc-apply" type="button">Apply to lexicon</button></span></div>
     <div id="sc-report" class="report" hidden></div>
+    <div class="scgrid">
+    <div class="scmain">
+    <div class="scadd">
+      <input id="sc-text" class="inp mono" placeholder="New rule, e.g. {p t k} > {b d g} / V _ V" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="New rule">
+      <input id="sc-note" class="inp" placeholder="Note" autocomplete="off" aria-label="Note for the new rule">
+      <select id="sc-pos" class="inp" aria-label="Insert position"></select>
+      <button class="btn primary" id="sc-add" type="button">Add rule</button><button class="btn" id="sc-addstage" type="button">Add stage break</button>
+    </div>
+    <p class="hint sc-hint">Rules run top to bottom on every entry. Click a rule's number to see the entries it changes; ⑂ splits a daughter language off after a rule. Edits are a draft until you apply them.</p>
     <div id="sc-rules"></div>
 
-    <h3>Add a rule</h3>
-    <input id="sc-text" class="inp mono" placeholder="{p t k} > {b d g} / V _ V" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="New rule">
-    <input id="sc-note" class="inp" placeholder="Note (optional)" autocomplete="off" aria-label="Note for the new rule">
-    <div class="inline"><select id="sc-pos" class="inp" aria-label="Insert position"></select><button class="btn primary" id="sc-add" type="button">Add rule</button><button class="btn" id="sc-addstage" type="button">Add stage break</button></div>
-
-    <details class="box"><summary>Test a word</summary>
-      <input id="sc-test" class="inp mono" value="" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Word to test">
-      <div id="sc-testout"></div>
-    </details>
     <details class="box"><summary>Rule notation</summary>
       <div class="help">
         <ul>
@@ -465,7 +473,7 @@ note: -ne marks animate plurals.
       <textarea id="sc-paste" class="inp mono" rows="5" spellcheck="false" aria-label="Rules to paste"></textarea>
       <button class="btn" id="sc-pasteadd" type="button">Insert rules</button>
     </details>
-    <details class="box"><summary>Sounds, stress and spelling</summary>
+    <details class="box" id="sc-settings"><summary>Sound classes, stress, orthography and features</summary>
       <label class="lab" for="sc-classes">Sound classes (name = symbols)</label>
       <textarea id="sc-classes" class="inp mono" rows="4" spellcheck="false"></textarea>
       <label class="lab" for="sc-stress">Stress</label>
@@ -486,7 +494,10 @@ note: -ne marks animate plurals.
       <button class="btn" id="sc-ftable" type="button">Show the feature table</button>
       <div id="sc-ftout" hidden></div>
     </details>
-    <div class="inline"><button class="btn" id="sc-discard" type="button">Discard changes</button><button class="btn danger" id="sc-reset" type="button">Clear / reset the rules</button></div>
+    <div class="inline"><button class="btn danger" id="sc-reset" type="button">Clear all rules</button></div>
+    </div>
+    <aside class="scbench" id="sc-bench" aria-label="Test bench"></aside>
+    </div>
   </section>
 
   <section id="v-phon" class="view" hidden></section>
@@ -562,9 +573,8 @@ note: -ne marks animate plurals.
 
   <!-- SETTINGS AND DATA -->
   <section id="v-more" class="view" hidden>
-    <h2>Settings and data</h2>
+    <div class="pagehead"><h2>Import and export</h2></div>
     <p id="more-stats" class="hint"></p>
-    <div class="card" id="m-sound"></div>
     <div class="card">
       <h3>Backup</h3>
       <p class="hint">Your work saves to your account automatically. Export a backup to keep your own copy, or import one into this project.</p>
@@ -598,7 +608,6 @@ note: -ne marks animate plurals.
   </section>
 </main>
 
-<a id="fab" class="fab" href="#/add" aria-label="Add a word" title="Add a word" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a>
 <div id="update" class="update" role="status" hidden><span>A new version is ready.</span><button class="btn primary small" id="update-go" type="button">Reload</button><button class="btn small" id="update-x" type="button" aria-label="Later">Later</button></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <script src="evolve.js"></script>

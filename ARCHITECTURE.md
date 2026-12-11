@@ -7,7 +7,7 @@ Glossarium is a studio for constructed languages and their histories, with accou
 | Part | Where | What it does |
 |---|---|---|
 | Website | `src/app` (Next.js 15, React 19, Tailwind) | Landing page, sign-up/sign-in/password reset, dashboard of projects, folders, sharing and invitations, account settings |
-| Studio | `public/studio` (plain JS, no build) | The language workbench: dictionary, sound changes, families, grammar with forms tables, word histories, lessons. Based on Conlang Workbench |
+| Studio | `public/studio` (plain JS, no build) | The language workspace: lexicon, phonology, sound changes with a test bench, families, grammar with forms tables, word histories. Lessons and the translator are present but switched off (`FEATURES`). Navigation is described in AUDIT.md. Based on Conlang Workbench |
 | Studio sync | `public/studio/cloud.js` + `src/app/api/workspace/[projectId]` | Loads and saves the project's studio workspace to the account; keeps a device copy for offline use; resolves conflicts between devices |
 | Database | `supabase/migrations` (Postgres + row-level security) | Accounts, projects, members, invitations, folders, and one versioned `workspaces` document per project |
 

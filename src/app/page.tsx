@@ -3,12 +3,10 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 
 const FEATURES: [string, string][] = [
-  ['Dictionary', 'Roots, compounds, reduplication and borrowings, with every word linked to the words built from it.'],
-  ['Sound changes', 'Ordered rules with feature matrices, syllables, stages and dates that re-evolve the whole dictionary.'],
+  ['Lexicon', 'Roots, compounds, reduplication and borrowings; every entry linked to its etymology, its sound history, its paradigm and the grammar that uses it.'],
+  ['Sound changes', 'Ordered rules with feature matrices, syllables, stages and dates, tested against the whole lexicon before you apply them.'],
   ['Families', 'Split a language at any rule into daughters, follow every word through time, borrow between languages.'],
   ['Grammar', 'Written grammar, inflection tables as charts, glossed examples; print it or save the charts as images.'],
-  ['Translate', 'Translate English with your dictionary and forms. Correct it and it learns your word order, and updates your grammar.'],
-  ['Learn', 'Lessons built from your dictionary, with streaks and practice.'],
   ['Share and publish', 'Saved to your account, shared with editors and viewers, or published on Explore for anyone to find, favourite and copy.'],
 ];
 
