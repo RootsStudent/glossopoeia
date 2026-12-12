@@ -123,7 +123,7 @@
       var i = curStep(), n = STEPS.length;
       if (t.finished) {
         el.className = "tut";
-        el.appendChild(h("div", { class: "tut-top" }, h("span", { class: "tut-badge", text: "🏆" }), h("b", { text: "You built a proto-language!" })));
+        el.appendChild(h("div", { class: "tut-top" }, h("div", { class: "tut-h" }, h("small", { text: "Guided set-up" }), h("b", { text: "Set-up complete" }))));
         el.appendChild(h("p", { text: (L() ? L().name : "Your proto-language") + " has words, sound changes and a daughter" + (daughter() ? ", " + daughter().name : "") + ". Next you could describe its grammar, make a forms table, or split off a second daughter and compare them." }));
         el.appendChild(h("div", { class: "tut-btns" },
           h("a", { class: "btn", href: "#/grammar", text: "Grammar" }),
@@ -132,24 +132,23 @@
       }
       if (t.min) {
         el.className = "tut min";
-        el.appendChild(h("button", { class: "tut-pill", type: "button", "aria-label": "Open the tutorial", onclick: function () { t.min = false; api.saveWS(); render(); } },
-          h("span", { text: "🧭" }), h("b", { text: "Tutorial" }), h("small", { text: (i + 1) + "/" + n })));
+        el.appendChild(h("button", { class: "tut-pill", type: "button", "aria-label": "Open the guided set-up", onclick: function () { t.min = false; api.saveWS(); render(); } },
+          h("b", { text: "Guided set-up" }), h("small", { text: (i + 1) + " of " + n })));
         return;
       }
       el.className = "tut";
       var S = STEPS[i];
       var dots = h("div", { class: "tut-dots", "aria-label": "Step " + (i + 1) + " of " + n });
       for (var k = 0; k < n; k++) dots.appendChild(h("i", { class: k < i ? "on" : k === i ? "cur" : "" }));
-      el.appendChild(h("div", { class: "tut-top" }, h("span", { class: "tut-badge", text: String(i + 1) }),
-        h("div", { class: "tut-h" }, h("small", { text: "Step " + (i + 1) + " of " + n }), h("b", { text: S.t })),
-        h("button", { class: "tut-x", type: "button", "aria-label": "Fold the tutorial", title: "Fold", text: "–", onclick: function () { t.min = true; api.saveWS(); render(); } })));
+      el.appendChild(h("div", { class: "tut-top" }, h("div", { class: "tut-h" }, h("small", { text: "Guided set-up · step " + (i + 1) + " of " + n }), h("b", { text: S.t })),
+        h("button", { class: "tut-x", type: "button", "aria-label": "Fold the guided set-up", title: "Fold", text: "–", onclick: function () { t.min = true; api.saveWS(); render(); } })));
       el.appendChild(dots);
       el.appendChild(h("p", { text: S.p }));
       var extra = body(S, t); if (extra) el.appendChild(extra);
       var btns = h("div", { class: "tut-btns" });
       if (S.href && !onScreen(S.href)) btns.appendChild(h("button", { class: "btn primary", type: "button", text: "Take me there", onclick: function () { if (L()) api.setActive(L().id); location.hash = S.href; } }));
       if (S.manual) btns.appendChild(h("button", { class: "btn primary", type: "button", text: "Done, next step", onclick: function () { t[S.id] = true; api.saveWS(); check(api.view()); } }));
-      btns.appendChild(h("button", { class: "tut-skip", type: "button", text: "Stop tutorial", onclick: function () { if (confirmStop()) stop(false); } }));
+      btns.appendChild(h("button", { class: "tut-skip", type: "button", text: "End guided set-up", onclick: function () { if (confirmStop()) stop(false); } }));
       el.appendChild(btns);
     }
     function confirmStop() { return true; }

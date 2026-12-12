@@ -1,7 +1,7 @@
 /* Glossopoeia Studio service worker.
    Online: the app's own files always come from the network, so a new version shows up on the next
    load with nothing to tap. Offline (or a very slow network): the last copy from the cache is used. */
-var CACHE = "conlang-glosso-35";
+var CACHE = "conlang-glosso-36";
 var CORE = ["./index.html", "./style.css", "./evolve.js", "./tags.js", "./phono.js", "./tutorial.js", "./app.js", "./xlsx.js", "./chart.js", "./pdf.js", "./translate.js", "./sounds.js", "./cloud.js", "./theme.js", "./manifest.webmanifest", "./example.json", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png", "./icons/favicon-64.png"];
 self.addEventListener("install", function (e) {
   self.skipWaiting();   // take over straight away: no "update available" step

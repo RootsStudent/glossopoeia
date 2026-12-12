@@ -129,18 +129,50 @@
   var saving = false, saveAgain = false, cleanedOld = false;
   /* what is stored: everything except languages published by the site this app is hosted on */
   function serialize() {
-    return { v: 2, active: WS.active, families: WS.families.filter(function (f) { return !f.pub; }), langs: WS.langs.filter(function (L) { return !L.pub; }), learn: WS.learn || newLearn() };
+    return { v: 2, active: WS.active, families: WS.families.filter(function (f) { return !f.pub; }), langs: WS.langs.filter(function (L) { return !L.pub; }), links: (WS.links || []).slice(), layout: WS.layout || {}, learn: WS.learn || newLearn() };
   }
   function newLearn() { return { xp: 0, streak: 0, last: "", done: {} }; }
   function canEdit(L) {
     if (L && L.pub) { toast(window.GlossoCloud && window.GlossoCloud.guest ? "This conlang is published for viewing. Make your own copy from its Explore page to change it." : window.GlossoCloud ? "You can view this project but not change it. Ask the owner to make you an editor." : "This language is published on this site, so it can't be changed. Use “Make my own copy” on its page to edit a copy."); return false; }
     return !!L;
   }
+  /* ---------- undo and redo: the workspace before each change, kept in memory for this session ---------- */
+  var HIST = { back: [], fwd: [], last: null, t: 0, busy: false };
+  function histNote(cur) {
+    if (HIST.busy) { HIST.last = cur; return; }
+    if (HIST.last == null) { HIST.last = cur; return; }
+    if (cur === HIST.last) return;
+    var now = Date.now();
+    // edits within a second of each other (typing, a run of clicks) undo together
+    if (!(HIST.back.length && now - HIST.t < 1000)) { HIST.back.push(HIST.last); if (HIST.back.length > 30) HIST.back.shift(); }
+    HIST.t = now; HIST.last = cur; HIST.fwd = []; histButtons();
+  }
+  function histButtons() {
+    var u = $("g-undo"), r = $("g-redo"); if (!u) return;
+    u.disabled = !HIST.back.length; r.disabled = !HIST.fwd.length;
+    renderStatus();
+  }
+  function histGo(dir) {
+    var from = dir < 0 ? HIST.back : HIST.fwd, to = dir < 0 ? HIST.fwd : HIST.back;
+    if (window.GlossoCloud && window.GlossoCloud.readOnly) return;
+    if (!from.length) { toast(dir < 0 ? "Nothing to undo" : "Nothing to redo"); return; }
+    var target = from.pop(); to.push(HIST.last); HIST.t = 0;
+    var w; try { w = JSON.parse(target); } catch (e) { return; }
+    var keepActive = WS.active;
+    upgrade(w).then(function (w2) {
+      if (w2.langs.some(function (L) { return L.id === keepActive; })) w2.active = keepActive;
+      WS = w2; attachSite(); draft = null; dEngine = null; BENCH.result = null; LXI.rev = -1;
+      rebuildAll(); HIST.busy = true; saveWS(); HIST.busy = false; HIST.last = target;
+      renderHeader(); renderSearchChips(); renderSearch(true); route(); histButtons();
+      toast(dir < 0 ? "Undone" : "Redone");
+    });
+  }
   function saveWS() {
     if (saving) { saveAgain = true; return true; }
     saving = true;
     if (TUT) TUT.soon();
-    store.set(JSON.stringify(serialize())).then(function (where) {
+    var snap = JSON.stringify(serialize()); histNote(snap); renderStatus();
+    store.set(snap).then(function (where) {
       if (where === "idb" && !cleanedOld) { cleanedOld = true; try { localStorage.removeItem(WS_KEY); } catch (e) {} }
     }, function () { toast("Could not save: this device's storage is full or blocked. Export a backup from More."); })
       .then(function () { saving = false; if (saveAgain) { saveAgain = false; saveWS(); } });
@@ -175,7 +207,8 @@
     L.cfg = sanitizeCfg(L.cfg);
     L.parent = L.parent && typeof L.parent.id === "string" ? { id: slug(L.parent.id), year: num(L.parent.year, 0), rule: Math.max(0, parseInt(L.parent.rule, 10) || 0) } : null;
     L.autotags = typeof L.autotags === "string" ? L.autotags.slice(0, 6000) : "";
-    if (L.scTest != null) L.scTest = String(L.scTest).slice(0, 4000);   // the sound-change test bench's words
+    if (L.scTest != null) L.scTest = String(L.scTest).slice(0, 4000);
+    L.kind = typeof L.kind === "string" ? L.kind.trim().slice(0, 60) : "";   // free classification: proto-language, a priori, creole, …   // the sound-change test bench's words
     L.paradigms = (Array.isArray(L.paradigms) ? L.paradigms : null);
     if (L.paradigms) L.paradigms = L.paradigms.filter(function (p) { return p && typeof p.name === "string" && Array.isArray(p.cols) && Array.isArray(p.rows); }).map(function (p) {
       return { id: String(p.id || slug(p.name)), name: p.name, pos: Array.isArray(p.pos) ? p.pos.map(String) : [], where: Array.isArray(p.where) ? p.where.filter(Array.isArray).map(function (x) { return [String(x[0]), String(x[1]), String(x[2])]; }) : [], rules: Array.isArray(p.rules) ? p.rules.map(String) : [], after: Array.isArray(p.after) ? p.after.map(String) : [],
@@ -227,6 +260,12 @@
       w.langs.forEach(function (L) { if (!L.paradigms) L.paradigms = []; });
       if (!w.learn || typeof w.learn !== "object") w.learn = newLearn();
       if (!w.learn.done || typeof w.learn.done !== "object") w.learn.done = {};
+      // relationships drawn on the family graph, beyond descent: contact, dialect continuum, convergence, anything the user names
+      w.links = (Array.isArray(w.links) ? w.links : []).filter(function (r) { return r && typeof r.a === "string" && typeof r.b === "string" && r.a !== r.b; }).slice(0, 500).map(function (r) {
+        return { id: String(r.id || ("r" + Math.random().toString(36).slice(2, 9))).slice(0, 40), a: r.a, b: r.b, type: String(r.type || "related").trim().slice(0, 40) || "related", note: String(r.note || "").slice(0, 500), dir: !!r.dir };
+      });
+      var lay = {}; if (w.layout && typeof w.layout === "object") Object.keys(w.layout).slice(0, 400).forEach(function (k) { var q = w.layout[k]; if (q && isFinite(q.x) && isFinite(q.y)) lay[k] = { x: Math.round(+q.x), y: Math.round(+q.y) }; });
+      w.layout = lay;
       w.v = 2; if (!w.langs.some(function (L) { return L.id === w.active; })) w.active = w.langs.length ? w.langs[0].id : "";
       return w;
     });
@@ -471,7 +510,7 @@
         h("button", { class: "q-x", type: "button", text: "Fold", onclick: function () { QB_OPEN[L.id] = false; renderSearch(false); } })),
       h("div", { class: "q-bar" }, h("i", { style: "width:" + Math.round(done / qs.length * 100) + "%" })), ul,
       h("div", { class: "q-foot" },
-        TUT && !TUT.finished() && !TUT.active() ? h("a", { class: "q-more", href: "#/tutorial", text: "🧭 Guided tutorial" }) : null,
+        TUT && !TUT.finished() && !TUT.active() ? h("a", { class: "q-more", href: "#/tutorial", text: "Guided set-up" }) : null,
         h("button", { class: "q-more", type: "button", text: all ? "Show only what's next" : "Show all " + qs.length + " quests", onclick: function () { QB_ALL[L.id] = !all; renderSearch(false); } }),
         h("button", { class: "q-more", type: "button", text: "Hide quests for " + L.name, onclick: function () { st.quests["hide:" + L.id] = 1; saveWS(); renderSearch(false); toast("Quests hidden. Turn them back on in Settings and data."); } })));
   }
@@ -670,34 +709,176 @@
   }
   /* the dictionary as a table: one line per entry, sortable by clicking a column */
   function tableView() { var v = learnState().dview; return v ? v === "table" : !(window.matchMedia && matchMedia("(max-width: 999px)").matches); }
-  function dictTable(list, q, showLang) {
-    var t = h("table", { class: "dtable" }), cols = [["now", "Headword"], ["", "IPA"], ["", "POS"], ["gloss", "Meaning"], ["proto", "Etymon"], ["", "Formation"], ["", "Tags"]];
-    if (showLang) cols.splice(1, 0, ["", "Language"]);
-    t.appendChild(h("thead", null, h("tr", null, cols.map(function (c) {
-      if (!c[0]) return h("th", { scope: "col", text: c[1] });
-      var on = st.sort === c[0];
-      return h("th", { scope: "col", class: "sortable" + (on ? " on" : ""), "aria-sort": on ? "ascending" : null }, h("button", { type: "button", text: c[1] + (on ? " ↑" : ""), onclick: function () { st.sort = on ? "rel" : c[0]; $("sort").value = st.sort; renderSearch(true); } }));
-    }))));
-    var tb = h("tbody");
-    list.forEach(function (e) {
-      var L = langOf(e), was = h("a", { class: "was", href: "#/e/" + e.id }), g = h("span"), pr = h("span", { class: "proto" });
-      hl(was, e.was, q); hl(g, e.glossNow || e.gloss, q); hl(pr, protoShow(e), q);
+  /* ---------- the lexicon grid: choose, order and size columns; select entries and edit them together ---------- */
+  var SEL = new Set();
+  function gridPrefs() { try { return JSON.parse(localStorage.getItem("gp.grid") || "{}") || {}; } catch (e) { return {}; } }
+  function setGridPrefs(p) { try { localStorage.setItem("gp.grid", JSON.stringify(p)); } catch (e) {} }
+  function gridCols(L, showLang) {
+    var lb = L ? lab(L) : { a: "Earliest", b: "Latest" };
+    var cols = [
+      { k: "word", t: "Headword", sort: "now", w: 170, fixed: true },
+      { k: "lang", t: "Language", w: 120, only: showLang },
+      { k: "ipa", t: "IPA", w: 150 },
+      { k: "pos", t: "Part of speech", w: 110 },
+      { k: "gloss", t: "Meaning", sort: "gloss", w: 230 },
+      { k: "ety", t: lb.a + " form", sort: "proto", w: 150 },
+      { k: "parts", t: "Built from", w: 170, off: true },
+      { k: "how", t: "Formation", w: 110 },
+      { k: "tags", t: "Tags", w: 190 },
+      { k: "entered", t: "Entered", w: 80, off: true },
+      { k: "note", t: "Note", w: 220, off: true },
+    ];
+    (L && !showLang ? L.fields || [] : []).forEach(function (f) { cols.push({ k: "f:" + f.name, t: f.name, w: 120, off: true, field: f.name }); });
+    return cols.filter(function (c) { return c.only !== false; });
+  }
+  function visibleCols(L, showLang) {
+    var all = gridCols(L, showLang), p = gridPrefs(), byK = {}, out = [];
+    all.forEach(function (c) { byK[c.k] = c; });
+    (p.order || []).forEach(function (k) { if (byK[k]) { out.push(byK[k]); delete byK[k]; } });
+    all.forEach(function (c) { if (byK[c.k]) out.push(c); });
+    var hide = p.hide || {};
+    return { all: out, shown: out.filter(function (c) { return c.fixed || (c.k in hide ? !hide[c.k] : !c.off); }), w: p.w || {} };
+  }
+  function cellFor(c, e, q, L) {
+    if (c.k === "word") { var was = h("a", { class: "was", href: "#/e/" + e.id }); hl(was, e.was, q); return h("td", { class: "c-word" }, was, e._hit && q ? h("div", { class: "formhit" }, "↳ ", hl(h("b"), e._hit.was, q), " · " + e._hit.label) : null); }
+    if (c.k === "lang") return h("td", { class: "c-meta", text: L.name });
+    if (c.k === "ipa") return h("td", { class: "c-ipa ipa", text: e.ipa });
+    if (c.k === "pos") return h("td", { class: "c-pos", text: posName(L, e.pos).toLowerCase() });
+    if (c.k === "gloss") { var g = h("span"); hl(g, e.glossNow || e.gloss, q); return h("td", { class: "c-gloss" }, g); }
+    if (c.k === "ety") { var pr = h("span", { class: "proto" }); hl(pr, protoShow(e), q); return h("td", { class: "c-ety" }, pr); }
+    if (c.k === "parts") return h("td", { class: "c-parts" }, e.parts.map(function (p, i) { return [i ? " + " : null, h("span", { class: "proto", text: "*" + p[1] })]; }));
+    if (c.k === "how") return h("td", { class: "c-meta", text: HOW_LABEL[e.how] || e.how });
+    if (c.k === "tags") {
       var tags = Object.keys(e.f || {}).map(function (k) { var v = String(e.f[k]); return /^(yes|true)$/i.test(v) ? k : v; }).concat(e.tags || []);
       if (e.how === "loan") tags.unshift("loan"); if (e.now && e.now.obsolete != null) tags.push("obsolete");
-      var tr = h("tr", { "data-href": "#/e/" + e.id },
-        h("td", { class: "c-word" }, was, e._hit && q ? h("div", { class: "formhit" }, "↳ ", hl(h("b"), e._hit.was, q), " · " + e._hit.label) : null),
-        showLang ? h("td", { class: "c-meta", text: L.name }) : null,
-        h("td", { class: "c-ipa ipa", text: e.ipa }),
-        h("td", { class: "c-pos", text: posShort(L, e.pos) }),
-        h("td", { class: "c-gloss" }, g),
-        h("td", { class: "c-ety" }, pr),
-        h("td", { class: "c-meta", text: HOW_LABEL[e.how] || e.how }),
-        h("td", { class: "c-tags" }, tags.slice(0, 4).map(function (x) { return h("span", { class: "tg", text: x }); })));
-      tr.onclick = function (ev) { if (ev.target.closest("a")) return; location.hash = tr.getAttribute("data-href"); };
+      return h("td", { class: "c-tags" }, tags.slice(0, 5).map(function (x) { return h("span", { class: "tg", text: x }); }));
+    }
+    if (c.k === "entered") return h("td", { class: "c-num", text: e.entry > 0 ? yr(L.start + e.entry) : "" });
+    if (c.k === "note") return h("td", { class: "c-note", text: e.note || "" });
+    if (c.field) return h("td", { class: "c-meta", text: (e.f || {})[c.field] != null ? String(e.f[c.field]) : "" });
+    return h("td");
+  }
+  function dictTable(list, q, showLang) {
+    var L0 = activeL(), vc = visibleCols(L0, showLang), cols = vc.shown, p = gridPrefs();
+    var selectable = !(window.GlossoCloud && window.GlossoCloud.readOnly) && list.some(function (e) { return e.mine && !langOf(e).pub; });
+    var t = h("table", { class: "dtable grid" + (selectable ? " selectable" : "") }), cg = h("colgroup");
+    if (selectable) cg.appendChild(h("col", { style: "width:34px" }));
+    cols.forEach(function (c) { cg.appendChild(h("col", { "data-k": c.k, style: "width:" + (vc.w[c.k] || c.w) + "px" })); });
+    t.appendChild(cg);
+    var allBox = selectable ? h("input", { type: "checkbox", "aria-label": "Select every entry shown", title: "Select every entry shown" }) : null;
+    if (allBox) { var nOn = list.filter(function (e) { return SEL.has(e.id); }).length; allBox.checked = nOn > 0 && nOn === list.length; allBox.indeterminate = nOn > 0 && nOn < list.length;
+      allBox.onchange = function () { list.forEach(function (e) { if (e.mine && !langOf(e).pub) { if (allBox.checked) SEL.add(e.id); else SEL.delete(e.id); } }); renderSearch(false); }; }
+    var hr = h("tr", null, selectable ? h("th", { class: "c-sel" }, allBox) : null);
+    var dragK = null;
+    cols.forEach(function (c) {
+      var on = c.sort && st.sort === c.sort;
+      var th = h("th", { scope: "col", "data-k": c.k, class: (c.sort ? "sortable" : "") + (on ? " on" : ""), "aria-sort": on ? "ascending" : null, draggable: "true", title: "Drag to reorder · drag the edge to resize" },
+        c.sort ? h("button", { type: "button", text: c.t + (on ? " ↑" : ""), onclick: function () { st.sort = on ? "rel" : c.sort; $("sort").value = st.sort; renderSearch(true); } }) : h("span", { class: "thl", text: c.t }),
+        h("span", { class: "rz", "aria-hidden": "true", onmousedown: function (ev) {
+          ev.preventDefault(); ev.stopPropagation();
+          var col = cg.querySelector('col[data-k="' + c.k + '"]'), x0 = ev.clientX, w0 = col.getBoundingClientRect().width || c.w;
+          document.body.classList.add("resizing");
+          function mv(e2) { col.style.width = Math.max(56, Math.round(w0 + e2.clientX - x0)) + "px"; }
+          function up() { document.removeEventListener("mousemove", mv); document.removeEventListener("mouseup", up); document.body.classList.remove("resizing");
+            var pp = gridPrefs(); pp.w = pp.w || {}; pp.w[c.k] = parseInt(col.style.width, 10); setGridPrefs(pp); }
+          document.addEventListener("mousemove", mv); document.addEventListener("mouseup", up);
+        } }));
+      th.ondragstart = function (ev) { dragK = c.k; ev.dataTransfer.effectAllowed = "move"; try { ev.dataTransfer.setData("text/plain", c.k); } catch (x) {} };
+      th.ondragover = function (ev) { if (dragK && dragK !== c.k) { ev.preventDefault(); th.classList.add("dropto"); } };
+      th.ondragleave = function () { th.classList.remove("dropto"); };
+      th.ondrop = function (ev) {
+        ev.preventDefault(); th.classList.remove("dropto"); if (!dragK || dragK === c.k) return;
+        var order = vc.all.map(function (x) { return x.k; }), from = order.indexOf(dragK); order.splice(from, 1); order.splice(order.indexOf(c.k), 0, dragK);
+        var pp = gridPrefs(); pp.order = order; setGridPrefs(pp); dragK = null; renderSearch(false);
+      };
+      hr.appendChild(th);
+    });
+    t.appendChild(h("thead", null, hr));
+    var tb = h("tbody");
+    list.forEach(function (e) {
+      var L = langOf(e), canSel = selectable && e.mine && !L.pub;
+      var tr = h("tr", { "data-href": "#/e/" + e.id, class: SEL.has(e.id) ? "picked" : null });
+      if (selectable) {
+        var cb = h("input", { type: "checkbox", "aria-label": "Select " + e.was, disabled: canSel ? null : "disabled" }); cb.checked = SEL.has(e.id);
+        cb.onclick = function (ev) { ev.stopPropagation(); };
+        cb.onchange = function () { if (cb.checked) SEL.add(e.id); else SEL.delete(e.id); tr.classList.toggle("picked", cb.checked); renderBulk(); var ab = t.querySelector("thead input"); if (ab) { var n1 = list.filter(function (x) { return SEL.has(x.id); }).length; ab.checked = n1 === list.length; ab.indeterminate = n1 > 0 && n1 < list.length; } };
+        tr.appendChild(h("td", { class: "c-sel" }, cb));
+      }
+      cols.forEach(function (c) { tr.appendChild(cellFor(c, e, q, L)); });
+      tr.onclick = function (ev) { if (ev.target.closest("a") || ev.target.closest("input")) return; location.hash = tr.getAttribute("data-href"); };
       tb.appendChild(tr);
     });
     t.appendChild(tb);
     return h("div", { class: "dtwrap" }, t);
+  }
+  /* the Columns menu: which columns show, in what order */
+  function columnsMenu(btn) {
+    var old = $("colmenu"); if (old) { old.remove(); return; }
+    var L0 = activeL(), vc = visibleCols(L0, st.scope === "all"), p = gridPrefs(), hide = p.hide || {};
+    var menu = h("div", { class: "popmenu", id: "colmenu", role: "dialog", "aria-label": "Columns" }, h("div", { class: "pm-t", text: "Columns" }));
+    vc.all.forEach(function (c) {
+      var on = c.fixed || (c.k in hide ? !hide[c.k] : !c.off);
+      var cb = h("input", { type: "checkbox", disabled: c.fixed ? "disabled" : null }); cb.checked = on;
+      cb.onchange = function () { var pp = gridPrefs(); pp.hide = pp.hide || {}; pp.hide[c.k] = !cb.checked; setGridPrefs(pp); renderSearch(false); };
+      menu.appendChild(h("label", { class: "pm-row" }, cb, h("span", { text: c.t }), c.field ? h("small", { text: "field" }) : null));
+    });
+    menu.appendChild(h("div", { class: "pm-foot" }, h("button", { class: "btn small", type: "button", text: "Reset columns", onclick: function () { setGridPrefs({}); menu.remove(); renderSearch(false); } }),
+      h("span", { class: "hint", text: "Drag headings to reorder, edges to resize." })));
+    document.body.appendChild(menu);
+    var r = btn.getBoundingClientRect(); menu.style.top = Math.round(r.bottom + 4) + "px"; menu.style.left = Math.round(Math.min(r.left, window.innerWidth - 280)) + "px";
+    setTimeout(function () {
+      function off(ev) { if (!menu.contains(ev.target) && ev.target !== btn) { menu.remove(); document.removeEventListener("mousedown", off); } }
+      document.addEventListener("mousedown", off);
+    }, 0);
+  }
+  /* what can be done to several entries at once */
+  function selectedEntries() { var out = []; SEL.forEach(function (id) { var e = GLOB.get(id); if (e && e.mine && !langOf(e).pub) out.push(e); else SEL.delete(id); }); return out; }
+  function recordOf(e) { var L = langOf(e), u = e.local.slice(1); return L.words.filter(function (w) { return String(w.uid) === u; })[0] || null; }
+  function bulkApply(fn, msg) {
+    var es = selectedEntries(), langs = {};
+    es.forEach(function (e) { var r = recordOf(e); if (r) { fn(r, e); langs[e.lang] = langOf(e); } });
+    if (!saveWS()) return; Object.keys(langs).forEach(function (k) { rebuildOne(langs[k]); });
+    toast(msg.replace("{n}", es.length.toLocaleString())); renderSearch(false);
+  }
+  function renderBulk() {
+    var box = $("bulkbar"); if (!box) return;
+    var es = selectedEntries(); clear(box); box.hidden = !es.length;
+    document.body.classList.toggle("has-sel", es.length > 0);
+    if (!es.length) return;
+    var L = langOf(es[0]), oneLang = es.every(function (e) { return e.lang === L.id; });
+    box.appendChild(h("span", { class: "bk-n" }, h("b", { text: es.length.toLocaleString() }), es.length === 1 ? " entry selected" : " entries selected"));
+    if (oneLang) {
+      var ps = h("select", { class: "inp sm", "aria-label": "Set part of speech" }); ps.appendChild(opt("", "Part of speech…")); posList(L).forEach(function (p) { ps.appendChild(opt(p[0], p[1])); });
+      ps.onchange = function () { var v = ps.value; if (v) bulkApply(function (r) { r.pos = v; }, "Part of speech set on {n} entries"); };
+      box.appendChild(ps);
+      var fs = (L.fields || []).filter(function (f) { return f.choices.length; });
+      if (fs.length) {
+        var fsel = h("select", { class: "inp sm", "aria-label": "Set a tag category" }); fsel.appendChild(opt("", "Set category…"));
+        fs.forEach(function (f) { var g = h("optgroup", { label: f.name }); f.choices.forEach(function (c) { g.appendChild(opt(f.name + "\u0001" + c, c)); }); g.appendChild(opt(f.name + "\u0001", "(clear " + f.name + ")")); fsel.appendChild(g); });
+        fsel.onchange = function () { var v = fsel.value; if (!v) return; var k = v.split("\u0001")[0], val = v.split("\u0001")[1]; bulkApply(function (r) { r.f = r.f || {}; if (val) r.f[k] = val; else delete r.f[k]; if (!Object.keys(r.f).length) delete r.f; }, k + " set on {n} entries"); };
+        box.appendChild(fsel);
+      }
+    }
+    var tg = h("input", { class: "inp sm", placeholder: "Tag", "aria-label": "Tag to add or remove", autocomplete: "off" });
+    box.appendChild(tg);
+    box.appendChild(h("button", { class: "btn small", type: "button", text: "Add tag", onclick: function () { var t0 = TG.clean(tg.value); if (!t0) { tg.focus(); return; } bulkApply(function (r) { r.tags = r.tags || []; if (!r.tags.some(function (x) { return TG.norm(x) === TG.norm(t0); })) r.tags.push(t0); }, "Tagged {n} entries " + t0); } }));
+    box.appendChild(h("button", { class: "btn small", type: "button", text: "Remove tag", onclick: function () { var t0 = TG.clean(tg.value); if (!t0) { tg.focus(); return; } bulkApply(function (r) { if (r.tags) { r.tags = r.tags.filter(function (x) { return TG.norm(x) !== TG.norm(t0); }); if (!r.tags.length) delete r.tags; } }, "Removed " + t0 + " from {n} entries"); } }));
+    box.appendChild(h("span", { class: "grow" }));
+    box.appendChild(h("button", { class: "btn small", type: "button", text: "Export CSV", onclick: function () {
+      var rows = [["Headword", "IPA", "Earliest form", "Part of speech", "Meaning", "Formation", "Language", "Tags", "Note"]];
+      es.forEach(function (e) { var L2 = langOf(e); rows.push([e.was, e.ipa, e.proto, posName(L2, e.pos), e.glossNow, HOW_LABEL[e.how] || e.how, L2.name, (e.tags || []).join("; "), e.note]); });
+      saveFile("﻿" + rows.map(function (r) { return r.map(csvCell).join(","); }).join("\r\n"), "selected-entries-" + stamp() + ".csv", "text/csv");
+    } }));
+    var del = h("button", { class: "btn small danger", type: "button", text: "Delete" });
+    del.onclick = function () {
+      if (del.getAttribute("data-c") !== "1") { del.setAttribute("data-c", "1"); del.textContent = "Delete " + es.length + "? Click again"; return; }
+      var gone = {}; es.forEach(function (e) { (gone[e.lang] = gone[e.lang] || {})[e.local.slice(1)] = 1; });
+      Object.keys(gone).forEach(function (k) { var L2 = getLang(k); L2.words = L2.words.filter(function (w) { return !gone[k][String(w.uid)]; }); });
+      var n = es.length; SEL.clear(); if (!saveWS()) return; Object.keys(gone).forEach(function (k) { rebuildOne(getLang(k)); });
+      toast("Deleted " + n + (n === 1 ? " entry" : " entries") + " · Ctrl Z to undo"); renderSearch(false);
+    };
+    box.appendChild(del);
+    box.appendChild(h("button", { class: "btn small", type: "button", text: "Clear selection", onclick: function () { SEL.clear(); renderSearch(false); } }));
   }
   /* add a word without leaving the dictionary: form, meaning, part of speech */
   function quickAdd() {
@@ -741,8 +922,10 @@
     var qa = clear($("quickadd")), qf = quickAdd(); if (qf) qa.appendChild(qf);
     var vt = clear($("dviewbtns")), tv = tableView();
     [["table", "Table"], ["cards", "Cards"]].forEach(function (b) { vt.appendChild(h("button", { type: "button", "aria-pressed": (b[0] === "table") === tv ? "true" : "false", text: b[1], onclick: function () { learnState().dview = b[0]; saveWS(); renderSearch(false); } })); });
+    if (tv) vt.appendChild(h("button", { type: "button", class: "colbtn", text: "Columns", "aria-haspopup": "dialog", onclick: function (ev) { columnsMenu(ev.currentTarget); } }));
     if (tv && r.list.length) box.appendChild(dictTable(r.list.slice(0, st.shown), r.q, sl));
     else r.list.slice(0, st.shown).forEach(function (e) { box.appendChild(row(e, r.q, sl)); });
+    renderBulk();
     $("count").textContent = r.list.length.toLocaleString() + (r.list.length === 1 ? " entry" : " entries") + (r.pending ? " · searching forms…" : "");
     var nf = (st.tag ? 1 : 0) + (st.scope === "all" ? 1 : 0) + (st.field && st.field !== "any" ? 1 : 0) + (st.how && st.how !== "all" ? 1 : 0) + (st.prop ? 1 : 0) + (st.sort && st.sort !== "rel" && st.sort !== "now" ? 1 : 0);
     $("fcount").textContent = nf ? nf + " on" : "";
@@ -1778,21 +1961,209 @@
     box.appendChild(rg); box.appendChild(info);
     return box;
   }
-  function langCard(L, depth) {
-    var rt = RT[L.id], sp = rt.eng.span, P = L.parent && getLang(L.parent.id);
-    var meta = "years " + yr(L.start) + (sp ? "–" + yr(L.start + sp) : "") + " · " + rt.entries.length.toLocaleString() + " words · " + rt.eng.ruleCount + " rules" + (P ? " · split from " + P.name + " after rule " + L.parent.rule : "");
-    return h("a", { class: "card", href: "#/lang/" + L.id }, h("h4", null, L.name, L.id === WS.active ? h("span", { class: "badge", text: "current" }) : null), h("div", { class: "meta", text: meta }));
+  /* ---------- the family graph: descent, borrowing and user-defined relationships ---------- */
+  var REL_TYPES = ["contact", "dialect continuum", "shared ancestry", "convergence", "areal (Sprachbund)", "substrate", "superstrate", "adstrate", "mixed origin", "calque source", "hypothetical link"];
+  var GW = 176, GH = 50;
+  function svgEl(tag, attrs, kids) {
+    var e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) { if (attrs[k] != null) e.setAttribute(k, attrs[k]); });
+    (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return e;
   }
-  function langTree(L, famKey, depth) {
-    var box = h("div", { class: depth ? "tree" : null });
-    box.appendChild(langCard(L, depth));
-    WS.langs.filter(function (c) { return c.parent && c.parent.id === L.id && (c.fam || "") === famKey; }).forEach(function (c) { box.appendChild(langTree(c, famKey, depth + 1)); });
-    return box;
+  function langDepth(L) { var d = 0, P = L, guard = 0; while (P && P.parent && guard++ < 50) { P = getLang(P.parent.id); if (P) d++; } return d; }
+  /* automatic layout, layered: a language sits one column right of everything it descends from or borrows from;
+     within a column, languages are grouped by family and ordered by where their sources sit, to keep lines from crossing */
+  function autoLayout() {
+    var ids = WS.langs.map(function (L) { return L.id; }), preds = {}, rank = {};
+    ids.forEach(function (id) { preds[id] = []; rank[id] = 0; });
+    WS.langs.forEach(function (L) { if (L.parent && preds[L.parent.id]) preds[L.id].push(L.parent.id); });
+    borrowEdges().forEach(function (e) { if (preds[e.b] && preds[e.a] && preds[e.b].indexOf(e.a) < 0) preds[e.b].push(e.a); });
+    for (var it = 0; it < ids.length; it++) {   // longest path; cycles (mutual borrowing) simply stop growing
+      var ch = false;
+      ids.forEach(function (id) { preds[id].forEach(function (p) { if (rank[p] + 1 > rank[id] && rank[p] + 1 <= ids.length) { rank[id] = rank[p] + 1; ch = true; } }); });
+      if (!ch) break;
+    }
+    var famIx = {}; WS.families.forEach(function (f, i) { famIx[f.id] = i; });
+    var cols = []; ids.forEach(function (id) { (cols[rank[id]] = cols[rank[id]] || []).push(id); });
+    var row = {}, pos = {}, maxH = 0;
+    cols.forEach(function (col) {
+      if (!col) return;
+      col.sort(function (x, y) {
+        var X = getLang(x), Y = getLang(y), fx = famIx[X.fam] != null ? famIx[X.fam] : 999, fy = famIx[Y.fam] != null ? famIx[Y.fam] : 999;
+        var bx = preds[x].length ? preds[x].reduce(function (s, p) { return s + (row[p] || 0); }, 0) / preds[x].length : 0;
+        var by = preds[y].length ? preds[y].reduce(function (s, p) { return s + (row[p] || 0); }, 0) / preds[y].length : 0;
+        return (bx - by) || (fx - fy) || ids.indexOf(x) - ids.indexOf(y);
+      });
+      col.forEach(function (id, i) { row[id] = i; });
+      maxH = Math.max(maxH, col.length);
+    });
+    cols.forEach(function (col, c) {
+      if (!col) return;
+      var off = (maxH - col.length) * (GH + 22) / 2;
+      col.forEach(function (id, i) { pos[id] = { x: 30 + c * (GW + 110), y: 24 + off + i * (GH + 22) }; });
+    });
+    return { pos: pos };
+  }
+  function famColor(L) { var f = getFam(L.fam); return f ? relColor("fam:" + f.id) : "transparent"; }
+  function borrowEdges() {
+    var m = {};
+    WS.langs.forEach(function (L) { (L.words || []).forEach(function (w) { if (w.from && w.from.lang && w.from.lang !== L.id && getLang(w.from.lang)) { var k = w.from.lang + ">" + L.id; m[k] = (m[k] || 0) + 1; } }); });
+    return Object.keys(m).map(function (k) { var ab = k.split(">"); return { a: ab[0], b: ab[1], n: m[k] }; });
+  }
+  function relColor(t) { var hsh = 0; for (var i = 0; i < t.length; i++) hsh = (hsh * 31 + t.charCodeAt(i)) >>> 0; return ["#7a5a2f", "#2f6b5a", "#6a3f7a", "#7a2f45", "#3f5f7a", "#5a6b2f"][hsh % 6]; }
+  function familyGraph(ro) {
+    var auto = autoLayout(), lay = WS.layout || {}, pos = {};
+    WS.langs.forEach(function (L) { pos[L.id] = lay[L.id] ? { x: lay[L.id].x, y: lay[L.id].y } : auto.pos[L.id] || { x: 40, y: 40 }; });
+    var wrap = h("div", { class: "fg" }), svg = svgEl("svg", { class: "fg-svg", role: "img", "aria-label": "Language family graph" });
+    var defs = svgEl("defs");
+    [["d", "var(--ink)"], ["l", "var(--teal)"], ["r", "#7a7d82"]].forEach(function (m) {
+      defs.appendChild(svgEl("marker", { id: "fg-a-" + m[0], viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "5", markerHeight: "5", orient: "auto-start-reverse" }, [svgEl("path", { d: "M0,0 L10,5 L0,10 z", style: "fill:" + m[1] })]));
+    });
+    svg.appendChild(defs);
+    var gBands = svgEl("g"), gEdges = svgEl("g"), gNodes = svgEl("g");
+    svg.appendChild(gBands); svg.appendChild(gEdges); svg.appendChild(gNodes);
+    var hasManual = Object.keys(lay).some(function (k) { return getLang(k); });
+    function border(a, b) {   // where the segment from a's centre toward b leaves a's box
+      var cx = a.x + GW / 2, cy = a.y + GH / 2, dx = b.x + GW / 2 - cx, dy = b.y + GH / 2 - cy;
+      if (!dx && !dy) return { x: cx, y: cy };
+      var t = Math.min(dx ? (GW / 2 + 3) / Math.abs(dx) : Infinity, dy ? (GH / 2 + 3) / Math.abs(dy) : Infinity);
+      return { x: cx + dx * t, y: cy + dy * t };
+    }
+    var edges = [];
+    WS.langs.forEach(function (L) { if (L.parent && getLang(L.parent.id)) edges.push({ a: L.parent.id, b: L.id, kind: "d", label: "after rule " + L.parent.rule, dir: true }); });
+    borrowEdges().forEach(function (e) { edges.push({ a: e.a, b: e.b, kind: "l", label: e.n + (e.n === 1 ? " loan" : " loans"), dir: true }); });
+    (WS.links || []).forEach(function (r) { if (getLang(r.a) && getLang(r.b)) edges.push({ a: r.a, b: r.b, kind: "r", label: r.type, dir: r.dir, col: relColor(r.type), rel: r }); });
+    var pairCount = {};
+    function fwd(e) { return e.kind !== "r" && pos[e.b].x > pos[e.a].x + GW * 0.6; }
+    function drawEdges() {
+      while (gEdges.firstChild) gEdges.removeChild(gEdges.firstChild);
+      pairCount = {};
+      // forward edges fan out from the right side of the source and into the left side of the target, ordered to avoid crossings
+      var ins = {}, outs = {};
+      edges.forEach(function (e) { if (!pos[e.a] || !pos[e.b] || !fwd(e)) return; (ins[e.b] = ins[e.b] || []).push(e); (outs[e.a] = outs[e.a] || []).push(e); });
+      Object.keys(ins).forEach(function (k) { ins[k].sort(function (x, y) { return pos[x.a].y - pos[y.a].y; }).forEach(function (e, i, arr) { e.ty = pos[k].y + GH * (i + 1) / (arr.length + 1); }); });
+      Object.keys(outs).forEach(function (k) { outs[k].sort(function (x, y) { return pos[x.b].y - pos[y.b].y; }).forEach(function (e, i, arr) { e.sy = pos[k].y + GH * (i + 1) / (arr.length + 1); }); });
+      edges.forEach(function (e) {
+        var A = pos[e.a], B = pos[e.b]; if (!A || !B) return;
+        var key = [e.a, e.b].sort().join("|"), n = pairCount[key] = (pairCount[key] || 0) + 1;
+        var p1 = border(A, B), p2 = border(B, A), mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+        var dx = p2.x - p1.x, dy = p2.y - p1.y, len = Math.sqrt(dx * dx + dy * dy) || 1, bend = e.kind === "d" ? 0 : (n % 2 ? 1 : -1) * (18 + 14 * Math.floor((n - 1) / 2)) * (e.kind === "l" ? 1 : 1.4);
+        var cx = mx - dy / len * bend, cy = my + dx / len * bend;
+        var d;
+        var isF = fwd(e);
+        if (isF) { var sx = A.x + GW, sy = e.sy, tx = B.x - 3, ty = e.ty, k = (tx - sx) / 2; d = "M" + sx + "," + sy + " C" + (sx + k) + "," + sy + " " + (tx - k) + "," + ty + " " + tx + "," + ty; cx = (sx + tx) / 2; cy = (sy + ty) / 2; }
+        else d = "M" + p1.x + "," + p1.y + " Q" + cx + "," + cy + " " + p2.x + "," + p2.y;
+        var path = svgEl("path", { d: d, class: "fg-e fg-" + e.kind, "marker-end": e.dir ? "url(#fg-a-" + e.kind + ")" : null, style: e.col ? "stroke:" + e.col : null });
+        var lx = isF ? sx + (tx - sx) * 0.3 : (mx + cx) / 2, ly = isF ? sy + (ty - sy) * 0.3 - 1 : (my + cy) / 2;
+        var lab = svgEl("text", { x: lx, y: ly - 4, class: "fg-el fg-el-" + e.kind, style: e.col ? "fill:" + e.col : null, "text-anchor": "middle" }, [e.label]);
+        var g = svgEl("g", { class: "fg-eg" }, [path, lab]);
+        if (e.rel && e.rel.note) g.appendChild(svgEl("title", null, [e.rel.type + ": " + e.rel.note]));
+        gEdges.appendChild(g);
+      });
+    }
+    var nodeEls = {};
+    WS.langs.forEach(function (L) {
+      var p = pos[L.id], rt = RT[L.id], n = rt ? rt.entries.filter(function (e) { return e.lang === L.id; }).length : 0;
+      var sub = [L.kind || null, n.toLocaleString() + " entries"].filter(Boolean).join(" · ");
+      var g = svgEl("g", { class: "fg-n" + (L.id === WS.active ? " cur" : "") + (L.pub ? " pub" : ""), transform: "translate(" + p.x + "," + p.y + ")", tabindex: "0", role: "link", "aria-label": L.name + ", " + sub }, [
+        svgEl("rect", { width: GW, height: GH, rx: 6 }),
+        svgEl("rect", { class: "fg-stripe", x: 0.5, y: 6, width: 3, height: GH - 12, rx: 1.5, style: "fill:" + famColor(L) }),
+        svgEl("text", { x: 12, y: 21, class: "fg-nm" }, [L.name.length > 24 ? L.name.slice(0, 23) + "…" : L.name]),
+        svgEl("text", { x: 12, y: 38, class: "fg-sub" }, [sub.length > 32 ? sub.slice(0, 31) + "…" : sub]),
+        svgEl("title", null, [L.name + (getFam(L.fam) ? " (" + getFam(L.fam).name + ")" : "") + (L.note ? " — " + L.note.slice(0, 200) : "")])
+      ]);
+      nodeEls[L.id] = g;
+      g.addEventListener("keydown", function (ev) { if (ev.key === "Enter") location.hash = "#/lang/" + L.id; });
+      var drag = null;
+      g.addEventListener("pointerdown", function (ev) {
+        if (ev.button !== 0) return;
+        var m = svg.getScreenCTM(); if (!m) return;
+        var pt = { x: (ev.clientX - m.e) / m.a, y: (ev.clientY - m.f) / m.d };
+        drag = { ox: pt.x - pos[L.id].x, oy: pt.y - pos[L.id].y, sx: ev.clientX, sy: ev.clientY, moved: false };
+        try { g.setPointerCapture(ev.pointerId); } catch (x) {}
+      });
+      g.addEventListener("pointermove", function (ev) {
+        if (!drag) return;
+        if (!drag.moved && Math.abs(ev.clientX - drag.sx) + Math.abs(ev.clientY - drag.sy) < 5) return;
+        if (ro) return;
+        drag.moved = true; g.classList.add("drag");
+        var m = svg.getScreenCTM(), x = (ev.clientX - m.e) / m.a - drag.ox, y = (ev.clientY - m.f) / m.d - drag.oy;
+        pos[L.id] = { x: Math.max(0, Math.round(x / 2) * 2), y: Math.max(0, Math.round(y / 2) * 2) };
+        g.setAttribute("transform", "translate(" + pos[L.id].x + "," + pos[L.id].y + ")"); drawEdges();
+      });
+      g.addEventListener("pointerup", function () {
+        if (!drag) return; var was = drag; drag = null; g.classList.remove("drag");
+        if (!was.moved) { location.hash = "#/lang/" + L.id; return; }
+        // the first manual move freezes the whole automatic layout, so nothing else jumps
+        var next = {}; WS.langs.forEach(function (x) { if (!x.pub) next[x.id] = { x: pos[x.id].x, y: pos[x.id].y }; });
+        WS.layout = next; saveWS(); fit();
+      });
+      gNodes.appendChild(g);
+    });
+    function fit() {
+      var mx = 0, my = 0; WS.langs.forEach(function (L) { mx = Math.max(mx, pos[L.id].x + GW); my = Math.max(my, pos[L.id].y + GH); });
+      svg.setAttribute("viewBox", "0 0 " + (mx + 60) + " " + (my + 40)); svg.setAttribute("width", mx + 60); svg.setAttribute("height", my + 40);
+    }
+    drawEdges(); fit();
+    // toolbar and legend
+    var bar = h("div", { class: "fg-bar" },
+      h("span", { class: "fg-key" }, h("i", { class: "k-d" }), "Descent"),
+      h("span", { class: "fg-key" }, h("i", { class: "k-l" }), "Borrowing (from loanword records)"),
+      h("span", { class: "fg-key" }, h("i", { class: "k-r" }), "Other relationships"),
+      h("span", { class: "fg-sp" }),
+      !ro && hasManual ? h("button", { class: "btn small", type: "button", text: "Reset layout", onclick: function () { WS.layout = {}; saveWS(); renderLangs(); } }) : null,
+      !ro ? h("button", { class: "btn small", type: "button", text: "Add relationship", onclick: function () { form.hidden = !form.hidden; if (!form.hidden) selA.focus(); } }) : null);
+    var opts = function () { return WS.langs.map(function (L) { return h("option", { value: L.id, text: L.name }); }); };
+    var selA = h("select", { class: "inp", "aria-label": "From" }, opts()), selB = h("select", { class: "inp", "aria-label": "To" }, opts());
+    if (WS.langs[1]) selB.value = WS.langs[1].id;
+    var typ = h("input", { class: "inp", list: "reltypes", placeholder: "Type, e.g. contact", "aria-label": "Relationship type", maxlength: "40" });
+    var dirc = h("input", { type: "checkbox" }), note = h("input", { class: "inp", placeholder: "Note (optional)", "aria-label": "Note", maxlength: "500" });
+    var form = h("div", { class: "fg-form", hidden: true },
+      h("datalist", { id: "reltypes" }, REL_TYPES.map(function (t) { return h("option", { value: t }); })),
+      h("label", null, h("span", { text: "From" }), selA), h("label", null, h("span", { text: "To" }), selB),
+      h("label", null, h("span", { text: "Type" }), typ), h("label", { class: "fg-chk" }, dirc, h("span", { text: "Directed" })),
+      h("label", { class: "fg-note" }, h("span", { text: "Note" }), note),
+      h("button", { class: "btn primary small", type: "button", text: "Add", onclick: function () {
+        if (selA.value === selB.value) { toast("Choose two different languages"); return; }
+        var t = typ.value.trim(); if (!t) { toast("Name the type of relationship"); typ.focus(); return; }
+        WS.links = (WS.links || []).concat([{ id: "r" + Date.now().toString(36), a: selA.value, b: selB.value, type: t.slice(0, 40), note: note.value.trim().slice(0, 500), dir: dirc.checked }]);
+        saveWS(); renderLangs(); toast("Relationship added");
+      } }));
+    wrap.appendChild(bar); wrap.appendChild(form);
+    wrap.appendChild(h("div", { class: "fg-canvas" }, svg));
+    var famsUsed = WS.families.filter(function (f) { return WS.langs.some(function (L) { return L.fam === f.id; }); });
+    if (famsUsed.length) wrap.appendChild(h("div", { class: "fg-fams" }, h("b", { text: "Families" }), famsUsed.map(function (f) { return h("span", null, h("i", { style: "background:" + relColor("fam:" + f.id) }), f.name); })));
+    wrap.appendChild(h("p", { class: "fg-hint", text: ro ? "Select a language to open it." : "Select a language to open it. Drag to rearrange; the layout is saved with the project." }));
+    // the relationships as a table, so they can be read and removed precisely
+    var rels = (WS.links || []).filter(function (r) { return getLang(r.a) && getLang(r.b); });
+    if (rels.length) {
+      var tb = h("tbody");
+      rels.forEach(function (r) {
+        tb.appendChild(h("tr", null, h("td", null, link("#/lang/" + r.a, getLang(r.a).name)), h("td", { class: "fg-arrow", text: r.dir ? "→" : "↔" }), h("td", null, link("#/lang/" + r.b, getLang(r.b).name)),
+          h("td", null, h("span", { class: "fg-type", style: "color:" + relColor(r.type), text: r.type })), h("td", { class: "fg-dim", text: r.note || "" }),
+          h("td", { class: "rnum" }, ro ? null : h("button", { class: "btn small ghost", type: "button", text: "Remove", onclick: function (ev) {
+            var b = ev.target; if (b.getAttribute("data-c") !== "1") { b.setAttribute("data-c", "1"); b.textContent = "Click again"; return; }
+            WS.links = WS.links.filter(function (x) { return x !== r; }); saveWS(); renderLangs();
+          } }))));
+      });
+      wrap.appendChild(h("table", { class: "dtable fg-rels" }, h("thead", null, h("tr", null, h("th", { text: "From" }), h("th"), h("th", { text: "To" }), h("th", { text: "Relationship" }), h("th", { text: "Note" }), h("th"))), tb));
+    }
+    return wrap;
+  }
+  function langRows(L, famKey, depth, tb) {
+    var rt = RT[L.id], sp = rt.eng.span, own = rt.entries.filter(function (e) { return e.lang === L.id; }).length;
+    tb.appendChild(h("tr", { class: L.id === WS.active ? "cur" : null },
+      h("td", null, h("span", { class: "lt-ind", style: "padding-left:" + depth * 18 + "px" }, depth ? h("span", { class: "lt-br", text: "└ " }) : null, link("#/lang/" + L.id, L.name)), L.id === WS.active ? h("span", { class: "badge", text: "current" }) : null),
+      h("td", { class: "fg-dim", text: L.kind || "" }),
+      h("td", { class: "fg-dim", text: yr(L.start) + (sp ? "–" + yr(L.start + sp) : "") }),
+      h("td", { class: "rnum", text: own.toLocaleString() }),
+      h("td", { class: "rnum", text: String(rt.eng.ruleCount) }),
+      h("td", { class: "fg-dim", text: L.parent && getLang(L.parent.id) ? "after rule " + L.parent.rule + " of " + getLang(L.parent.id).name : "" })));
+    WS.langs.filter(function (c) { return c.parent && c.parent.id === L.id && (getFam(c.fam) ? c.fam : "") === famKey; }).forEach(function (c) { langRows(c, famKey, depth + 1, tb); });
   }
   function renderLangs() {
     var v = clear($("v-langs"));
-    v.appendChild(h("h2", { text: "Languages" }));
-    v.appendChild(h("p", { class: "hint", text: "Families, languages and how they connect. Tap one for its page." }));
+    v.appendChild(h("div", { class: "pagehead" }, h("h2", { text: "Languages and family" })));
     v.appendChild(h("div", { class: "inline" }, h("a", { class: "btn primary", href: "#/newlang", text: "New language" }), h("a", { class: "btn", href: "#/borrow", text: "Borrow a word" }), h("button", { class: "btn", type: "button", text: "New family", onclick: function () { fform.hidden = !fform.hidden; } })));
     var fname = h("input", { class: "inp", placeholder: "Family name", autocomplete: "off" });
     var fform = h("div", { class: "card", hidden: true }, fname, h("div", { class: "inline" }, h("button", { class: "btn primary", type: "button", text: "Create family", onclick: function () {
@@ -1804,6 +2175,8 @@
       v.appendChild(h("div", { class: "card emptycard" }, h("p", { text: "You have no languages yet." }), h("div", { class: "inline" }, link("#/newlang", "Create a language", "btn primary"), h("button", { class: "btn", type: "button", text: "Add the example", onclick: addExample }))));
       return;
     }
+    var roNow = !!(window.GlossoCloud && window.GlossoCloud.readOnly);
+    v.appendChild(familyGraph(roNow));
     v.appendChild(timeline());
     var keys = WS.families.map(function (f) { return f.id; });
     if (WS.langs.some(function (L) { return !L.fam || !getFam(L.fam); })) keys.push("");
@@ -1825,7 +2198,11 @@
       }
       var roots = inFam.filter(function (L) { var P = L.parent && getLang(L.parent.id); return !P || (P.fam || "") !== k; });
       if (!roots.length) v.appendChild(h("p", { class: "hint", text: "No languages yet." }));
-      roots.forEach(function (L) { v.appendChild(langTree(L, k, 0)); });
+      if (roots.length) {
+        var tb = h("tbody");
+        roots.forEach(function (L) { langRows(L, k, 0, tb); });
+        v.appendChild(h("table", { class: "dtable langtable" }, h("thead", null, h("tr", null, h("th", { text: "Language" }), h("th", { text: "Classification" }), h("th", { text: "Period" }), h("th", { class: "rnum", text: "Entries" }), h("th", { class: "rnum", text: "Rules" }), h("th", { text: "Split" }))), tb));
+      }
     });
   }
   /* ---------- language overview: the front page of a language's workspace ---------- */
@@ -1860,7 +2237,7 @@
     var kids = WS.langs.filter(function (c) { return c.parent && c.parent.id === L.id; }).sort(function (a, b) { return a.parent.rule - b.parent.rule; });
     if (!isActive) v.appendChild(h("nav", { class: "crumbs", "aria-label": "Breadcrumb" }, link("#/langs", "Languages"), h("span", { text: "/" }), h("span", { text: L.name })));
     // header
-    var sub = [fam ? fam.name : null, lb.a !== lb.b ? lb.a + " → " + lb.b : null, rt.eng.span ? "years " + yr(L.start) + "–" + yr(L.start + rt.eng.span) : null].filter(Boolean).join(" · ");
+    var sub = [L.kind || null, fam ? fam.name : null].filter(Boolean).join(" · ");
     var acts = h("div", { class: "oacts" });
     if (!isActive) acts.appendChild(h("button", { class: "btn primary", type: "button", text: "Open workspace", onclick: function () { setActive(L.id); location.hash = "#/overview"; } }));
     else if (!L.pub) acts.appendChild(h("a", { class: "btn primary", href: "#/add", text: "New entry" }));
@@ -1872,8 +2249,32 @@
     if (L.pub) v.appendChild(h("p", { class: "hint", text: window.GlossoCloud ? "You can view this project: browse, learn and export it. To change it, ask the owner to make you an editor." : "This language is published on this site and can't be changed." }));
     // key figures
     var roots = own.filter(function (e) { return e.how === "root"; }).length;
-    var figs = [["Entries", own.length, "#/dict"], ["Roots", roots, "#/dict"], ["Sound changes", rules, "#/sc"], ["Grammar sections", (L.grammar || []).length, "#/grammar"], ["Paradigms", (L.paradigms || []).length, "#/grammar?sec=forms"]];
-    v.appendChild(h("dl", { class: "ofigs" }, figs.map(function (f) { return h("div", null, h("dt", { text: f[0] }), h("dd", null, isActive ? h("a", { href: f[2], text: f[1].toLocaleString() }) : f[1].toLocaleString())); })));
+    // the language's record: what it is, where it sits, what it holds
+    var sheet = h("dl", { class: "osheet" }), stagesN = (L.cfg.items || []).filter(function (it) { return it.t === "s"; }).map(function (it) { return it.name; });
+    function prop(k, val) { sheet.appendChild(h("div", { class: "os-row" }, h("dt", { text: k }), h("dd", null, val == null || val === "" ? h("span", { class: "os-none", text: "—" }) : val))); }
+    var kindEl = h("span", { text: L.kind || "" });
+    if (!L.pub && !(window.GlossoCloud && window.GlossoCloud.readOnly)) {
+      kindEl = h("button", { class: "os-edit", type: "button", title: "Set the classification", text: L.kind || "Set…", onclick: function () {
+        var dlid = "kinds-dl", inp = h("input", { class: "inp sm", list: dlid, value: L.kind || "", placeholder: "e.g. proto-language", "aria-label": "Classification", maxlength: "60" });
+        var dl = h("datalist", { id: dlid }, ["Proto-language", "Reconstructed language", "Constructed language", "A priori language", "A posteriori language", "Naturalistic language", "Engineered language", "Auxiliary language", "Historical stage", "Dialect", "Creole", "Mixed language", "Hypothetical language", "Experimental language", "Natural language"].map(function (k) { return h("option", { value: k }); }));
+        var fin = false;
+        function done(save) { if (fin) return; fin = true; if (save && inp.value.trim().slice(0, 60) !== (L.kind || "")) { L.kind = inp.value.trim().slice(0, 60); saveWS(); } setTimeout(function () { renderOverview(); renderHeader(); }, 0); }
+        inp.onkeydown = function (e) { if (e.key === "Enter") done(true); else if (e.key === "Escape") done(false); };
+        inp.onblur = function () { done(true); };
+        kindEl.replaceWith(h("span", null, inp, dl)); inp.focus(); inp.select();
+      } });
+    }
+    prop("Classification", kindEl);
+    prop("Family", fam ? fam.name : null);
+    prop("Descends from", P ? h("span", null, link("#/lang/" + P.id, P.name), h("span", { class: "os-dim", text: " after rule " + L.parent.rule })) : null);
+    prop("Daughters", kids.length ? h("span", null, kids.map(function (c, k) { return [k ? ", " : null, link("#/lang/" + c.id, c.name)]; })) : null);
+    prop("Period", rt.eng.span ? "years " + yr(L.start) + "–" + yr(L.start + rt.eng.span) : "year " + yr(L.start));
+    prop("Forms", lb.a !== lb.b ? lb.a + " → " + lb.b : lb.b);
+    prop("Stages", stagesN.length ? stagesN.join(" → ") : null);
+    prop("Entries", isActive ? link("#/dict", own.length.toLocaleString() + " (" + roots.toLocaleString() + " roots)") : own.length.toLocaleString());
+    prop("Sound-change rules", isActive ? link("#/sc", String(rules)) : String(rules));
+    prop("Grammar", isActive ? link("#/grammar", (L.grammar || []).length + " sections, " + (L.paradigms || []).length + " paradigms") : (L.grammar || []).length + " sections");
+    v.appendChild(sheet);
 
     var grid = h("div", { class: "ogrid" });
     // phonology
@@ -2118,7 +2519,7 @@
     }
     if (t !== "basic") { var S = getLang(t.slice(2)); cfg = clone(S.cfg); if (t[0] === "s") cfg.items = []; }
     var L = { id: newLangId(name), name: name, fam: fam, start: num($("n-start").value, 0), note: note, lbl: { a: lblA, b: lblB }, cfg: cfg, words: [], parent: null, paradigms: (t !== "basic" && t[0] === "r") ? clone(getLang(t.slice(2)).paradigms || []) : [] };
-    WS.langs.push(L); WS.active = L.id; saveWS(); rebuildAll(); draft = null; renderSearch(true); toast(name + " created. Add its first word!"); location.hash = "#/dict";
+    WS.langs.push(L); WS.active = L.id; saveWS(); rebuildAll(); draft = null; renderSearch(true); toast(name + " created. Add its first entry from the Lexicon."); location.hash = "#/dict";
   }
 
   /* ---------- borrowing ---------- */
@@ -3686,18 +4087,16 @@
     $("w-or").hidden = !!(TUT && TUT.active());
     if (inAccount && !ro0 && !(TUT && TUT.active())) {
       // one field to get going: everything else gets a default
-      var nm = h("input", { class: "inp", autocomplete: "off", placeholder: "e.g. Old Kelic", "aria-label": "Name of the first language", maxlength: "80" });
-      var tile = h("span", { class: "ltile lg", style: "background:#5546e8", text: "?" });
-      nm.oninput = function () { tile.textContent = (Array.from(nm.value.trim())[0] || "?").toUpperCase(); };
+      var nm = h("input", { class: "inp", autocomplete: "off", placeholder: "e.g. Proto-Kelic", "aria-label": "Name of the first language", maxlength: "80" });
       function go() {
-        var v = nm.value.trim(); if (!v) { toast("Give it a name first"); nm.focus(); return; }
+        var v = nm.value.trim(); if (!v) { toast("Enter a name for the language"); nm.focus(); return; }
         NL_NAME = v; location.hash = "#/newlang";   // the sound system comes next
       }
       nm.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
-      wf.appendChild(h("div", { class: "firstlang" }, tile, h("h2", { text: "Name your first language" }),
-        h("p", { text: "Name it, then set up its sounds: consonants, vowels, syllable structure, stress and spelling." }),
-        h("div", { class: "inline" }, nm, h("button", { class: "btn primary big", type: "button", text: "Next: sounds", onclick: go })),
-        h("p", { class: "tut-or" }, "New to conlanging? ", link("#/tutorial", "Take the guided tutorial", "tut-link"), ": it walks you through making a proto-language step by step.")));
+      wf.appendChild(h("section", { class: "firstlang" }, h("h2", { text: "Create the first language" }),
+        h("p", { class: "hint", text: "A project holds one language or a whole family. Name the first one; the next step sets up its phoneme inventory, syllable structure, stress and orthography. Everything can be changed later." }),
+        h("label", { class: "fl-row" }, h("span", { text: "Language name" }), nm, h("button", { class: "btn primary", type: "button", text: "Continue", onclick: go })),
+        h("p", { class: "hint" }, "Prefer to be walked through it? ", link("#/tutorial", "Start the guided set-up"), " (phonology, first roots, sound changes, a daughter language).")));
       setTimeout(function () { try { nm.focus({ preventScroll: true }); } catch (x) {} }, 50);
     }
     if (inAccount) { $("w-generic").hidden = true; return; }
@@ -3737,6 +4136,107 @@
   var TUT = null;
   var TABOF = { overview: "overview", phon: "phon", translate: "translate", grammar: "grammar", learn: "learn", lesson: "learn", lessonedit: "learn", welcome: "", guide: "guide", search: "search", detail: "search", ety: "search", forms: "search", add: "search", borrow: "langs", sc: "sc", langs: "langs", lang: "langs", newlang: "langs", more: "more" };
   var NEEDS_LANG = { overview: 1, phon: 1, "": 1, dict: 1, e: 1, root: 1, ety: 1, forms: 1, add: 1, edit: 1, sc: 1, grammar: 1, translate: 1, learn: 1, lesson: 1, lessonedit: 1 };
+  /* ---------- the frame: status bar, sidebar collapse, command palette ---------- */
+  function renderStatus() {
+    var sb = $("statusbar"); if (!sb) return;
+    var L = activeL(); clear(sb);
+    var cells = [];
+    if (L && RT[L.id]) {
+      var own = RT[L.id].entries.filter(function (e) { return e.lang === L.id; }).length;
+      var rules = L.cfg.items.filter(function (it) { return it.t === "r" && it.on; }).length, stages = L.cfg.items.filter(function (it) { return it.t === "s"; }).length;
+      cells.push(h("span", { class: "sb-c strong", text: L.name }));
+      cells.push(h("span", { class: "sb-c", text: own.toLocaleString() + (own === 1 ? " entry" : " entries") }));
+      cells.push(h("span", { class: "sb-c", text: rules + (rules === 1 ? " rule" : " rules") + (stages ? " · " + (stages + 1) + " stages" : "") }));
+      cells.push(h("span", { class: "sb-c", text: lab(L).a + " → " + lab(L).b }));
+      if (draft && dirty && dirty()) cells.push(h("a", { class: "sb-c warn", href: "#/sc", text: "Unapplied sound-change edits" }));
+    }
+    cells.push(h("span", { class: "grow" }));
+    if (HIST.back.length) cells.push(h("button", { class: "sb-c sb-btn", type: "button", title: "Undo (Ctrl Z)", text: "Undo · " + HIST.back.length, onclick: function () { histGo(-1); } }));
+    var ro = window.GlossoCloud && window.GlossoCloud.readOnly;
+    if (ro) cells.push(h("span", { class: "sb-c", text: "Read only" }));
+    var sy = $("g-sync"); cells.push(h("span", { class: "sb-c", id: "sb-sync", text: sy && !sy.hidden && sy.textContent ? sy.textContent : window.GlossoCloud ? "Saved to your account" : "Saved on this device" }));
+    cells.forEach(function (c) { sb.appendChild(c); });
+  }
+  function setSideCollapsed(on) {
+    document.body.classList.toggle("side-collapsed", on);
+    try { localStorage.setItem("gp.side", on ? "1" : "0"); } catch (e) {}
+    var b = $("side-collapse"); if (b) { b.setAttribute("aria-label", on ? "Expand the sidebar" : "Collapse the sidebar"); b.title = (on ? "Expand" : "Collapse") + " the sidebar (Ctrl \\)"; }
+  }
+  function initFrame() {
+    try { if (localStorage.getItem("gp.side") === "1") setSideCollapsed(true); } catch (e) {}
+    $("side-collapse").onclick = function () { setSideCollapsed(!document.body.classList.contains("side-collapsed")); };
+    $("g-undo").onclick = function () { histGo(-1); }; $("g-redo").onclick = function () { histGo(1); };
+    $("g-cmd").onclick = function () { openPalette(""); };
+    var sy = $("g-sync"); if (sy && window.MutationObserver) new MutationObserver(function () { var c = $("sb-sync"); if (c) c.textContent = sy.textContent || "Saved"; }).observe(sy, { childList: true, characterData: true, subtree: true, attributes: true });
+    if (window.GlossoCloud && window.GlossoCloud.readOnly) { $("g-undo").hidden = true; $("g-redo").hidden = true; }
+    histButtons();
+  }
+  /* Ctrl K: one box to jump anywhere — tools, languages, entries, rules, grammar sections — or run a command */
+  function openPalette(q0) {
+    if ($("palette")) return;
+    var L = activeL(), prev = document.activeElement;
+    var inp = h("input", { class: "pal-in", type: "text", placeholder: "Search entries, rules, grammar, languages, or type a command", autocomplete: "off", spellcheck: "false", "aria-label": "Search and jump", role: "combobox", "aria-expanded": "true", "aria-controls": "pal-list" });
+    var list = h("div", { class: "pal-list", id: "pal-list", role: "listbox" });
+    var shade = h("button", { class: "pal-shade", type: "button", "aria-label": "Close" });
+    var box = h("div", { class: "pal-box", role: "dialog", "aria-modal": "true", "aria-label": "Search and jump" }, h("div", { class: "pal-head" }, inp, h("kbd", { text: "Esc" })), list, h("div", { class: "pal-foot" }, "↑ ↓ to move · Enter to open · prefix > for commands"));
+    var wrap = h("div", { id: "palette", class: "palette" }, shade, box);
+    var items = [], sel = 0;
+    function close() { wrap.remove(); document.removeEventListener("keydown", onKey, true); if (prev && prev.focus) try { prev.focus(); } catch (e) {} }
+    function go(it) { close(); if (it.href) location.hash = it.href; else if (it.run) it.run(); }
+    var ro = window.GlossoCloud && window.GlossoCloud.readOnly, ed = L && !L.pub && !ro;
+    var COMMANDS = [
+      ["Go to Overview", "#/overview"], ["Go to Lexicon", "#/dict"], ["Go to Phonology", "#/phon"], ["Go to Sound changes", "#/sc"], ["Go to Grammar", "#/grammar"],
+      ["Go to Languages and family", "#/langs"], ["Go to Import and export", "#/more"], ["Open the guide", "#/guide"],
+      ed ? ["New entry", "#/add"] : null, ed ? ["Borrow a word from another language", "#/borrow?to=" + (L ? L.id : "")] : null,
+      ed ? ["Add a sound-change rule", null, function () { location.hash = "#/sc"; setTimeout(function () { var x = $("sc-text"); if (x) x.focus(); }, 60); }] : null,
+      ed ? ["Test a word in the sound changes", "#/sc"] : null, !ro ? ["New language", "#/newlang"] : null,
+      L && !ro ? ["Split off a daughter of " + L.name, "#/newlang?parent=" + L.id] : null,
+      ["Undo", null, function () { histGo(-1); }], ["Redo", null, function () { histGo(1); }],
+      ["Toggle the sidebar", null, function () { setSideCollapsed(!document.body.classList.contains("side-collapsed")); }],
+      ["Search every language's lexicon", null, function () { st.scope = "all"; renderSearchChips(); location.hash = "#/dict"; setTimeout(function () { $("q").value = inp.value.replace(/^>/, ""); $("q").focus(); renderSearch(true); }, 40); }],
+      ["All projects", null, function () { location.href = "/dashboard"; }],
+    ].filter(Boolean);
+    function build() {
+      var q = inp.value.trim(), cmdOnly = q.charAt(0) === ">", k = fold(q.replace(/^>\s*/, ""));
+      items = [];
+      function add(group, label, meta, href, run, cls) { items.push({ group: group, label: label, meta: meta, href: href, run: run, cls: cls }); }
+      COMMANDS.forEach(function (c) { if (!k || fold(c[0]).indexOf(k) >= 0) add("Commands", c[0], "", c[1], c[2]); });
+      if (!cmdOnly && k) {
+        WS.langs.forEach(function (L2) { if (fold(L2.name).indexOf(k) >= 0) add("Languages", L2.name, (RT[L2.id] ? RT[L2.id].entries.length.toLocaleString() + " entries" : ""), null, function () { setActive(L2.id); }); });
+        if (L && RT[L.id]) {
+          var n = 0;
+          RT[L.id].entries.forEach(function (e) {
+            if (n >= 12) return;
+            if (e._w.indexOf(k) === 0 || e._p.indexOf(k) === 0 || e._g.indexOf(k) >= 0) { n++; add("Entries in " + L.name, e.was, "‘" + e.glossNow + "’ · *" + e.proto + " · " + posName(L, e.pos).toLowerCase(), "#/e/" + enc(e.id), null, "ling"); }
+          });
+          var rn = 0;
+          L.cfg.items.forEach(function (it) { if (it.t === "r" && it.on) { rn++; if (fold(it.text + " " + (it.note || "")).indexOf(k) >= 0) add("Sound-change rules", it.text, "#" + rn + (it.note ? " · " + it.note : ""), "#/sc?rule=" + rn, null, "mono"); } });
+          (L.grammar || []).forEach(function (g, i) { if (fold(g.title + " " + (g.body || "")).indexOf(k) >= 0) add("Grammar", (i + 1) + ". " + g.title, "", "#/grammar?s=" + enc(g.id)); });
+        }
+      }
+      if (k && !cmdOnly) items.sort(function (a, b) { return (a.group === "Commands") - (b.group === "Commands"); });
+      sel = 0; draw();
+    }
+    function draw() {
+      clear(list); var lastG = null;
+      if (!items.length) { list.appendChild(h("p", { class: "pal-empty", text: "Nothing matches. Try part of a word, a meaning, an earlier form, or a rule." })); return; }
+      items.slice(0, 60).forEach(function (it, i) {
+        if (it.group !== lastG) { list.appendChild(h("div", { class: "pal-g", text: it.group })); lastG = it.group; }
+        var row = h("div", { class: "pal-row" + (i === sel ? " on" : ""), role: "option", "aria-selected": i === sel ? "true" : "false", id: "pal-" + i, onclick: function () { go(it); }, onmousemove: function () { if (sel !== i) { sel = i; draw(); } } },
+          h("span", { class: "pal-l " + (it.cls || ""), text: it.label }), it.meta ? h("span", { class: "pal-m", text: it.meta }) : null);
+        list.appendChild(row);
+      });
+      inp.setAttribute("aria-activedescendant", "pal-" + sel);
+      var on = list.querySelector(".pal-row.on"); if (on) on.scrollIntoView({ block: "nearest" });
+    }
+    function onKey(e) {
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); }
+      else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); var n0 = Math.min(items.length, 60); if (n0) { sel = (sel + (e.key === "ArrowDown" ? 1 : -1) + n0) % n0; draw(); } }
+      else if (e.key === "Enter") { e.preventDefault(); if (items[sel]) go(items[sel]); }
+    }
+    shade.onclick = close; inp.oninput = build; document.addEventListener("keydown", onKey, true);
+    document.body.appendChild(wrap); inp.value = q0 || ""; build(); inp.focus();
+  }
   /* what the top bar's breadcrumb calls each screen */
   var SECTION_NAME = { overview: "Overview", search: "Lexicon", detail: "Lexicon", ety: "Lexicon", forms: "Lexicon", add: "Lexicon", phon: "Phonology", sc: "Sound changes", grammar: "Grammar", langs: "Languages and family", lang: "Languages and family", newlang: "Languages and family", borrow: "Lexicon", more: "Import and export", guide: "Guide", translate: "Translate", learn: "Learn", lesson: "Learn", lessonedit: "Learn", welcome: "" };
   /* on a wide screen an entry, its history, its paradigm and the entry form open beside the lexicon */
@@ -3768,7 +4268,7 @@
     document.body.classList.toggle("inlesson", name === "lesson");
     if (name !== "search") { var el = $("v-" + name); el.setAttribute("tabindex", "-1"); try { el.focus({ preventScroll: true }); } catch (x) {} }
     currentView = name;
-    markSelected();
+    markSelected(); renderStatus();
   }
   function showError(err) {
     if (window.console) console.error(err);
@@ -3897,11 +4397,15 @@
     route();
   });
   /* keyboard: / search, n new word, g then d/o/p/s/g/l to jump, Ctrl/⌘ K search every language */
-  var gPending = 0, KEYS_HELP = "/ search · n new entry · Ctrl+K search all languages · g then o d p s g f to jump · ↑ ↓ next entry · Esc close";
+  var gPending = 0, KEYS_HELP = "Ctrl K search and jump · Ctrl Z undo · Ctrl Shift Z redo · / search the lexicon · n new entry · g then o d p s g f to jump · ↑ ↓ next entry · Esc close · Ctrl \\ sidebar";
   $("side-keys").onclick = function () { toast(KEYS_HELP); };
   document.addEventListener("keydown", function (ev) {
     var t = ev.target, typing = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
-    if ((ev.ctrlKey || ev.metaKey) && (ev.key === "k" || ev.key === "K")) { ev.preventDefault(); st.scope = "all"; renderSearchChips(); location.hash = "#/dict"; setTimeout(function () { $("q").focus(); $("q").select(); renderSearch(true); }, 30); return; }
+    if ((ev.ctrlKey || ev.metaKey) && (ev.key === "k" || ev.key === "K")) { ev.preventDefault(); openPalette(""); return; }
+    if ((ev.ctrlKey || ev.metaKey) && ev.key === "\\") { ev.preventDefault(); setSideCollapsed(!document.body.classList.contains("side-collapsed")); return; }
+    if ((ev.ctrlKey || ev.metaKey) && !typing && (ev.key === "z" || ev.key === "Z" || ev.key === "y" || ev.key === "Y")) {
+      ev.preventDefault(); histGo((ev.key === "y" || ev.key === "Y" || ev.shiftKey) ? 1 : -1); return;
+    }
     if (typing || ev.ctrlKey || ev.metaKey || ev.altKey) return;
     if (gPending && Date.now() - gPending < 1200) {
       var dest = { d: "#/dict", o: "#/overview", p: "#/phon", s: "#/sc", g: "#/grammar", f: "#/langs" }[ev.key];
@@ -3928,8 +4432,8 @@
     if (res.w) WS = res.w; else WS.learn = newLearn();
     if (window.GlossoCloud && window.GlossoCloud.readOnly) { WS.langs.forEach(function (L) { L.pub = true; }); WS.families.forEach(function (f) { f.pub = true; }); }
     attachSite();
-    rebuildAll(); if (res.w && res.dirty) saveWS();
-    $("boot").hidden = true;
+    rebuildAll(); HIST.last = JSON.stringify(serialize()); if (res.w && res.dirty) saveWS();
+    $("boot").hidden = true; initFrame();
     renderSearch(true); route();
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
   }).catch(function (err) {
