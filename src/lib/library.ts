@@ -5,10 +5,10 @@ type Sb = { from: (t: string) => any; rpc: (fn: string, args?: Record<string, un
 export interface LibProject {
   id: string; name: string; description: string | null; ownerId: string; ownerName: string; mine: boolean;
   folderId: string | null; visibility: string; updatedAt: string; deletedAt: string | null; color: string | null;
-  languages: string[]; words: number; starred: boolean;
+  languages: string[]; words: number; starred: boolean; archivedAt: string | null; category: string | null;
 }
 export interface LibFolder { id: string; name: string; parentId: string | null }
-export interface Library { projects: LibProject[]; trash: LibProject[]; folders: LibFolder[]; trashReady: boolean }
+export interface Library { projects: LibProject[]; archived: LibProject[]; trash: LibProject[]; folders: LibFolder[]; trashReady: boolean; archiveReady: boolean }
 
 const BASE = 'id, name, description, owner_id, folder_id, visibility, updated_at';
 
@@ -18,10 +18,12 @@ const BASE = 'id, name, description, owner_id, folder_id, visibility, updated_at
  * adds the Trash: without it, nothing is in the Trash and deleting stays unavailable.
  */
 export async function loadLibrary(supabase: Sb, userId: string): Promise<Library> {
-  let trashReady = true;
-  let res = await myProjects(supabase, userId, BASE + ', deleted_at, color');
+  // newest database first; each older one lacks a few columns (archive and category, then Trash and colour)
+  let trashReady = true, archiveReady = true;
+  let res = await myProjects(supabase, userId, BASE + ', deleted_at, color, archived_at, category');
+  if (res.error) { archiveReady = false; res = await myProjects(supabase, userId, BASE + ', deleted_at, color'); }
   if (res.error) { trashReady = false; res = await myProjects(supabase, userId, BASE); }
-  const rows = (res.data ?? []) as { id: string; name: string; description: string | null; owner_id: string; folder_id: string | null; visibility: string; updated_at: string; deleted_at?: string | null; color?: string | null }[];
+  const rows = (res.data ?? []) as { id: string; name: string; description: string | null; owner_id: string; folder_id: string | null; visibility: string; updated_at: string; deleted_at?: string | null; color?: string | null; archived_at?: string | null; category?: string | null }[];
   const owners = [...new Set(rows.map(r => r.owner_id))];
   const [{ data: folders }, { data: sums }, { data: stars }, { data: profiles }] = await Promise.all([
     supabase.from('folders').select('id, name, parent_id').eq('owner_id', userId).order('name'),
@@ -39,12 +41,14 @@ export async function loadLibrary(supabase: Sb, userId: string): Promise<Library
     folderId: r.owner_id === userId ? r.folder_id : null, visibility: r.visibility, updatedAt: r.updated_at,
     deletedAt: r.deleted_at ?? null, color: r.color ?? null,
     languages: sum.get(r.id)?.languages ?? [], words: sum.get(r.id)?.words ?? 0, starred: starred.has(r.id),
+    archivedAt: r.archived_at ?? null, category: r.category ?? null,
   }));
   return {
-    projects: all.filter(p => !p.deletedAt),
+    projects: all.filter(p => !p.deletedAt && !p.archivedAt),
+    archived: all.filter(p => !p.deletedAt && p.archivedAt),
     trash: all.filter(p => p.deletedAt && p.mine),
     folders: ((folders ?? []) as { id: string; name: string; parent_id: string | null }[]).map(f => ({ id: f.id, name: f.name, parentId: f.parent_id })),
-    trashReady,
+    trashReady, archiveReady,
   };
 }
 

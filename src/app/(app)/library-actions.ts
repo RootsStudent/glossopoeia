@@ -8,7 +8,7 @@ import { requireUser } from '@/lib/supabase/server';
 const ID = /^[0-9a-f-]{36}$/i;
 const COLORS = ['slate', 'blue', 'teal', 'green', 'olive', 'amber', 'rust', 'plum'];
 function check(id: string) { if (!ID.test(id)) throw new Error('That item no longer exists.'); }
-function refresh() { ['/dashboard', '/projects', '/shared', '/starred', '/trash'].forEach(p => revalidatePath(p)); }
+function refresh() { ['/dashboard', '/projects', '/recent', '/shared', '/starred', '/archived', '/trash', '/languages'].forEach(p => revalidatePath(p)); }
 const missingUpdate = (e: { code?: string; message?: string } | null) =>
   !!e && (e.code === '42883' || e.code === 'PGRST202' || /function .* does not exist|Could not find the function/i.test(e.message ?? ''));
 const NEEDS_UPDATE = 'The Trash needs the latest database update (supabase/migrations/20261212000012_trash_and_versions.sql). Run it in the Supabase SQL editor, then try again.';
@@ -23,6 +23,26 @@ export async function renameProject(id: string, patch: { name: string; descripti
   if (patch.color !== undefined) row.color = patch.color && COLORS.includes(patch.color) ? patch.color : null;
   let { error } = await supabase.from('projects').update(row).eq('id', id);
   if (error && 'color' in row && /color/.test(error.message)) { delete row.color; ({ error } = await supabase.from('projects').update(row).eq('id', id)); }
+  if (error) throw new Error(error.message);
+  refresh();
+}
+
+/** Archive (or bring back) a project: it leaves Home and My projects but stays whole and editable. Owner only. */
+export async function archiveProject(id: string, on: boolean) {
+  check(id);
+  const { supabase } = await requireUser();
+  const { error } = await supabase.rpc('archive_project', { p_id: id, p_archive: on });
+  if (missingUpdate(error)) throw new Error('Archiving needs the latest database update (supabase/fix-9.sql). Run it in the Supabase SQL editor, then try again.');
+  if (error) throw new Error(error.code === '42501' ? 'Only the owner can archive this project.' : error.message);
+  refresh();
+}
+
+/** A free label for what the project is: "Language", "Research project", "Language family"… */
+export async function setCategory(id: string, category: string | null) {
+  check(id);
+  const { supabase } = await requireUser();
+  const { error } = await supabase.from('projects').update({ category: category?.trim().slice(0, 40) || null }).eq('id', id);
+  if (error && /category/.test(error.message)) throw new Error('Project categories need the latest database update (supabase/fix-9.sql).');
   if (error) throw new Error(error.message);
   refresh();
 }

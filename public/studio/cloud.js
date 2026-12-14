@@ -8,7 +8,7 @@
   if (!pid || !/^[0-9a-f-]{36}$/i.test(pid)) { location.replace("/dashboard"); return; }
 
   var API = "/api/workspace/" + pid;
-  var version = 0, readOnly = false, pending = null, timer = null, inFlight = false, conflict = false, warnedRO = false;
+  var version = 0, readOnly = false, pending = null, timer = null, inFlight = false, conflict = false, warnedRO = false, activity = [];
 
   /* ---- device cache (IndexedDB) ---- */
   var dbp = null;
@@ -221,9 +221,12 @@
     if (!pending || inFlight || (conflict && !force)) return;
     inFlight = true; status("Saving…");
     var body = pending; pending = null;
+    // what changed since the last save, for the activity list on Home; kept for the next try if this one fails
+    var acts = activity; activity = [];
     fetch(API, { method: "PUT", credentials: "same-origin", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ baseVersion: version, force: !!force, data: JSON.parse(body) }) })
+      body: JSON.stringify({ baseVersion: version, force: !!force, data: JSON.parse(body), activity: acts.length ? acts : undefined }) })
       .then(function (r) {
+        if (!r.ok) activity = acts.concat(activity).slice(-40);
         if (r.status === 409) return r.json().then(function (o) { conflict = true; pending = pending || body; showConflict(); status("Not saved", "bad"); });
         if (r.status === 401) { pending = pending || body; status("Signed out", "bad"); say("You were signed out. Sign in again in another tab, then come back; your changes are kept on this device."); return; }
         if (r.status === 403) { readOnly = true; status("View only", "ro"); return; }
@@ -233,7 +236,7 @@
           if (!pending) { cachePut({ data: body, version: version, dirty: false }); status("Saved", "ok"); setTimeout(function () { if (!pending && !inFlight) status(""); }, 2500); }
         });
       })
-      .catch(function () { pending = pending || body; status("Offline: will sync", "warn"); schedule(30000); })
+      .catch(function () { pending = pending || body; if (acts.length && activity.indexOf(acts[0]) < 0) activity = acts.concat(activity).slice(-40); status("Offline: will sync", "warn"); schedule(30000); })
       .then(function () { inFlight = false; if (pending && !conflict) schedule(800); });
   }
 
@@ -254,6 +257,15 @@
   var GC = window.GlossoCloud = {
     projectId: pid, readOnly: false, name: "",
     load: load,
+    /* the studio describes each save; repeated changes of one kind to one language are folded together */
+    addActivity: function (items) {
+      (items || []).forEach(function (it) {
+        var same = activity.filter(function (x) { return x.kind === it.kind && x.lang === it.lang; })[0];
+        if (same) { same.n += it.n; same.sample = it.sample.concat(same.sample.filter(function (z) { return it.sample.indexOf(z) < 0; })).slice(0, 3); same.target = it.target; same.area = it.area; }
+        else activity.push(it);
+      });
+      if (activity.length > 40) activity = activity.slice(-40);
+    },
     save: function (str) {
       if (readOnly) { if (!warnedRO) { warnedRO = true; say(GC.guest ? "This is a published conlang, so it can't be changed here. Sign in and make your own copy from its Explore page to change it." : "You can view this project but not change it. Ask the owner to make you an editor."); } return Promise.resolve("cloud"); }
       pending = str;

@@ -330,3 +330,61 @@ select pg_temp.check((select count(*) = 0 from search_my_content('r')), 'one let
 select set_config('request.jwt.claim.sub', 'cccccccc-0000-0000-0000-000000000003', false);
 select pg_temp.check((select count(*) = 0 from search_my_content('river')), 'nobody else finds it');
 reset role;
+
+-- ── home dashboard: archive, activity, notes, summaries, invitations ──
+set role authenticated;
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-000000000001', false);
+insert into projects (id, owner_id, name) values ('11111111-0000-0000-0000-00000000dab1', 'aaaaaaaa-0000-0000-0000-000000000001', 'Dash');
+insert into project_members (project_id, user_id, role) values
+  ('11111111-0000-0000-0000-00000000dab1', 'bbbbbbbb-0000-0000-0000-000000000002', 'editor'),
+  ('11111111-0000-0000-0000-00000000dab1', 'dddddddd-0000-0000-0000-000000000004', 'viewer');
+select save_workspace('11111111-0000-0000-0000-00000000dab1', '{"v":2,"families":[{"id":"f1","name":"Examplic"}],"learn":{"streak":3,"last":"2026-12-14","done":{"ex:l1":{"best":90,"n":1}}},"langs":[{"id":"ex","name":"Examplish","native":"Eksamplis","kind":"Constructed language","script":"Latin","fam":"f1","words":[{"uid":"1","proto":"ta"},{"uid":"2","proto":"ki"}],"cfg":{"classes":"V = a i","items":[{"t":"s","name":"Old"},{"t":"r","text":"t > d"}]},"grammar":[{"id":"g1","title":"Nouns","body":""}],"paradigms":[],"lessons":[{"id":"l1","title":"Basics","items":[]},{"id":"l2","title":"More","items":[]}]},{"id":"lo","name":"Low Examplish","parent":{"id":"ex","rule":1},"words":[],"cfg":{"items":[]}}]}', 0);
+select pg_temp.check((select count(*) = 2 from my_language_summaries() where project_id = '11111111-0000-0000-0000-00000000dab1'), 'one summary row per language');
+select pg_temp.check((select native = 'Eksamplis' and kind = 'Constructed language' and script = 'Latin' and family = 'Examplic' and entries = 2 and rules = 1 and stages = 1 and grammar = 1 and lessons = 2 and phonology
+  from my_language_summaries() where lang_id = 'ex'), 'summary carries metadata and sizes');
+select pg_temp.check((select parent = 'Examplish' and family is null and not phonology and native is null from my_language_summaries() where lang_id = 'lo'), 'missing metadata comes back empty, parent resolved');
+select pg_temp.check((select (learn->>'streak')::int = 3 and jsonb_array_length(courses) = 1 and jsonb_array_length(courses->0->'lessons') = 2 from my_learning() where project_id = '11111111-0000-0000-0000-00000000dab1'), 'learning summary');
+-- activity: recorded by editors, merged within 20 minutes, readable by members
+select pg_temp.check(record_activity('11111111-0000-0000-0000-00000000dab1', '[{"kind":"entry.add","lang":"ex","langName":"Examplish","n":2,"sample":["ta","ki"],"target":"#/e/ex.m2","area":"#/dict?lang=ex"}]') = 1, 'activity recorded');
+select record_activity('11111111-0000-0000-0000-00000000dab1', '[{"kind":"entry.add","lang":"ex","langName":"Examplish","n":1,"sample":["mu","ta"]},{"kind":"bad kind","n":1},{"kind":"rule.edit","lang":"ex","n":"x"}]');
+select pg_temp.check((select count(*) = 2 from activity where project_id = '11111111-0000-0000-0000-00000000dab1' and detail is not null), 'same kind merged, malformed skipped');
+select pg_temp.check((select (detail->>'n')::int = 3 and detail->'sample' = '["mu","ta","ki"]'::jsonb from activity where project_id = '11111111-0000-0000-0000-00000000dab1' and action = 'entry.add'), 'merged count and newest names first');
+select pg_temp.check((select (detail->>'n')::int = 1 from activity where project_id = '11111111-0000-0000-0000-00000000dab1' and action = 'rule.edit'), 'non-numeric count defaults to 1');
+select set_config('request.jwt.claim.sub', 'dddddddd-0000-0000-0000-000000000004', false);
+select pg_temp.check(record_activity('11111111-0000-0000-0000-00000000dab1', '[{"kind":"entry.add","n":1}]') = 0, 'viewers cannot record activity');
+select pg_temp.check((select count(*) = 2 from my_activity() where project_id = '11111111-0000-0000-0000-00000000dab1'), 'members read the activity');
+select pg_temp.expect_denied($$insert into activity (project_id, action) values ('11111111-0000-0000-0000-00000000dab1', 'entry.add')$$, 'nobody writes activity directly');
+select set_config('request.jwt.claim.sub', 'cccccccc-0000-0000-0000-000000000003', false);
+select pg_temp.check((select count(*) = 0 from my_activity() where project_id = '11111111-0000-0000-0000-00000000dab1') and (select count(*) = 0 from my_language_summaries() where project_id = '11111111-0000-0000-0000-00000000dab1'), 'strangers see no activity or languages');
+select pg_temp.check(record_activity('11111111-0000-0000-0000-00000000dab1', '[{"kind":"entry.add","n":1}]') = 0, 'strangers cannot record activity');
+-- notes are private
+insert into user_notes (body) values ('carol''s idea');
+select set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-0000-0000-000000000002', false);
+insert into user_notes (body, project_id, lang_id, lang_name) values ('ergative marking for Examplish?', '11111111-0000-0000-0000-00000000dab1', 'ex', 'Examplish');
+select pg_temp.check((select count(*) = 1 from user_notes), 'you see only your own notes');
+select pg_temp.check((select count(*) = 1 from search_my_content('ergative') where kind = 'note'), 'search finds your notes');
+select pg_temp.expect_denied($$insert into user_notes (user_id, body) values ('aaaaaaaa-0000-0000-0000-000000000001', 'forged')$$, 'cannot write notes as someone else');
+select pg_temp.expect_denied($$insert into user_notes (body, project_id) values ('x', '11111111-0000-0000-0000-0000000000e1')$$, 'cannot link a note to a project you cannot see');
+update user_notes set user_id = 'cccccccc-0000-0000-0000-000000000003' where body like 'carol%';
+select set_config('request.jwt.claim.sub', 'cccccccc-0000-0000-0000-000000000003', false);
+select pg_temp.check((select count(*) = 1 from user_notes), 'others cannot touch your notes');
+-- archive: owner only; archived projects leave the summaries but keep their data
+select set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-0000-0000-000000000002', false);
+select pg_temp.expect_denied($$select archive_project('11111111-0000-0000-0000-00000000dab1')$$, 'an editor cannot archive');
+select pg_temp.expect_denied($$update projects set archived_at = now() where id = '11111111-0000-0000-0000-00000000dab1'$$, 'nor by editing the row');
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-0000-0000-0000-000000000001', false);
+select archive_project('11111111-0000-0000-0000-00000000dab1');
+select pg_temp.check((select count(*) = 0 from my_language_summaries() where project_id = '11111111-0000-0000-0000-00000000dab1'), 'archived projects leave the dashboard');
+select pg_temp.check((select count(*) = 1 from workspaces where project_id = '11111111-0000-0000-0000-00000000dab1'), 'archiving keeps the content');
+select pg_temp.check(save_workspace('11111111-0000-0000-0000-00000000dab1', '{"v":2,"langs":[]}', 1) = 2, 'archived projects stay editable');
+select archive_project('11111111-0000-0000-0000-00000000dab1', false);
+select pg_temp.check((select archived_at is null from projects where id = '11111111-0000-0000-0000-00000000dab1'), 'unarchived');
+update projects set category = 'Research project' where id = '11111111-0000-0000-0000-00000000dab1';
+select pg_temp.expect_denied($$update projects set category = repeat('x', 41) where id = '11111111-0000-0000-0000-00000000dab1'$$, 'category length is limited');
+-- invitations addressed to you
+insert into project_invitations (project_id, email, role, invited_by) values ('11111111-0000-0000-0000-00000000dab1', 'Carol@Example.com', 'editor', 'aaaaaaaa-0000-0000-0000-000000000001');
+select set_config('request.jwt.claim.sub', 'cccccccc-0000-0000-0000-000000000003', false);
+select pg_temp.check((select count(*) = 1 and min(project_name) = 'Dash' from my_invitations()), 'you see invitations to your address');
+select set_config('request.jwt.claim.sub', 'dddddddd-0000-0000-0000-000000000004', false);
+select pg_temp.check((select count(*) = 0 from my_invitations()), 'and nobody else does');
+reset role;

@@ -11,6 +11,6 @@ export default async function Trash() {
   const lib = await loadLibrary(supabase, user.id);
   return (
     <Library mode="trash" title="Trash" projects={lib.trash} folders={[]} allFolders={lib.folders}
-      path={[]} folderId={null} trashReady={lib.trashReady} emptyText="The Trash is empty." />
+      path={[]} folderId={null} trashReady={lib.trashReady} archiveReady={lib.archiveReady} emptyText="The Trash is empty." />
   );
 }

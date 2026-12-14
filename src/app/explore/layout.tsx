@@ -1,7 +1,9 @@
 import Link from 'next/link';
+import { cookies } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
 import { AppShell } from '@/components/AppShell';
 import '../workspace.css';
+import '../home.css';
 
 // Explore is open to everyone: signed-in people get the workspace frame, visitors a simple header.
 export default async function ExploreLayout({ children }: { children: React.ReactNode }) {
@@ -10,8 +12,9 @@ export default async function ExploreLayout({ children }: { children: React.Reac
   if (user) {
     const { data: profile } = await supabase.from('profiles').select('display_name, avatar_path').eq('id', user.id).single();
     const avatarUrl = profile?.avatar_path ? supabase.storage.from('avatars').getPublicUrl(profile.avatar_path).data.publicUrl : null;
+    const collapsed = (await cookies()).get('gp_side')?.value === '1';
     return (
-      <AppShell user={{ name: profile?.display_name ?? user.email ?? 'You', email: user.email ?? '', avatarUrl }}>
+      <AppShell collapsed={collapsed} user={{ name: profile?.display_name ?? user.email ?? 'You', email: user.email ?? '', avatarUrl }}>
         {children}
       </AppShell>
     );

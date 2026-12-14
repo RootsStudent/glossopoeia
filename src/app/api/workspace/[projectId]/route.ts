@@ -44,7 +44,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ projectI
   if (ctx.role === 'viewer' || ctx.role === 'guest') return json({ error: ctx.role === 'guest' ? 'sign in required' : 'view only' }, ctx.role === 'guest' ? 401 : 403);
   const text = await req.text();
   if (text.length > MAX_BYTES) return json({ error: 'This project is too large to save (over 4 MB).' }, 413);
-  let body: { data?: unknown; baseVersion?: number; force?: boolean };
+  let body: { data?: unknown; baseVersion?: number; force?: boolean; activity?: unknown };
   try { body = JSON.parse(text); } catch { return json({ error: 'bad request' }, 400); }
   const data = body.data as { langs?: unknown } | undefined;
   if (!data || typeof data !== 'object' || !Array.isArray(data.langs)) return json({ error: 'bad workspace' }, 400);
@@ -53,5 +53,10 @@ export async function PUT(req: Request, { params }: { params: Promise<{ projectI
   });
   if (error) return json({ error: error.message }, error.code === '42501' ? 403 : 500);
   if (typeof v === 'number' && v < 0) return json({ error: 'conflict', version: -v }, 409);
+  // what the save changed, for the activity list on Home. Best effort: a missing database
+  // function or a malformed item never affects the save itself.
+  if (Array.isArray(body.activity) && body.activity.length) {
+    await ctx.supabase.rpc('record_activity', { p_project_id: projectId, p_items: body.activity.slice(0, 40) }).then(() => null, () => null);
+  }
   return json({ version: v });
 }

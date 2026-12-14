@@ -12,10 +12,10 @@ export default async function MyProjects({ searchParams }: { searchParams: Promi
   const id = folder && lib.folders.some(f => f.id === folder) ? folder : null;
   if (folder && !id) notFound();
   return (
-    <Library mode="projects" title="My projects"
+    <Library mode="projects" title="All projects"
       projects={lib.projects.filter(p => p.mine && (id ? p.folderId === id : !p.folderId || !lib.folders.some(f => f.id === p.folderId)))}
       folders={lib.folders.filter(f => (f.parentId ?? null) === id)} allFolders={lib.folders}
-      path={folderPath(lib.folders, id)} folderId={id} trashReady={lib.trashReady}
+      path={folderPath(lib.folders, id)} folderId={id} trashReady={lib.trashReady} archiveReady={lib.archiveReady}
       emptyText={id ? 'This folder is empty. Drag projects here, or use Move to… on a project.' : 'No projects yet. Use New project to start one.'} />
   );
 }

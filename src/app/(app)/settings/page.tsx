@@ -17,7 +17,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
       {error && <p role="alert" className="rounded-md border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">{error}</p>}
       {saved && <p className="rounded-md border border-accent/30 bg-accent/5 px-3 py-2 text-sm text-accent">Saved.</p>}
 
-      <section className="space-y-4">
+      <section className="space-y-4" id="profile">
         <h2 className="font-display text-[15px]">Profile</h2>
         <AvatarUpload userId={user.id} initialUrl={avatarUrl} />
         <form action={saveProfile} className="space-y-4">

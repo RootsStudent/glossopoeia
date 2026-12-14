@@ -1860,3 +1860,4 @@ body.has-tut .toast { top: auto !important; }
   .crumbs-top .lp-txt b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40vw; display: block; }
   .crumbs-top .lp-txt small { white-space: nowrap; }
 }
+.os-native { font-family: var(--head); font-style: italic; font-size: 14.5px; }

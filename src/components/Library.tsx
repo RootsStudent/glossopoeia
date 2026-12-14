@@ -6,11 +6,11 @@ import { studioUrl } from '@/lib/studio';
 import { timeAgo } from '@/lib/format';
 import type { LibFolder, LibProject } from '@/lib/library';
 import {
-  deleteFolderKeepContents, deleteForever, duplicateProject, emptyTrash, leaveProject, moveFolder, moveProjects,
+  archiveProject, deleteFolderKeepContents, deleteForever, duplicateProject, emptyTrash, leaveProject, moveFolder, moveProjects,
   newFolder, renameFolderTo, renameProject, restoreProject, setStar, trashProject,
 } from '@/app/(app)/library-actions';
 
-export type LibMode = 'home' | 'projects' | 'shared' | 'starred' | 'trash';
+export type LibMode = 'home' | 'projects' | 'recent' | 'shared' | 'starred' | 'archived' | 'trash';
 type Target = { kind: 'project'; p: LibProject } | { kind: 'folder'; f: LibFolder };
 type Dialog =
   | { kind: 'rename'; t: Target } | { kind: 'move'; t: Target } | { kind: 'new-folder' }
@@ -20,9 +20,9 @@ export const SWATCHES = ['slate', 'blue', 'teal', 'green', 'olive', 'amber', 'ru
 
 /* The project browser: a list (or grid) of folders and projects with a context menu on every row,
    drag and drop into folders, and dialogs for the few actions that need input. */
-export function Library({ mode, title, projects, folders, allFolders, path, folderId, trashReady, emptyText, intro }: {
+export function Library({ mode, title, projects, folders, allFolders, path, folderId, trashReady, archiveReady = false, emptyText, intro }: {
   mode: LibMode; title: string; projects: LibProject[]; folders: LibFolder[]; allFolders: LibFolder[];
-  path: LibFolder[]; folderId: string | null; trashReady: boolean; emptyText: string; intro?: React.ReactNode;
+  path: LibFolder[]; folderId: string | null; trashReady: boolean; archiveReady?: boolean; emptyText: string; intro?: React.ReactNode;
 }) {
   const router = useRouter();
   const [view, setView] = useState<'list' | 'grid'>('list');
@@ -56,7 +56,7 @@ export function Library({ mode, title, projects, folders, allFolders, path, fold
   }, [menu]);
 
   const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
-  const list = [...projects].sort(sort === 'name' ? byName : (a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const list = [...projects].sort(sort === 'name' && mode !== 'recent' ? byName : (a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const subFolders = [...folders].sort(byName);
   const canFolders = mode === 'projects' || mode === 'home';
   const openMenu = (e: React.MouseEvent, t: Target) => {
@@ -220,7 +220,9 @@ export function Library({ mode, title, projects, folders, allFolders, path, fold
       { label: 'Rename and details', on: () => setDialog({ kind: 'rename', t }), hidden: !p.mine },
       { label: 'Duplicate', on: () => run(async () => { await duplicateProject(p.id); }, `Copied “${p.name}”`) },
       { label: 'Move to…', on: () => setDialog({ kind: 'move', t }), hidden: !p.mine },
-      { label: p.starred ? 'Remove star' : 'Add star', on: () => run(() => setStar(p.id, !p.starred)) },
+      { label: p.starred ? 'Remove from favorites' : 'Add to favorites', on: () => run(() => setStar(p.id, !p.starred)) },
+      { label: p.archivedAt ? 'Restore from archive' : 'Archive', hidden: !p.mine || !archiveReady,
+        on: () => run(() => archiveProject(p.id, !p.archivedAt), p.archivedAt ? `Restored “${p.name}”` : `Archived “${p.name}”. Find it under Archived.`) },
       { sep: true },
       { label: 'Share', href: `/p/${p.id}/settings` },
       { label: 'Version history', href: `/p/${p.id}/history` },
@@ -248,7 +250,7 @@ function StarButton({ p, onError }: { p: LibProject; onError: (m: string) => voi
   const [, start] = useTransition();
   useEffect(() => setOn(p.starred), [p.starred]);
   return (
-    <button type="button" className={'w-icon star' + (on ? ' on' : '')} aria-pressed={on} aria-label={on ? `Remove star from ${p.name}` : `Star ${p.name}`} title={on ? 'Starred' : 'Add star'}
+    <button type="button" className={'w-icon star' + (on ? ' on' : '')} aria-pressed={on} aria-label={on ? `Remove ${p.name} from favorites` : `Add ${p.name} to favorites`} title={on ? 'In favorites' : 'Add to favorites'}
       onClick={e => { e.stopPropagation(); const next = !on; setOn(next); start(async () => { try { await setStar(p.id, next); } catch (x) { setOn(!next); onError(x instanceof Error ? x.message : 'Could not change the star.'); } }); }}>
       <svg viewBox="0 0 24 24" aria-hidden><path d="M12 4l2.4 5 5.4.7-4 3.8 1 5.4L12 16.3 7.2 18.9l1-5.4-4-3.8 5.4-.7z" fill={on ? 'currentColor' : 'none'} /></svg>
     </button>

@@ -9,7 +9,7 @@ export default async function Shared() {
   const lib = await loadLibrary(supabase, user.id);
   return (
     <Library mode="shared" title="Shared with me" projects={lib.projects.filter(p => !p.mine)} folders={[]} allFolders={lib.folders}
-      path={[]} folderId={null} trashReady={lib.trashReady}
+      path={[]} folderId={null} trashReady={lib.trashReady} archiveReady={lib.archiveReady}
       emptyText="Projects other people share with you appear here. Open an invitation or share link to join one." />
   );
 }

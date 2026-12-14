@@ -4,7 +4,8 @@ import { redirect } from 'next/navigation';
 import { requireUser } from '@/lib/supabase/server';
 import type { ProjectRole, Visibility } from '@/lib/types';
 import { studioUrl } from '@/lib/studio';
-import { createExampleCopy } from '@/lib/examples';
+import { createExampleCopy, createStarterCopy, type Starter } from '@/lib/examples';
+import { INTENTS } from '@/lib/dashboard/intents';
 
 const str = (f: FormData, k: string) => { const v = String(f.get(k) ?? '').trim(); return v || null; };
 function fail(message: string): never { throw new Error(message); }
@@ -14,6 +15,14 @@ export async function createProject(form: FormData) {
   const { supabase, user } = await requireUser();
   const start = str(form, 'start') ?? 'blank';
   const folder_id = str(form, 'folder_id');
+  const intent = INTENTS[str(form, 'intent') ?? ''];
+  if (start === 'examplish') {
+    const id = await createStarterCopy(supabase, user.id, 'examplish');
+    if (!id) fail('Could not create the starter project. Try again.');
+    const name = str(form, 'name');
+    if (name || folder_id) await supabase.from('projects').update({ ...(name ? { name } : {}), folder_id }).eq('id', id!);
+    redirect(studioUrl(id!));
+  }
   if (start === 'example') {
     const id = await createExampleCopy(supabase, user.id);
     if (!id) fail('Could not create the example. Try again.');
@@ -25,12 +34,25 @@ export async function createProject(form: FormData) {
   const color = str(form, 'color');
   const row: Record<string, unknown> = { owner_id: user.id, name, description: str(form, 'description'), folder_id };
   if (color && /^[a-z]{3,12}$/.test(color)) row.color = color;
+  const category = (str(form, 'category') ?? intent?.category ?? '').slice(0, 40);
+  if (category) row.category = category;
   let { data: project, error } = await supabase.from('projects').insert(row).select('id').single();
-  // before the database update that adds colours, create the project without one
+  // before the database updates that add categories and colours, create the project without them
+  if (error && 'category' in row && /category/.test(error.message)) { delete row.category; ({ data: project, error } = await supabase.from('projects').insert(row).select('id').single()); }
   if (error && 'color' in row && /color/.test(error.message)) { delete row.color; ({ data: project, error } = await supabase.from('projects').insert(row).select('id').single()); }
   if (error || !project) fail(error?.message ?? 'Could not create the project.');
   // the guided start opens the studio's step-by-step proto-language tutorial
-  redirect(studioUrl(project.id) + (start === 'tutorial' ? '#/tutorial' : ''));
+  redirect(studioUrl(project.id) + (start === 'tutorial' ? '#/tutorial' : intent?.hash ?? ''));
+}
+
+/** "Make my copy" of a starter project, from Home or the Learning Center. */
+export async function copyStarter(form: FormData) {
+  const kind = str(form, 'starter') as Starter | null;
+  if (kind !== 'examplish' && kind !== 'italian') fail('That starter project does not exist.');
+  const { supabase, user } = await requireUser();
+  const id = await createStarterCopy(supabase, user.id, kind!);
+  if (!id) fail('Could not create your copy. Try again.');
+  redirect(studioUrl(id!));
 }
 
 export async function freshExampleCopy() {
