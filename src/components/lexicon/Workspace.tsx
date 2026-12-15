@@ -25,7 +25,7 @@ export interface OverviewData {
   activity: { id: number; action: string; headword: string | null; summary: string | null; at: string; entry_id: string | null; language_id: string; language_name: string; user_name: string | null; mine: boolean }[];
 }
 
-const ACTION: Record<string, string> = { create: 'added', update: 'edited', delete: 'deleted', restore: 'restored', import: 'imported', bulk: 'edited', duplicate: 'duplicated' };
+const ACTION: Record<string, string> = { derive: 'derived', create: 'added', update: 'edited', delete: 'deleted', restore: 'restored', import: 'imported', bulk: 'edited', duplicate: 'duplicated' };
 const isAdmin = (r: string | null) => r === 'owner' || r === 'project_owner';
 const isEditor = (r: string | null) => isAdmin(r) || r === 'editor';
 const ago = (iso: string) => {

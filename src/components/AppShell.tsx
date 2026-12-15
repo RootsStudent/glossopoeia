@@ -124,7 +124,7 @@ function Nav({ path, user, collapsed, active, languages }: { path: string; user:
       </>)}
       {sec('lexicon', 'Lexicon', group('lexicon'))}
       {sec('linguistics', 'Linguistics', group('linguistics'))}
-      {sec('analysis', 'Analysis', group('analysis'))}
+      {sec('analysis', 'Analysis', <>{group('analysis')}<NavLink href={active ? `/compare?a=${active.id}` : '/compare'} icon="languages" cur={path.startsWith('/compare')}>Compare languages</NavLink></>)}
       {sec('resources', 'Resources', <>{group('resources')}<NavLink href="/help" icon="docs" cur={path === '/help'}>Documentation</NavLink></>)}
       {sec('account', 'Account', <>
         <NavLink href="/settings#profile" icon="user" cur={false}>Profile</NavLink>
@@ -164,7 +164,7 @@ function BottomLink({ href, icon, cur, children }: { href: string; icon: IconNam
 
 /* ── breadcrumb ── */
 const PLACES: Record<string, string> = {
-  '/dashboard': 'Overview', '/projects': 'Projects', '/languages': 'Languages', '/search': 'Search', '/settings': 'Settings', '/help': 'Documentation',
+  '/dashboard': 'Overview', '/projects': 'Projects', '/languages': 'Languages', '/search': 'Search', '/compare': 'Compare languages', '/settings': 'Settings', '/help': 'Documentation',
   '/recent': 'Recent projects', '/shared': 'Shared with me', '/starred': 'Favorites', '/archived': 'Archived', '/trash': 'Trash',
   '/learn': 'Learning Center', '/research': 'Research notes', '/explore': 'Published work', '/projects/new': 'New project', '/languages/new': 'New language',
 };

@@ -6,7 +6,7 @@ import type { Dict } from '@/lib/lexicon/types';
 import { SECTIONS, STATUSES, canAdmin, canEdit } from '@/lib/lexicon/types';
 import { langPage } from '@/lib/lexicon/pages';
 import { createClient } from '@/lib/supabase/client';
-import { deletedEntries, restoreChange, updateLanguage } from '@/lib/lexicon/client';
+import { deletedEntries, publicSlug, publishDictionary, restoreChange, unpublishDictionary, updateLanguage } from '@/lib/lexicon/client';
 import { Icon } from '@/components/icons';
 import { useDict } from './DictProvider';
 import { DefList } from './DefList';
@@ -105,7 +105,7 @@ export function SettingsPage({ dict }: { dict: Dict }) {
     <div className="lx-page lx-settings">
       <PageHead dict={dict} title="Language settings" lede="Details, parts of speech, custom fields, relationship types and the sections shown in each entry. Only the name is required." />
       <nav className="lx-toc" aria-label="On this page">
-        <a href="#details">Details</a><a href="#pos">Parts of speech</a><a href="#fields">Custom fields</a><a href="#rels">Relationship types</a><a href="#sections">Entry sections</a><a href="#deleted">Deleted entries</a>{admin && <a href="#danger">Archive or delete</a>}
+        <a href="#details">Details</a><a href="#pos">Parts of speech</a><a href="#fields">Custom fields</a><a href="#rels">Relationship types</a><a href="#sections">Entry sections</a><a href="#deleted">Deleted entries</a><a href="#sharing">Sharing and publishing</a>{admin && <a href="#danger">Archive or delete</a>}
       </nav>
 
       <section id="details" className="lx-block">
@@ -156,6 +156,7 @@ export function SettingsPage({ dict }: { dict: Dict }) {
       </section>
 
       <DeletedEntries langId={langId} editable={editable} />
+      <Sharing dict={dict} admin={admin} />
 
       {admin && (
         <section id="danger" className="lx-block lx-danger">
@@ -230,6 +231,10 @@ export function StatisticsPage({ dict }: { dict: Dict }) {
         <div><span className="d-statbox"><dt>Definitions per entry</dt><dd>{s.avgDefs.toFixed(2)}</dd><span className="d-stat-sub">on average</span></span></div>
         <div><span className="d-statbox"><dt>Tags in use</dt><dd>{s.tags.size}</dd><span className="d-stat-sub">of {dict.tags.length}</span></span></div>
         <div><span className="d-statbox"><dt>Approved</dt><dd>{(s.status.get('approved') ?? 0).toLocaleString()}</dd><span className="d-stat-sub">{pct(s.status.get('approved') ?? 0)} of entries</span></span></div>
+        <div><Link href={`/l/${langId}/etymology`}><dt>With an etymology</dt><dd>{dict.entries.filter(r => r.e).length.toLocaleString()}</dd><span className="d-stat-sub">{pct(dict.entries.filter(r => r.e).length)} of entries</span></Link></div>
+        <div><span className="d-statbox"><dt>With relationships</dt><dd>{dict.entries.filter(r => r.r).length.toLocaleString()}</dd><span className="d-stat-sub">{pct(dict.entries.filter(r => r.r).length)} of entries</span></span></div>
+        <div><Link href={`/l/${langId}/morphology`}><dt>Segmented into morphemes</dt><dd>{dict.entries.filter(r => (r.mo ?? []).length).length.toLocaleString()}</dd><span className="d-stat-sub">{(dict.morphemes ?? []).length} morphemes</span></Link></div>
+        <div><Link href={`/l/${langId}/collections`}><dt>In a collection</dt><dd>{new Set((dict.collections ?? []).filter(c => c.kind === 'manual').flatMap(c => c.entries)).size.toLocaleString()}</dd><span className="d-stat-sub">{(dict.collections ?? []).length} collections</span></Link></div>
       </dl>
       <div className="lx-statgrid">
         <Bars title="By part of speech" rows={name(s.pos, dict.pos)} total={n} href={k => k ? `/l/${langId}/dictionary?pos=${k}` : null} />
@@ -302,5 +307,53 @@ export function PlannedPage({ dict, slug }: { dict: Dict; slug: string }) {
         </section>
       ))}
     </div>
+  );
+}
+
+/* who can work on the language (through its project) and its public, read-only dictionary */
+function Sharing({ dict, admin }: { dict: Dict; admin: boolean }) {
+  const toast = useToast();
+  const L = dict.language;
+  const [pub, setPub] = useState<{ public_slug: string | null; published_at: string | null } | null | 'missing'>(null);
+  const [slug, setSlug] = useState(L.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'my-language');
+  const [busy, setBusy] = useState(false), [confirmOff, setConfirmOff] = useState(false);
+  useEffect(() => { publicSlug(L.id).then(p => setPub(p ?? { public_slug: null, published_at: null }), () => setPub('missing')); }, [L.id]);
+  const url = typeof window !== 'undefined' && pub && pub !== 'missing' && pub.public_slug ? `${window.location.origin}/explore/d/${pub.public_slug}` : null;
+  async function publish() {
+    setBusy(true);
+    try { const s = await publishDictionary(L.id, slug); setPub({ public_slug: s, published_at: new Date().toISOString() }); toast({ kind: 'ok', text: 'Published. Anyone with the address can read it.' }); }
+    catch (e) { toast({ kind: 'error', text: (e as Error).message }); }
+    setBusy(false);
+  }
+  return (
+    <section id="sharing" className="lx-block">
+      <h2>Sharing and publishing</h2>
+      <h3 className="lx-h3">People</h3>
+      {L.project_id ? (
+        <p className="lx-hint">This language belongs to <b>{L.project_name}</b>: everyone the project is shared with can open it, editors can change it and viewers can read and comment. <Link href={`/p/${L.project_id}/settings`}>Manage who has access</Link>.</p>
+      ) : (
+        <p className="lx-hint">Only you can open this language. To work on it with others, add it to a project from the <Link href="/languages">Languages</Link> page, then share the project.</p>
+      )}
+      <h3 className="lx-h3">Public dictionary</h3>
+      {pub === null ? <p className="lx-hint">Loading…</p> : pub === 'missing' ? <p className="lx-hint">Publishing becomes available after <code>supabase/fix-12.sql</code> has been run.</p> : pub.public_slug ? (
+        <>
+          <p className="lx-hint">The dictionary is public and read-only at this address. It shows headwords, pronunciations, meanings, forms, examples and origins; notes, comments, history and recordings stay private.</p>
+          <div className="lx-row"><a className="w-btn" href={`/explore/d/${pub.public_slug}`} target="_blank" rel="noreferrer"><Icon name="link" />Open</a>
+            {url && <button type="button" className="w-btn" onClick={() => { void navigator.clipboard?.writeText(url); toast({ kind: 'ok', text: 'Address copied.' }); }}>Copy address</button>}
+            {admin && <button type="button" className="w-btn danger" onClick={() => setConfirmOff(true)}>Withdraw</button>}</div>
+          {url && <p className="lx-hint mono">{url}</p>}
+        </>
+      ) : admin ? (
+        <form className="lx-row" onSubmit={e => { e.preventDefault(); void publish(); }}>
+          <span className="d-dim">/explore/d/</span>
+          <input className="w-input sm mono" value={slug} onChange={e => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 60))} aria-label="Public address" minLength={3} maxLength={60} />
+          <button className="w-btn primary" disabled={busy || slug.length < 3}>Publish dictionary</button>
+          <p className="lx-hint lx-full">Anyone with the address can read the dictionary (not change it), and it is listed on Explore. Deprecated entries, notes, comments and history are never shown. You can withdraw it at any time.</p>
+        </form>
+      ) : <p className="lx-hint">Not published. Only the owner can publish it.</p>}
+      {confirmOff && <Confirm title="Withdraw the public dictionary?" action="Withdraw" onClose={() => setConfirmOff(false)}
+        body={<p>The public address stops working and the dictionary leaves Explore. Nothing in the dictionary changes.</p>}
+        onConfirm={async () => { try { await unpublishDictionary(L.id); setPub({ public_slug: null, published_at: null }); setConfirmOff(false); } catch (e) { toast({ kind: 'error', text: (e as Error).message }); } }} />}
+    </section>
   );
 }

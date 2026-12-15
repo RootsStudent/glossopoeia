@@ -14,20 +14,20 @@ import { download, safeName, useToast } from './ui';
 
 /* ───────────────────────── import ───────────────────────── */
 
-type Target = '' | 'headword' | 'ipa' | 'pos' | 'cls' | 'definition' | 'translation' | 'gloss' | 'alt' | 'translit' | 'tags' | 'status' | 'notes' | 'example' | 'example_tr' | 'ety_origin' | 'ety_source' | `field:${string}` | `new:${string}`;
+type Target = '' | 'headword' | 'ipa' | 'pos' | 'cls' | 'definition' | 'translation' | 'gloss' | 'alt' | 'translit' | 'tags' | 'status' | 'notes' | 'example' | 'example_tr' | 'ety_origin' | 'ety_source' | 'forms' | `field:${string}` | `new:${string}`;
 const TARGETS: { value: Target; label: string }[] = [
   { value: '', label: 'Do not import' }, { value: 'headword', label: 'Headword' }, { value: 'ipa', label: 'IPA' }, { value: 'pos', label: 'Part of speech' },
   { value: 'cls', label: 'Word class' }, { value: 'definition', label: 'Definition (| separates senses)' }, { value: 'translation', label: 'English translation' },
   { value: 'gloss', label: 'Gloss' }, { value: 'alt', label: 'Alternate spellings (comma-separated)' }, { value: 'translit', label: 'Transliteration' },
   { value: 'tags', label: 'Tags (separated by ; or ,)' }, { value: 'status', label: 'Status' }, { value: 'notes', label: 'Notes' },
-  { value: 'example', label: 'Example sentence' }, { value: 'example_tr', label: 'Example translation' }, { value: 'ety_origin', label: 'Etymology: origin' }, { value: 'ety_source', label: 'Etymology: source language' },
+  { value: 'example', label: 'Example sentence' }, { value: 'example_tr', label: 'Example translation' }, { value: 'ety_origin', label: 'Etymology: origin' }, { value: 'forms', label: 'Inflected forms (label: form; …)' }, { value: 'ety_source', label: 'Etymology: source language' },
 ];
 const GUESS: [RegExp, Target][] = [
   [/^(head ?word|word|lemma|entry|form|conword|term)$/i, 'headword'], [/^(ipa|pronunciation|pron)$/i, 'ipa'], [/^(pos|part of speech|word type|category)$/i, 'pos'],
   [/^(word ?class|class)$/i, 'cls'], [/^(definition|definitions|meaning|meanings|sense)$/i, 'definition'], [/^(translation|english|eng|en)$/i, 'translation'],
   [/^gloss$/i, 'gloss'], [/^(alternate spellings?|alt|variants?|spellings?)$/i, 'alt'], [/^(translit|transliteration|romanization|romanisation)$/i, 'translit'],
   [/^(tags?|labels?)$/i, 'tags'], [/^status$/i, 'status'], [/^(notes?|comments?|remarks?)$/i, 'notes'], [/^(examples?|example sentence)$/i, 'example'],
-  [/^(example translation)$/i, 'example_tr'], [/^(etymology|origin|etymon|root)$/i, 'ety_origin'], [/^(source language)$/i, 'ety_source'],
+  [/^(example translation)$/i, 'example_tr'], [/^(inflected forms|forms|inflections|paradigm)$/i, 'forms'], [/^(etymology|origin|etymon|root)$/i, 'ety_origin'], [/^(source language)$/i, 'ety_source'],
 ];
 const SKIP_EXPORT = /^(last modified|created|related words|etymology text)$/i;
 
@@ -112,6 +112,7 @@ export function ImportPage({ dict }: { dict: Dict }) {
           headword: hw, alt: j.alt ?? [], translit: j.translit ?? null, ipa: (j.prons as { ipa: string }[] | undefined)?.[0]?.ipa ?? null,
           pos: j.pos_name ?? null, cls: j.class_name ?? null, status: j.status ?? 'draft', notes: j.notes ?? null,
           senses: j.senses ?? [], examples: j.examples ?? [], tags: j.tag_names ?? [], fields: j.field_values ?? {}, ety: j.ety ?? undefined,
+          forms: ((j.morph as { forms?: unknown[] } | undefined)?.forms ?? []),
         };
         const key = `${hw.toLowerCase()}|${String(row.pos ?? '').toLowerCase()}`;
         res.push({ line: i + 1, row, errors, dupFile: seen.has(key), dupDict: existing.has(key), relations: (j.relations as Out['relations']) ?? [] });
@@ -143,6 +144,7 @@ export function ImportPage({ dict }: { dict: Dict }) {
           case 'example_tr': ex0.translation = v; break;
           case 'ety_origin': ety.origin = v; break;
           case 'ety_source': ety.source_language = v; break;
+          case 'forms': row.forms = v.split(/\s*;\s*/).filter(Boolean).map(x => { const m = x.match(/^([^:]{1,120}):\s*(.+)$/); return m ? { label: m[1].trim(), form: m[2].trim() } : { form: x.trim() }; }); break;
           default: {
             const id = t.startsWith('field:') ? t.slice(6) : null;
             const f = id ? dict.fields.find(x => x.id === id) : null;
@@ -364,8 +366,15 @@ export function ExportPage({ dict }: { dict: Dict }) {
         download(new Blob([JSON.stringify(doc, null, 1)], { type: 'application/json' }), name + '.json');
       } else {
         const cs = chosen.map(k => cols.find(c => c.key === k)).filter(Boolean) as typeof cols;
+        // inflected forms with their labels, read in full only when that column is wanted
+        const formsOf = new Map<string, string>();
+        if (chosen.includes('fm') && list.some(r => r.fm)) {
+          const want = list.filter(r => r.fm).map(r => r.id);
+          for (let i = 0; i < want.length; i += 1500) for (const e of await exportEntries(langId, want.slice(i, i + 1500)))
+            formsOf.set(e.id!, (e.morph?.forms ?? []).map(f => (f.label ? `${f.label}: ${f.form}` : f.form)).join('; '));
+        }
         // definitions keep their senses apart with " | ", which the importer splits again
-        const cellOf = (r: typeof list[number], c: typeof cols[number]) => (c.key === 'd' ? r.d.join(' | ') : c.key === 'tg' ? r.tg.map(t => dict.tags.find(x => x.id === t)?.name).filter(Boolean).join('; ') : c.text(r));
+        const cellOf = (r: typeof list[number], c: typeof cols[number]) => (c.key === 'fm' ? (formsOf.get(r.id) ?? r.fm ?? '') : c.key === 'd' ? r.d.join(' | ') : c.key === 'tg' ? r.tg.map(t => dict.tags.find(x => x.id === t)?.name).filter(Boolean).join('; ') : c.text(r));
         const table = [cs.map(c => c.label), ...list.map(r => cs.map(c => cellOf(r, c)))];
         if (format === 'xlsx') download(writeXlsx(table, dict.language.name), name + '.xlsx');
         else download(new Blob([(format === 'csv' ? '﻿' : '') + toDelimited(table, format === 'csv' ? ',' : '\t')], { type: format === 'csv' ? 'text/csv;charset=utf-8' : 'text/tab-separated-values;charset=utf-8' }), `${name}.${format}`);

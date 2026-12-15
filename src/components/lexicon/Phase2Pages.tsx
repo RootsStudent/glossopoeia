@@ -11,6 +11,7 @@ import { addToCollection, deleteDef, insertDef, legacyConfig, orderCollection, r
 import { Icon } from '@/components/icons';
 import { useDict } from './DictProvider';
 import { PageHead } from './LangPages';
+import { PhonoTools } from './Phase3Pages';
 import { Confirm, Empty, useToast } from './ui';
 
 const gloss = (r: Row) => r.d[0] ?? r.tr[0] ?? r.g[0] ?? '';
@@ -477,7 +478,8 @@ export function PronunciationPage({ dict }: { dict: Dict }) {
       {inv.length > 0 && <Inventory dict={dict} editable={editable} />}
       <PhonologyNotes dict={dict} editable={editable} />
       <IpaCheck dict={dict} />
-      <section className="lx-block"><h2>Recordings</h2><p className="lx-planned"><Icon name="clock" />Audio recordings of entries and phonemes are planned; they are not available yet.</p></section>
+      <PhonoTools dict={dict} />
+      <section className="lx-block"><h2>Recordings</h2><p className="lx-hint">Record or upload how a word sounds in its entry, next to each pronunciation. <Link href={`/l/${langId}/generate`}>Generate new words</Link> from these sounds.</p></section>
     </div>
   );
 }

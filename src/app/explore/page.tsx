@@ -16,6 +16,10 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
   const favs = sp.tab === 'favorites' && !!user;
   const { data, error } = await supabase.rpc('explore_projects', { p_q: q, p_sort: sort, p_limit: PAGE, p_offset: (page - 1) * PAGE, p_only_favorites: favs });
   const rows = (data ?? []) as ExploreRow[];
+  // published dictionaries (from the relational dictionary; absent until supabase/fix-12.sql has run)
+  type PubDict = { slug: string; name: string; native_name: string | null; description: string | null; entries: number };
+  const pubs = !favs && page === 1 ? (((await supabase.rpc('lx_public_list')).data ?? []) as PubDict[])
+    .filter(d => !q || (d.name + ' ' + (d.native_name ?? '') + ' ' + (d.description ?? '')).toLowerCase().includes(q.toLowerCase())).slice(0, 12) : [];
   const total = rows[0]?.total ?? 0;
   const pages = Math.max(1, Math.ceil(Number(total) / PAGE));
   const avatar = (path: string | null) => (path ? supabase.storage.from('avatars').getPublicUrl(path).data.publicUrl : null);
@@ -40,6 +44,18 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
           <button className="x-btn x-btn-primary">Search</button>
         </form>
       </section>
+      {pubs.length > 0 && (
+        <section className="x-pubdicts" aria-label="Published dictionaries">
+          <h2 className="x-h2">Published dictionaries</h2>
+          <ul className="x-pubgrid">{pubs.map(d => (
+            <li key={d.slug}><Link href={`/explore/d/${d.slug}`} className="x-pubcard">
+              <b>{d.name}</b>{d.native_name && <i> {d.native_name}</i>}
+              {d.description && <span>{d.description}</span>}
+              <small>{d.entries.toLocaleString()} entries</small>
+            </Link></li>
+          ))}</ul>
+        </section>
+      )}
 
       <div className="x-row-between" style={{ marginTop: 20 }}>
         <span className="x-seg" role="group" aria-label="Show">

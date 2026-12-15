@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Collection, Dict, Entry, Ety, FieldDef, Form, Morpheme, MorphKind, Relation, Row, Section } from '@/lib/lexicon/types';
 import { MORPH_KINDS, REL_CHOICES, STATUSES, canEdit, emptyEntry, relLabel } from '@/lib/lexicon/types';
 import { applyPattern, morphLabel, segmentation } from '@/lib/lexicon/morph';
-import { addRelation, deleteEntries, duplicateEntries, findEntries, insertDef, loadEntry, removeRelation, restoreChange, saveEntry } from '@/lib/lexicon/client';
+import { addComment, addRelation, audioUrl, deleteAudioFile, deleteComment, deleteEntries, duplicateEntries, entryComments, findEntries, insertDef, loadEntry, removeAudio, removeRelation, restoreChange, saveEntry, updateComment, uploadAudio, type Comment } from '@/lib/lexicon/client';
 import { Icon } from '@/components/icons';
 import { useDict } from './DictProvider';
 import { Confirm, fmtDate, fmtTime, useToast } from './ui';
@@ -153,8 +153,8 @@ export function EntryEditor({ dict, entryId }: { dict: Dict; entryId: string }) 
           <ListEditor items={entry.prons} onChange={prons => set({ prons })} blank={{ ipa: '', label: '' }} addLabel="Add a pronunciation" render={(p, put) => <>
             <input className="w-input lx-ipainput" value={p.ipa} onChange={e => put({ ipa: e.target.value })} placeholder="IPA, e.g. ˈsuvan" aria-label="IPA" maxLength={300} />
             <input className="w-input" value={p.label ?? ''} onChange={e => put({ label: e.target.value })} placeholder="Label (dialect, register…), optional" aria-label="Label" maxLength={80} />
+            <Audio lang={langId} entryId={isNew ? null : entryId} pron={p} editable={editable} />
           </>} />
-          <p className="lx-planned"><Icon name="clock" />Audio recordings are planned; they are not available yet.</p>
           <p className="lx-meta-line">Language: <b>{dict.language.name}</b>{dict.language.project_name && <> · {dict.language.project_name}</>}</p>
           <Fields defs={fieldsIn('basic')} entry={entry} set={set} />
         </>)}
@@ -221,6 +221,7 @@ export function EntryEditor({ dict, entryId }: { dict: Dict; entryId: string }) 
           {!isNew && <History entry={entry} editable={editable} onRestored={load} />}
         </>)}
       </fieldset>
+      {!isNew && <Discussion entryId={entryId} canModerate={editable} />}
       {hidden.size > 0 && <p className="lx-hint">Some sections are hidden for this language. <Link href={`/l/${langId}/settings#sections`}>Choose sections</Link></p>}
 
       {confirmDel && <Confirm title={`Delete “${entry.headword}”?`} action="Delete entry" onClose={() => setConfirmDel(false)}
@@ -555,5 +556,97 @@ function CollectionPicker({ dict, value, onChange, editable }: { dict: Dict; val
         )}
       </div>
     </div>
+  );
+}
+
+/* ── a recording for one pronunciation: record in the browser or upload a file; stored privately ── */
+function Audio({ lang, entryId, pron, editable }: { lang: string; entryId: string | null; pron: { id?: string; audio?: string | null; ipa: string }; editable: boolean }) {
+  const toast = useToast();
+  const [path, setPath] = useState<string | null>(pron.audio ?? null);
+  const [url, setUrl] = useState<string | null>(null);
+  const [rec, setRec] = useState<MediaRecorder | null>(null);
+  const [busy, setBusy] = useState(false);
+  const file = useRef<HTMLInputElement>(null);
+  const audio = useRef<HTMLAudioElement>(null);
+  useEffect(() => { setPath(pron.audio ?? null); setUrl(null); }, [pron.audio, pron.id]);
+  if (!pron.id || !entryId) return path ? null : editable ? <span className="lx-audio-hint">Save to add a recording</span> : null;
+  async function play() {
+    try { const u = url ?? await audioUrl(path!); setUrl(u); requestAnimationFrame(() => { void audio.current?.play(); }); }
+    catch (e) { toast({ kind: 'error', text: (e as Error).message }); }
+  }
+  async function store(blob: Blob) {
+    setBusy(true);
+    try { const np = await uploadAudio(lang, entryId!, pron.id!, blob); if (path) await deleteAudioFile(path).catch(() => undefined); setPath(np); setUrl(null); toast({ kind: 'ok', text: 'Recording saved.' }); }
+    catch (e) { toast({ kind: 'error', text: (e as Error).message }); }
+    setBusy(false);
+  }
+  async function record() {
+    if (rec) { rec.stop(); return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const r = new MediaRecorder(stream); const chunks: Blob[] = [];
+      r.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      r.onstop = () => { stream.getTracks().forEach(t => t.stop()); setRec(null); const b = new Blob(chunks, { type: r.mimeType || 'audio/webm' }); if (b.size) void store(b); };
+      r.start(); setRec(r);
+      setTimeout(() => { if (r.state === 'recording') r.stop(); }, 30000);
+    } catch { toast({ kind: 'error', text: 'The microphone could not be used. Allow it in the browser, or upload a file instead.' }); }
+  }
+  return (
+    <span className="lx-audio">
+      {path && <button type="button" className="w-btn sm" onClick={play} aria-label={`Play the recording of ${pron.ipa}`}><span aria-hidden>▶</span>Play</button>}
+      {url && <audio ref={audio} src={url} preload="auto" />}
+      {editable && <>
+        <button type="button" className={'w-btn sm' + (rec ? ' danger' : '')} onClick={record} disabled={busy} aria-pressed={!!rec}>{rec ? <><span className="lx-recdot" aria-hidden />Stop</> : path ? 'Re-record' : 'Record'}</button>
+        <button type="button" className="w-btn sm" onClick={() => file.current?.click()} disabled={busy || !!rec}>Upload</button>
+        <input ref={file} type="file" accept="audio/*" hidden onChange={e => { const f = e.target.files?.[0]; if (f) void store(f); e.target.value = ''; }} />
+        {path && <button type="button" className="w-icon sm" aria-label="Remove the recording" disabled={busy} onClick={async () => { try { await removeAudio(pron.id!, path); setPath(null); setUrl(null); } catch (e) { toast({ kind: 'error', text: (e as Error).message }); } }}><Icon name="trash" /></button>}
+      </>}
+      {busy && <span className="lx-audio-hint">Saving…</span>}
+    </span>
+  );
+}
+
+/* ── discussion: everyone who can open the language can comment; editors resolve ── */
+function Discussion({ entryId, canModerate }: { entryId: string; canModerate: boolean }) {
+  const toast = useToast();
+  const [list, setList] = useState<Comment[] | null>(null);
+  const [text, setText] = useState('');
+  const [showResolved, setShowResolved] = useState(false);
+  const [editing, setEditing] = useState<{ id: string; body: string } | null>(null);
+  const load = useCallback(() => entryComments(entryId).then(setList, () => setList([])), [entryId]);
+  useEffect(() => { void load(); }, [load]);
+  const run = async (f: () => Promise<unknown>) => { try { await f(); await load(); } catch (e) { toast({ kind: 'error', text: (e as Error).message }); } };
+  const open = (list ?? []).filter(c => !c.resolved), done = (list ?? []).filter(c => c.resolved);
+  const shown = showResolved ? list ?? [] : open;
+  return (
+    <section className="lx-sec lx-discuss" aria-labelledby="sec-discussion">
+      <h2 id="sec-discussion"><span className="lx-sec-t"><Icon name="note" />Discussion{open.length > 0 && <span className="lx-count">{open.length}</span>}</span>
+        {done.length > 0 && <button type="button" className="d-linkbtn" onClick={() => setShowResolved(s => !s)}>{showResolved ? 'Hide resolved' : `Show ${done.length} resolved`}</button>}</h2>
+      <div className="lx-sec-b">
+        {list === null ? <p className="lx-hint">Loading…</p> : shown.length === 0 ? <p className="lx-hint">No open comments. Questions and suggestions about this entry go here; everyone who can open the language sees them.</p> : (
+          <ol className="lx-comments">{shown.map(c => (
+            <li key={c.id} className={c.resolved ? 'resolved' : ''}>
+              <div className="lx-comment-h"><b>{c.mine ? 'You' : c.user_name}</b><time dateTime={c.created_at} title={fmtTime(c.created_at)}>{fmtTime(c.created_at)}</time>{c.updated_at !== c.created_at && <span className="d-dim">edited</span>}{c.resolved && <span className="lx-badge s-approved">Resolved</span>}</div>
+              {editing?.id === c.id ? (
+                <form onSubmit={e => { e.preventDefault(); const b = editing.body.trim(); if (b) void run(() => updateComment(c.id, { body: b })).then(() => setEditing(null)); }}>
+                  <textarea className="w-input" rows={2} value={editing.body} onChange={e => setEditing({ id: c.id, body: e.target.value })} maxLength={4000} aria-label="Edit comment" />
+                  <div className="lx-row"><button className="w-btn sm primary">Save</button><button type="button" className="w-btn sm" onClick={() => setEditing(null)}>Cancel</button></div>
+                </form>
+              ) : <p className="lx-comment-b">{c.body}</p>}
+              <div className="lx-row lx-comment-acts">
+                {(canModerate || c.mine) && <button type="button" className="d-linkbtn" onClick={() => run(() => updateComment(c.id, { resolved: !c.resolved }))}>{c.resolved ? 'Reopen' : 'Resolve'}</button>}
+                {c.mine && editing?.id !== c.id && <button type="button" className="d-linkbtn" onClick={() => setEditing({ id: c.id, body: c.body })}>Edit</button>}
+                {c.mine && <button type="button" className="d-linkbtn" onClick={() => { if (confirm('Delete this comment?')) void run(() => deleteComment(c.id)); }}>Delete</button>}
+              </div>
+            </li>
+          ))}</ol>
+        )}
+        <form className="lx-comment-new" onSubmit={e => { e.preventDefault(); const b = text.trim(); if (b) void run(() => addComment(entryId, b)).then(() => setText('')); }}>
+          <textarea className="w-input" rows={2} value={text} onChange={e => setText(e.target.value)} placeholder="Add a comment" aria-label="Add a comment" maxLength={4000}
+            onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); (e.currentTarget.form as HTMLFormElement).requestSubmit(); } }} />
+          <button className="w-btn sm primary" disabled={!text.trim()}>Comment</button>
+        </form>
+      </div>
+    </section>
   );
 }

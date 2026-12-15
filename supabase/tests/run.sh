@@ -16,4 +16,5 @@ $P -c "grant usage on schema public to anon, authenticated;
 $P -o /dev/null -f tests/rls_test.sql
 $P -o /dev/null -f tests/lexicon_test.sql
 $P -o /dev/null -f tests/phase2_test.sql
+$P -o /dev/null -f tests/phase3_test.sql
 echo "ALL SQL TESTS PASSED"

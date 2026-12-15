@@ -103,3 +103,51 @@ export const etymSummary = (lang: string) => rpc<{ with_ety: number; inherited: 
 /* grammar */
 export interface GrammarDoc { id: string; language_id: string; title: string; body: string; section: string | null; position: number; created_at: string; updated_at: string }
 export const grammarDocs = (lang: string) => q<GrammarDoc[]>(db().from('lx_grammar_docs').select('*').eq('language_id', lang).order('position').order('created_at'));
+
+/* pronunciation audio: files live in the private "lx-audio" bucket under <language>/<entry>/ */
+export async function uploadAudio(lang: string, entry: string, pron: string, blob: Blob) {
+  if (blob.size > 5 * 1024 * 1024) throw new Error('Recordings can be at most 5 MB.');
+  const ext = /mpeg|mp3/.test(blob.type) ? 'mp3' : /mp4|m4a|aac/.test(blob.type) ? 'm4a' : /wav/.test(blob.type) ? 'wav' : /ogg/.test(blob.type) ? 'ogg' : 'webm';
+  const path = `${lang}/${entry}/${crypto.randomUUID()}.${ext}`;
+  const { error } = await db().storage.from('lx-audio').upload(path, blob, { contentType: blob.type || 'audio/webm', upsert: false });
+  if (error) throw new Error(/bucket/i.test(error.message) ? 'Audio storage is not set up yet: run supabase/fix-12.sql.' : error.message);
+  await rpc('lx_set_audio', { p_pron: pron, p_path: path });
+  return path;
+}
+export async function removeAudio(pron: string, path: string) {
+  await rpc('lx_set_audio', { p_pron: pron, p_path: null });
+  await db().storage.from('lx-audio').remove([path]);
+}
+export async function deleteAudioFile(path: string) { await db().storage.from('lx-audio').remove([path]); }
+export async function audioUrl(path: string) {
+  const { data, error } = await db().storage.from('lx-audio').createSignedUrl(path, 3600);
+  if (error || !data) throw new Error(error?.message ?? 'The recording could not be opened.');
+  return data.signedUrl;
+}
+
+/* sound changes and derivation */
+export interface SoundConfig { classes: string; stress: string; input: string; roman: string; ipa: string; features: string; items: ({ t: 's'; name: string; years?: string } | { t: 'r'; text: string; note?: string; on: boolean })[] }
+export interface SoundChanges { language_id: string; source_id: string | null; config: Partial<SoundConfig>; updated_at: string }
+export const loadSoundChanges = (lang: string) => q<SoundChanges | null>(db().from('lx_sound_changes').select('*').eq('language_id', lang).maybeSingle());
+export const saveSoundChanges = (lang: string, source: string | null, config: SoundConfig) =>
+  q<null>(db().from('lx_sound_changes').upsert({ language_id: lang, source_id: source, config, updated_at: new Date().toISOString() }, { onConflict: 'language_id' }));
+export interface DeriveSource { id: string; headword: string; gloss: string | null; child: { id: string; headword: string } | null }
+export const deriveState = (lang: string, source: string) => rpc<DeriveSource[]>('lx_derive_state', { p_lang: lang, p_source: source });
+export const deriveEntries = (lang: string, rows: unknown[]) => rpc<{ created: number; updated: number; skipped: number }>('lx_derive', { p_lang: lang, p_rows: rows });
+export const sourceLegacy = (lang: string) => q<{ legacy: { cfg?: Partial<SoundConfig> } | null } | null>(db().from('lx_languages').select('legacy').eq('id', lang).maybeSingle());
+
+/* comments */
+export interface Comment { id: string; body: string; resolved: boolean; created_at: string; updated_at: string; mine: boolean; user_name: string }
+export const entryComments = (entry: string) => rpc<Comment[]>('lx_entry_comments', { p_entry: entry });
+export const addComment = (entry: string, body: string) => q<null>(db().from('lx_comments').insert({ entry_id: entry, body }));
+export const updateComment = (id: string, patch: { body?: string; resolved?: boolean }) => q<null>(db().from('lx_comments').update(patch).eq('id', id));
+export const deleteComment = (id: string) => q<null>(db().from('lx_comments').delete().eq('id', id));
+
+/* public dictionaries */
+export const publishDictionary = (lang: string, slug: string) => rpc<string>('lx_publish', { p_lang: lang, p_slug: slug });
+export const unpublishDictionary = (lang: string) => rpc<null>('lx_unpublish', { p_lang: lang });
+export const publicSlug = (lang: string) => q<{ public_slug: string | null; published_at: string | null } | null>(db().from('lx_languages').select('public_slug, published_at').eq('id', lang).maybeSingle());
+
+/* languages the person can open, for pickers */
+export const listMyLanguages = () => rpc<{ id: string; name: string; project_id: string | null; project_name: string | null; role: string | null; entries: number }[]>('lx_my_languages', { p_include_deleted: false })
+  .then(l => l.map(x => ({ id: x.id, name: x.name, project_id: x.project_id, project_name: x.project_name, role: x.role, entries: x.entries })));
