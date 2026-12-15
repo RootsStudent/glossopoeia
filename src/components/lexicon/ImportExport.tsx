@@ -322,6 +322,7 @@ export function ExportPage({ dict }: { dict: Dict }) {
   const toast = useToast();
   const cols = useMemo(() => columns(dict), [dict]);
   const preset = useMemo(() => { try { return JSON.parse(sessionStorage.getItem(`gp.export.${langId}`) ?? 'null') as string[] | null; } catch { return null; } }, [langId]);
+  const presetLabel = useMemo(() => { try { return sessionStorage.getItem(`gp.export.${langId}.label`) ?? 'selection'; } catch { return 'selection'; } }, [langId]);
   const [scope, setScope] = useState<'all' | 'preset' | 'tag'>(preset && sp.get('scope') ? 'preset' : 'all');
   const [tag, setTag] = useState(dict.tags[0]?.id ?? '');
   const [format, setFormat] = useState<'csv' | 'tsv' | 'xlsx' | 'json'>('csv');
@@ -330,7 +331,7 @@ export function ExportPage({ dict }: { dict: Dict }) {
 
   const ids = scope === 'preset' && preset ? new Set(preset) : null;
   const list = dict.entries.filter(r => (scope === 'all' ? true : scope === 'preset' ? ids!.has(r.id) : r.tg.includes(tag)));
-  const name = `${safeName(dict.language.name)}${scope === 'all' ? '' : scope === 'tag' ? ' ' + safeName(dict.tags.find(t => t.id === tag)?.name ?? 'tag') : ' selection'}`;
+  const name = `${safeName(dict.language.name)}${scope === 'all' ? '' : scope === 'tag' ? ' ' + safeName(dict.tags.find(t => t.id === tag)?.name ?? 'tag') : sp.get('scope') === 'collection' ? ' ' + safeName(presetLabel) : ' selection'}`;
 
   async function run() {
     setBusy(true);
@@ -349,6 +350,11 @@ export function ExportPage({ dict }: { dict: Dict }) {
           tags: dict.tags.map(t => ({ name: t.name, description: t.description, color: t.color })),
           fields: dict.fields.map(f => ({ name: f.name, kind: f.kind, options: f.options, section: f.section, description: f.description })),
           relation_types: dict.reltypes.map(t => ({ name: t.name, inverse_name: t.inverse_name })),
+          morphemes: (dict.morphemes ?? []).map(m => ({ id: m.id, form: m.form, kind: m.kind, gloss: m.gloss, meaning: m.meaning, notes: m.notes })),
+          rules: (dict.rules ?? []).map(r => ({ id: r.id, name: r.name, kind: r.kind, part_of_speech: r.pos_id ? pos.get(r.pos_id) ?? null : null, pattern: r.pattern, description: r.description, examples: r.examples })),
+          collections: (dict.collections ?? []).map(c => ({ name: c.name, description: c.description, kind: c.kind, filter: c.filter, entries: c.kind === 'manual' ? c.entries : undefined })),
+          phonemes: (dict.phonemes ?? []).map(p => ({ symbol: p.symbol, kind: p.kind, place: p.place, manner: p.manner, voiced: p.voiced, height: p.height, backness: p.backness, rounded: p.rounded, grapheme: p.grapheme, allophones: p.allophones, notes: p.notes })),
+          phonology: dict.phonology ? { syllable: dict.phonology.syllable, phonotactics: dict.phonology.phonotactics, stress: dict.phonology.stress, tone: dict.phonology.tone, notes: dict.phonology.notes } : null,
           entries: all.map(e => ({
             ...e, pos_name: e.pos ? pos.get(e.pos) ?? null : null, class_name: e.cls ? cls.get(e.cls) ?? null : null,
             tag_names: e.tags.map(t => tags.get(t)).filter(Boolean), field_values: Object.fromEntries(Object.entries(e.fields).map(([k, v]) => [fields.get(k) ?? k, v])),
@@ -376,11 +382,11 @@ export function ExportPage({ dict }: { dict: Dict }) {
         <h2>Which entries</h2>
         <fieldset className="lx-radio">
           <label><input type="radio" checked={scope === 'all'} onChange={() => setScope('all')} />The whole dictionary ({dict.entries.length.toLocaleString()})</label>
-          {preset && <label><input type="radio" checked={scope === 'preset'} onChange={() => setScope('preset')} />The entries chosen in the dictionary ({preset.length.toLocaleString()}: {sp.get('scope') === 'selected' ? 'selected' : 'search and filter results'})</label>}
+          {preset && <label><input type="radio" checked={scope === 'preset'} onChange={() => setScope('preset')} />{sp.get('scope') === 'collection' ? <>The collection “{presetLabel}” ({preset.length.toLocaleString()})</> : <>The entries chosen in the dictionary ({preset.length.toLocaleString()}: {sp.get('scope') === 'selected' ? 'selected' : 'search and filter results'})</>}</label>}
           {dict.tags.length > 0 && <label className="lx-inline"><input type="radio" checked={scope === 'tag'} onChange={() => setScope('tag')} />Entries tagged
             <select className="w-select sm" value={tag} onChange={e => { setTag(e.target.value); setScope('tag'); }} aria-label="Tag">{dict.tags.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>}
         </fieldset>
-        <p className="lx-hint">Collections will be exportable too once they exist (phase 2).</p>
+        {(dict.collections ?? []).length > 0 && <p className="lx-hint">To export a collection, open it on the <Link href={`/l/${langId}/collections`}>Collections</Link> page and choose Export.</p>}
       </section>
       <section className="lx-block">
         <h2>Format</h2>

@@ -94,7 +94,7 @@ export function DataGrid({ rows, cols, widths, sort, dict, selected, editable, o
 
   const cellText = (r: Row, c: Col) => {
     if (c.key === 'tg' || (c.type === 'tags' && c.key !== 'tg')) {
-      const vals = c.key === 'tg' ? r.tg.map(id => tags.get(id)?.name).filter(Boolean) as string[] : ((c.get(r) as unknown[]) ?? []).map(String);
+      const vals = c.key === 'tg' ? r.tg.map(id => tags.get(id)?.name).filter(Boolean) as string[] : ((c.get(r) as unknown[]) ?? []).map(v => c.options?.find(o => o.value === String(v))?.label ?? String(v));
       return vals.length ? <span className="dg-chips">{vals.slice(0, 4).map(v => <span key={v} className="dg-chip">{v}</span>)}{vals.length > 4 && <span className="dg-more">+{vals.length - 4}</span>}</span> : null;
     }
     if (c.key === 'c' && r.c) { const k = classes.get(r.c); return k ? <span className="dg-cls"><i className={'sw c-' + (k.color ?? 'slate')} aria-hidden />{k.symbol ? <b>{k.symbol}</b> : null}{k.name}</span> : null; }

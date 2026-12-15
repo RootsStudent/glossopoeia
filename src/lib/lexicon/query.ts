@@ -22,6 +22,10 @@ export interface Col {
 export function columns(d: Dict): Col[] {
   const pos = new Map(d.pos.map(p => [p.id, p])), cls = new Map(d.classes.map(c => [c.id, c])), tags = new Map(d.tags.map(t => [t.id, t]));
   const day = (iso: string) => iso.slice(0, 10);
+  const mor = new Map((d.morphemes ?? []).map(m => [m.id, m]));
+  const coll = new Map((d.collections ?? []).map(c => [c.id, c]));
+  const inColl = new Map<string, string[]>();
+  for (const c of d.collections ?? []) if (c.kind === 'manual') for (const e of c.entries) inColl.set(e, [...(inColl.get(e) ?? []), c.id]);
   const cols: Col[] = [
     { key: 'h', label: 'Headword', width: 180, type: 'text', get: r => r.h, text: r => r.h, edit: 'text' },
     { key: 'i', label: 'IPA', width: 130, type: 'text', get: r => r.i ?? '', text: r => r.i ?? '', edit: 'text' },
@@ -43,6 +47,11 @@ export function columns(d: Dict): Col[] {
     { key: 'e', label: 'Etymology', width: 220, type: 'longtext', get: r => r.e ?? '', text: r => r.e ?? '' },
     { key: 'r', label: 'Related words', width: 180, type: 'longtext', get: r => r.r ?? '', text: r => r.r ?? '' },
     { key: 'ca', label: 'Created', width: 110, type: 'date', get: r => r.ca, text: r => day(r.ca) },
+    { key: 'fm', label: 'Inflected forms', width: 200, type: 'longtext', get: r => r.fm ?? '', text: r => r.fm ?? '' },
+    { key: 'mo', label: 'Morphemes', width: 170, type: 'tags', get: r => r.mo ?? [], text: r => (r.mo ?? []).map(m => mor.get(m)?.form).filter(Boolean).join(' + '),
+      options: (d.morphemes ?? []).map(m => ({ value: m.id, label: m.form + (m.gloss ? ` ‘${m.gloss}’` : '') })) },
+    { key: 'cl', label: 'Collections', width: 170, type: 'tags', get: r => inColl.get(r.id) ?? [], text: r => (inColl.get(r.id) ?? []).map(c => coll.get(c)?.name).filter(Boolean).join(', '),
+      options: (d.collections ?? []).filter(c => c.kind === 'manual').map(c => ({ value: c.id, label: c.name })) },
   ];
   for (const f of d.fields) {
     const v = (r: Row) => r.f[f.id];
@@ -62,7 +71,7 @@ export const DEFAULT_COLS = ['h', 'i', 'p', 'd', 'c', 'tg', 'ua'];
 export function searchBlob(r: Row, d: Dict, accents: boolean): string {
   const tags = r.tg.map(t => d.tags.find(x => x.id === t)?.name ?? '');
   const fields = Object.values(r.f).map(v => (Array.isArray(v) ? v.join(' ') : String(v ?? '')));
-  return fold([r.h, ...r.a, r.t, r.i, ...r.d, ...r.tr, ...r.g, ...tags, r.x, r.e, r.r, r.n, ...fields].filter(Boolean).join('\u0001'), accents);
+  return fold([r.h, ...r.a, r.t, r.i, ...r.d, ...r.tr, ...r.g, ...tags, r.x, r.e, r.r, r.n, r.fm, ...fields].filter(Boolean).join('\u0001'), accents);
 }
 
 /* ── filters: conditions joined by AND or OR ── */

@@ -2,8 +2,9 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Dict, Entry, Ety, FieldDef, Relation, Row, Section } from '@/lib/lexicon/types';
-import { REL_CHOICES, STATUSES, canEdit, emptyEntry, relLabel } from '@/lib/lexicon/types';
+import type { Collection, Dict, Entry, Ety, FieldDef, Form, Morpheme, MorphKind, Relation, Row, Section } from '@/lib/lexicon/types';
+import { MORPH_KINDS, REL_CHOICES, STATUSES, canEdit, emptyEntry, relLabel } from '@/lib/lexicon/types';
+import { applyPattern, morphLabel, segmentation } from '@/lib/lexicon/morph';
 import { addRelation, deleteEntries, duplicateEntries, findEntries, insertDef, loadEntry, removeRelation, restoreChange, saveEntry } from '@/lib/lexicon/client';
 import { Icon } from '@/components/icons';
 import { useDict } from './DictProvider';
@@ -21,6 +22,7 @@ function toRow(e: Entry, id: string, ua: string): Row {
     x: e.examples.map(x => [x.sentence, x.translation, x.gloss].filter(Boolean).join(' ')).join(' ') || null,
     e: ety ? [ety.origin, ety.source_language, ety.borrowing, ety.semantic, ety.sound_changes, ...(ety.forms ?? []).map(f => f.form)].filter(Boolean).join(' ') || null : null,
     r: (e.relations ?? []).map(r => r.other.headword).join(' ') || null, n: e.notes || null, ca: e.created_at ?? new Date().toISOString(), ua,
+    fm: (e.morph?.forms ?? []).map(f => f.form.trim()).filter(Boolean).join(' ') || null, mo: e.morph?.segments ?? [],
   };
 }
 const strip = (e: Entry) => JSON.stringify({ ...e, relations: undefined, history: undefined, updated_at: undefined, created_at: undefined, source_entry_headword: undefined });
@@ -74,7 +76,10 @@ export function EntryEditor({ dict, entryId }: { dict: Dict; entryId: string }) 
       const fresh = isNew ? null : await loadEntry(r.id).catch(() => null);
       const next: Entry = fresh ? { ...emptyEntry(), ...fresh, senses: fresh.senses.length ? fresh.senses : [{}] } : { ...entry, id: r.id, updated_at: r.updated_at };
       const row = toRow(next, r.id, r.updated_at);
-      update(d => ({ ...d, entries: isNew ? [...d.entries, row] : d.entries.map(x => (x.id === r.id ? row : x)) }));
+      const inColl = new Set(next.collections ?? []);
+      update(d => ({ ...d, entries: isNew ? [...d.entries, row] : d.entries.map(x => (x.id === r.id ? row : x)),
+        collections: (d.collections ?? []).map(c => c.kind !== 'manual' ? c : inColl.has(c.id) ? (c.entries.includes(r.id) ? c : { ...c, entries: [...c.entries, r.id] }) : { ...c, entries: c.entries.filter(x => x !== r.id) }),
+        morphemes: (d.morphemes ?? []).map(m => ({ ...m, uses: m.uses + (next.morph?.segments.includes(m.id) ? 1 : 0) - (entry.id && (saved.includes(m.id)) ? 1 : 0) })) }));
       toast({ kind: 'ok', text: r.unchanged ? 'No changes to save.' : `Saved “${entry.headword.trim()}”.` });
       if (then === 'new') { const blank = emptyEntry(); setEntry(blank); setSaved(strip(blank)); if (!isNew) router.push(`/l/${langId}/entry/new`); return; }
       if (isNew) { setSaved(strip(next)); router.replace(`/l/${langId}/entry/${r.id}`); return; }
@@ -195,13 +200,13 @@ export function EntryEditor({ dict, entryId }: { dict: Dict; entryId: string }) 
         </>)}
 
         {sec('morphology', 'Morphology', <>
+          <MorphologyForm dict={dict} entry={entry} set={set} editable={editable} />
           {(() => {
             const morph = (entry.relations ?? []).filter(r => ['compound_of', 'has_root', 'derived_from'].includes(r.kind));
-            return morph.length ? <ul className="lx-rels">{morph.map(r => <li key={r.id}><span>{relLabel(r, dict.reltypes)}</span><RelLink r={r} langId={langId} /></li>)}</ul>
-              : <p className="lx-hint">Roots, compound parts and derivations are recorded as relationships (below).</p>;
+            return morph.length ? <><div className="lx-sub">Roots, compounds and derivations</div><ul className="lx-rels">{morph.map(r => <li key={r.id}><span>{relLabel(r, dict.reltypes)}</span><RelLink r={r} langId={langId} /></li>)}</ul></>
+              : <p className="lx-hint">Compound parts, roots and derivations between whole entries are relationships (below).</p>;
           })()}
-          <p className="lx-planned"><Icon name="clock" />Affixes, stems and inflected forms per entry come with the Morphology workspace (phase 2).</p>
-        </>, <span className="w-navtag">Phase 2</span>)}
+        </>)}
 
         {sec('etymology', 'Etymology', <EtymologyForm ety={entry.ety ?? {}} setEty={setEty} langId={langId} sourceHeadword={entry.source_entry_headword ?? null} />)}
 
@@ -209,7 +214,7 @@ export function EntryEditor({ dict, entryId }: { dict: Dict; entryId: string }) 
 
         {sec('metadata', 'Metadata', <>
           <TagPicker dict={dict} value={entry.tags} onChange={tags => set({ tags })} editable={editable} />
-          <p className="lx-planned"><Icon name="clock" />Collections are planned (phase 2).</p>
+          <CollectionPicker dict={dict} value={entry.collections ?? []} onChange={collections => set({ collections })} editable={editable} />
           <label className="w-label">Notes<textarea className="w-input" rows={3} value={entry.notes ?? ''} onChange={e => set({ notes: e.target.value })} maxLength={20000} /></label>
           <Fields defs={fieldsIn('metadata')} entry={entry} set={set} />
           {!isNew && <p className="lx-meta-line">Created {fmtDate(entry.created_at)} · Last modified {entry.updated_at ? fmtTime(entry.updated_at) : ''}</p>}
@@ -429,6 +434,126 @@ function History({ entry, editable, onRestored }: { entry: Entry; editable: bool
           </li>
         ))}
       </ol>
+    </div>
+  );
+}
+
+/* ── morphology: the morphemes an entry is built from, and its inflected and derived forms ── */
+function MorphologyForm({ dict, entry, set, editable }: { dict: Dict; entry: Entry; set: (p: Partial<Entry>) => void; editable: boolean }) {
+  const { update, langId } = useDict();
+  const toast = useToast();
+  const morph = entry.morph ?? { segments: [], forms: [] };
+  const byId = new Map((dict.morphemes ?? []).map(m => [m.id, m]));
+  const segs = morph.segments.map(id => byId.get(id)).filter(Boolean) as Morpheme[];
+  const put = (p: Partial<typeof morph>) => set({ morph: { ...morph, ...p } });
+  const [q, setQ] = useState(''), [kind, setKind] = useState<MorphKind>('root'), [open, setOpen] = useState(false);
+  const hits = q.trim() ? (dict.morphemes ?? []).filter(m => (m.form + ' ' + (m.gloss ?? '') + ' ' + (m.meaning ?? '')).toLowerCase().includes(q.trim().toLowerCase())).slice(0, 8) : [];
+  const add = (m: Morpheme) => { put({ segments: [...morph.segments, m.id] }); setQ(''); setOpen(false); };
+  async function create() {
+    try {
+      const m = await insertDef<Morpheme>('lx_morphemes', { language_id: dict.language.id, form: q.trim(), kind, position: (dict.morphemes ?? []).length });
+      update(d => ({ ...d, morphemes: [...(d.morphemes ?? []), { ...m, uses: 0 }] })); add({ ...m, uses: 0 });
+    } catch (e) { toast({ kind: 'error', text: (e as Error).message }); }
+  }
+  const move = (i: number, d: number) => { const a = [...morph.segments]; const j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; put({ segments: a }); };
+  const seg = segmentation(segs);
+  const rules = (dict.rules ?? []).filter(r => (r.kind === 'inflection' || r.kind === 'derivation') && r.pattern && (!r.pos_id || r.pos_id === entry.pos));
+  function fill() {
+    const have = new Set(morph.forms.map(f => f.rule_id).filter(Boolean));
+    const add: Form[] = [];
+    for (const r of rules) {
+      if (have.has(r.id)) continue;
+      const out = applyPattern(r.pattern, entry.headword);
+      if (out.form) add.push({ label: r.name, form: out.form, rule_id: r.id });
+    }
+    if (!add.length) { toast({ kind: 'ok', text: rules.length ? 'Every rule already has a form here.' : 'No rules apply to this part of speech yet.' }); return; }
+    put({ forms: [...morph.forms, ...add] });
+    toast({ kind: 'ok', text: `Added ${add.length} ${add.length === 1 ? 'form' : 'forms'} from the rules. Check them, then save.` });
+  }
+  const setForm = (i: number, p: Partial<Form>) => put({ forms: morph.forms.map((f, k) => (k === i ? { ...f, ...p } : f)) });
+  return (
+    <>
+      <div className="lx-sub">Built from</div>
+      {segs.length > 0 ? (
+        <div className="lx-segs">
+          <ol className="lx-seglist">{segs.map((m, i) => (
+            <li key={m.id + i} className={'lx-seg k-' + m.kind}>
+              <b className="lx-serif">{morphLabel(m.form, m.kind)}</b>{m.gloss && <small>{m.gloss}</small>}<span className="lx-segkind">{MORPH_KINDS.find(k => k.value === m.kind)?.label}</span>
+              {editable && <span className="lx-segacts">
+                <button type="button" className="w-icon sm" aria-label={`Move ${m.form} earlier`} onClick={() => move(i, -1)} disabled={i === 0}><span aria-hidden>←</span></button>
+                <button type="button" className="w-icon sm" aria-label={`Move ${m.form} later`} onClick={() => move(i, 1)} disabled={i === segs.length - 1}><span aria-hidden>→</span></button>
+                <button type="button" className="w-icon sm" aria-label={`Remove ${m.form}`} onClick={() => put({ segments: morph.segments.filter((_, k) => k !== i) })}><Icon name="close" /></button>
+              </span>}
+            </li>
+          ))}</ol>
+          <p className="lx-gloss"><span className="lx-serif">{seg.form}</span><span>{seg.gloss}</span></p>
+        </div>
+      ) : <p className="lx-hint">Not segmented yet. Add its root and affixes in order{(dict.morphemes ?? []).length ? '' : '; morphemes you add here are also listed on the Morphology page'}.</p>}
+      {editable && (
+        <div className="lx-pick lx-morphadd">
+          <input className="w-input" value={q} onChange={e => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)}
+            placeholder="Add a morpheme: type its form or gloss" aria-label="Add a morpheme" maxLength={120}
+            onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); if (hits[0]) add(hits[0]); else if (q.trim()) void create(); } }} />
+          {open && q.trim() && (
+            <ul className="lx-pick-res" role="listbox">
+              {hits.map(m => <li key={m.id}><button type="button" onMouseDown={e => e.preventDefault()} onClick={() => add(m)}><b>{morphLabel(m.form, m.kind)}</b><span>{m.gloss ?? m.meaning ?? ''}</span><small>{MORPH_KINDS.find(k => k.value === m.kind)?.label}</small></button></li>)}
+              <li className="lx-pick-new" onMouseDown={e => e.preventDefault()}>
+                <span>New morpheme “{q.trim()}” as</span>
+                <select className="w-select sm" value={kind} onChange={e => setKind(e.target.value as MorphKind)} aria-label="Kind of the new morpheme">{MORPH_KINDS.map(k => <option key={k.value} value={k.value}>{k.label}</option>)}</select>
+                <button type="button" className="w-btn sm" onClick={create}>Create</button>
+              </li>
+            </ul>
+          )}
+        </div>
+      )}
+
+      <div className="lx-sub">Inflected and derived forms</div>
+      <div className="lx-list">
+        {morph.forms.map((f, i) => (
+          <div key={i} className="lx-li lx-formrow">
+            <div className="lx-li-b">
+              <input className="w-input" value={f.label ?? ''} onChange={e => setForm(i, { label: e.target.value })} placeholder="Label: plural, 1sg past…" aria-label="Label" maxLength={120} disabled={!editable} />
+              <input className="w-input lx-serif" value={f.form} onChange={e => setForm(i, { form: e.target.value })} placeholder="Form" aria-label="Form" maxLength={300} disabled={!editable} />
+              <input className="w-input lx-ipainput" value={f.ipa ?? ''} onChange={e => setForm(i, { ipa: e.target.value })} placeholder="IPA (optional)" aria-label="IPA" maxLength={300} disabled={!editable} />
+            </div>
+            {editable && <div className="lx-li-acts"><button type="button" className="w-icon sm" aria-label="Remove this form" onClick={() => put({ forms: morph.forms.filter((_, k) => k !== i) })}><Icon name="close" /></button></div>}
+          </div>
+        ))}
+        {editable && <div className="lx-row">
+          <button type="button" className="w-btn sm" onClick={() => put({ forms: [...morph.forms, { label: '', form: '' }] })}><Icon name="plus" />Add a form</button>
+          <button type="button" className="w-btn sm" onClick={fill} disabled={!entry.headword.trim()} title={rules.length ? `${rules.length} ${rules.length === 1 ? 'rule applies' : 'rules apply'}` : 'Define rules on the Morphology page'}><Icon name="spark" />Fill from rules{rules.length ? ` (${rules.length})` : ''}</button>
+          <Link href={`/l/${langId}/morphology`} className="d-linkbtn">Morphemes and rules</Link>
+        </div>}
+      </div>
+    </>
+  );
+}
+
+function CollectionPicker({ dict, value, onChange, editable }: { dict: Dict; value: string[]; onChange: (v: string[]) => void; editable: boolean }) {
+  const { update, langId } = useDict();
+  const toast = useToast();
+  const [name, setName] = useState('');
+  const manual = (dict.collections ?? []).filter(c => c.kind === 'manual');
+  return (
+    <div className="w-label">
+      <span>Collections</span>
+      <div className="lx-tagpick">
+        {manual.length === 0 && <span className="lx-hint">No collections yet. <Link href={`/l/${langId}/collections`}>About collections</Link></span>}
+        {manual.map(c => (
+          <label key={c.id} className={'lx-tagchk' + (value.includes(c.id) ? ' on' : '')}>
+            <input type="checkbox" checked={value.includes(c.id)} disabled={!editable} onChange={e => onChange(e.target.checked ? [...value, c.id] : value.filter(x => x !== c.id))} />{c.name}
+          </label>
+        ))}
+        {editable && (
+          <form className="lx-tagnew" onSubmit={async e => {
+            e.preventDefault(); const n = name.trim(); if (!n) return;
+            try { const c = await insertDef<Collection>('lx_collections', { language_id: dict.language.id, name: n, kind: 'manual', position: (dict.collections ?? []).length }); update(d => ({ ...d, collections: [...(d.collections ?? []), { ...c, entries: [] }] })); onChange([...value, c.id]); setName(''); }
+            catch (x) { toast({ kind: 'error', text: (x as Error).message }); }
+          }}>
+            <input className="w-input sm" value={name} onChange={e => setName(e.target.value)} placeholder="New collection" aria-label="New collection" maxLength={120} />
+          </form>
+        )}
+      </div>
     </div>
   );
 }

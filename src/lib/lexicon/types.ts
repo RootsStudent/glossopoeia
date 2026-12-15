@@ -1,5 +1,6 @@
 /* The dictionary as the browser holds it. Shapes match the database functions in
-   supabase/migrations/20261215000014_lexicon.sql (lx_dictionary, lx_entry, lx_save_entry). */
+   supabase/migrations/20261215000014_lexicon.sql and 20261216000015_lexicon_phase2.sql
+   (lx_dictionary, lx_entry, lx_save_entry). */
 
 export type Status = 'draft' | 'review' | 'approved' | 'deprecated';
 export const STATUSES: { value: Status; label: string }[] = [
@@ -32,10 +33,42 @@ export interface Row {
   id: string; h: string; a: string[]; t: string | null; p: string | null; c: string | null; s: Status; i: string | null;
   d: string[]; tr: string[]; g: string[]; tg: string[]; f: Record<string, unknown>;
   x: string | null; e: string | null; r: string | null; n: string | null; ca: string; ua: string;
+  /** inflected and derived forms, for search */ fm?: string | null;
+  /** morphemes the entry is built from */ mo?: string[];
 }
+export interface Collection {
+  id: string; language_id: string; name: string; description: string | null; kind: 'manual' | 'smart';
+  filter: { q?: string; accents?: boolean; join?: 'and' | 'or'; conds?: { col: string; op: string; value: string }[] } | null;
+  position: number; entries: string[]; created_at: string; updated_at: string;
+}
+export type MorphKind = 'root' | 'stem' | 'prefix' | 'suffix' | 'infix' | 'circumfix' | 'reduplication' | 'clitic' | 'other';
+export const MORPH_KINDS: { value: MorphKind; label: string }[] = [
+  { value: 'root', label: 'Root' }, { value: 'stem', label: 'Stem' }, { value: 'prefix', label: 'Prefix' }, { value: 'suffix', label: 'Suffix' },
+  { value: 'infix', label: 'Infix' }, { value: 'circumfix', label: 'Circumfix' }, { value: 'reduplication', label: 'Reduplication' },
+  { value: 'clitic', label: 'Clitic' }, { value: 'other', label: 'Other' },
+];
+export interface Morpheme {
+  id: string; language_id: string; form: string; kind: MorphKind; gloss: string | null; meaning: string | null; notes: string | null;
+  entry_id: string | null; position: number; uses: number;
+}
+export type RuleKind = 'inflection' | 'derivation' | 'compounding' | 'reduplication' | 'other';
+export const RULE_KINDS: { value: RuleKind; label: string }[] = [
+  { value: 'inflection', label: 'Inflection' }, { value: 'derivation', label: 'Derivation' }, { value: 'compounding', label: 'Compounding' },
+  { value: 'reduplication', label: 'Reduplication' }, { value: 'other', label: 'Other' },
+];
+export interface MorphRule {
+  id: string; language_id: string; name: string; kind: RuleKind; pos_id: string | null; pattern: string | null;
+  description: string | null; examples: string | null; position: number;
+}
+export interface Phoneme {
+  id: string; language_id: string; symbol: string; kind: 'consonant' | 'vowel' | 'other'; place: string | null; manner: string | null; voiced: boolean | null;
+  height: string | null; backness: string | null; rounded: boolean | null; grapheme: string | null; allophones: string | null; notes: string | null; position: number;
+}
+export interface Phonology { language_id: string; syllable: string | null; phonotactics: string | null; stress: string | null; tone: string | null; notes: string | null; updated_at: string }
 export interface Dict {
   language: Language; role: Role | null;
   pos: Pos[]; classes: WordClass[]; tags: Tag[]; fields: FieldDef[]; reltypes: RelType[]; entries: Row[];
+  collections?: Collection[]; morphemes?: Morpheme[]; rules?: MorphRule[]; phonemes?: Phoneme[]; phonology?: Phonology | null;
 }
 
 export interface Sense { id?: string; definition?: string | null; translation?: string | null; gloss?: string | null; context?: string | null; usage?: string | null }
@@ -49,8 +82,10 @@ export interface Entry {
   senses: Sense[]; prons: Pron[]; examples: Example[]; tags: string[]; fields: Record<string, unknown>; ety: Ety | null;
   created_at?: string; updated_at?: string; source?: Record<string, unknown> | null;
   relations?: Relation[]; history?: Change[]; source_entry_headword?: string | null;
+  morph?: { segments: string[]; forms: Form[] }; collections?: string[];
 }
-export const emptyEntry = (headword = ''): Entry => ({ headword, alt: [], translit: null, pos: null, cls: null, status: 'draft', notes: null, senses: [{}], prons: [], examples: [], tags: [], fields: {}, ety: null });
+export interface Form { label?: string | null; form: string; ipa?: string | null; rule_id?: string | null }
+export const emptyEntry = (headword = ''): Entry => ({ headword, alt: [], translit: null, pos: null, cls: null, status: 'draft', notes: null, senses: [{}], prons: [], examples: [], tags: [], fields: {}, ety: null, morph: { segments: [], forms: [] }, collections: [] });
 
 /* relationship kinds: stored kinds, and the names to show from each end */
 export const REL_KINDS: { kind: string; out: string; in: string; sym?: boolean }[] = [

@@ -5,7 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Dict, Row } from '@/lib/lexicon/types';
 import { STATUSES, canEdit } from '@/lib/lexicon/types';
 import { apply, columns, defaultView, needsValue, opsFor, searchBlob, toDelimited, type Col, type Cond, type ViewState } from '@/lib/lexicon/query';
-import { deleteEntries, deleteView, deletedEntries, duplicateEntries, listViews, patchEntries, restoreChange, saveView, updateView, type SavedView } from '@/lib/lexicon/client';
+import { addToCollection, deleteEntries, deleteView, deletedEntries, duplicateEntries, insertDef, listViews, patchEntries, restoreChange, saveView, updateDef, updateView, type SavedView } from '@/lib/lexicon/client';
+import type { Collection } from '@/lib/lexicon/types';
 import { Icon } from '@/components/icons';
 import { useDict } from './DictProvider';
 import { DataGrid } from './DataGrid';
@@ -24,6 +25,8 @@ export function DictionaryView({ dict }: { dict: Dict }) {
 
   // view state: remembered per language; links from other pages (?tag=, ?class=, ?q=) start a filter
   const [view, setView] = useState<ViewState>(defaultView);
+  const [fromColl, setFromColl] = useState<string | null>(null);   // the smart collection whose filter is loaded
+  const [saveColl, setSaveColl] = useState(false);
   const [ready, setReady] = useState(false);
   useEffect(() => {
     let v = defaultView();
@@ -34,7 +37,11 @@ export function DictionaryView({ dict }: { dict: Dict }) {
     if (sp.get('class')) conds.push({ col: 'c', op: 'is', value: sp.get('class')! });
     if (sp.get('pos')) conds.push({ col: 'p', op: 'is', value: sp.get('pos')! });
     if (sp.get('missing')) conds.push({ col: sp.get('missing')!, op: 'empty', value: '' });
+    if (sp.get('morpheme')) conds.push({ col: 'mo', op: 'has', value: sp.get('morpheme')! });
+    const coll = sp.get('collection') ? (dict.collections ?? []).find(c => c.id === sp.get('collection')) : null;
+    if (coll?.kind === 'manual') conds.push({ col: 'cl', op: 'has', value: coll.id });
     if (conds.length) v = { ...v, filter: { join: 'and', conds } };
+    if (coll?.kind === 'smart' && coll.filter) { v = { ...v, q: coll.filter.q ?? '', accents: !!coll.filter.accents, filter: { join: coll.filter.join ?? 'and', conds: (coll.filter.conds ?? []) as Cond[] } }; setFromColl(coll.id); }
     if (sp.get('q') != null) v = { ...v, q: sp.get('q')! };
     v.cols = v.cols.filter(k => cols.some(c => c.key === k));
     if (!v.cols.length) v.cols = defaultView().cols;
@@ -215,6 +222,7 @@ export function DictionaryView({ dict }: { dict: Dict }) {
       <div className="lx-status" aria-live="polite">
         <span><b>{rows.length.toLocaleString()}</b>{rows.length !== dict.entries.length && <> of {dict.entries.length.toLocaleString()}</>} {dict.entries.length === 1 ? 'entry' : 'entries'}</span>
         {(view.q || active > 0) && <button type="button" className="d-linkbtn" onClick={() => set({ q: '', filter: { join: view.filter.join, conds: [] } })}>Clear search and filters</button>}
+        {editable && (view.q || active > 0) && <SmartSave dict={dict} view={view} fromColl={fromColl} open={saveColl} setOpen={setSaveColl} onSaved={c => { update(d => ({ ...d, collections: [...(d.collections ?? []).filter(x => x.id !== c.id), c] })); setFromColl(c.id); }} />}
         {!editable && <span className="lx-ro">Read only: you can view and export this dictionary.</span>}
       </div>
 
@@ -227,6 +235,7 @@ export function DictionaryView({ dict }: { dict: Dict }) {
             <PickApply label="Status" options={STATUSES} onApply={v => bulk({ status: v }, 'Status')} />
             <PickApply label="Add tag" options={dict.tags.map(t => ({ value: t.id, label: t.name }))} onApply={v => bulk({ add_tags: [v] }, 'Tag added')} empty="No tags yet: create them on the Tags page." />
             <PickApply label="Remove tag" options={dict.tags.map(t => ({ value: t.id, label: t.name }))} onApply={v => bulk({ remove_tags: [v] }, 'Tag removed')} empty="No tags." />
+            <CollectionApply dict={dict} ids={[...selected]} onDone={(c, n) => { update(d => ({ ...d, collections: (d.collections ?? []).map(x => (x.id === c.id ? { ...x, entries: [...x.entries, ...[...selected].filter(id => !x.entries.includes(id))] } : x)).concat((d.collections ?? []).some(x => x.id === c.id) ? [] : [{ ...c, entries: [...selected] }]) })); toast({ kind: 'ok', text: `${n.toLocaleString()} added to “${c.name}”.` }); }} />
             {dict.fields.length > 0 && <FieldApply dict={dict} onApply={(fid, v) => bulk({ fields: { [fid]: v } }, dict.fields.find(f => f.id === fid)!.name)} />}
             <button type="button" className="w-btn sm" onClick={doDuplicate}><Icon name="copy" />Duplicate</button>
           </>}
@@ -467,3 +476,63 @@ function FieldApply({ dict, onApply }: { dict: Dict; onApply: (field: string, v:
   );
 }
 
+
+/* "Save as collection": the current search and filters as a smart collection that stays up to date */
+function SmartSave({ dict, view, fromColl, open, setOpen, onSaved }: { dict: Dict; view: ViewState; fromColl: string | null; open: boolean; setOpen: (o: boolean) => void; onSaved: (c: Collection) => void }) {
+  const toast = useToast();
+  const cur = fromColl ? (dict.collections ?? []).find(c => c.id === fromColl) : null;
+  const [name, setName] = useState('');
+  const filter = { q: view.q, accents: view.accents, join: view.filter.join, conds: view.filter.conds };
+  async function save(asNew: boolean) {
+    try {
+      const c = asNew || !cur
+        ? await insertDef<Collection>('lx_collections', { language_id: dict.language.id, name: name.trim(), kind: 'smart', filter, position: (dict.collections ?? []).length })
+        : await updateDef<Collection>('lx_collections', cur.id, { filter });
+      onSaved({ ...c, entries: [] }); setOpen(false); setName('');
+      toast({ kind: 'ok', text: asNew || !cur ? `Collection “${c.name}” saved. It updates itself as entries change.` : `“${c.name}” updated.` });
+    } catch (e) { toast({ kind: 'error', text: (e as Error).message }); }
+  }
+  return (
+    <span className="lx-smartsave">
+      {cur && <button type="button" className="d-linkbtn" onClick={() => save(false)}>Update “{cur.name}”</button>}
+      <Popover label="Save as collection" button={<><Icon name="collection" />Save as collection</>} open={open} onOpen={setOpen} align="right">
+        <form className="lx-col" onSubmit={e => { e.preventDefault(); if (name.trim()) void save(true); }}>
+          <p className="lx-hint">A smart collection keeps these search words and filters and always shows the entries that match them now.</p>
+          <input className="w-input sm" value={name} onChange={e => setName(e.target.value)} placeholder="Name, e.g. Words needing revision" maxLength={120} autoFocus aria-label="Collection name" />
+          <button className="w-btn sm primary" disabled={!name.trim()}>Save collection</button>
+        </form>
+      </Popover>
+    </span>
+  );
+}
+
+/* bulk: add the selected entries to a hand-picked collection, or a new one */
+function CollectionApply({ dict, ids, onDone }: { dict: Dict; ids: string[]; onDone: (c: Collection, n: number) => void }) {
+  const toast = useToast();
+  const manual = (dict.collections ?? []).filter(c => c.kind === 'manual');
+  const [v, setV] = useState(manual[0]?.id ?? '');
+  const [name, setName] = useState('');
+  async function go(close: () => void) {
+    try {
+      let c = manual.find(x => x.id === v) ?? null;
+      if (!c) c = { ...(await insertDef<Collection>('lx_collections', { language_id: dict.language.id, name: name.trim(), kind: 'manual', position: (dict.collections ?? []).length })), entries: [] };
+      const add = ids.filter(id => !c!.entries.includes(id));
+      await addToCollection(c.id, add, c.entries.length);
+      onDone(c, add.length); close();
+    } catch (e) { toast({ kind: 'error', text: (e as Error).message }); }
+  }
+  return (
+    <Popover label="Add to collection" button={<>Add to collection<Icon name="chev" /></>}>
+      {close => (
+        <form className="lx-col" onSubmit={e => { e.preventDefault(); void go(close); }}>
+          <select className="w-select sm" value={v} onChange={e => setV(e.target.value)} aria-label="Collection" autoFocus>
+            {manual.map(c => <option key={c.id} value={c.id}>{c.name} ({c.entries.length})</option>)}
+            <option value="">New collection…</option>
+          </select>
+          {!v && <input className="w-input sm" value={name} onChange={e => setName(e.target.value)} placeholder="Name of the new collection" maxLength={120} aria-label="New collection name" />}
+          <button className="w-btn sm primary" disabled={!v && !name.trim()}>Add {ids.length.toLocaleString()}</button>
+        </form>
+      )}
+    </Popover>
+  );
+}
