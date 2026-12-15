@@ -430,3 +430,71 @@
   .ws-pending { margin-left: 0; }
 }
 @media (max-width: 699px) { .ws-hs { display: none !important; } .ws-page, .ws-sub { min-width: 0; } }
+
+/* ───────────── phones ───────────── */
+@media (max-width: 699px) {
+  /* menus open as a sheet above the bottom bar instead of running off the screen */
+  .lx-panel, .lx-panel.left, .lx-panel.right { position: fixed; left: 8px; right: 8px; top: auto; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); min-width: 0; max-width: none; max-height: min(70dvh, 560px); overflow: auto; z-index: 75; box-shadow: 0 -4px 30px rgba(0,0,0,.18); }
+  .lx-menu { min-width: 0; }
+  .lx-menu button { height: 40px; }
+  .ws-menu .w-menu { position: fixed; left: 8px; right: 8px; top: auto; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); min-width: 0; z-index: 75; }
+  .ws-menu .w-menu button { padding: 11px 12px; }
+
+  /* dictionary toolbar: compact rows */
+  .lx-toolbar { gap: 6px; padding: 6px; }
+  .lx-sortsel { flex: 1 1 150px; min-width: 150px; } .lx-sortsel select { max-width: none; flex: 1; min-width: 0; }
+  .lx-modes button, .lx-pop > .w-btn { padding: 0 8px; }
+  .lx-accents { font-size: 11.5px; }
+  .lx-status { padding: 5px 8px; gap: 8px; }
+  .lx-bulk { position: sticky; top: var(--w-top); z-index: 7; }
+  .lx-head .lx-title h1 { font-size: 18px; }
+  .lx-head-acts .w-btn { flex: 1; justify-content: center; }
+  .lx-cond select { flex: 1 1 40%; min-width: 0; }
+  .lx-filters-h { flex-wrap: wrap; }
+  .lx-filters-h .w-seg button { height: auto; min-height: 26px; white-space: normal; line-height: 1.2; padding: 3px 8px; }
+
+  /* tables of definitions become one card per item */
+  .lx-deftable, .lx-deftable tbody { display: block; }
+  .lx-deftable thead { display: none; }
+  .lx-deftable tr { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; padding: 10px; border-bottom: 1px solid var(--w-line); }
+  .lx-deftable td { display: block; padding: 0 !important; border: 0 !important; background: none !important; }
+  .lx-deftable td[data-l]::before { content: attr(data-l); display: block; margin-bottom: 3px; font-size: 11px; color: var(--w-muted); }
+  .lx-deftable .lx-dname { flex: 1 1 calc(100% - 100px); order: 1; }
+  .lx-deftable .lx-order { order: 0; width: auto; align-self: flex-end; }
+  .lx-deftable .lx-dname .w-input { font-weight: 600; }
+  .lx-deftable .lx-dwide { flex: 1 1 100%; order: 3; }
+  .lx-deftable td { order: 2; }
+  .lx-deftable .lx-dcount { order: 4; margin-left: auto; text-align: right; }
+  .lx-deftable .lx-rowacts { order: 5; width: auto; }
+  .lx-deftable td .w-input, .lx-deftable td .w-select { width: 100%; min-width: 0; height: 34px; box-sizing: border-box; }
+  .lx-deftable td .w-input.narrow { width: 80px; }
+  .lx-defnew .w-btn { flex: 1 1 100%; justify-content: center; height: 34px; }
+
+  /* entry editor: list item buttons above the fields, fields full width */
+  .lx-li { flex-wrap: wrap; position: relative; padding: 8px; }
+  .lx-li-acts { position: absolute; top: 4px; right: 4px; }
+  .lx-li-b, .lx-sense { flex: 1 1 100%; }
+  .lx-li .lx-num { position: absolute; top: 6px; left: 8px; margin: 0; }
+  .lx-li-b { padding-top: 28px; }
+  .lx-sense { padding-top: 26px; }
+  .lx-li .lx-sense > .w-label:first-child { margin-top: 0; }
+  .lx-reladd .w-btn { width: 100%; justify-content: center; }
+  .lx-entry-acts .w-btn.primary { flex-basis: 100%; height: 40px; }
+  .lx-sec-b { padding: 4px 10px 12px; }
+  .lx-tagnew input { width: 100%; }
+
+  /* import / export */
+  .lx-drop { flex-wrap: wrap; }
+  .lx-drop .w-btn { width: 100%; justify-content: center; }
+  .lx-maptable thead { display: none; }
+  .lx-maptable, .lx-maptable tbody, .lx-maptable tr, .lx-maptable td { display: block; }
+  .lx-maptable tr { padding: 8px 10px; border-bottom: 1px solid var(--w-line); }
+  .lx-maptable td { padding: 2px 0 !important; border: 0 !important; }
+  .lx-maptable .w-select { width: 100%; }
+  .lx-ex { max-width: none; white-space: normal; }
+  .lx-checkstats > div { min-width: 0; flex: 1 1 40%; }
+  .lx-row > .w-btn.primary { flex: 1 1 100%; justify-content: center; height: 40px; }
+  .lx-radio small { display: block; margin-left: 0; }
+  .lx-statgrid .lx-bars th { width: 40%; }
+  .lx-growth svg { font-size: 16px; }
+}

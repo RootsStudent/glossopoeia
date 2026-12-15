@@ -106,26 +106,26 @@ export function DefList({ dict, kind, editable, noun, filterParam }: { dict: Dic
                       <button type="button" className="w-icon sm" disabled={!editable || i === 0} onClick={() => move(i, -1)} aria-label={`Move ${it.name} up`}>↑</button>
                       <button type="button" className="w-icon sm" disabled={!editable || i === items.length - 1} onClick={() => move(i, 1)} aria-label={`Move ${it.name} down`}>↓</button>
                     </td>}
-                    <td>{txt('name')}</td>
-                    {kind === 'pos' && <td>{txt('abbr', '', 20, 'w-input sm narrow')}</td>}
-                    {(kind === 'classes' || kind === 'tags') && <td>
+                    <td className="lx-dname" data-l="Name">{txt('name')}</td>
+                    {kind === 'pos' && <td data-l="Abbr.">{txt('abbr', '', 20, 'w-input sm narrow')}</td>}
+                    {(kind === 'classes' || kind === 'tags') && <td data-l="Colour">
                       <select className="w-select sm" value={String(it.color ?? '')} onChange={e => save(it, { color: e.target.value || null })} aria-label={`Colour of ${it.name}`} disabled={!editable}>
                         <option value="">None</option>{COLORS.map(c => <option key={c} value={c}>{c}</option>)}
                       </select><i className={'sw c-' + (it.color ?? 'none')} aria-hidden />
                     </td>}
-                    {kind === 'classes' && <td>{txt('symbol', '≈', 4, 'w-input sm narrow')}</td>}
+                    {kind === 'classes' && <td data-l="Symbol">{txt('symbol', '≈', 4, 'w-input sm narrow')}</td>}
                     {kind === 'fields' && <>
-                      <td><select className="w-select sm" value={String(it.kind)} onChange={e => save(it, { kind: e.target.value })} aria-label={`Kind of ${it.name}`} disabled={!editable || n > 0} title={n > 0 ? 'The kind cannot change while entries have values' : undefined}>{FIELD_KINDS.map(k => <option key={k.value} value={k.value}>{k.label}</option>)}</select></td>
-                      <td>{it.kind === 'choice' || it.kind === 'multichoice' ? (
+                      <td data-l="Kind"><select className="w-select sm" value={String(it.kind)} onChange={e => save(it, { kind: e.target.value })} aria-label={`Kind of ${it.name}`} disabled={!editable || n > 0} title={n > 0 ? 'The kind cannot change while entries have values' : undefined}>{FIELD_KINDS.map(k => <option key={k.value} value={k.value}>{k.label}</option>)}</select></td>
+                      <td className="lx-dwide" data-l="Choices">{it.kind === 'choice' || it.kind === 'multichoice' ? (
                         <input className="w-input sm" defaultValue={(it.options as string[]).join(', ')} aria-label={`Choices of ${it.name}`} disabled={!editable}
                           onBlur={e => { const o = e.target.value.split(',').map(s => s.trim()).filter(Boolean); if (o.join('|') !== (it.options as string[]).join('|')) save(it, { options: o }); }} />
                       ) : <span className="d-dim">—</span>}</td>
-                      <td><select className="w-select sm" value={String(it.section)} onChange={e => save(it, { section: e.target.value })} aria-label={`Section of ${it.name}`} disabled={!editable}>
+                      <td data-l="Section"><select className="w-select sm" value={String(it.section)} onChange={e => save(it, { section: e.target.value })} aria-label={`Section of ${it.name}`} disabled={!editable}>
                         {SECTIONS.filter(s => ['basic', 'meaning', 'grammar', 'usage', 'metadata'].includes(s.key)).map(s => <option key={s.key} value={s.key}>{s.label}</option>)}</select></td>
                     </>}
-                    {kind === 'reltypes' && <td>{txt('inverse_name', 'same as name')}</td>}
-                    {kind !== 'reltypes' && <td>{txt('description', 'Optional', 2000)}</td>}
-                    {kind !== 'reltypes' && <td className="num">{filterParam && n > 0 ? <Link href={`/l/${langId}/dictionary?${filterParam}=${it.id}`} title={`Show these ${n} entries`}>{n.toLocaleString()}</Link> : n.toLocaleString()}</td>}
+                    {kind === 'reltypes' && <td className="lx-dwide" data-l="From the other side">{txt('inverse_name', 'same as name')}</td>}
+                    {kind !== 'reltypes' && <td className="lx-dwide" data-l="Description">{txt('description', 'Optional', 2000)}</td>}
+                    {kind !== 'reltypes' && <td className="num lx-dcount" data-l="Entries">{filterParam && n > 0 ? <Link href={`/l/${langId}/dictionary?${filterParam}=${it.id}`} title={`Show these ${n} entries`}>{n.toLocaleString()}</Link> : n.toLocaleString()}</td>}
                     <td className="lx-rowacts">{editable && <button type="button" className="w-icon sm" onClick={() => setDel(it)} aria-label={`Delete ${it.name}`}><Icon name="trash" /></button>}</td>
                   </tr>
                 );

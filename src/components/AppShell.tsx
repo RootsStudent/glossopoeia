@@ -246,7 +246,7 @@ function SearchBox() {
   return (
     <form action="/search" className="w-search" role="search">
       <Icon name="search" />
-      <input ref={ref} name="q" defaultValue={path === '/search' ? sp.get('q') ?? '' : ''} aria-label="Search all dictionaries" placeholder="Search all dictionaries" autoComplete="off" />
+      <input ref={ref} name="q" defaultValue={path === '/search' ? sp.get('q') ?? '' : ''} aria-label="Search all dictionaries" placeholder="Search" autoComplete="off" />
       <kbd className="w-hide-sm">/</kbd>
     </form>
   );

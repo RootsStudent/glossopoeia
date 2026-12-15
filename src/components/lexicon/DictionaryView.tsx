@@ -27,6 +27,7 @@ export function DictionaryView({ dict }: { dict: Dict }) {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     let v = defaultView();
+    try { if (matchMedia('(max-width: 699px)').matches) v.mode = 'cards'; } catch {}
     try { const s = localStorage.getItem(viewKey(langId)); if (s) v = { ...v, ...JSON.parse(s) }; } catch {}
     const conds: Cond[] = [];
     if (sp.get('tag')) conds.push({ col: 'tg', op: 'has', value: sp.get('tag')! });

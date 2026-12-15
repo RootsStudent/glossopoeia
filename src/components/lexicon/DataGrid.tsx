@@ -22,7 +22,9 @@ export function DataGrid({ rows, cols, widths, sort, dict, selected, editable, o
   const [cell, setCell] = useState<{ r: number; c: number } | null>(null);
   const [editing, setEditing] = useState<{ id: string; key: string } | null>(null);
   const [drag, setDrag] = useState<string | null>(null);
-  const w = (c: Col) => widths[c.key] ?? c.width;
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => { try { const m = matchMedia('(max-width: 699px)'); setNarrow(m.matches); const f = () => setNarrow(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); } catch { return undefined; } }, []);
+  const w = (c: Col) => widths[c.key] ?? (narrow ? Math.min(c.width, c.key === 'h' ? 112 : c.key === 'd' ? 200 : 120) : c.width);
   const total = SEL_W + OPEN_W + cols.reduce((s, c) => s + w(c), 0);
   const tags = useMemo(() => new Map(dict.tags.map(t => [t.id, t])), [dict.tags]);
   const classes = useMemo(() => new Map(dict.classes.map(c => [c.id, c])), [dict.classes]);
