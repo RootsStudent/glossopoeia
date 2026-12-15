@@ -14,4 +14,5 @@ $P -c "grant usage on schema public to anon, authenticated;
        grant usage on all sequences in schema public to authenticated;
        grant execute on all functions in schema public to anon, authenticated;"
 $P -o /dev/null -f tests/rls_test.sql
+$P -o /dev/null -f tests/lexicon_test.sql
 echo "ALL SQL TESTS PASSED"

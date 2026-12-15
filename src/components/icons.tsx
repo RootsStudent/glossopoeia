@@ -5,7 +5,8 @@ export type IconName =
   | 'menu' | 'home' | 'plus' | 'globe' | 'star' | 'search' | 'folder' | 'people' | 'trash' | 'bell' | 'chev' | 'chevl' | 'more'
   | 'grid' | 'list' | 'clock' | 'archive' | 'gear' | 'help' | 'user' | 'languages' | 'compass' | 'cap' | 'library' | 'note' | 'pin'
   | 'dictionary' | 'grammar' | 'phonology' | 'soundchange' | 'writing' | 'syntax' | 'family' | 'docs' | 'arrow' | 'check' | 'close'
-  | 'collapse' | 'expand' | 'link' | 'mail' | 'spark' | 'edit' | 'copy';
+  | 'collapse' | 'expand' | 'link' | 'mail' | 'spark' | 'edit' | 'copy'
+  | 'tag' | 'collection' | 'wordclass' | 'etymology' | 'morphology' | 'stats' | 'analysis' | 'import' | 'export' | 'table' | 'cards' | 'filter' | 'columns' | 'drag' | 'history' | 'warn';
 
 const PATHS: Record<IconName, React.ReactNode> = {
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
@@ -61,6 +62,26 @@ const PATHS: Record<IconName, React.ReactNode> = {
   spark: <path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6 6l2.6 2.6M15.4 15.4 18 18M6 18l2.6-2.6M15.4 8.6 18 6" />,
   edit: <><path d="M15 4.5l4.5 4.5L9 19.5H4.5V15z" /><path d="M13 6.5l4.5 4.5" /></>,
   copy: <><rect x="8.5" y="8.5" width="11" height="11" rx="1.5" /><path d="M15.5 8.5V5.5a1 1 0 0 0-1-1h-9a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h3" /></>,
+  tag: <><path d="M3.5 12.2V4.5h7.7l9 9-7.7 7.7z" /><circle cx="8" cy="9" r="1.4" /></>,
+  // stacked index cards
+  collection: <><rect x="3.5" y="8" width="13" height="11.5" rx="1.5" /><path d="M7 5h11.5a2 2 0 0 1 2 2v9" /><path d="M7 12.5h6M7 15.5h4" /></>,
+  // three shapes sorted into kinds
+  wordclass: <><circle cx="7" cy="7" r="3" /><rect x="14" y="4" width="6" height="6" rx="1" /><path d="M7 14l3.5 6h-7z" /><path d="M14 17h6M17 14v6" /></>,
+  // a root splitting into branches over time
+  etymology: <><path d="M12 20.5V13M12 13 6.5 8M12 13l5.5-5M6.5 8V4M17.5 8V4M6.5 8 3.5 5.5M17.5 8l3-2.5" /><circle cx="12" cy="20.5" r=".6" /></>,
+  // a word cut into morphemes
+  morphology: <><rect x="3" y="8" width="5.5" height="8" rx="1" /><rect x="9.5" y="8" width="7" height="8" rx="1" /><rect x="17.5" y="8" width="3.5" height="8" rx="1" /><path d="M5.7 5v2M13 5v2M19.2 5v2" /></>,
+  stats: <path d="M4 20.5h16M7 20.5V12M11.5 20.5V6M16 20.5v-5.5" />,
+  analysis: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 20.5 20.5M7.5 12.5v-2M10.5 12.5V8M13.5 12.5v-3" /></>,
+  import: <><path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5" /><path d="M4.5 15v4.5h15V15" /></>,
+  export: <><path d="M12 14.5v-11M7.5 8 12 3.5 16.5 8" /><path d="M4.5 15v4.5h15V15" /></>,
+  table: <><rect x="3.5" y="4.5" width="17" height="15" rx="1.5" /><path d="M3.5 9.5h17M3.5 14.5h17M9.5 4.5v15" /></>,
+  cards: <><rect x="3.5" y="4.5" width="7.5" height="6.5" rx="1" /><rect x="13" y="4.5" width="7.5" height="6.5" rx="1" /><rect x="3.5" y="13" width="7.5" height="6.5" rx="1" /><rect x="13" y="13" width="7.5" height="6.5" rx="1" /></>,
+  filter: <path d="M4 5.5h16l-6.2 7.3v5.7l-3.6 1.8v-7.5z" />,
+  columns: <><rect x="3.5" y="4.5" width="17" height="15" rx="1.5" /><path d="M9.2 4.5v15M14.8 4.5v15" /></>,
+  drag: <><circle cx="9" cy="6.5" r=".9" /><circle cx="15" cy="6.5" r=".9" /><circle cx="9" cy="12" r=".9" /><circle cx="15" cy="12" r=".9" /><circle cx="9" cy="17.5" r=".9" /><circle cx="15" cy="17.5" r=".9" /></>,
+  history: <><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9" /><path d="M4.5 4.5V9H9M12 8v4.5l3 1.8" /></>,
+  warn: <><path d="M12 4 21 19.5H3z" /><path d="M12 10v4.5M12 17h.01" /></>,
 };
 
 export function Icon({ name, className }: { name: IconName; className?: string }) {

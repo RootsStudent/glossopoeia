@@ -497,3 +497,40 @@ a.d-dname:hover { text-decoration: underline; }
 }
 .d-notes.full .d-toolbar { margin-top: 16px; }
 .d-course + .d-sec { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--w-line); }
+
+/* ───────────── lexicon shell: active language, breadcrumb, language selector ───────────── */
+.w-active { display: flex; align-items: center; gap: 9px; margin: 2px 0 6px; padding: 7px 8px; border: 1px solid var(--w-line); border-radius: var(--w-r2); background: var(--w-surface); text-decoration: none; color: var(--w-ink); }
+.w-active:hover { border-color: var(--w-line-2); background: var(--w-hover); }
+.w-active.none { border-style: dashed; }
+.w-active-mark { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 6px; background: var(--w-accent); color: var(--w-on-accent); font: 600 14px var(--w-ling); }
+.w-active.none .w-active-mark { background: var(--w-surface-2); color: var(--w-faint); }
+.w-active-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.w-active-txt small { font-size: 11px; color: var(--w-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w-active-txt b { font: 600 14px var(--w-ling); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.side-collapsed .w-active { padding: 6px 0; justify-content: center; border-color: transparent; background: none; }
+.side-collapsed .w-active-txt { display: none; }
+@media (min-width: 900px) and (max-width: 1179px) { .w-side .w-active { padding: 6px 0; justify-content: center; border-color: transparent; background: none; } .w-side .w-active-txt { display: none; } }
+.w-navsec { margin-top: 10px; }
+.w-crumbs { min-width: 0; flex: 0 1 auto; margin-right: 8px; }
+.w-crumbs ol { list-style: none; display: flex; align-items: center; margin: 0; padding: 0; font-size: 13px; white-space: nowrap; overflow: hidden; }
+.w-crumbs li { display: flex; align-items: center; min-width: 0; }
+.w-crumbs li + li::before { content: "/"; margin: 0 7px; color: var(--w-faint); }
+.w-crumbs a { color: var(--w-muted); text-decoration: none; overflow: hidden; text-overflow: ellipsis; }
+.w-crumbs a:hover { color: var(--w-ink); text-decoration: underline; }
+.w-crumbs li[aria-current] span { color: var(--w-ink); font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+.w-langsel { display: inline-flex; align-items: center; gap: 6px; height: 32px; max-width: 220px; padding: 0 8px; border: 1px solid var(--w-line-2); border-radius: var(--w-r); background: var(--w-surface); color: var(--w-ink); font: 500 13px var(--w-ui); cursor: pointer; }
+.w-langsel:hover { background: var(--w-hover); }
+.w-langsel > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--w-ling); font-size: 14px; }
+.w-langsel .w-glyph { width: 15px; height: 15px; flex: none; }
+.w-langmenu { width: 280px; padding: 6px; }
+.w-langq { width: 100%; box-sizing: border-box; height: 30px; padding: 0 8px; border: 1px solid var(--w-line-2); border-radius: var(--w-r); font: 13px var(--w-ui); background: var(--w-bg); color: var(--w-ink); margin-bottom: 4px; }
+.w-langlist { max-height: 340px; overflow: auto; }
+.w-langgrp { padding: 6px 8px 2px; font: 600 10.5px var(--w-ui); letter-spacing: .05em; text-transform: uppercase; color: var(--w-faint); }
+.w-langlist a { display: block; padding: 5px 10px; border-radius: 4px; font: 14px var(--w-ling); color: var(--w-ink); text-decoration: none; }
+.w-langlist a:hover { background: var(--w-hover); }
+.w-langlist a.cur { background: var(--w-accent-soft); font-weight: 600; }
+.w-langnew { display: flex !important; align-items: center; gap: 6px; padding: 6px 8px; font-size: 13px; color: var(--w-accent) !important; text-decoration: none; }
+.w-langnew .w-glyph { width: 15px; height: 15px; }
+.w-menu-label { padding: 4px 10px 2px; font: 600 10.5px var(--w-ui); letter-spacing: .05em; text-transform: uppercase; color: var(--w-faint); }
+@media (max-width: 1100px) { .w-crumbs ol li:not(:last-child) { display: none; } }
+@media (max-width: 699px) { .w-crumbs { display: none; } .w-langsel { max-width: 44px; padding: 0 8px; } }

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { cookies } from 'next/headers';
+import { loadShellLanguages } from '@/lib/lexicon/shell';
 import { createClient } from '@/lib/supabase/server';
 import { AppShell } from '@/components/AppShell';
 import '../workspace.css';
@@ -14,7 +15,7 @@ export default async function ExploreLayout({ children }: { children: React.Reac
     const avatarUrl = profile?.avatar_path ? supabase.storage.from('avatars').getPublicUrl(profile.avatar_path).data.publicUrl : null;
     const collapsed = (await cookies()).get('gp_side')?.value === '1';
     return (
-      <AppShell collapsed={collapsed} user={{ name: profile?.display_name ?? user.email ?? 'You', email: user.email ?? '', avatarUrl }}>
+      <AppShell collapsed={collapsed} languages={await loadShellLanguages(supabase)} user={{ name: profile?.display_name ?? user.email ?? 'You', email: user.email ?? '', avatarUrl }}>
         {children}
       </AppShell>
     );

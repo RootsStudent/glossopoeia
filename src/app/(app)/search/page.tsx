@@ -19,6 +19,8 @@ function href(h: Hit) {
 }
 
 /* One search across everything you can open: projects, folders, languages, entries, rules and grammar. */
+type LxHit = { entry_id: string; headword: string; language_id: string; language_name: string; detail: string | null };
+
 export default async function Search({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const q = ((await searchParams).q ?? '').trim().slice(0, 100);
   const { supabase, user } = await requireUser();
@@ -26,12 +28,17 @@ export default async function Search({ searchParams }: { searchParams: Promise<{
   const ql = q.toLowerCase();
   const projects = q ? lib.projects.filter(p => p.name.toLowerCase().includes(ql) || (p.description ?? '').toLowerCase().includes(ql)) : [];
   const folders = q ? lib.folders.filter(f => f.name.toLowerCase().includes(ql)) : [];
-  let hits: Hit[] = [], contentReady = true;
+  let hits: Hit[] = [], lx: LxHit[] = [], contentReady = true, lxReady = false;
   if (q.length >= 2) {
-    const { data, error } = await supabase.rpc('search_my_content', { p_q: q, p_limit: 200 });
-    if (error) contentReady = false; else hits = (data ?? []) as Hit[];
+    const [old, dict] = await Promise.all([supabase.rpc('search_my_content', { p_q: q, p_limit: 200 }), supabase.rpc('lx_search', { p_q: q, p_limit: 200 })]);
+    if (!dict.error) { lxReady = true; lx = (dict.data ?? []) as LxHit[]; }
+    if (old.error) contentReady = false; else hits = (old.data ?? []) as Hit[];
+    // with the dictionary installed, its entries replace the studio's entries in the results
+    if (lxReady) hits = hits.filter(h => h.kind !== 'entry');
   }
-  const total = projects.length + folders.length + hits.length;
+  const langs = q && lxReady ? ((await supabase.rpc('lx_my_languages', { p_include_deleted: false })).data ?? []).filter((l: { name: string; native_name: string | null }) => l.name.toLowerCase().includes(ql) || (l.native_name ?? '').toLowerCase().includes(ql)) as { id: string; name: string; project_name: string | null; entries: number }[] : [];
+  if (lxReady) hits = hits.filter(h => h.kind !== 'language');
+  const total = projects.length + folders.length + hits.length + lx.length + langs.length;
   return (
     <div className="w-lib">
       <header className="w-pagehead"><nav className="w-crumbs"><h1>{q ? <>Results for “{q}”</> : 'Search'}</h1></nav>{q && <span className="w-count">{total} {total === 1 ? 'result' : 'results'}{total >= 200 ? ' (first 200 shown)' : ''}</span>}</header>
@@ -43,12 +50,22 @@ export default async function Search({ searchParams }: { searchParams: Promise<{
       {q && total === 0 && <p className="w-empty">Nothing matches “{q}”. Try part of a word, a meaning, or a form without diacritics.</p>}
       {projects.length > 0 && (
         <section className="w-results"><h2>Projects</h2><ul>{projects.map(p => (
-          <li key={p.id}><a href={studioUrl(p.id)}><b>{p.name}</b></a><small>{p.description ?? ''}{p.mine ? '' : ' · ' + p.ownerName}</small></li>
+          <li key={p.id}><Link href={`/p/${p.id}`}><b>{p.name}</b></Link><small>{p.description ?? ''}{p.mine ? '' : ' · ' + p.ownerName}</small></li>
         ))}</ul></section>
       )}
       {folders.length > 0 && (
         <section className="w-results"><h2>Folders</h2><ul>{folders.map(f => (
           <li key={f.id}><Link href={`/projects?folder=${f.id}`}><b>{f.name}</b></Link></li>
+        ))}</ul></section>
+      )}
+      {langs.length > 0 && (
+        <section className="w-results"><h2>Languages <span className="w-count">{langs.length}</span></h2><ul>{langs.map(l => (
+          <li key={l.id}><Link href={`/l/${l.id}/dictionary`}><b className="w-ling">{l.name}</b></Link><small>{l.entries.toLocaleString()} entries{l.project_name ? ' · ' + l.project_name : ''}</small></li>
+        ))}</ul></section>
+      )}
+      {lx.length > 0 && (
+        <section className="w-results"><h2>Dictionary entries <span className="w-count">{lx.length}</span></h2><ul>{lx.map(h => (
+          <li key={h.entry_id}><Link href={`/l/${h.language_id}/entry/${h.entry_id}`}><b className="w-ling">{h.headword}</b></Link><small>{h.detail ? h.detail + ' · ' : ''}{h.language_name}</small></li>
         ))}</ul></section>
       )}
       {GROUPS.map(g => {

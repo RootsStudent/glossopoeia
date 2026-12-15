@@ -119,7 +119,7 @@ export function Library({ mode, title, projects, folders, allFolders, path, fold
       <span className="w-name">
         <Mark p={p} />
         <span className="w-nm">
-          {mode === 'trash' ? <b>{p.name}</b> : <Link href={studioUrl(p.id)} onClick={e => e.stopPropagation()}>{p.name}</Link>}
+          {mode === 'trash' ? <b>{p.name}</b> : <Link href={`/p/${p.id}`} onClick={e => e.stopPropagation()}>{p.name}</Link>}
           {p.description && <small>{p.description}</small>}
         </span>
         {p.visibility === 'public' && <span className="w-tag">Published</span>}
@@ -155,8 +155,8 @@ export function Library({ mode, title, projects, folders, allFolders, path, fold
           ))}
           {list.map(p => (
             <div key={p.id} role="row" tabIndex={0} draggable={p.mine && mode !== 'trash'} className="w-row"
-              onDoubleClick={() => { if (mode !== 'trash') window.location.assign(studioUrl(p.id)); }}
-              onKeyDown={e => { if (e.key === 'Enter' && mode !== 'trash') window.location.assign(studioUrl(p.id)); }}
+              onDoubleClick={() => { if (mode !== 'trash') window.location.assign(`/p/${p.id}`); }}
+              onKeyDown={e => { if (e.key === 'Enter' && mode !== 'trash') window.location.assign(`/p/${p.id}`); }}
               onContextMenu={e => openMenu(e, { kind: 'project', p })} onDragStart={e => drag(e, { kind: 'project', p })}>
               {projectCells(p)}
             </div>
@@ -175,7 +175,7 @@ export function Library({ mode, title, projects, folders, allFolders, path, fold
             <li key={p.id} className="w-tile" draggable={p.mine && mode !== 'trash'} onDragStart={e => drag(e, { kind: 'project', p })} onContextMenu={e => openMenu(e, { kind: 'project', p })}>
               <Mark p={p} big />
               <span className="w-nm">
-                {mode === 'trash' ? <b>{p.name}</b> : <Link href={studioUrl(p.id)}><b>{p.name}</b></Link>}
+                {mode === 'trash' ? <b>{p.name}</b> : <Link href={`/p/${p.id}`}><b>{p.name}</b></Link>}
                 <small>{p.languages.length} {p.languages.length === 1 ? 'language' : 'languages'} · {mode === 'trash' && p.deletedAt ? 'deleted ' + timeAgo(p.deletedAt) : timeAgo(p.updatedAt)}{p.mine ? '' : ' · ' + p.ownerName}</small>
               </span>
               <span className="w-acts">
@@ -216,7 +216,8 @@ export function Library({ mode, title, projects, folders, allFolders, path, fold
       { label: 'Delete forever', danger: true, on: () => setDialog({ kind: 'forever', p }) },
     ];
     return [
-      { label: 'Open', href: studioUrl(p.id), hard: true },
+      { label: 'Open', href: `/p/${p.id}` },
+      { label: 'Open in the studio', href: studioUrl(p.id), hard: true },
       { label: 'Rename and details', on: () => setDialog({ kind: 'rename', t }), hidden: !p.mine },
       { label: 'Duplicate', on: () => run(async () => { await duplicateProject(p.id); }, `Copied “${p.name}”`) },
       { label: 'Move to…', on: () => setDialog({ kind: 'move', t }), hidden: !p.mine },
