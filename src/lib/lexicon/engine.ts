@@ -14,7 +14,7 @@ const SE = require('../../../public/studio/evolve.js') as {
 
 export interface Derivation { was: string; ipa: string; form: string; stages: { name: string; form: string }[]; steps: { n: number; text: string; before: string; after: string }[] }
 export interface Engine { derive: (w: string, o?: Record<string, unknown>) => Derivation; errors: { idx?: number; n?: number; text?: string; msg?: string; error?: string }[] | string[]; ruleCount: number }
-export interface Development { headword: string; ipa: string; forms: { label: string; form: string }[]; steps: string[]; trace?: { rule: string; before: string; after: string }[] }
+export interface Development { headword: string; ipa: string; forms: { label: string; form: string }[]; steps: string[]; trace?: { rule: string; before: string; after: string }[]; warnings?: string[] }
 export interface Runner { develop: (word: string) => Development; ruleCount: number }
 export interface CompileError { line?: number; idx?: number; msg: string }
 
@@ -71,6 +71,7 @@ export function lexurgyDevelopment(r: RunResult, hasRomanizer: boolean, labels: 
     forms,
     steps: r.trace.map(t => `${name(t.rule)}: ${t.before} → ${t.after}`),
     trace: r.trace.map(t => ({ ...t, rule: name(t.rule) })),
+    warnings: r.warnings,
   };
 }
 

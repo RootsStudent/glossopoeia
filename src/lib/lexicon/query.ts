@@ -1,4 +1,4 @@
-import { alphabetCompare } from './polyglot';
+import { alphabetCompare, inflect, paradigmsFor, type Paradigm } from './polyglot';
 import type { Dict, FieldDef, Row } from './types';
 import { STATUSES } from './types';
 
@@ -72,7 +72,10 @@ export const DEFAULT_COLS = ['h', 'i', 'p', 'd', 'c', 'tg', 'ua'];
 export function searchBlob(r: Row, d: Dict, accents: boolean): string {
   const tags = r.tg.map(t => d.tags.find(x => x.id === t)?.name ?? '');
   const fields = Object.values(r.f).map(v => (Array.isArray(v) ? v.join(' ') : String(v ?? '')));
-  return fold([r.h, ...r.a, r.t, r.i, ...r.d, ...r.tr, ...r.g, ...tags, r.x, r.e, r.r, r.n, r.fm, ...fields].filter(Boolean).join('\u0001'), accents);
+  // forms made by the inflection tables are found too, not only the ones corrected by hand
+  const gen: string[] = [];
+  for (const p of paradigmsFor(d.language.settings?.paradigms as Paradigm[] | undefined, r.p)) { try { gen.push(...inflect(p, r.h, r.c).values()); } catch { /* a bad rule shows on the Morphology page */ } }
+  return fold([r.h, ...r.a, r.t, r.i, ...r.d, ...r.tr, ...r.g, ...tags, r.x, r.e, r.r, r.n, r.fm, ...gen, ...fields].filter(Boolean).join('\u0001'), accents);
 }
 
 /* ── filters: conditions joined by AND or OR ── */

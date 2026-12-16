@@ -299,11 +299,13 @@ function Tester({ runner, langName }: { runner: Runner | null; langName: string 
             <span className="lx-serif">{r.w}</span><span aria-hidden>→</span>
             {'err' in r ? <span className="lx-err">error</span> : <b className="lx-serif">{r.d!.headword || '∅'}</b>}
             {'d' in r && r.d!.ipa && <span className="lx-ipa">[{r.d!.ipa}]</span>}
+            {'d' in r && r.d!.warnings && r.d!.warnings.length > 0 && <span className="lx-warnmark" title={r.d!.warnings.join(' ')}>syllables?</span>}
           </button></li>
         ))}</ul>
       )}
       {cur && ('err' in cur ? <p className="lx-err">{cur.err}</p> : (
         <div className="lx-scout">
+          {cur.d!.warnings && cur.d!.warnings.length > 0 && <ul className="lx-warn">{cur.d!.warnings.map(w => <li key={w}>{w}</li>)}</ul>}
           {cur.d!.forms.length > 0 && <ol className="lx-timeline">{cur.d!.forms.map((f, i) => <li key={i}><span className="lx-sub">{f.label}</span><b className="lx-serif">{f.form}</b></li>)}<li className="now"><span className="lx-sub">{langName}</span><b className="lx-serif">{cur.d!.headword}</b></li></ol>}
           {cur.d!.trace ? (cur.d!.trace.length ? (
             <table className="lx-trace"><tbody>{cur.d!.trace.map((s, i) => <tr key={i}><td>{s.rule}</td><td className="lx-serif">{s.before}</td><td aria-hidden>→</td><td className="lx-serif"><b>{s.after}</b></td></tr>)}</tbody></table>

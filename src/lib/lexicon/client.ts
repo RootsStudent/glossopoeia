@@ -60,6 +60,8 @@ export async function reorderDefs(table: Table, ids: string[]) {
 
 /* languages */
 export const updateLanguage = (id: string, patch: Record<string, unknown>) => q<null>(db().from('lx_languages').update(patch).eq('id', id));
+/** Gives entries without IPA the given IPA, in batches (lx_fill_ipa, database part 4). */
+export const fillIpa = (lang: string, rows: { entry: string; ipa: string }[]) => q<{ filled: number; skipped: number }>(db().rpc('lx_fill_ipa', { p_lang: lang, p_rows: rows }));
 /** Saves one key of a language's settings, re-reading the others first so concurrent edits to other keys are kept. Returns the new settings. */
 export async function saveLanguageSetting(id: string, key: string, value: unknown): Promise<Record<string, unknown>> {
   const cur = await q<{ settings: Record<string, unknown> | null } | null>(db().from('lx_languages').select('settings').eq('id', id).maybeSingle());

@@ -54,7 +54,8 @@ export function DictionaryView({ dict }: { dict: Dict }) {
   // search text per entry, rebuilt only for entries that changed
   const cache = useRef(new WeakMap<Row, string>());
   const accentsRef = useRef(view.accents);
-  if (accentsRef.current !== view.accents) { cache.current = new WeakMap(); accentsRef.current = view.accents; }
+  const tablesRef = useRef(dict.language.settings?.paradigms);
+  if (accentsRef.current !== view.accents || tablesRef.current !== dict.language.settings?.paradigms) { cache.current = new WeakMap(); accentsRef.current = view.accents; tablesRef.current = dict.language.settings?.paradigms; }
   const blobs = useMemo(() => {
     const m = new Map<string, string>();
     for (const r of dict.entries) { let b = cache.current.get(r); if (b == null) { b = searchBlob(r, dict, view.accents); cache.current.set(r, b); } m.set(r.id, b); }

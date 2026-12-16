@@ -5,9 +5,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Dict, Entry, Form, Row } from '@/lib/lexicon/types';
 import { canEdit } from '@/lib/lexicon/types';
-import { alphabetCompare, cells, formLabel, inflect, newId, paradigmsFor, ruleProblem, spellProblem, spellToIpa, type Cell, type Paradigm, type PRule, type SpellRule } from '@/lib/lexicon/polyglot';
-import { loadEntry, saveEntry, saveLanguageSetting } from '@/lib/lexicon/client';
+import { alphabetCompare, cells, formLabel, inflect, newId, paradigmsFor, ruleProblem, spellProblem, spellToIpa, type Paradigm, type PRule, type SpellRule } from '@/lib/lexicon/polyglot';
+import { fillIpa, loadEntry, saveEntry, saveLanguageSetting } from '@/lib/lexicon/client';
 import { Icon } from '@/components/icons';
+import { ParadigmGrid } from './ParadigmGrid';
 import { useDict } from './DictProvider';
 import { Confirm, Empty, useToast } from './ui';
 
@@ -26,31 +27,6 @@ function useSetting<T>(dict: Dict, key: string, fallback: T) {
     } catch (e) { toast({ kind: 'error', text: (e as Error).message }); return false; }
   };
   return [stored, save] as const;
-}
-
-/* ───────────────────── the grid: rows × columns of a table's cells ───────────────────── */
-function layout(p: Paradigm) {
-  const dims = p.dims.filter(d => d.name.trim() && d.values.some(v => v.trim()));
-  const all = cells(p);
-  if (dims.length <= 1) return { cols: [dims[0]?.name ?? ''], rows: all.map(c => ({ label: c.values.join(' ') || p.name, cells: [c] })) };
-  const last = dims[dims.length - 1].values.filter(v => v.trim());
-  const rows: { label: string; cells: Cell[] }[] = [];
-  for (let i = 0; i < all.length; i += last.length) rows.push({ label: all[i].values.slice(0, -1).join(' '), cells: all.slice(i, i + last.length) });
-  return { cols: last, rows };
-}
-export function ParadigmGrid({ p, forms, render }: { p: Paradigm; forms: Map<string, string>; render?: (c: Cell, generated: string) => React.ReactNode }) {
-  const { cols, rows } = layout(p);
-  const multi = cols.length > 1 || p.dims.filter(d => d.name.trim()).length > 1;
-  return (
-    <div className="d-table-wrap lx-pgrid-wrap">
-      <table className="lx-pgrid">
-        {multi && <thead><tr><th />{cols.map(c => <th key={c} scope="col">{c}</th>)}</tr></thead>}
-        <tbody>{rows.map(r => (
-          <tr key={r.label}><th scope="row">{r.label}</th>{r.cells.map(c => <td key={c.key}>{render ? render(c, forms.get(c.key) ?? '') : <span className="lx-serif">{forms.get(c.key)}</span>}</td>)}</tr>
-        ))}</tbody>
-      </table>
-    </div>
-  );
 }
 
 /* ───────────────────── Morphology page: defining tables ───────────────────── */
@@ -123,21 +99,21 @@ function ParadigmEditor({ dict, p: saved, editable, onSave, onDelete }: { dict: 
 
       <div className="lx-sub">Rules <small className="d-dim">applied in order to the headword; each changes the cells it applies to</small></div>
       {p.rules.length > 0 && (
-        <div className="d-table-wrap"><table className="lx-prules">
+        <div className="d-table-wrap lx-prules-wrap"><table className="lx-prules">
           <thead><tr><th>Applies to</th><th>If the headword matches</th>{dict.classes.length > 0 && <th>Word class</th>}<th>Find</th><th>Replace with</th><th /></tr></thead>
           <tbody>{p.rules.map((r, i) => {
             const prob = ruleProblem(r);
             return (
               <tr key={r.id} className={prob ? 'bad' : ''}>
-                <td><select className="w-select sm" value={r.cells[0] ?? ''} disabled={!editable} onChange={e => setRule(i, { cells: e.target.value ? [e.target.value] : [] })} aria-label="Applies to">
+                <td data-l="Applies to"><select className="w-select sm" value={r.cells[0] ?? ''} disabled={!editable} onChange={e => setRule(i, { cells: e.target.value ? [e.target.value] : [] })} aria-label="Applies to">
                   <option value="">Every form</option>
                   {values.length > 0 && <optgroup label="Every form that is…">{values.map(v => <option key={'v' + v} value={v}>{v}</option>)}</optgroup>}
                   {cl.length > 1 && <optgroup label="One form">{cl.filter(c => !values.includes(c.key)).map(c => <option key={c.key} value={c.key}>{c.key}</option>)}</optgroup>}
                 </select></td>
-                <td><input className="w-input sm mono" value={r.when ?? ''} onChange={e => setRule(i, { when: e.target.value })} placeholder="any (or a$, [aeiou]$…)" aria-label="Condition" maxLength={200} disabled={!editable} /></td>
-                {dict.classes.length > 0 && <td><select className="w-select sm" value={r.cls ?? ''} disabled={!editable} onChange={e => setRule(i, { cls: e.target.value || null })} aria-label="Word class"><option value="">Any</option>{dict.classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></td>}
-                <td><input className="w-input sm mono" value={r.find} onChange={e => setRule(i, { find: e.target.value })} placeholder="$ (the end)" aria-label="Find" maxLength={200} disabled={!editable} /></td>
-                <td><input className="w-input sm mono" value={r.replace} onChange={e => setRule(i, { replace: e.target.value })} placeholder="en" aria-label="Replace with" maxLength={200} disabled={!editable} />{prob && <span className="lx-err">{prob}</span>}</td>
+                <td data-l="If the headword matches"><input className="w-input sm mono" value={r.when ?? ''} onChange={e => setRule(i, { when: e.target.value })} placeholder="any (or a$, [aeiou]$…)" aria-label="Condition" maxLength={200} disabled={!editable} /></td>
+                {dict.classes.length > 0 && <td data-l="Word class"><select className="w-select sm" value={r.cls ?? ''} disabled={!editable} onChange={e => setRule(i, { cls: e.target.value || null })} aria-label="Word class"><option value="">Any</option>{dict.classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></td>}
+                <td data-l="Find"><input className="w-input sm mono" value={r.find} onChange={e => setRule(i, { find: e.target.value })} placeholder="$ (the end)" aria-label="Find" maxLength={200} disabled={!editable} /></td>
+                <td data-l="Replace with"><input className="w-input sm mono" value={r.replace} onChange={e => setRule(i, { replace: e.target.value })} placeholder="en" aria-label="Replace with" maxLength={200} disabled={!editable} />{prob && <span className="lx-err">{prob}</span>}</td>
                 <td className="lx-nowrap">{editable && <>
                   <button type="button" className="w-icon sm" aria-label="Move up" onClick={() => moveRule(i, -1)} disabled={i === 0}><span aria-hidden>↑</span></button>
                   <button type="button" className="w-icon sm" aria-label="Move down" onClick={() => moveRule(i, 1)} disabled={i === p.rules.length - 1}><span aria-hidden>↓</span></button>
@@ -232,40 +208,48 @@ export function SpellingRules({ dict }: { dict: Dict }) {
 
   async function runFill() {
     setFill(false);
-    const list = missingIpa;
+    const list = missingIpa.map(r => ({ entry: r.id, ipa: spellToIpa(saved, r.h).ipa })).filter(x => x.ipa);
     setBusy({ done: 0, total: list.length });
-    let ok = 0, failed = 0;
-    const work = async (r: Row) => {
-      try {
-        const e = await loadEntry(r.id);
-        if (e.prons.some(p => p.ipa?.trim())) return;
-        const ipa = spellToIpa(saved, e.headword).ipa;
-        if (!ipa) return;
-        await saveEntry(langId, { ...e, prons: [{ ipa, label: null }], base: e.updated_at });
-        ok++;
-      } catch { failed++; }
-    };
-    for (let i = 0; i < list.length; i += 4) {
-      await Promise.all(list.slice(i, i + 4).map(work));
-      setBusy({ done: Math.min(list.length, i + 4), total: list.length });
+    let ok = 0, failed = 0, slow = false;
+    for (let i = 0; i < list.length; i += 200) {
+      const batch = list.slice(i, i + 200);
+      if (!slow) {
+        try { const r = await fillIpa(langId, batch); ok += r.filled; setBusy({ done: Math.min(list.length, i + 200), total: list.length }); continue; }
+        catch (e) {
+          // a database without part 4: save the entries one by one instead
+          if (!/lx_fill_ipa|function|schema cache/i.test((e as Error).message)) { failed += batch.length; continue; }
+          slow = true;
+        }
+      }
+      for (let k = 0; k < batch.length; k += 4) {
+        await Promise.all(batch.slice(k, k + 4).map(async x => {
+          try {
+            const e = await loadEntry(x.entry);
+            if (e.prons.some(p => p.ipa?.trim())) return;
+            await saveEntry(langId, { ...e, prons: [{ ipa: x.ipa, label: null }], base: e.updated_at });
+            ok++;
+          } catch { failed++; }
+        }));
+        setBusy({ done: Math.min(list.length, i + k + 4), total: list.length });
+      }
     }
     setBusy(null);
     await reload();
-    toast({ kind: failed ? 'error' : 'ok', text: `Added IPA to ${ok.toLocaleString()} ${ok === 1 ? 'entry' : 'entries'}.${failed ? ` ${failed} could not be saved (changed by someone else, or an error); run it again to retry them.` : ''}` });
+    toast({ kind: failed ? 'error' : 'ok', text: `Added IPA to ${ok.toLocaleString()} ${ok === 1 ? 'entry' : 'entries'}.${failed ? ` ${failed} could not be saved; run it again to retry them.` : ''}` });
   }
   return (
     <section className="lx-block" id="spelling">
       <h2>From spelling to pronunciation</h2>
       <p className="lx-hint">How the language is read aloud: each rule turns a spelling into IPA. A word is read from left to right, and at each point the first rule that fits is used, so list longer spellings (<i>sh</i>) before shorter ones (<i>s</i>). Spellings may be patterns: <code>^h</code> only at the start, <code>e$</code> only at the end, <code>c(?=[ei])</code> c before e or i.</p>
       {rules.length > 0 && (
-        <div className="d-table-wrap"><table className="lx-prules lx-spell">
+        <div className="d-table-wrap lx-prules-wrap"><table className="lx-prules lx-spell">
           <thead><tr><th>Spelling</th><th>IPA</th><th /></tr></thead>
           <tbody>{rules.map((r, i) => {
             const prob = spellProblem(r);
             return (
               <tr key={r.id} className={prob ? 'bad' : ''}>
-                <td><input className="w-input sm mono" value={r.spelling} onChange={e => setRule(i, { spelling: e.target.value })} aria-label="Spelling" maxLength={60} disabled={!editable} />{prob && <span className="lx-err">{prob}</span>}</td>
-                <td><input className="w-input sm lx-ipainput" value={r.ipa} onChange={e => setRule(i, { ipa: e.target.value })} aria-label="IPA" maxLength={60} disabled={!editable} /></td>
+                <td data-l="Spelling"><input className="w-input sm mono" value={r.spelling} onChange={e => setRule(i, { spelling: e.target.value })} aria-label="Spelling" maxLength={60} disabled={!editable} />{prob && <span className="lx-err">{prob}</span>}</td>
+                <td data-l="IPA"><input className="w-input sm lx-ipainput" value={r.ipa} onChange={e => setRule(i, { ipa: e.target.value })} aria-label="IPA" maxLength={60} disabled={!editable} /></td>
                 <td className="lx-nowrap">{editable && <>
                   <button type="button" className="w-icon sm" aria-label="Move up" onClick={() => move(i, -1)} disabled={i === 0}><span aria-hidden>↑</span></button>
                   <button type="button" className="w-icon sm" aria-label="Move down" onClick={() => move(i, 1)} disabled={i === rules.length - 1}><span aria-hidden>↓</span></button>

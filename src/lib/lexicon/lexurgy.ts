@@ -475,7 +475,7 @@ interface Rec { a: number; b: number; path?: Pick[]; cur?: { v: number }; from?:
 interface Claim { s: number; e: number; rep: Tok[] }
 
 export interface TraceStep { rule: string; before: string; after: string }
-export interface RunResult { input: string; output: string; phonetic: string; stages: { name: string; form: string }[]; trace: TraceStep[]; error: string | null }
+export interface RunResult { input: string; output: string; phonetic: string; stages: { name: string; form: string }[]; trace: TraceStep[]; error: string | null; warnings: string[] }
 
 export class SoundChanger {
   d = new Decl();
@@ -487,6 +487,8 @@ export class SoundChanger {
   private sylMode: 'none' | 'explicit' | 'patterns' = 'none';
   private sylPatterns: SylPattern[] = [];
   private lastPhonetic = '';
+  /** forms that the syllable patterns could not divide, during the current word */
+  private warnings: string[] = [];
   get ruleCount() { return this.steps.filter(s => s.kind === 'rule' && s.rule.role === 'rule' && !s.rule.mods.defer).length; }
 
   /* ── matching ── */
@@ -1112,7 +1114,12 @@ export class SoundChanger {
       return null;
     };
     const res = go(0);
-    if (!res) return w;
+    if (!res) {
+      // Lexurgy leaves such a word as it was; say so, since rules about syllables then see one syllable
+      const form = this.d.render(w);
+      if (!this.warnings.includes(form)) this.warnings.push(form);
+      return w;
+    }
     const out: Tok[] = [];
     for (const sy of res) {
       if (out.length) out.push(BRK);
@@ -1132,12 +1139,14 @@ export class SoundChanger {
     const stages: { name: string; form: string }[] = [];
     const cols = input.split('\t');
     let error: string | null = null;
+    this.warnings = [];
     const outs: string[] = [], phon: string[] = [];
     for (const col of cols) {
       try { outs.push(this.runPhrase(col.trim(), trace, stages)); phon.push(this.lastPhonetic); }
       catch (e: any) { error = e.message; outs.push(''); phon.push(''); break; }
     }
-    return { input, output: outs.join('\t'), phonetic: phon.join('\t'), stages, trace, error };
+    const warnings = this.warnings.map(f => `“${f}” does not fit the syllable patterns, so it was left undivided.`);
+    return { input, output: outs.join('\t'), phonetic: phon.join('\t'), stages, trace, error, warnings };
   }
   private parsePhrase(s: string, literal: boolean): Tok[] {
     return joinWords(s.split(/ +/).filter(Boolean).map(w => this.d.tokenize(w, literal)));

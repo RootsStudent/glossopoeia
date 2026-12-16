@@ -80,6 +80,8 @@ export function Landing({ deleted }: { deleted?: boolean }) {
           <span>Glossopoeia</span>
           <Link href="/explore">Published work</Link>
           <Link href="/privacy">Privacy</Link>
+          <Link href="/terms">Terms</Link>
+          <Link href="/docs">Documentation</Link>
         </div>
       </footer>
     </main>

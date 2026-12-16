@@ -4,7 +4,7 @@ type CookieToSet = { name: string; value: string; options?: CookieOptions };
 import { NextResponse, type NextRequest } from 'next/server';
 
 // /explore and published projects are open to everyone; /api/workspace checks access itself
-const PUBLIC = ['/login', '/signup', '/forgot-password', '/auth', '/privacy', '/explore', '/api/workspace'];
+const PUBLIC = ['/login', '/signup', '/forgot-password', '/auth', '/privacy', '/terms', '/docs', '/explore', '/api/workspace'];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
