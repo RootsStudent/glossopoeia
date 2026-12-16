@@ -32,7 +32,7 @@ export async function archiveProject(id: string, on: boolean) {
   check(id);
   const { supabase } = await requireUser();
   const { error } = await supabase.rpc('archive_project', { p_id: id, p_archive: on });
-  if (missingUpdate(error)) throw new Error('Archiving needs the latest database update (supabase/fix-9.sql). Run it in the Supabase SQL editor, then try again.');
+  if (missingUpdate(error)) throw new Error('Archiving needs the latest database update (supabase/fix-10.sql). Run it in the Supabase SQL editor, then try again.');
   if (error) throw new Error(error.code === '42501' ? 'Only the owner can archive this project.' : error.message);
   refresh();
 }
@@ -42,7 +42,7 @@ export async function setCategory(id: string, category: string | null) {
   check(id);
   const { supabase } = await requireUser();
   const { error } = await supabase.from('projects').update({ category: category?.trim().slice(0, 40) || null }).eq('id', id);
-  if (error && /category/.test(error.message)) throw new Error('Project categories need the latest database update (supabase/fix-9.sql).');
+  if (error && /category/.test(error.message)) throw new Error('Project categories need the latest database update (supabase/fix-10.sql).');
   if (error) throw new Error(error.message);
   refresh();
 }

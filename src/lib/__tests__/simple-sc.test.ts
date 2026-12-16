@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { simpleToLsc, SIMPLE_EXAMPLE } from '../lexicon/simple-sc';
-import { compileLsc } from '../lexicon/lexurgy';
+import { simpleToLsc, SIMPLE_EXAMPLE } from '../lexicon/sound/simple';
+import { compileLsc } from '../lexicon/sound/lexurgy';
 
 const run = (text: string, words: string[]) => {
   const t = simpleToLsc(text);

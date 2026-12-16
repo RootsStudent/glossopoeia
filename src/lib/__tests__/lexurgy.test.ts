@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { compileLsc } from '../lexicon/lexurgy';
+import { compileLsc } from '../lexicon/sound/lexurgy';
 
 const run = (lsc: string, words: string[]) => {
   const { sc, errors } = compileLsc(lsc);

@@ -1,52 +1,76 @@
-# Glossarium
+# Glossopoeia
 
-A studio for constructed languages and their histories. Create a proto-language, evolve it through
-centuries of sound changes into a family of daughter languages, and document every word, form and rule.
+A workspace for constructed languages and their histories: a full dictionary for each language, sounds and spelling, morphology and inflection tables, sound changes that derive daughter languages, etymology, a reference grammar, analysis, and sharing or publishing.
 
-- **Lexicon** with roots, compounds, borrowings and meanings that change over time; each entry is a full
-  record linked to its etymology, its sound history rule by rule, its paradigm and the grammar that cites it
-- **Sound changes** with stages, feature matrices, syllables and Lexurgy-style options, and a test bench that
-  shows what every rule and every unapplied edit does to the whole lexicon
-- **Families**: split languages at any rule, borrow between them, follow any word through time
-- **Grammar** with evolving inflection tables, charts, glossed examples and `[[word]]` links to the lexicon
-- **Accounts and sharing**: projects saved to your account, shared with editors and viewers, with a view mode
-- **Exports**: spreadsheets, CSV, chart images and backups
+Live at <https://glossopoeia.vercel.app>. User documentation is in the app at **/docs** (source: `src/content/docs`).
 
-Every new account gets its own copy of **Latin to Italian**, an example where Vulgar Latin evolves into Italian through real sound changes.
-The studio lives in `public/studio`; the website around it (accounts, projects, sharing) is the Next.js app in `src`.
-See **ARCHITECTURE.md** for the design and data model, and **AUDIT.md** for the workspace's information architecture.
-Lessons and the translator are switched off for now (`FEATURES` in `public/studio/app.js`); their code and data are kept.
+## What is where
 
-## Set up the database
+```
+src/
+  app/                     Next.js routes
+    (app)/                 signed-in pages: dashboard, projects, languages, settings, help…
+      l/[langId]/…         the dictionary workspace: one folder per tool (dictionary, entry, pronunciation,
+                           morphology, sound-changes, grammar, etymology, statistics, analysis, quiz, import…)
+    docs/                  public documentation (pages from src/content/docs)
+    explore/               published projects and dictionaries (no sign-in)
+    privacy/, terms/       legal pages
+  components/
+    AppShell.tsx           sidebar, top bar, language switcher
+    dashboard/             Home
+    lexicon/               the dictionary workspace
+      DictionaryView       table and cards, filters, bulk editing
+      EntryEditor          one entry
+      LexiconPages         collections, morphology, pronunciation
+      SoundChangesPage     sound changes: editor, tester, derivation
+      AnalysisPages        word generator, lexical analysis, phonology tools
+      PolyglotTools        inflection tables, spelling-to-IPA rules, alphabetical order, quiz
+      LangPages            settings, tags, word classes, statistics, sharing
+  lib/
+    lexicon/               dictionary logic shared by pages: types, query (search/sort/filter),
+                           client (all database calls), polyglot (tables, spelling, alphabet)…
+      sound/               sound-change engine:
+        lexurgy.ts           an independent implementation of the Lexurgy rule language
+        simple.ts            the simple notation, translated to lexurgy.ts
+        engine.ts            one interface over simple, advanced and the studio's classic rules
+    dashboard/             Home data and the list of tools
+    __tests__/             unit tests (node:test)
+  content/docs/            documentation pages (Markdown)
+public/studio/             the original studio (plain JavaScript), still used by studio projects
+supabase/                  database: see supabase/README.md for what to run
+```
 
-In the Supabase SQL editor, run `supabase/setup.sql` once on a new project. It contains every migration in
-`supabase/migrations`. On an existing project, run only the `supabase/fix-N.sql` files you have not run yet.
+## Two systems, one app
+
+Glossopoeia began as a single-page studio (`public/studio`) that stores each project as one JSON document. The dictionary workspace (`src/components/lexicon`, tables `lx_*`) replaced it for languages: every entry is a row, with history, permissions and search. Studio projects can be copied into the dictionary from the Languages page. Lessons, the family graph and the studio's own tools still live in the studio.
+
+## Database
+
+See [`supabase/README.md`](supabase/README.md). In short: on a new Supabase project run `supabase/setup.sql`, then `supabase/fix-10.sql`; on an existing one, `fix-10.sql` always brings it up to date.
 
 ## Run it locally
 
-Requirements: Node 20+, Docker (for the local Supabase stack).
+Requirements: Node 20+, and a Supabase project (or the local Supabase stack with Docker).
 
 ```bash
 npm install
-npx supabase init            # once; keeps the existing supabase/migrations folder
-npx supabase start           # starts Postgres, Auth, Storage locally and applies migrations
-cp .env.example .env.local   # paste the API URL and anon key printed by `supabase start`
+cp .env.example .env.local   # NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, NEXT_PUBLIC_SITE_URL
 npm run dev                  # http://localhost:3000
 ```
 
-Email confirmations in local development appear in Inbucket (URL printed by `supabase start`).
-
 ## Deploy
 
-1. Create a Supabase project and run `npx supabase link` then `npx supabase db push`.
+1. Create a Supabase project and run the scripts above in its SQL editor.
 2. In Supabase → Authentication → URL configuration, add `https://your-domain/auth/callback`.
-3. Deploy to Vercel (or any Node host) with `NEXT_PUBLIC_SUPABASE_URL`,
-   `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `NEXT_PUBLIC_SITE_URL` set.
-4. Backups: enable Point-in-Time Recovery in Supabase (Pro plan) or schedule `supabase db dump`.
+3. Deploy to Vercel with `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `NEXT_PUBLIC_SITE_URL`. Pushing to `main` deploys.
 
 ## Tests
 
 ```bash
-npm test                                # sound-change engine and translator
-PGHOST=/path/to/socket npm run test:db  # schema + row-level security (access rules from the point of view of an owner, editor, viewer and stranger) on any Postgres 15+
+npm test                                # sound changes (simple and advanced notation), tables, spelling, alphabet, studio engine
+PGHOST=/path/to/socket supabase/tests/run.sh   # schema, permissions and every database function, on Postgres 15+
 ```
+
+The Lexurgy engine was also checked against the behaviour cases of the Lexurgy project (all 471 enabled cases pass); those GPL-licensed tests are not included in this repository.
+
+See **ARCHITECTURE.md** for the design and data model.

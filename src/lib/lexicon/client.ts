@@ -119,7 +119,7 @@ export async function uploadAudio(lang: string, entry: string, pron: string, blo
   const ext = /mpeg|mp3/.test(blob.type) ? 'mp3' : /mp4|m4a|aac/.test(blob.type) ? 'm4a' : /wav/.test(blob.type) ? 'wav' : /ogg/.test(blob.type) ? 'ogg' : 'webm';
   const path = `${lang}/${entry}/${crypto.randomUUID()}.${ext}`;
   const { error } = await db().storage.from('lx-audio').upload(path, blob, { contentType: blob.type || 'audio/webm', upsert: false });
-  if (error) throw new Error(/bucket/i.test(error.message) ? 'Audio storage is not set up yet: run supabase/fix-12.sql.' : error.message);
+  if (error) throw new Error(/bucket/i.test(error.message) ? 'Audio storage is not set up yet: run supabase/fix-10.sql (or fix-12.sql).' : error.message);
   await rpc('lx_set_audio', { p_pron: pron, p_path: path });
   return path;
 }
@@ -138,7 +138,7 @@ export async function audioUrl(path: string) {
 export interface SoundConfig {
   /** 'simple': the simple notation in `simple`; 'lexurgy': the full notation in `lsc`; 'studio': the classic studio rule list. */
   mode?: 'simple' | 'lexurgy' | 'studio';
-  /** rules in the simple notation (src/lib/lexicon/simple-sc.ts) */
+  /** rules in the simple notation (src/lib/lexicon/sound/simple.ts) */
   simple?: string;
   lsc?: string;
   classes: string; stress: string; input: string; roman: string; ipa: string; features: string; items: ({ t: 's'; name: string; years?: string } | { t: 'r'; text: string; note?: string; on: boolean })[];

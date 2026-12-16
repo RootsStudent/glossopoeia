@@ -215,7 +215,7 @@ export async function deleteAccount(form: FormData) {
   const { data: files } = await supabase.storage.from('avatars').list(user.id);
   if (files?.length) await supabase.storage.from('avatars').remove(files.map(f => `${user.id}/${f.name}`));
   const { error } = await supabase.rpc('delete_my_account');
-  if (error) redirect('/settings?error=' + encodeURIComponent(/function|does not exist/i.test(error.message) ? 'Account deletion is not set up on this site yet (run supabase/fix-6.sql).' : error.message));
+  if (error) redirect('/settings?error=' + encodeURIComponent(/function|does not exist/i.test(error.message) ? 'Account deletion is not set up on this site yet (run supabase/archive/fix-6.sql).' : error.message));
   await supabase.auth.signOut();
   redirect('/?deleted=1');
 }

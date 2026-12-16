@@ -2,12 +2,12 @@
    - Lexurgy-style rule files (src/lib/lexicon/lexurgy.ts), the default;
    - the studio's classic rule list (public/studio/evolve.js), kept for languages that already use it.
    compileAny() gives one interface over both, so the Sound changes page and derivation don't care which. */
-import type { SoundConfig } from './client';
+import type { SoundConfig } from '../client';
 import { compileLsc, type RunResult } from './lexurgy';
-import { simpleToLsc } from './simple-sc';
+import { simpleToLsc } from './simple';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const SE = require('../../../public/studio/evolve.js') as {
+const SE = require('../../../../public/studio/evolve.js') as {
   defaultConfig: () => SoundConfig;
   makeEngine: (cfg: SoundConfig) => Engine;
 };

@@ -12,7 +12,7 @@ import { AlphabetOrder, InflectionTables, SpellingRules } from './PolyglotTools'
 import { Icon } from '@/components/icons';
 import { useDict } from './DictProvider';
 import { PageHead } from './LangPages';
-import { PhonoTools } from './Phase3Pages';
+import { PhonoTools } from './AnalysisPages';
 import { Confirm, Empty, useToast } from './ui';
 
 const gloss = (r: Row) => r.d[0] ?? r.tr[0] ?? r.g[0] ?? '';

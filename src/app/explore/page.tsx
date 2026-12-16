@@ -16,7 +16,7 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
   const favs = sp.tab === 'favorites' && !!user;
   const { data, error } = await supabase.rpc('explore_projects', { p_q: q, p_sort: sort, p_limit: PAGE, p_offset: (page - 1) * PAGE, p_only_favorites: favs });
   const rows = (data ?? []) as ExploreRow[];
-  // published dictionaries (from the relational dictionary; absent until supabase/fix-12.sql has run)
+  // published dictionaries (from the relational dictionary; absent until supabase/fix-10.sql (or fix-12.sql) has run)
   type PubDict = { slug: string; name: string; native_name: string | null; description: string | null; entries: number };
   const pubs = !favs && page === 1 ? (((await supabase.rpc('lx_public_list')).data ?? []) as PubDict[])
     .filter(d => !q || (d.name + ' ' + (d.native_name ?? '') + ' ' + (d.description ?? '')).toLowerCase().includes(q.toLowerCase())).slice(0, 12) : [];
