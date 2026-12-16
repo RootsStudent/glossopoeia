@@ -180,6 +180,7 @@ textarea.w-input { height: auto; padding: 8px 10px; resize: vertical; }
 .w-menu .danger { color: var(--w-danger) !important; }
 .w-menu hr { border: 0; border-top: 1px solid var(--w-line); margin: 4px 0; }
 .w-dialog-wrap { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 16px; }
+.w-dialog-wrap > .w-shade { z-index: 0; }  /* below the dialog, inside the wrapper's stacking context */
 .w-dialog { position: relative; z-index: 1; width: min(440px, 100%); display: flex; flex-direction: column; gap: 12px; padding: 18px 18px 14px; border-radius: 12px; background: var(--w-surface); box-shadow: var(--w-shadow); border: 1px solid var(--w-line); }
 .w-dialog h2 { margin: 0; font: 600 16px var(--w-ui); }
 .w-dialog p { margin: 0; color: var(--w-ink-2); font-size: 13.5px; }

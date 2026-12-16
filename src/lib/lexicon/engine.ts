@@ -1,8 +1,9 @@
-/* The studio's sound-change engine (public/studio/evolve.js), used by the dictionary's Sound changes page.
-   Configuration: classes ("V = a e i", "C = p t k"), stress (penult, initial, final, antepenult),
-   spelling maps (input, roman, ipa: "č > tʃ" lines), feature declarations, and an ordered list of
-   rules and stage markers. */
+/* Sound changes for the dictionary. Two rule systems:
+   - Lexurgy-style rule files (src/lib/lexicon/lexurgy.ts), the default;
+   - the studio's classic rule list (public/studio/evolve.js), kept for languages that already use it.
+   compileAny() gives one interface over both, so the Sound changes page and derivation don't care which. */
 import type { SoundConfig } from './client';
+import { compileLsc, type RunResult } from './lexurgy';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const SE = require('../../../public/studio/evolve.js') as {
@@ -12,18 +13,25 @@ const SE = require('../../../public/studio/evolve.js') as {
 
 export interface Derivation { was: string; ipa: string; form: string; stages: { name: string; form: string }[]; steps: { n: number; text: string; before: string; after: string }[] }
 export interface Engine { derive: (w: string, o?: Record<string, unknown>) => Derivation; errors: { idx?: number; n?: number; text?: string; msg?: string; error?: string }[] | string[]; ruleCount: number }
+export interface Development { headword: string; ipa: string; forms: { label: string; form: string }[]; steps: string[]; trace?: { rule: string; before: string; after: string }[] }
+export interface Runner { develop: (word: string) => Development; ruleCount: number }
+export interface CompileError { line?: number; idx?: number; msg: string }
 
-export const defaultConfig = (): SoundConfig => ({ ...SE.defaultConfig(), items: [] });
+export const defaultConfig = (): SoundConfig => ({ ...SE.defaultConfig(), items: [], mode: 'lexurgy', lsc: '' });
 
 export function normalize(c: Partial<SoundConfig> | null | undefined): SoundConfig {
   const d = defaultConfig();
+  const items: SoundConfig['items'] = Array.isArray(c?.items) ? c!.items.filter(it => it && (it.t === 's' || it.t === 'r')).map(it => (it.t === 's' ? { t: 's' as const, name: String(it.name ?? ''), years: it.years ? String(it.years) : undefined } : { t: 'r' as const, text: String(it.text ?? ''), note: it.note ? String(it.note) : undefined, on: it.on !== false })) : [];
+  // languages saved before Lexurgy rules existed keep their classic rules
+  const mode: SoundConfig['mode'] = c?.mode === 'lexurgy' || c?.mode === 'studio' ? c.mode : items.length ? 'studio' : 'lexurgy';
   return {
+    mode, lsc: typeof c?.lsc === 'string' ? c.lsc : '',
     classes: typeof c?.classes === 'string' ? c.classes : d.classes, stress: typeof c?.stress === 'string' ? c.stress : d.stress,
-    input: c?.input ?? '', roman: c?.roman ?? '', ipa: c?.ipa ?? '', features: c?.features ?? '',
-    items: Array.isArray(c?.items) ? c!.items.filter(it => it && (it.t === 's' || it.t === 'r')).map(it => (it.t === 's' ? { t: 's' as const, name: String(it.name ?? ''), years: it.years ? String(it.years) : undefined } : { t: 'r' as const, text: String(it.text ?? ''), note: it.note ? String(it.note) : undefined, on: it.on !== false })) : [],
+    input: c?.input ?? '', roman: c?.roman ?? '', ipa: c?.ipa ?? '', features: c?.features ?? '', items,
   };
 }
 
+/* ── classic studio rules ── */
 export function compile(cfg: SoundConfig): { engine: Engine | null; errors: string[] } {
   try {
     const engine = SE.makeEngine(cfg);
@@ -33,8 +41,8 @@ export function compile(cfg: SoundConfig): { engine: Engine | null; errors: stri
 }
 
 const lower = (s: string) => s.toLowerCase();
-/** A word's development: the new headword and IPA, its earlier forms (oldest first) and each change. */
-export function develop(engine: Engine, word: string) {
+/** A word's development under classic rules: the new headword and IPA, its earlier forms (oldest first) and each change. */
+export function develop(engine: Engine, word: string): Development {
   const dv = engine.derive(word, {});
   const headword = (dv.was || lower(word)).trim();
   const forms: { label: string; form: string }[] = [];
@@ -46,4 +54,131 @@ export function develop(engine: Engine, word: string) {
   while (forms.length && (forms[forms.length - 1].form === lower(dv.form ?? '') || forms[forms.length - 1].form === headword)) forms.pop();
   const steps = (dv.steps ?? []).map(s => `${s.text}: ${lower(s.before)} → ${lower(s.after)}`);
   return { headword, ipa: (dv.ipa ?? '').replace(/^\[|\]$/g, ''), forms, steps };
+}
+
+/* ── Lexurgy rules ── */
+export function lexurgyDevelopment(r: RunResult, hasRomanizer: boolean): Development {
+  const headword = r.output.trim();
+  const forms: { label: string; form: string }[] = [{ label: 'Source', form: r.input.trim() }];
+  for (const s of r.stages) if (s.form && !forms.some(f => f.form === s.form)) forms.push({ label: s.name.replace(/-/g, ' '), form: s.form });
+  while (forms.length && forms[forms.length - 1].form === headword) forms.pop();
+  if (forms.length === 1 && forms[0].form === headword) forms.pop();
+  return {
+    headword,
+    ipa: hasRomanizer ? r.phonetic.trim() : '',
+    forms,
+    steps: r.trace.map(t => `${t.rule}: ${t.before} → ${t.after}`),
+    trace: r.trace,
+  };
+}
+
+export function compileAny(cfg: SoundConfig): { runner: Runner | null; errors: CompileError[] } {
+  if (cfg.mode === 'studio') {
+    const { engine, errors } = compile(cfg);
+    const errs: CompileError[] = ((engine?.errors ?? []) as { idx?: number; msg?: string }[]).filter(e => typeof e === 'object').map(e => ({ idx: e.idx, msg: e.msg ?? 'error' }));
+    if (!engine) return { runner: null, errors: errors.map(msg => ({ msg })) };
+    return { runner: { develop: w => develop(engine, w), ruleCount: engine.ruleCount }, errors: errs.length ? errs : errors.map(msg => ({ msg })) };
+  }
+  const { sc, errors } = compileLsc(cfg.lsc ?? '');
+  if (!sc) return { runner: null, errors };
+  const hasRom = !!sc.rom;
+  return {
+    runner: {
+      ruleCount: sc.ruleCount,
+      develop: (w: string) => {
+        const r = sc.runWord(w);
+        if (r.error) throw new Error(r.error);
+        return lexurgyDevelopment(r, hasRom);
+      },
+    },
+    errors: [],
+  };
+}
+
+/* ── a starting point for new rule files ── */
+export const LSC_EXAMPLE = `# Sound changes in Lexurgy notation. Lines starting with # are comments.
+# Declarations come first, then rules, which apply top to bottom.
+
+Feature (syllable) +stress
+Diacritic ˈ (before) [+stress]
+
+Class vowel {a, e, i, o, u}
+Class consonant {p, t, k, b, d, g, f, θ, x, m, n, s, l, r, tʃ}
+Class stop {p, t, k}
+Class voiced {b, d, g}
+
+# How source spellings are read (optional)
+Deromanizer:
+    {ph, th, kh} => {f, θ, x}
+
+# Words are divided into syllables automatically
+Syllables:
+    @consonant? @vowel @consonant?
+
+# Stress the first syllable
+stress:
+    <syl> => [+stress] / $ _
+
+# Stops become voiced between vowels
+lenition:
+    @stop => @voiced / @vowel _ @vowel
+
+# Unstressed final vowels are lost
+apocope:
+    @vowel&[-stress] => * / _ $
+
+# The form at this point is shown as an intermediate stage
+Romanizer-middle:
+    unchanged
+
+# k before front vowels
+palatalization:
+    k => tʃ / _ {e, i}
+
+# How results are spelled (optional): no stress marks or syllable breaks
+Romanizer:
+    tʃ => ch
+    Then:
+    [+stress] => [-stress]
+    . => *
+`;
+
+/* ── classic rules → Lexurgy text (best effort; anything it can't translate is left as a comment) ── */
+export function studioToLsc(cfg: SoundConfig): string {
+  const out: string[] = ['# Converted from the classic rule list. Check each rule: the two notations differ in places.', ''];
+  const classes = new Map<string, string[]>();
+  for (const line of (cfg.classes || '').split(/\n/)) {
+    const m = /^\s*([A-Za-z][A-Za-z0-9]*)\s*=\s*(.+)$/.exec(line);
+    if (m) classes.set(m[1], m[2].trim().split(/[\s,]+/).filter(Boolean));
+  }
+  for (const [n, v] of classes) out.push(`Class ${n} {${v.join(', ')}}`);
+  if (classes.size) out.push('');
+  const mapRules = (text: string) => text.split(/\n/).map(l => /^\s*(.+?)\s*>\s*(.+?)\s*$/.exec(l)).filter(Boolean).map(m => `    ${m![1]} => ${m![2]}`);
+  const der = mapRules(cfg.input || '');
+  if (der.length) out.push('Deromanizer:', ...der, '');
+  const conv = (s: string) => {
+    let t = s.trim();
+    t = t.replace(/\s*>\s*/, ' => ').replace(/#/g, '$').replace(/∅/g, '*');
+    t = t.replace(/\{([^{}]*)\}/g, (_m, inner: string) => `{${inner.trim().split(/[\s,]+/).filter(Boolean).join(', ')}}`);
+    t = t.replace(/(^|[\s{,(_/])([A-Z][A-Za-z0-9]*)(?=$|[\s},)_/])/g, (m, pre: string, name: string) => (classes.has(name) ? `${pre}@${name}` : m));
+    return t;
+  };
+  let n = 0;
+  for (const it of cfg.items) {
+    if (it.t === 's') {
+      const name = (it.name || 'stage').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'stage';
+      out.push(`Romanizer-${name}:`, '    unchanged', '');
+      continue;
+    }
+    n++;
+    const raw = it.text.trim();
+    if (!raw) continue;
+    const prefix = it.on ? '' : '# (switched off) ';
+    if (!/>/.test(raw) || /^re\s/.test(raw)) { out.push(`# rule ${n} could not be converted: ${raw}`, ''); continue; }
+    if (it.note) out.push(`# ${it.note}`);
+    out.push(`${prefix}rule-${n}:`, `${prefix}    ${conv(raw)}`, '');
+  }
+  const rom = mapRules(cfg.roman || '');
+  if (rom.length) out.push('Romanizer:', ...rom, '');
+  return out.join('\n');
 }

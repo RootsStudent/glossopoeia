@@ -126,7 +126,12 @@ export async function audioUrl(path: string) {
 }
 
 /* sound changes and derivation */
-export interface SoundConfig { classes: string; stress: string; input: string; roman: string; ipa: string; features: string; items: ({ t: 's'; name: string; years?: string } | { t: 'r'; text: string; note?: string; on: boolean })[] }
+export interface SoundConfig {
+  /** 'lexurgy': rules are the Lexurgy-style text in lsc; 'studio': the classic studio rule list. */
+  mode?: 'lexurgy' | 'studio';
+  lsc?: string;
+  classes: string; stress: string; input: string; roman: string; ipa: string; features: string; items: ({ t: 's'; name: string; years?: string } | { t: 'r'; text: string; note?: string; on: boolean })[];
+}
 export interface SoundChanges { language_id: string; source_id: string | null; config: Partial<SoundConfig>; updated_at: string }
 export const loadSoundChanges = (lang: string) => q<SoundChanges | null>(db().from('lx_sound_changes').select('*').eq('language_id', lang).maybeSingle());
 export const saveSoundChanges = (lang: string, source: string | null, config: SoundConfig) =>
