@@ -57,6 +57,10 @@ export function SoundChangesPage({ dict }: { dict: Dict }) {
   const showClassic = mode === 'studio' || cfg.items.length > 0;
   const deferred = useDeferredValue(cfg);
   const { runner, errors } = useMemo(() => compileAny(deferred), [deferred]);
+  // the derivation preview runs every source word: let it wait until typing pauses
+  const [settled, setSettled] = useState(cfg);
+  useEffect(() => { const t = setTimeout(() => setSettled(cfg), 700); return () => clearTimeout(t); }, [cfg]);
+  const deriveRunner = useMemo(() => compileAny(settled).runner, [settled]);
   const dirty = JSON.stringify(cfg) !== saved || source !== savedSource;
   const put = (p: Partial<SoundConfig>) => setCfg(c => ({ ...c, ...p }));
 
@@ -158,7 +162,7 @@ export function SoundChangesPage({ dict }: { dict: Dict }) {
         </aside>
       </div>
 
-      {source && runner && <Derive dict={dict} source={source} runner={runner} dirty={dirty} editable={editable} onDone={reload} />}
+      {source && runner && deriveRunner && <Derive dict={dict} source={source} runner={deriveRunner} dirty={dirty} editable={editable} onDone={reload} />}
       {source && !runner && <p className="lx-hint">Fix the rules to preview derived words.</p>}
       {!source && <p className="lx-hint">Choose a source language to derive words.</p>}
       {replace && <Confirm title="Replace the current rules?" action="Replace" danger={false} onClose={() => setReplace(null)}
