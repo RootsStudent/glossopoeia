@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Icon } from '@/components/icons';
 import { requireUser } from '@/lib/supabase/server';
 import { loadLibrary } from '@/lib/library';
 import { studioUrl } from '@/lib/studio';
@@ -46,7 +47,9 @@ export default async function Help() {
   const latest = [...lib.projects].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
   return (
     <div className="d-page narrow d-help">
-      <header className="d-pagehead"><div><h1>Help and support</h1><p>How Glossopoeia is organised, what each tool does, where your work is kept, and where to get help.</p></div></header>
+      <header className="d-pagehead"><div><h1>Help and support</h1><p>A quick reference: how Glossopoeia is organised, what each tool does, and where your work is kept.</p></div></header>
+
+      <Link href="/docs" className="d-help-docs"><Icon name="docs" /><span><b>Read the full documentation</b>Step-by-step guides to every tool, the complete sound-change notation, shortcuts, questions and answers, and a glossary.</span></Link>
 
       <section className="d-sec" aria-labelledby="h-org"><h2 id="h-org">How it is organised</h2>
         <dl className="d-deflist">
@@ -62,7 +65,7 @@ export default async function Help() {
       </section>
 
       <section className="d-sec" aria-labelledby="h-sc"><h2 id="h-sc">Writing sound changes</h2>
-        <p>Changes are written one per line and apply from top to bottom. The Sound changes page has an Insert bar, examples and a full reference; the full Lexurgy notation is available under <b>Advanced</b>.</p>
+        <p>Changes are written one per line and apply from top to bottom. The Sound changes page has an Insert bar, examples and a full reference; the full Lexurgy notation is available under <b>Advanced</b>. See the <Link href="/docs/sound-change-notation">notation guide</Link> for every detail.</p>
         <table className="d-table keys"><tbody>{NOTATION.map(([k, v]) => <tr key={k}><td><code>{k}</code></td><td>{v}</td></tr>)}</tbody></table>
       </section>
 
@@ -72,11 +75,12 @@ export default async function Help() {
           <li>Deleted entries can be brought back from <b>Language settings → Deleted entries</b>.</li>
           <li>Earlier versions of a project can be restored from its menu, under <b>Version history</b>.</li>
           <li><b>Archive</b> takes a project or language out of the way without changing it. <b>Trash</b> keeps a deleted one for 30 days.</li>
-          <li>Any dictionary can be exported (Export, in the sidebar) as a file you keep.</li>
+          <li>Any dictionary can be exported (Export, in the sidebar) as a file you keep. More in <Link href="/docs/history-and-safety">History, trash and backups</Link>.</li>
         </ul>
       </section>
 
       <section className="d-sec" aria-labelledby="h-keys"><h2 id="h-keys">Keyboard</h2>
+        <p><Link href="/docs/shortcuts">All keyboard shortcuts</Link></p>
         <table className="d-table keys"><tbody>{KEYS.map(([k, v]) => <tr key={k}><td><kbd>{k}</kbd></td><td>{v}</td></tr>)}</tbody></table>
       </section>
 

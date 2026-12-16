@@ -346,7 +346,8 @@ export function ExportPage({ dict }: { dict: Dict }) {
         const types = new Map(dict.reltypes.map(t => [t.id, t]));
         const doc = {
           format: 'glossopoeia-dictionary', version: 1, exported_at: new Date().toISOString(),
-          language: { ...dict.language, settings: undefined },
+          // settings carry the inflection tables, spelling rules and alphabetical order
+          language: dict.language,
           parts_of_speech: dict.pos.map(p => ({ name: p.name, abbr: p.abbr, description: p.description })),
           word_classes: dict.classes.map(c => ({ name: c.name, description: c.description, color: c.color, symbol: c.symbol })),
           tags: dict.tags.map(t => ({ name: t.name, description: t.description, color: t.color })),

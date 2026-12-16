@@ -107,7 +107,7 @@ export function Overview({ data, name, pending }: { data: OverviewData; name: st
               <li><Link href="/learn"><Icon name="cap" />Learning Center</Link></li>
               <li><Link href="/research"><Icon name="note" />Research notes</Link></li>
               <li><Link href="/explore"><Icon name="compass" />Published work</Link></li>
-              <li><Link href="/help"><Icon name="help" />Documentation</Link></li>
+              <li><Link href="/docs"><Icon name="help" />Documentation</Link></li>
             </ul>
           </section>
         </div>

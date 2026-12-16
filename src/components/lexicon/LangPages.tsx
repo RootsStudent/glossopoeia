@@ -335,9 +335,9 @@ function Sharing({ dict, admin }: { dict: Dict; admin: boolean }) {
         <p className="lx-hint">Only you can open this language. To work on it with others, add it to a project from the <Link href="/languages">Languages</Link> page, then share the project.</p>
       )}
       <h3 className="lx-h3">Public dictionary</h3>
-      {pub === null ? <p className="lx-hint">Loading…</p> : pub === 'missing' ? <p className="lx-hint">Publishing becomes available after <code>supabase/fix-12.sql</code> has been run.</p> : pub.public_slug ? (
+      {pub === null ? <p className="lx-hint">Loading…</p> : pub === 'missing' ? <p className="lx-hint">Publishing becomes available after <code>supabase/fix-10.sql</code> (or <code>fix-12.sql</code>) has been run.</p> : pub.public_slug ? (
         <>
-          <p className="lx-hint">The dictionary is public and read-only at this address. It shows headwords, pronunciations, meanings, forms, examples and origins; notes, comments, history and recordings stay private.</p>
+          <p className="lx-hint">The dictionary is public and read-only at this address. It shows headwords, pronunciations, meanings, forms and inflection tables, examples and origins; notes, comments, history and recordings stay private.</p>
           <div className="lx-row"><a className="w-btn" href={`/explore/d/${pub.public_slug}`} target="_blank" rel="noreferrer"><Icon name="link" />Open</a>
             {url && <button type="button" className="w-btn" onClick={() => { void navigator.clipboard?.writeText(url); toast({ kind: 'ok', text: 'Address copied.' }); }}>Copy address</button>}
             {admin && <button type="button" className="w-btn danger" onClick={() => setConfirmOff(true)}>Withdraw</button>}</div>

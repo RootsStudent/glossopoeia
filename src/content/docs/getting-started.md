@@ -1,0 +1,66 @@
+# Your first language
+
+This walk-through builds a small language from nothing: its sounds, a few words, a plural, and a daughter language that inherits its words through sound changes. Each step links to the full page for that tool.
+
+## 1. Create an account and a language
+
+1. Sign up with an email address and password, and confirm the email if asked.
+2. Open **Languages** in the sidebar and choose **New language**.
+3. Give it a name (for example *Old Veshari*). The native name, classification and description are optional and can be changed later.
+4. Choose a project to keep it in, or leave it standalone. Projects group related languages, such as a family; see [Projects, languages and the workspace](concepts).
+5. Leave **Start with common parts of speech** ticked to get noun, verb, adjective and the rest.
+
+The language opens in its **Dictionary**, which is empty. Every tool in the sidebar now works on this language. The language menu at the top switches between languages.
+
+> **Tip:** to look around first, choose **Start from Examplish** on the Home page. It is a small language with every tool filled in, and a daughter language.
+
+## 2. Choose the sounds
+
+Open **Pronunciation**.
+
+1. Add the consonants and vowels in the **inventory**: type a symbol such as `p` or `ʃ` and it is placed on the IPA chart. Give each its spelling (grapheme) if it is written differently, for example `ʃ` written `sh`.
+2. Describe the **syllable structure**, stress and phonotactics in the summary boxes.
+3. Under **From spelling to pronunciation**, choose **Start from the sound inventory**. Each spelling now turns into its IPA, so entries can get their pronunciation automatically.
+
+See [Sounds, spelling and IPA](pronunciation).
+
+## 3. Add words
+
+- In the **Dictionary**, choose **Add entry**. Type the headword, a definition or English translation, and the part of speech. Press <kbd>Ctrl S</kbd> to save, or **Save and add another**.
+- Next to the IPA field, **From spelling** fills in the pronunciation.
+- For many words at once, open the **Word generator**: it suggests words that fit your sounds. Tap the ones you like, give each a meaning, and add them as draft entries.
+- Already have a word list? **Import** reads CSV, TSV, Excel and JSON files; see [Import and export](import-export).
+
+## 4. Give nouns a plural
+
+Open **Morphology** and, under **Inflection tables**:
+
+1. Name a table *Noun declension* and choose the part of speech *Noun*. It starts with a dimension *Number: singular, plural*.
+2. Add a rule: **Applies to** *plural*, **Find** `$` (the end of the word), **Replace with** `en`.
+3. Save. Every noun now shows its singular and plural in its entry, and the dictionary search finds plural forms too.
+
+Add a *Case* dimension to get a full declension grid. See [Inflection tables](inflection-tables).
+
+## 5. Make a daughter language
+
+1. Create a second language, for example *Veshari*, and in **Language settings → Details** choose *Old Veshari* as its parent.
+2. Open **Sound changes** in the new language. The source language is already the parent.
+3. Write a few changes, one per line:
+
+```
+V = a e i o u
+p > b / V _ V
+k > tʃ / _ {i e}
+V > 0 / V C _ #
+```
+
+4. Type some words under **Try words** to see each change step by step.
+5. Press **Save**. In the **Derive** section below the rules, check the preview and create the new entries. Every word of *Old Veshari* now has a descendant in *Veshari*, with its earlier forms and the changes it went through.
+
+See [Sound changes and derivation](sound-changes) and the [notation](sound-change-notation).
+
+## 6. Write the grammar, share, publish
+
+- **Grammar** holds documents with headings, tables, glossed examples and links to entries; see [Grammar documents](grammar).
+- Invite editors or viewers to a project, or publish a dictionary for anyone to read; see [Sharing and publishing](sharing-and-publishing).
+- Export the dictionary whenever you like; see [Import and export](import-export).

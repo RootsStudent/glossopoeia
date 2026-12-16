@@ -1,0 +1,57 @@
+# Keyboard shortcuts
+
+On a Mac, use <kbd>⌘</kbd> wherever <kbd>Ctrl</kbd> is written.
+
+## Everywhere
+
+| Keys | Does |
+|---|---|
+| <kbd>/</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd> | Focus the search box |
+| <kbd>Ctrl</kbd> <kbd>\</kbd> | Show or hide the sidebar |
+| <kbd>Esc</kbd> | Close a dialog or menu |
+| <kbd>↑</kbd> <kbd>↓</kbd> | Move through menus and lists of projects |
+
+## Dictionary table
+
+Click a cell, or <kbd>Tab</kbd> into the table, then:
+
+| Keys | Does |
+|---|---|
+| <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> | Move between cells |
+| <kbd>Page Up</kbd> <kbd>Page Down</kbd> | Move a screen at a time |
+| <kbd>Home</kbd> <kbd>End</kbd> | First or last column; with <kbd>Ctrl</kbd>, first or last row |
+| <kbd>Enter</kbd> or <kbd>F2</kbd> | Edit the cell in place (editors), or open the entry when the column isn’t editable |
+| <kbd>Ctrl</kbd> <kbd>Enter</kbd> | Open the entry |
+| <kbd>Space</kbd> | Select or unselect the row |
+| <kbd>Ctrl</kbd> <kbd>A</kbd> | Select all the entries shown |
+| <kbd>Esc</kbd> | Clear the selection |
+
+While editing a cell: <kbd>Enter</kbd> saves, <kbd>Esc</kbd> cancels.
+
+## Entries and pages
+
+| Keys | Does |
+|---|---|
+| <kbd>Ctrl</kbd> <kbd>S</kbd> | Save the entry, the sound changes, or a grammar document |
+| <kbd>Ctrl</kbd> <kbd>Enter</kbd> | Send a comment; save a note |
+
+## Sound changes editor
+
+| Keys | Does |
+|---|---|
+| <kbd>Tab</kbd> | Indent (insert four spaces) |
+| <kbd>Shift</kbd> <kbd>Tab</kbd> | Leave the editor |
+| <kbd>Ctrl</kbd> <kbd>S</kbd> | Save |
+
+## Quiz
+
+| Keys | Does |
+|---|---|
+| <kbd>1</kbd>–<kbd>4</kbd> | Choose an answer (multiple choice) |
+| <kbd>Enter</kbd> or <kbd>Space</kbd> | Next question; show the answer (flashcards) |
+
+## Documentation
+
+| Keys | Does |
+|---|---|
+| <kbd>/</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd> | Search the documentation |
