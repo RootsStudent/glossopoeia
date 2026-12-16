@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { forwardRef, useDeferredValue, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import type { Dict, Row } from '@/lib/lexicon/types';
 import { canEdit, emptyEntry } from '@/lib/lexicon/types';
-import { compileAny, defaultConfig, LSC_EXAMPLE, normalize, studioToLsc, type Development, type Runner } from '@/lib/lexicon/engine';
+import { compileAny, defaultConfig, LSC_EXAMPLE, normalize, studioToLsc, studioToSimple, type Development, type Runner } from '@/lib/lexicon/engine';
+import { SIMPLE_EXAMPLE, simpleToLsc } from '@/lib/lexicon/simple-sc';
 import { generate, problems, type GenSettings } from '@/lib/lexicon/wordgen';
 import { segmentIpa } from '@/lib/lexicon/ipa';
 import { deriveEntries, deriveState, listMyLanguages, loadSoundChanges, saveEntry, saveSoundChanges, sourceLegacy, type DeriveSource, type SoundConfig } from '@/lib/lexicon/client';
@@ -27,7 +28,7 @@ export function SoundChangesPage({ dict }: { dict: Dict }) {
   const [savedSource, setSavedSource] = useState<string | null>(null);
   const [legacy, setLegacy] = useState<Partial<SoundConfig> | null>(null);
   const [langs, setLangs] = useState<{ id: string; name: string; project_id: string | null }[]>([]);
-  const [replace, setReplace] = useState<{ text: string; why: string } | null>(null);
+  const [replace, setReplace] = useState<{ text: string; why: string; mode: 'simple' | 'lexurgy' } | null>(null);
   const editor = useRef<LscEditorHandle>(null);
 
   useEffect(() => {
@@ -49,7 +50,11 @@ export function SoundChangesPage({ dict }: { dict: Dict }) {
     return () => { live = false; };
   }, [langId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const lexurgy = cfg.mode !== 'studio';
+  const mode = cfg.mode ?? 'simple';
+  const textMode = mode !== 'studio';
+  const text = mode === 'lexurgy' ? cfg.lsc ?? '' : cfg.simple ?? '';
+  const setText = (v: string) => put(mode === 'lexurgy' ? { lsc: v } : { simple: v });
+  const showClassic = mode === 'studio' || cfg.items.length > 0;
   const deferred = useDeferredValue(cfg);
   const { runner, errors } = useMemo(() => compileAny(deferred), [deferred]);
   const dirty = JSON.stringify(cfg) !== saved || source !== savedSource;
@@ -64,16 +69,29 @@ export function SoundChangesPage({ dict }: { dict: Dict }) {
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
   });
 
-  const setLsc = (text: string, why: string) => { if ((cfg.lsc ?? '').trim()) setReplace({ text, why }); else put({ lsc: text, mode: 'lexurgy' }); };
+  /** replaces the rule text of a notation, asking first if there is text to lose */
+  const replaceText = (t: string, why: string, m: 'simple' | 'lexurgy' = mode === 'lexurgy' ? 'lexurgy' : 'simple') => {
+    const cur = m === 'lexurgy' ? cfg.lsc : cfg.simple;
+    if ((cur ?? '').trim() && cur !== t) setReplace({ text: t, why, mode: m });
+    else put(m === 'lexurgy' ? { lsc: t, mode: m } : { simple: t, mode: m });
+  };
   async function importFile(f: File) {
     if (f.size > 2_000_000) { toast({ kind: 'error', text: 'That file is larger than 2 MB.' }); return; }
-    setLsc(await f.text(), `the contents of ${f.name}`);
+    const t = await f.text();
+    // a Lexurgy file goes to the advanced notation
+    const lsc = /\.lsc$/i.test(f.name) || /^\s*(feature|symbol|diacritic|class\s+\w+\s*\{|deromanizer|romanizer)\b/im.test(t) || /=>/.test(t) && /^[a-z0-9-]+\s*:\s*$/im.test(t);
+    replaceText(t, `the contents of ${f.name}`, lsc ? 'lexurgy' : 'simple');
   }
   function download() {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([cfg.lsc ?? ''], { type: 'text/plain;charset=utf-8' }));
-    a.download = `${(dict.language.name || 'sound-changes').replace(/[^\p{L}\p{N} _-]+/gu, '').trim() || 'sound-changes'}.lsc`;
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+    a.download = `${(dict.language.name || 'sound-changes').replace(/[^\p{L}\p{N} _-]+/gu, '').trim() || 'sound-changes'}${mode === 'lexurgy' ? '.lsc' : ' sound changes.txt'}`;
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  function toAdvanced() {
+    const t = simpleToLsc(cfg.simple ?? '');
+    if (t.errors.length) { toast({ kind: 'error', text: 'Fix the problems first, then open the rules in the advanced notation.' }); return; }
+    replaceText(`# Translated from the simple notation.\n${t.lsc}\n`, 'these rules written out in the advanced notation', 'lexurgy');
   }
   const studioRules = cfg.items.length ? cfg : legacy && Array.isArray(legacy.items) && legacy.items.length ? normalize(legacy) : null;
 
@@ -81,7 +99,7 @@ export function SoundChangesPage({ dict }: { dict: Dict }) {
   if (!loaded) return <div className="lx-state" aria-busy="true"><span className="lx-spinner" aria-hidden />Loading…</div>;
   return (
     <div className="lx-page lx-scpage">
-      <PageHead dict={dict} title="Sound changes" lede="The regular changes that turn words of an earlier language into this one, written in Lexurgy notation. Test them on any words, then derive this dictionary’s inherited words from the source language: each derived entry keeps its earlier forms and the changes it went through.">
+      <PageHead dict={dict} title="Sound changes" lede="The regular changes that turn words of an earlier language into this one. Write them one per line, try them on any words, then derive this dictionary’s inherited words from the source language: each derived entry keeps its earlier forms and the changes it went through.">
         {editable && <button type="button" className="w-btn primary" onClick={save} disabled={!dirty}>{dirty ? 'Save' : 'Saved'}</button>}
       </PageHead>
 
@@ -102,27 +120,32 @@ export function SoundChangesPage({ dict }: { dict: Dict }) {
           <div className="lx-row lx-schead">
             <h2>Rules {runner && <span className="d-dim">{runner.ruleCount}</span>}</h2>
             <div className="w-seg" role="group" aria-label="Rule notation">
-              <button type="button" aria-pressed={lexurgy} onClick={() => put({ mode: 'lexurgy' })} disabled={!editable && !lexurgy}>Lexurgy</button>
-              <button type="button" aria-pressed={!lexurgy} onClick={() => put({ mode: 'studio' })} disabled={!editable && lexurgy}>Classic</button>
+              <button type="button" aria-pressed={mode === 'simple'} onClick={() => put({ mode: 'simple' })} disabled={!editable && mode !== 'simple'} title="One change per line: p > b / V _ V">Simple</button>
+              <button type="button" aria-pressed={mode === 'lexurgy'} onClick={() => put({ mode: 'lexurgy' })} disabled={!editable && mode !== 'lexurgy'} title="The full Lexurgy notation">Advanced</button>
+              {showClassic && <button type="button" aria-pressed={mode === 'studio'} onClick={() => put({ mode: 'studio' })} disabled={!editable && mode !== 'studio'} title="The studio’s original rule list">Classic</button>}
             </div>
           </div>
-          {lexurgy ? (
+          {textMode ? (
             <>
+              {(cfg.simple ?? '').trim() && (cfg.lsc ?? '').trim() && <p className="lx-hint">Only the notation that is selected is used; the other keeps its text.</p>}
               {errors.length > 0 && (
                 <div className="lx-errors" role="alert"><b>{errors.length} {errors.length === 1 ? 'problem' : 'problems'}</b>
                   <ul>{errors.slice(0, 30).map((e, i) => <li key={i}>{e.line ? <button type="button" className="d-linkbtn" onClick={() => editor.current?.goto(e.line!)}>Line {e.line}</button> : null}{e.line ? ': ' : ''}{e.msg}</li>)}</ul>
                 </div>
               )}
-              <LscEditor ref={editor} value={cfg.lsc ?? ''} onChange={v => put({ lsc: v })} readOnly={!editable} bad={new Set(errors.map(e => e.line ?? 0))} />
+              {editable && mode === 'simple' && <Snippets onInsert={s => editor.current?.insert(s)} />}
+              <LscEditor ref={editor} key={mode} value={text} onChange={setText} readOnly={!editable} bad={new Set(errors.map(e => e.line ?? 0))}
+                placeholder={mode === 'simple' ? 'V = a e i o u\n\np > b / V _ V' : 'Class vowel {a, e, i, o, u}\n\nlenition:\n    {p, t, k} => {b, d, g} / @vowel _ @vowel'} />
               {editable && (
                 <div className="lx-row lx-lsctools">
-                  <button type="button" className="w-btn sm" onClick={() => setLsc(LSC_EXAMPLE, 'an example rule file')}><Icon name="spark" />Example rules</button>
-                  {studioRules && <button type="button" className="w-btn sm" onClick={() => setLsc(studioToLsc(studioRules), 'your classic rules, converted')}><Icon name="import" />Convert classic rules</button>}
-                  <label className="w-btn sm"><Icon name="import" />Open .lsc file<input type="file" accept=".lsc,.txt,text/plain" hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void importFile(f); }} /></label>
-                  <button type="button" className="w-btn sm" onClick={download} disabled={!(cfg.lsc ?? '').trim()}><Icon name="export" />Download .lsc</button>
+                  <button type="button" className="w-btn sm" onClick={() => replaceText(mode === 'lexurgy' ? LSC_EXAMPLE : SIMPLE_EXAMPLE, 'an example')}><Icon name="spark" />Example</button>
+                  {studioRules && <button type="button" className="w-btn sm" onClick={() => replaceText(mode === 'lexurgy' ? studioToLsc(studioRules) : studioToSimple(studioRules), 'your classic rules, converted')}><Icon name="import" />Convert classic rules</button>}
+                  {mode === 'simple' && (cfg.simple ?? '').trim() && <button type="button" className="w-btn sm" onClick={toAdvanced}>Open in advanced notation</button>}
+                  <label className="w-btn sm"><Icon name="import" />Open a file<input type="file" accept=".lsc,.txt,text/plain" hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void importFile(f); }} /></label>
+                  <button type="button" className="w-btn sm" onClick={download} disabled={!text.trim()}><Icon name="export" />Download</button>
                 </div>
               )}
-              <LscHelp />
+              {mode === 'simple' ? <SimpleHelp open={!text.trim()} /> : <LscHelp />}
             </>
           ) : (
             <ClassicRules cfg={cfg} put={put} editable={editable} errors={errors} legacy={legacy} />
@@ -131,7 +154,7 @@ export function SoundChangesPage({ dict }: { dict: Dict }) {
 
         <aside className="lx-block lx-sctest">
           <Tester runner={runner} langName={dict.language.name} />
-          {!lexurgy && <ClassicSettings cfg={cfg} put={put} editable={editable} />}
+          {!textMode && <ClassicSettings cfg={cfg} put={put} editable={editable} />}
         </aside>
       </div>
 
@@ -139,15 +162,15 @@ export function SoundChangesPage({ dict }: { dict: Dict }) {
       {source && !runner && <p className="lx-hint">Fix the rules to preview derived words.</p>}
       {!source && <p className="lx-hint">Choose a source language to derive words.</p>}
       {replace && <Confirm title="Replace the current rules?" action="Replace" danger={false} onClose={() => setReplace(null)}
-        body={<p>The rule text is replaced by {replace.why}. Nothing is saved until you press Save; until then, reloading the page brings the saved rules back.</p>}
-        onConfirm={() => { put({ lsc: replace.text, mode: 'lexurgy' }); setReplace(null); }} />}
+        body={<p>The {replace.mode === 'lexurgy' ? 'advanced' : 'simple'} rule text is replaced by {replace.why}. Nothing is saved until you press Save; until then, reloading the page brings the saved rules back.</p>}
+        onConfirm={() => { put(replace.mode === 'lexurgy' ? { lsc: replace.text, mode: 'lexurgy' } : { simple: replace.text, mode: 'simple' }); setReplace(null); }} />}
     </div>
   );
 }
 
 /* A plain-text editor with line numbers, for rule files */
-interface LscEditorHandle { goto: (line: number) => void }
-const LscEditor = forwardRef<LscEditorHandle, { value: string; onChange: (v: string) => void; readOnly: boolean; bad: Set<number> }>(function LscEditor({ value, onChange, readOnly, bad }, ref) {
+interface LscEditorHandle { goto: (line: number) => void; insert: (text: string) => void }
+const LscEditor = forwardRef<LscEditorHandle, { value: string; onChange: (v: string) => void; readOnly: boolean; bad: Set<number>; placeholder: string }>(function LscEditor({ value, onChange, readOnly, bad, placeholder }, ref) {
   const ta = useRef<HTMLTextAreaElement>(null);
   const gutter = useRef<HTMLDivElement>(null);
   const lines = Math.max(1, value.split('\n').length);
@@ -159,6 +182,15 @@ const LscEditor = forwardRef<LscEditorHandle, { value: string; onChange: (v: str
       el.focus(); el.setSelectionRange(start, start + (ls[line - 1]?.length ?? 0));
       const lh = parseFloat(getComputedStyle(el).lineHeight) || 20;
       el.scrollTop = Math.max(0, (line - 4) * lh);
+    },
+    insert(text: string) {
+      const el = ta.current; if (!el || readOnly) return;
+      const s0 = el.selectionStart, e0 = el.selectionEnd, v = el.value;
+      // whole lines: start on a new line, end with one
+      const before = v.slice(0, s0), pre = before && !before.endsWith('\n') ? '\n' : '';
+      const ins = pre + text + (text.endsWith('\n') ? '' : '\n');
+      onChange(before + ins + v.slice(e0));
+      requestAnimationFrame(() => { el.focus(); const at = s0 + ins.length; el.setSelectionRange(at, at); });
     },
   }));
   const onKey = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -174,11 +206,51 @@ const LscEditor = forwardRef<LscEditorHandle, { value: string; onChange: (v: str
     <div className="lx-lsc">
       <div className="lx-lsc-gutter" ref={gutter} aria-hidden>{Array.from({ length: lines }, (_, i) => <span key={i} className={bad.has(i + 1) ? 'bad' : ''}>{i + 1}</span>)}</div>
       <textarea ref={ta} className="lx-lsc-text" value={value} onChange={e => onChange(e.target.value)} readOnly={readOnly} spellCheck={false} autoCapitalize="off" autoCorrect="off" wrap="off"
-        aria-label="Sound change rules" placeholder={'Class vowel {a, e, i, o, u}\n\nlenition:\n    {p, t, k} => {b, d, g} / @vowel _ @vowel'}
+        aria-label="Sound change rules" placeholder={placeholder}
         onScroll={e => { if (gutter.current) gutter.current.scrollTop = e.currentTarget.scrollTop; }} onKeyDown={onKey} />
     </div>
   );
 });
+
+const SNIPPETS: { label: string; text: string; title: string }[] = [
+  { label: 'Class', text: 'N = m n ŋ', title: 'A set of sounds, used by its name' },
+  { label: 'Change', text: 'p > f / V _ V', title: 'What changes > what it becomes / where' },
+  { label: 'Named rule', text: 'Lenition: {p t k} > {b d g} / V _ V', title: 'A change with a name, shown when tracing words' },
+  { label: 'Steps', text: 'Vowel harmony (repeat):\n    e > i / i … _\n    o > u / u … _', title: 'Several steps under one name' },
+  { label: 'Stage', text: '== Middle period ==', title: 'Keep the form at this point as an earlier form' },
+  { label: 'Syllables', text: 'Syllables: (C) V (C)\nStress: first', title: 'Automatic syllables and stress' },
+  { label: 'Spelling', text: 'Read: ch > tʃ\nWrite: tʃ > ch', title: 'How source words are read, and results spelled' },
+];
+function Snippets({ onInsert }: { onInsert: (t: string) => void }) {
+  return (
+    <div className="lx-snips" role="toolbar" aria-label="Insert">
+      <span className="d-dim">Insert</span>
+      {SNIPPETS.map(s => <button key={s.label} type="button" className="lx-snip" title={s.title} onClick={() => onInsert(s.text)}>{s.label}</button>)}
+    </div>
+  );
+}
+
+function SimpleHelp({ open }: { open: boolean }) {
+  return (
+    <details className="lx-help" open={open}><summary>How to write changes</summary>
+      <table className="lx-cheat"><tbody>
+        <tr><td><code>p &gt; b / V _ V</code></td><td>p becomes b between vowels. <code>_</code> is where the sound is; leave out <code>/ …</code> to change it everywhere.</td></tr>
+        <tr><td><code>V = a e i o u</code></td><td>A class of sounds. Use its name in rules; one-letter names work inside words: <code>VCV</code>.</td></tr>
+        <tr><td><code>#</code> <code>0</code></td><td>The edge of a word; nothing: <code>e &gt; 0 / _ #</code> drops a final e, <code>0 &gt; e / # _ sC</code> adds one.</td></tr>
+        <tr><td><code>{'{p t k} > {b d g}'}</code></td><td>Lists pair up in order. In a place, a list means any of them: <code>/ _ {'{i e}'}</code>.</td></tr>
+        <tr><td><code>(C)</code> <code>…</code></td><td>Optional; anything in between: <code>a &gt; e / _ … i</code> for a later i anywhere in the word.</td></tr>
+        <tr><td><code>/ _ i, _ e</code> <code>unless</code></td><td>Several places, separated by commas; exceptions after <code>unless</code>: <code>s &gt; h unless _ #</code>.</td></tr>
+        <tr><td><code>a &gt; e; e &gt; a</code></td><td>Changes joined by <code>;</code> happen at once (here they swap); lines happen one after another.</td></tr>
+        <tr><td><code>Name: …</code></td><td>A name for the change, shown when tracing words. With indented lines below it, a rule of several steps; <code>otherwise</code> starts a step used only if nothing before it changed.</td></tr>
+        <tr><td><code>Name (repeat):</code></td><td>Options: <code>repeat</code> (until nothing changes), <code>left to right</code>, <code>right to left</code>, <code>only V</code>, <code>later</code> (run with <code>use Name</code>), <code>always</code> (after every rule).</td></tr>
+        <tr><td><code>== Old Kel ==</code></td><td>A stage: derived words keep their form at this point as an earlier form.</td></tr>
+        <tr><td><code>Syllables: (C) V (C)</code></td><td>Divide words into syllables; then <code>Stress: first</code>, <code>last</code>, <code>penult</code> or <code>antepenult</code>, and <code>&lt;syl&gt;</code> or <code>[+stress]</code> in rules.</td></tr>
+        <tr><td><code>Read:</code> <code>Write:</code></td><td>How source spellings are read (<code>Read: ch &gt; tʃ</code>) and results written (<code>Write: tʃ &gt; ch</code>).</td></tr>
+        <tr><td><code>[voiced]</code></td><td>Features, declared with <code>Feature</code> and <code>Symbol</code> lines as in the advanced notation, work here too.</td></tr>
+      </tbody></table>
+    </details>
+  );
+}
 
 function LscHelp() {
   return (
@@ -230,7 +302,7 @@ function Tester({ runner, langName }: { runner: Runner | null; langName: string 
         <div className="lx-scout">
           {cur.d!.forms.length > 0 && <ol className="lx-timeline">{cur.d!.forms.map((f, i) => <li key={i}><span className="lx-sub">{f.label}</span><b className="lx-serif">{f.form}</b></li>)}<li className="now"><span className="lx-sub">{langName}</span><b className="lx-serif">{cur.d!.headword}</b></li></ol>}
           {cur.d!.trace ? (cur.d!.trace.length ? (
-            <table className="lx-trace"><tbody>{cur.d!.trace.map((s, i) => <tr key={i}><td className="mono">{s.rule}</td><td className="lx-serif">{s.before}</td><td aria-hidden>→</td><td className="lx-serif"><b>{s.after}</b></td></tr>)}</tbody></table>
+            <table className="lx-trace"><tbody>{cur.d!.trace.map((s, i) => <tr key={i}><td>{s.rule}</td><td className="lx-serif">{s.before}</td><td aria-hidden>→</td><td className="lx-serif"><b>{s.after}</b></td></tr>)}</tbody></table>
           ) : <p className="lx-hint">No rule changes this word.</p>)
             : cur.d!.steps.length ? <ol className="lx-steplist">{cur.d!.steps.map((s, i) => <li key={i} className="mono">{s}</li>)}</ol> : <p className="lx-hint">No rule changes this word.</p>}
         </div>

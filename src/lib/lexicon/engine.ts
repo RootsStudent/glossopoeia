@@ -4,6 +4,7 @@
    compileAny() gives one interface over both, so the Sound changes page and derivation don't care which. */
 import type { SoundConfig } from './client';
 import { compileLsc, type RunResult } from './lexurgy';
+import { simpleToLsc } from './simple-sc';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const SE = require('../../../public/studio/evolve.js') as {
@@ -17,15 +18,15 @@ export interface Development { headword: string; ipa: string; forms: { label: st
 export interface Runner { develop: (word: string) => Development; ruleCount: number }
 export interface CompileError { line?: number; idx?: number; msg: string }
 
-export const defaultConfig = (): SoundConfig => ({ ...SE.defaultConfig(), items: [], mode: 'lexurgy', lsc: '' });
+export const defaultConfig = (): SoundConfig => ({ ...SE.defaultConfig(), items: [], mode: 'simple', lsc: '', simple: '' });
 
 export function normalize(c: Partial<SoundConfig> | null | undefined): SoundConfig {
   const d = defaultConfig();
   const items: SoundConfig['items'] = Array.isArray(c?.items) ? c!.items.filter(it => it && (it.t === 's' || it.t === 'r')).map(it => (it.t === 's' ? { t: 's' as const, name: String(it.name ?? ''), years: it.years ? String(it.years) : undefined } : { t: 'r' as const, text: String(it.text ?? ''), note: it.note ? String(it.note) : undefined, on: it.on !== false })) : [];
   // languages saved before Lexurgy rules existed keep their classic rules
-  const mode: SoundConfig['mode'] = c?.mode === 'lexurgy' || c?.mode === 'studio' ? c.mode : items.length ? 'studio' : 'lexurgy';
+  const mode: SoundConfig['mode'] = c?.mode === 'lexurgy' || c?.mode === 'studio' || c?.mode === 'simple' ? c.mode : items.length ? 'studio' : 'simple';
   return {
-    mode, lsc: typeof c?.lsc === 'string' ? c.lsc : '',
+    mode, lsc: typeof c?.lsc === 'string' ? c.lsc : '', simple: typeof c?.simple === 'string' ? c.simple : '',
     classes: typeof c?.classes === 'string' ? c.classes : d.classes, stress: typeof c?.stress === 'string' ? c.stress : d.stress,
     input: c?.input ?? '', roman: c?.roman ?? '', ipa: c?.ipa ?? '', features: c?.features ?? '', items,
   };
@@ -57,18 +58,19 @@ export function develop(engine: Engine, word: string): Development {
 }
 
 /* ── Lexurgy rules ── */
-export function lexurgyDevelopment(r: RunResult, hasRomanizer: boolean): Development {
+export function lexurgyDevelopment(r: RunResult, hasRomanizer: boolean, labels: Record<string, string> = {}): Development {
   const headword = r.output.trim();
+  const name = (n: string) => labels[n] ?? (n === 'deromanizer' ? 'reading the spelling' : n === 'romanizer' ? 'writing the result' : n.replace(/-/g, ' '));
   const forms: { label: string; form: string }[] = [{ label: 'Source', form: r.input.trim() }];
-  for (const s of r.stages) if (s.form && !forms.some(f => f.form === s.form)) forms.push({ label: s.name.replace(/-/g, ' '), form: s.form });
+  for (const s of r.stages) if (s.form && !forms.some(f => f.form === s.form)) forms.push({ label: name(s.name), form: s.form });
   while (forms.length && forms[forms.length - 1].form === headword) forms.pop();
   if (forms.length === 1 && forms[0].form === headword) forms.pop();
   return {
     headword,
     ipa: hasRomanizer ? r.phonetic.trim() : '',
     forms,
-    steps: r.trace.map(t => `${t.rule}: ${t.before} → ${t.after}`),
-    trace: r.trace,
+    steps: r.trace.map(t => `${name(t.rule)}: ${t.before} → ${t.after}`),
+    trace: r.trace.map(t => ({ ...t, rule: name(t.rule) })),
   };
 }
 
@@ -79,8 +81,14 @@ export function compileAny(cfg: SoundConfig): { runner: Runner | null; errors: C
     if (!engine) return { runner: null, errors: errors.map(msg => ({ msg })) };
     return { runner: { develop: w => develop(engine, w), ruleCount: engine.ruleCount }, errors: errs.length ? errs : errors.map(msg => ({ msg })) };
   }
-  const { sc, errors } = compileLsc(cfg.lsc ?? '');
-  if (!sc) return { runner: null, errors };
+  let text = cfg.lsc ?? '', labels: Record<string, string> = {}, lineMap: number[] | null = null;
+  if (cfg.mode === 'simple') {
+    const t = simpleToLsc(cfg.simple ?? '');
+    if (t.errors.length) return { runner: null, errors: t.errors };
+    text = t.lsc; labels = t.labels; lineMap = t.lines;
+  }
+  const { sc, errors } = compileLsc(text);
+  if (!sc) return { runner: null, errors: lineMap ? errors.map(e => ({ ...e, line: e.line ? lineMap![e.line - 1] : undefined })) : errors };
   const hasRom = !!sc.rom;
   return {
     runner: {
@@ -88,7 +96,7 @@ export function compileAny(cfg: SoundConfig): { runner: Runner | null; errors: C
       develop: (w: string) => {
         const r = sc.runWord(w);
         if (r.error) throw new Error(r.error);
-        return lexurgyDevelopment(r, hasRom);
+        return lexurgyDevelopment(r, hasRom, labels);
       },
     },
     errors: [],
@@ -181,4 +189,27 @@ export function studioToLsc(cfg: SoundConfig): string {
   const rom = mapRules(cfg.roman || '');
   if (rom.length) out.push('Romanizer:', ...rom, '');
   return out.join('\n');
+}
+
+/* ── classic rules → simple notation (nearly the same notation; built-in commands are left as notes) ── */
+export function studioToSimple(cfg: SoundConfig): string {
+  const out: string[] = ['# Converted from the classic rule list.', ''];
+  for (const line of (cfg.classes || '').split(/\n/)) { const m = /^\s*([A-Za-z][A-Za-z0-9]*)\s*=\s*(.+)$/.exec(line); if (m) out.push(`${m[1]} = ${m[2].trim()}`); }
+  out.push('');
+  for (const line of (cfg.input || '').split(/\n/)) { const m = /^\s*(.+?)\s*>\s*(.+?)\s*$/.exec(line); if (m) out.push(`Read: ${m[1]} > ${m[2]}`); }
+  const stress = ({ penult: 'penult', initial: 'first', final: 'last', antepenult: 'antepenult' } as Record<string, string>)[cfg.stress];
+  let n = 0;
+  for (const it of cfg.items) {
+    if (it.t === 's') { out.push('', `== ${it.name || 'Stage'} ==`, ''); continue; }
+    n++;
+    const raw = it.text.trim();
+    if (!raw) continue;
+    if (it.note) out.push(`# ${it.note}`);
+    if (!/>/.test(raw) || /^re\s/.test(raw)) { out.push(`# rule ${n} could not be converted: ${raw}`); continue; }
+    out.push(`${it.on ? '' : '# (switched off) '}${raw}`);
+  }
+  out.push('');
+  for (const line of (cfg.roman || '').split(/\n/)) { const m = /^\s*(.+?)\s*>\s*(.+?)\s*$/.exec(line); if (m) out.push(`Write: ${m[1]} > ${m[2]}`); }
+  if (stress) out.splice(2, 0, `# The classic rules stressed the ${stress} syllable; to use it, add “Syllables: (C) V (C)” and “Stress: ${stress}”.`);
+  return out.join('\n').replace(/\n{3,}/g, '\n\n');
 }

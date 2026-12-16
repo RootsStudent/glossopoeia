@@ -878,3 +878,7 @@
   .lx-dim > .w-input:first-child { width: 100%; }
   .lx-quizq { font-size: 24px; }
 }
+.lx-snips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 6px; font-size: 12px; }
+.lx-snips .d-dim { margin-right: 4px; }
+.lx-snip { padding: 3px 9px; border: 1px solid var(--w-line-2); border-radius: 12px; background: var(--w-surface); color: var(--w-ink-2); font: 12px var(--w-ui); cursor: pointer; }
+.lx-snip:hover { border-color: var(--w-accent); color: var(--w-accent); }

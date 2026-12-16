@@ -1184,10 +1184,13 @@ export class SoundChanger {
       if (rule.mods.defer) continue;
       const kw = rule.block.parts.length === 1 && rule.block.parts[0].items.length === 1 && rule.block.parts[0].items[0].kind === 'kw' ? (rule.block.parts[0].items[0] as KwItem).kw : null;
       if (kw === 'off') { const i = cleanups.findIndex(r => r.name === rule.name); if (i >= 0) cleanups.splice(i, 1); continue; }
+      const mark = trace.length;
       runRule(rule);
       if (rule.mods.cleanup) { if (!cleanups.includes(rule)) cleanups.push(rule); }
       else for (const cr of cleanups) runRule(cr);
       resyl();
+      // show each step's result as the word is after syllables are divided again
+      if (trace.length > mark) trace[trace.length - 1].after = this.d.render(t);
     }
     if (!normed) this.normSyl(t);
     this.lastPhonetic = this.d.render(t);

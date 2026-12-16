@@ -134,8 +134,10 @@ export async function audioUrl(path: string) {
 
 /* sound changes and derivation */
 export interface SoundConfig {
-  /** 'lexurgy': rules are the Lexurgy-style text in lsc; 'studio': the classic studio rule list. */
-  mode?: 'lexurgy' | 'studio';
+  /** 'simple': the simple notation in `simple`; 'lexurgy': the full notation in `lsc`; 'studio': the classic studio rule list. */
+  mode?: 'simple' | 'lexurgy' | 'studio';
+  /** rules in the simple notation (src/lib/lexicon/simple-sc.ts) */
+  simple?: string;
   lsc?: string;
   classes: string; stress: string; input: string; roman: string; ipa: string; features: string; items: ({ t: 's'; name: string; years?: string } | { t: 'r'; text: string; note?: string; on: boolean })[];
 }
