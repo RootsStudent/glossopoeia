@@ -209,7 +209,8 @@ textarea.w-input { height: auto; padding: 8px 10px; resize: vertical; }
   .w-bottom a[aria-current="page"] { color: var(--w-accent); }
   .w-bottom a[aria-current="page"] .w-glyph { color: var(--w-accent); }
   .w-drawer { display: block; position: fixed; inset: 0; z-index: 90; }
-  .w-drawer aside { position: absolute; left: 0; top: 0; bottom: 0; width: min(300px, 84vw); padding: 10px; background: var(--w-bg); box-shadow: var(--w-shadow); overflow-y: auto; display: flex; flex-direction: column; }
+  .w-drawer .w-shade { z-index: 0; }
+  .w-drawer aside { position: absolute; z-index: 1; left: 0; top: 0; bottom: 0; width: min(300px, 84vw); padding: 10px; background: var(--w-bg); box-shadow: var(--w-shadow); overflow-y: auto; display: flex; flex-direction: column; }
   .w-row { grid-template-columns: minmax(0, 1fr) 72px; min-height: 54px; }
   .w-row > .w-c { display: none; }
   .w-row.head { display: none; }
