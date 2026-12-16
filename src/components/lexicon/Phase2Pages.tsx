@@ -8,6 +8,7 @@ import { apply, columns, defaultView, searchBlob, type Cond } from '@/lib/lexico
 import { applyPattern, morphLabel } from '@/lib/lexicon/morph';
 import { BACKNESS, CONSONANTS, HEIGHTS, MANNERS, OTHER_CONSONANTS, PLACES, VOWELS, ipaInfo, segmentIpa, studioInventory } from '@/lib/lexicon/ipa';
 import { addToCollection, deleteDef, insertDef, legacyConfig, orderCollection, removeFromCollection, savePhonology, updateDef } from '@/lib/lexicon/client';
+import { AlphabetOrder, InflectionTables, SpellingRules } from './PolyglotTools';
 import { Icon } from '@/components/icons';
 import { useDict } from './DictProvider';
 import { PageHead } from './LangPages';
@@ -197,6 +198,7 @@ export function MorphologyPage({ dict }: { dict: Dict }) {
         <div><dt>Segmented entries</dt><dd>{segmented.toLocaleString()}</dd></div>
         <div><dt>Entries with forms</dt><dd>{withForms.toLocaleString()}</dd></div>
       </dl>
+      <InflectionTables dict={dict} />
       <div className="w-seg lx-tabs" role="tablist">
         <button type="button" role="tab" aria-selected={tab === 'morphemes'} aria-pressed={tab === 'morphemes'} onClick={() => setTab('morphemes')}>Morphemes</button>
         <button type="button" role="tab" aria-selected={tab === 'rules'} aria-pressed={tab === 'rules'} onClick={() => setTab('rules')}>Rules</button>
@@ -476,6 +478,8 @@ export function PronunciationPage({ dict }: { dict: Dict }) {
       )}
 
       {inv.length > 0 && <Inventory dict={dict} editable={editable} />}
+      <SpellingRules dict={dict} />
+      <AlphabetOrder dict={dict} />
       <PhonologyNotes dict={dict} editable={editable} />
       <IpaCheck dict={dict} />
       <PhonoTools dict={dict} />

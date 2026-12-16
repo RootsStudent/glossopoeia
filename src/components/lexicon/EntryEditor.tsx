@@ -6,6 +6,7 @@ import type { Collection, Dict, Entry, Ety, FieldDef, Form, Morpheme, MorphKind,
 import { MORPH_KINDS, REL_CHOICES, STATUSES, canEdit, emptyEntry, relLabel } from '@/lib/lexicon/types';
 import { applyPattern, morphLabel, segmentation } from '@/lib/lexicon/morph';
 import { addComment, addRelation, audioUrl, deleteAudioFile, deleteComment, deleteEntries, duplicateEntries, entryComments, findEntries, insertDef, loadEntry, removeAudio, removeRelation, restoreChange, saveEntry, updateComment, uploadAudio, type Comment } from '@/lib/lexicon/client';
+import { EntryInflections, spellingFor } from './PolyglotTools';
 import { Icon } from '@/components/icons';
 import { useDict } from './DictProvider';
 import { Confirm, fmtDate, fmtTime, useToast } from './ui';
@@ -103,6 +104,7 @@ export function EntryEditor({ dict, entryId }: { dict: Dict; entryId: string }) 
   if (!entry) return <div className="lx-state" aria-busy="true"><span className="lx-spinner" aria-hidden />Loading the entry…</div>;
 
   const hidden = new Set(dict.language.settings?.hidden_sections ?? []);
+  const spell = spellingFor(dict);
   const fieldsIn = (s: Section) => dict.fields.filter(f => f.section === s);
   const sec = (key: string, title: string, body: React.ReactNode, extra?: React.ReactNode) => hidden.has(key) ? null : (
     <section className={'lx-sec' + (collapsed.includes(key) ? ' closed' : '')} aria-labelledby={'sec-' + key}>
@@ -152,6 +154,7 @@ export function EntryEditor({ dict, entryId }: { dict: Dict; entryId: string }) 
           <div className="lx-sub">Pronunciation</div>
           <ListEditor items={entry.prons} onChange={prons => set({ prons })} blank={{ ipa: '', label: '' }} addLabel="Add a pronunciation" render={(p, put) => <>
             <input className="w-input lx-ipainput" value={p.ipa} onChange={e => put({ ipa: e.target.value })} placeholder="IPA, e.g. ˈsuvan" aria-label="IPA" maxLength={300} />
+            {spell && editable && entry.headword.trim() && <button type="button" className="w-btn sm" title="Make the IPA from the spelling rules on the Pronunciation page" onClick={() => put({ ipa: spell(entry.headword) })}>From spelling</button>}
             <input className="w-input" value={p.label ?? ''} onChange={e => put({ label: e.target.value })} placeholder="Label (dialect, register…), optional" aria-label="Label" maxLength={80} />
             <Audio lang={langId} entryId={isNew ? null : entryId} pron={p} editable={editable} />
           </>} />
@@ -508,6 +511,7 @@ function MorphologyForm({ dict, entry, set, editable }: { dict: Dict; entry: Ent
         </div>
       )}
 
+      <EntryInflections dict={dict} entry={entry} set={set} editable={editable} />
       <div className="lx-sub">Inflected and derived forms</div>
       <div className="lx-list">
         {morph.forms.map((f, i) => (

@@ -1,3 +1,4 @@
+import { alphabetCompare } from './polyglot';
 import type { Dict, FieldDef, Row } from './types';
 import { STATUSES } from './types';
 
@@ -150,15 +151,17 @@ export function compile(filter: Filter, cols: Col[], accents: boolean): ((r: Row
 /* ── sorting ── */
 export interface Sort { key: string; dir: 'asc' | 'desc' }
 const collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
-export function sorter(sort: Sort, cols: Col[]): (a: Row, b: Row) => number {
+export function sorter(sort: Sort, cols: Col[], alphabet?: string | null): (a: Row, b: Row) => number {
   const col = cols.find(c => c.key === sort.key) ?? cols[0];
   const k = sort.dir === 'asc' ? 1 : -1;
+  const abc = alphabetCompare(alphabet);
+  const words = (x: string, y: string) => (abc ? abc(x, y) : collator.compare(x, y));
   return (a, b) => {
     const x = col.type === 'date' || col.type === 'number' ? col.get(a) : col.text(a), y = col.type === 'date' || col.type === 'number' ? col.get(b) : col.text(b);
     const ex = x === '' || x == null, ey = y === '' || y == null;
     if (ex !== ey) return ex ? 1 : -1;          // empty values last, whichever the direction
-    let r = col.type === 'number' ? Number(x) - Number(y) : col.type === 'date' ? String(x).localeCompare(String(y)) : collator.compare(String(x), String(y));
-    if (!r) r = collator.compare(a.h, b.h);
+    let r = col.type === 'number' ? Number(x) - Number(y) : col.type === 'date' ? String(x).localeCompare(String(y)) : col.key === 'h' ? words(String(x), String(y)) : collator.compare(String(x), String(y));
+    if (!r) r = words(a.h, b.h);
     return r * k;
   };
 }
@@ -168,11 +171,11 @@ export interface ViewState { mode: 'table' | 'cards'; cols: string[]; widths: Re
 export const defaultView = (): ViewState => ({ mode: 'table', cols: [...DEFAULT_COLS], widths: {}, sort: { key: 'h', dir: 'asc' }, q: '', accents: false, filter: { join: 'and', conds: [] } });
 
 /** Runs search, filters and sort: what both views show. */
-export function apply(rows: Row[], blobs: Map<string, string>, view: ViewState, cols: Col[]): Row[] {
+export function apply(rows: Row[], blobs: Map<string, string>, view: ViewState, cols: Col[], alphabet?: string | null): Row[] {
   const q = fold(view.q.trim(), view.accents);
   const test = compile(view.filter, cols, view.accents);
   const out = rows.filter(r => (!q || (blobs.get(r.id) ?? '').includes(q)) && (!test || test(r)));
-  return out.sort(sorter(view.sort, cols));
+  return out.sort(sorter(view.sort, cols, alphabet));
 }
 
 /* ── CSV / TSV ── */

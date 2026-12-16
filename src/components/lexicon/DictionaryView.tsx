@@ -60,7 +60,8 @@ export function DictionaryView({ dict }: { dict: Dict }) {
     for (const r of dict.entries) { let b = cache.current.get(r); if (b == null) { b = searchBlob(r, dict, view.accents); cache.current.set(r, b); } m.set(r.id, b); }
     return m;
   }, [dict, view.accents]);
-  const rows = useMemo(() => apply(dict.entries, blobs, view, cols), [dict.entries, blobs, view, cols]);
+  const alphabet = typeof dict.language.settings?.alphabet === 'string' ? dict.language.settings.alphabet : null;
+  const rows = useMemo(() => apply(dict.entries, blobs, view, cols, alphabet), [dict.entries, blobs, view, cols, alphabet]);
   // the entry editor walks through the same results with its previous and next buttons
   useEffect(() => { try { sessionStorage.setItem(`gp.nav.${langId}`, JSON.stringify(rows.map(r => r.id))); } catch {} }, [rows, langId]);
 

@@ -825,3 +825,56 @@
   .lx-pubhead h1 { font-size: 26px; }
   .lx-cmp-pick .w-select { max-width: none; flex-basis: 100%; }
 }
+
+/* ── inflection tables, spelling rules, quiz (PolyglotTools) ── */
+.lx-ptable { margin-bottom: 14px; }
+.lx-dims { display: flex; flex-direction: column; gap: 6px; margin-bottom: 4px; }
+.lx-dim { display: flex; gap: 6px; align-items: center; }
+.lx-dim > .w-input:first-child { width: 150px; flex: none; }
+.lx-prules { width: 100%; border-collapse: collapse; font-size: 13px; }
+.lx-prules th { text-align: left; font-weight: 500; font-size: 12px; color: var(--w-muted); padding: 4px 6px; white-space: nowrap; }
+.lx-prules td { padding: 3px 4px; vertical-align: top; }
+.lx-prules td .w-input, .lx-prules td .w-select { width: 100%; min-width: 90px; }
+.lx-prules tr.bad .w-input { border-color: var(--w-danger); }
+.lx-prules .lx-err { display: block; font-size: 12px; }
+.lx-spell { max-width: 520px; }
+.lx-nowrap { white-space: nowrap; }
+.lx-inline-help { display: inline-block; margin: 0; }
+.lx-pgrid-wrap { margin: 6px 0 4px; }
+.lx-pgrid { border-collapse: collapse; font-size: 14px; }
+.lx-pgrid th, .lx-pgrid td { border: 1px solid var(--w-line); padding: 5px 10px; text-align: left; }
+.lx-pgrid thead th { background: var(--w-surface-2); font: 500 12px var(--w-ui); color: var(--w-ink-2); }
+.lx-pgrid tbody th { background: var(--w-surface-2); font: 500 12.5px var(--w-ui); color: var(--w-ink-2); white-space: nowrap; }
+.lx-pgrid td { background: var(--w-surface); min-width: 90px; }
+.lx-pgrid td .lx-own { color: var(--w-accent); font-weight: 600; }
+.lx-pcell { display: flex; align-items: center; gap: 2px; }
+.lx-pcell .w-input { min-width: 80px; border-color: transparent; background: transparent; padding-left: 4px; }
+.lx-pcell .w-input:hover, .lx-pcell .w-input:focus { border-color: var(--w-line-2); background: var(--w-surface); }
+.lx-pcell.lx-own .w-input { color: var(--w-accent); font-weight: 600; }
+.lx-pgrid td:has(.lx-pcell) { padding: 1px 2px; }
+.lx-entrytable { margin-bottom: 6px; }
+.lx-fillipa { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--w-line); border-radius: var(--w-r2); background: var(--w-surface); display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.lx-fillipa p { margin: 0; font-size: 13px; }
+.lx-quizsetup { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; max-width: 640px; }
+.lx-quizsetup .lx-row { flex-wrap: wrap; }
+.lx-quiz, .lx-quizdone { max-width: 640px; }
+.lx-quizhead { justify-content: space-between; }
+.lx-quizbar { height: 4px; border-radius: 2px; background: var(--w-line); overflow: hidden; margin: 8px 0 18px; }
+.lx-quizbar span { display: block; height: 100%; background: var(--w-accent); transition: width .2s; }
+.lx-quizq { font-size: 30px; margin: 10px 0 18px; text-align: center; overflow-wrap: anywhere; }
+.lx-quiza { font-size: 22px; text-align: center; margin: 0 0 14px; color: var(--w-accent); }
+.lx-quizopts { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lx-quizopts button { width: 100%; min-height: 52px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--w-line-2); border-radius: var(--w-r2); background: var(--w-surface); color: var(--w-ink); font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+.lx-quizopts button:hover:not(:disabled) { border-color: var(--w-accent); }
+.lx-quizopts button:disabled { cursor: default; }
+.lx-quizopts button.right { border-color: var(--w-ok, #2e7d4f); background: color-mix(in srgb, var(--w-ok, #2e7d4f) 10%, var(--w-surface)); }
+.lx-quizopts button.wrong { border-color: var(--w-danger); background: color-mix(in srgb, var(--w-danger) 8%, var(--w-surface)); }
+.lx-quizopts kbd { flex: none; }
+.lx-quizmissed { margin: 4px 0 14px; padding-left: 18px; display: grid; gap: 4px; }
+.lx-quiz .lx-row, .lx-quizdone .lx-row { justify-content: center; flex-wrap: wrap; }
+@media (max-width: 599px) {
+  .lx-quizopts { grid-template-columns: 1fr; }
+  .lx-dim { flex-wrap: wrap; }
+  .lx-dim > .w-input:first-child { width: 100%; }
+  .lx-quizq { font-size: 24px; }
+}

@@ -17,6 +17,7 @@ export const LANG_PAGES: LangPage[] = [
   { slug: 'grammar', label: 'Grammar', icon: 'grammar', group: 'linguistics' },
   { slug: 'statistics', label: 'Statistics', icon: 'stats', group: 'analysis' },
   { slug: 'analysis', label: 'Lexical analysis', icon: 'analysis', group: 'analysis' },
+  { slug: 'quiz', label: 'Quiz', icon: 'cards', group: 'analysis' },
   { slug: 'import', label: 'Import', icon: 'import', group: 'resources' },
   { slug: 'export', label: 'Export', icon: 'export', group: 'resources' },
 ];

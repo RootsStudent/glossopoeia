@@ -60,6 +60,13 @@ export async function reorderDefs(table: Table, ids: string[]) {
 
 /* languages */
 export const updateLanguage = (id: string, patch: Record<string, unknown>) => q<null>(db().from('lx_languages').update(patch).eq('id', id));
+/** Saves one key of a language's settings, re-reading the others first so concurrent edits to other keys are kept. Returns the new settings. */
+export async function saveLanguageSetting(id: string, key: string, value: unknown): Promise<Record<string, unknown>> {
+  const cur = await q<{ settings: Record<string, unknown> | null } | null>(db().from('lx_languages').select('settings').eq('id', id).maybeSingle());
+  const settings = { ...(cur?.settings ?? {}), [key]: value };
+  await q<null>(db().from('lx_languages').update({ settings }).eq('id', id));
+  return settings;
+}
 export const createLanguage = (row: Record<string, unknown>) => q<{ id: string }>(db().from('lx_languages').insert(row).select('id').single());
 export const deleteLanguageForever = (id: string) => q<null>(db().from('lx_languages').delete().eq('id', id));
 
