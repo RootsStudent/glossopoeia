@@ -2,12 +2,15 @@ import Link from 'next/link';
 
 // What the software does, stated plainly. No claims beyond what the studio actually provides.
 const MODULES: [string, string][] = [
-  ['Lexicon', 'A sortable, filterable data grid of entries with roots, compounds and borrowings. Every entry links to its etymology, its derivation, its paradigm and the grammar sections that cite it.'],
-  ['Phonology', 'Phoneme inventories laid out as consonant and vowel charts, natural classes, syllable structure, stress and orthography.'],
-  ['Sound changes', 'Ordered rewrite rules with environments, feature classes and dated stages. Rules are tested against the whole lexicon, with per-rule counts and a before/after diff, before anything is applied.'],
-  ['Grammar', 'Sectioned reference grammar with inflection tables, interlinear glossed examples and links from the text into the lexicon.'],
-  ['Language families', 'Daughter languages split at any rule; borrowing between languages at a given date; each word traced from proto-form to reflex.'],
-  ['Projects', 'Folders, starring, trash and version history. Projects are saved to your account and can be shared with editors or viewers, or published.'],
+  ['Lexicon', 'A dictionary for each language: a sortable, filterable grid or cards, senses, pronunciations with recordings, examples, tags, word classes, custom fields, collections and a full edit history.'],
+  ['Phonology', 'Sound inventories on IPA consonant and vowel charts, syllable structure, spelling rules that write the IPA for you, and your own alphabetical order.'],
+  ['Sound changes', 'Rules written one per line (p > b / V _ V) or in full Lexurgy notation, with classes, features, syllables, stress and dated stages. Try them on any word step by step, then derive a daughter language’s words.'],
+  ['Morphology', 'Roots and affixes, entries segmented into morphemes, and declension and conjugation tables that fill in every form of every entry.'],
+  ['Grammar', 'A reference grammar in sections, with tables, interlinear glossed examples and links into the dictionary.'],
+  ['Etymology and families', 'Parent and daughter languages, borrowings and cognates; each word traced from its proto-form through every stage.'],
+  ['Analysis', 'Statistics, word shapes, sound and letter frequencies, homophones, a basic-vocabulary check, comparison between languages, a word generator and a vocabulary quiz.'],
+  ['Import and export', 'CSV, TSV, Excel and JSON in both directions, with a preview of every row before anything is saved.'],
+  ['Projects and sharing', 'Folders, starring, trash and version history. Work is saved to your account, shared with editors or viewers, or published for anyone to read.'],
 ];
 
 const DERIVATION: [string, string, string][] = [

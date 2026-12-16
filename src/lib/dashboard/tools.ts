@@ -1,35 +1,37 @@
 import type { IconName } from '@/components/icons';
 
-/* The language tools, in one place: the sidebar, the dashboard and the /tools pages read this.
-   A tool always works inside one language, so it opens the studio at its page for that language.
-   Tools that are not built yet say so, and point to where that work can be done today. */
+/* The language tools, in one place: the dashboard and the /tools pages read this.
+   A tool always works inside one language: it opens that language's dictionary at the tool's page
+   (slug), or, for a language that only exists in a studio project, the studio at its page (hash). */
 
 export interface Tool {
-  id: string; name: string; nav: string; icon: IconName;
+  id: string; name: string; icon: IconName;
   description: string;
-  hash?: string;                 // studio page, e.g. "#/dict"; absent when not built yet
-  planned?: { now: string; nowHash?: string; nowLabel?: string };
+  slug: string;   // dictionary page: /l/<language>/<slug>
+  hash: string;   // studio page, for languages without a dictionary
 }
 
 export const TOOLS: Tool[] = [
-  { id: 'dictionary', name: 'Dictionary', nav: 'Dictionary', icon: 'dictionary', hash: '#/dict',
-    description: 'Lexicon with etymologies, derivations, inflected forms, custom fields and bulk editing.' },
-  { id: 'grammar', name: 'Grammar Builder', nav: 'Grammar', icon: 'grammar', hash: '#/grammar',
-    description: 'Reference grammar with sections, glossed examples, inflection tables and links into the lexicon.' },
-  { id: 'phonology', name: 'Phonology Workspace', nav: 'Phonology', icon: 'phonology', hash: '#/phon',
-    description: 'Consonant and vowel charts, natural classes, syllable structure and stress.' },
-  { id: 'sound-changes', name: 'Sound Change Engine', nav: 'Sound changes', icon: 'soundchange', hash: '#/sc',
-    description: 'Ordered, dated rules tested against the whole lexicon before they are applied.' },
-  { id: 'writing', name: 'Writing Systems', nav: 'Writing systems', icon: 'writing', hash: '#/phon',
-    description: 'Spelling and romanisation rules and the mapping to IPA. Designing a new script is not supported yet.' },
-  { id: 'syntax', name: 'Syntax Analyzer', nav: 'Syntax', icon: 'syntax',
-    description: 'Phrase structure and word-order analysis.',
-    planned: { now: 'Not built yet. Word order and clause structure can be documented in the grammar today, with glossed examples.', nowHash: '#/grammar', nowLabel: 'Open the grammar' } },
-  { id: 'families', name: 'Language Family Tree', nav: 'Language families', icon: 'family', hash: '#/langs',
-    description: 'Descent, borrowing and custom relationships as an interactive graph, with a timeline.' },
-  { id: 'documentation', name: 'Documentation Workspace', nav: 'Documentation', icon: 'docs',
-    description: 'Long-form documentation: field notes, sources and texts.',
-    planned: { now: 'Not built yet. Notes and ideas go in the Research Library today, and the grammar can be exported as a PDF.', nowLabel: 'Open the Research Library' } },
+  { id: 'dictionary', name: 'Dictionary', icon: 'dictionary', slug: 'dictionary', hash: '#/dict',
+    description: 'Every entry as a table or cards, with meanings, pronunciations, examples, etymology and bulk editing.' },
+  { id: 'pronunciation', name: 'Sounds and spelling', icon: 'phonology', slug: 'pronunciation', hash: '#/phon',
+    description: 'IPA charts of the sound inventory, syllables and stress, and spelling rules that write the IPA.' },
+  { id: 'morphology', name: 'Morphology', icon: 'morphology', slug: 'morphology', hash: '#/grammar',
+    description: 'Roots and affixes, and inflection tables that fill in every form of every entry.' },
+  { id: 'sound-changes', name: 'Sound changes', icon: 'soundchange', slug: 'sound-changes', hash: '#/sc',
+    description: 'Changes written one per line, tried on any word, then used to derive a daughter language.' },
+  { id: 'grammar', name: 'Grammar', icon: 'grammar', slug: 'grammar', hash: '#/grammar',
+    description: 'A reference grammar with sections, tables and glossed examples linked to the dictionary.' },
+  { id: 'etymology', name: 'Etymology and families', icon: 'family', slug: 'etymology', hash: '#/langs',
+    description: 'Word histories across parent and daughter languages, borrowings and cognates.' },
+  { id: 'generate', name: 'Word generator', icon: 'spark', slug: 'generate', hash: '#/phon',
+    description: 'New words that fit the language’s sounds and syllable shapes.' },
+  { id: 'analysis', name: 'Analysis and quiz', icon: 'analysis', slug: 'analysis', hash: '#/dict',
+    description: 'Word shapes, frequencies, homophones, the basic-vocabulary check, and vocabulary practice.' },
 ];
 
-export const toolById = (id: string) => TOOLS.find(t => t.id === id);
+/** older tool addresses, kept working */
+const OLD: Record<string, string> = { phonology: 'pronunciation', writing: 'pronunciation', families: 'etymology', syntax: 'grammar' };
+export const toolById = (id: string) => TOOLS.find(t => t.id === (OLD[id] ?? id));
+export const toolHref = (l: { projectId: string; id: string; lxId?: string | null }, t: Tool, studio: (projectId: string) => string) =>
+  l.lxId ? `/l/${l.lxId}/${t.slug}` : studio(l.projectId) + t.hash + '?lang=' + encodeURIComponent(l.id);

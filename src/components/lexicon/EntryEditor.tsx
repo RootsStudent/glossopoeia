@@ -228,7 +228,7 @@ export function EntryEditor({ dict, entryId }: { dict: Dict; entryId: string }) 
       {hidden.size > 0 && <p className="lx-hint">Some sections are hidden for this language. <Link href={`/l/${langId}/settings#sections`}>Choose sections</Link></p>}
 
       {confirmDel && <Confirm title={`Delete “${entry.headword}”?`} action="Delete entry" onClose={() => setConfirmDel(false)}
-        body={<p>Its definitions, examples and relationships are removed too. It stays in the language’s history and can be restored from the Trash section of the language settings.</p>}
+        body={<p>Its definitions, examples and relationships are removed too. It stays in the language’s history and can be restored from Deleted entries in the language settings.</p>}
         onConfirm={async () => {
           try { await deleteEntries(langId, [entryId]); update(d => ({ ...d, entries: d.entries.filter(r => r.id !== entryId) })); setSaved(strip(entry)); router.push(`/l/${langId}/dictionary`); toast({ kind: 'ok', text: 'Entry deleted.' }); }
           catch (x) { toast({ kind: 'error', text: (x as Error).message }); setConfirmDel(false); }
@@ -422,7 +422,7 @@ function History({ entry, editable, onRestored }: { entry: Entry; editable: bool
   const toast = useToast();
   const h = entry.history ?? [];
   if (!h.length) return null;
-  const what = (a: string) => ({ create: 'Created', update: 'Edited', import: 'Imported', restore: 'Restored', delete: 'Deleted' } as Record<string, string>)[a] ?? a;
+  const what = (a: string) => ({ create: 'Created', update: 'Edited', import: 'Imported', restore: 'Restored', delete: 'Deleted', derive: 'Derived by sound changes' } as Record<string, string>)[a] ?? a;
   return (
     <div className="lx-history">
       <div className="lx-sub">Edit history</div>

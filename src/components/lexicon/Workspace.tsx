@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '@/components/icons';
 import { createLanguage, deleteLanguageForever, insertDef, updateLanguage } from '@/lib/lexicon/client';
-import { langHref } from '@/lib/lexicon/pages';
+import { langHref, langPage } from '@/lib/lexicon/pages';
 import { Confirm, Empty, Modal, fmtDate, fmtTime } from './ui';
 
 /* Workspace pages built on the relational dictionary: Overview, Languages, a project's languages,
@@ -216,6 +216,9 @@ export function LanguagesManager({ langs, projects, pending, projectId, title = 
   const [creating, setCreating] = useState(sp.get('new') === '1');
   const [moving, setMoving] = useState<LangRow | null>(null), [trashing, setTrashing] = useState<LangRow | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  // arriving from a tool chosen before a language: open that tool in the language picked here
+  const tool = langPage(sp.get('open') ?? '');
+  const open = (id: string) => langHref(id, tool?.slug ?? 'dictionary');
 
   const list = useMemo(() => {
     const t = q.trim().toLowerCase();
@@ -238,6 +241,7 @@ export function LanguagesManager({ langs, projects, pending, projectId, title = 
         <div>{projectId ? <h2>{title}</h2> : <h1>{title}</h1>}{!projectId && <p>Every language you own or can open through a project. Each one has its own dictionary.</p>}</div>
         <button type="button" className="w-btn primary" onClick={() => setCreating(true)}><Icon name="plus" />New language</button>
       </header>
+      {tool && !projectId && langs.length > 0 && <p className="ws-pick" role="status"><Icon name={tool.icon} />Choose a language to open <b>{tool.label}</b> in.</p>}
       {!projectId && pending.length > 0 && <StudioBanner pending={pending} />}
       {err && <p className="w-alert" role="alert">{err}</p>}
       {langs.length === 0 ? (
@@ -261,14 +265,14 @@ export function LanguagesManager({ langs, projects, pending, projectId, title = 
               <tbody>
                 {list.map(l => (
                   <tr key={l.id}>
-                    <td><Link href={langHref(l.id)} className="ws-lname"><b className="lx-serif">{l.name}</b>{l.native_name && <i className="lx-native">{l.native_name}</i>}</Link>
+                    <td><Link href={open(l.id)} className="ws-lname"><b className="lx-serif">{l.name}</b>{l.native_name && <i className="lx-native">{l.native_name}</i>}</Link>
                       <small className="d-dim">{[l.parent_name && `from ${l.parent_name}`, l.family, l.role && !isAdmin(l.role) ? (l.role === 'editor' ? 'you can edit' : 'view only') : null].filter(Boolean).join(' · ')}</small></td>
                     {!projectId && <td className="ws-hs">{l.project_id ? <Link href={`/p/${l.project_id}`}>{l.project_name}</Link> : <span className="d-dim">Standalone</span>}</td>}
                     <td className="ws-hs"><span className="lx-badge">{l.status}</span></td>
                     <td className="num">{l.entries.toLocaleString()}</td>
                     <td className="d-dim ws-hs" title={fmtTime(l.updated_at)}>{ago(l.updated_at)}</td>
                     <td className="ws-acts">
-                      <Link href={langHref(l.id)} className="w-btn sm ws-hs">Dictionary</Link>
+                      <Link href={open(l.id)} className="w-btn sm ws-hs">{tool?.label ?? 'Dictionary'}</Link>
                       {isEditor(l.role) && <Link href={langHref(l.id, 'settings')} className="w-icon" title="Settings" aria-label={`Settings for ${l.name}`}><Icon name="gear" /></Link>}
                       {isAdmin(l.role) && (
                         <details className="ws-menu">

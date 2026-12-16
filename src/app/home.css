@@ -253,6 +253,7 @@ kbd { font: 11.5px var(--w-mono); padding: 1px 6px; border: 1px solid var(--w-li
 .d-tool-ic.lg .w-glyph { width: 25px; height: 25px; }
 .t-dictionary { --tc: var(--tint-lex); } .t-grammar { --tc: var(--tint-gram); } .t-phonology { --tc: var(--tint-phon); } .t-sound-changes { --tc: var(--tint-sound); }
 .t-writing { --tc: var(--tint-write); } .t-syntax { --tc: var(--tint-syn); } .t-families { --tc: var(--tint-fam); } .t-documentation { --tc: var(--tint-docs); }
+.t-pronunciation { --tc: var(--tint-phon); } .t-morphology { --tc: var(--tint-write); } .t-etymology { --tc: var(--tint-fam); } .t-generate { --tc: var(--tint-syn); } .t-analysis { --tc: var(--tint-docs); }
 .d-tool-t { display: flex; align-items: center; gap: 6px; }
 .d-tool-t b { font-weight: 600; font-size: 13.5px; }
 .d-tool-d { font-size: 12px; line-height: 1.45; color: var(--w-muted); }

@@ -77,6 +77,27 @@ export async function loadDashboard(supabase: Sb, user: { id: string; email?: st
     }
   }
 
+  // dictionaries: languages copied from a project open in their dictionary; languages made in the dictionary are added
+  const [lxRes, srcRes] = await Promise.all([
+    supabase.rpc('lx_my_languages', { p_include_deleted: false }),
+    supabase.from('lx_languages').select('id, source').not('source', 'is', null),
+  ]);
+  if (!lxRes.error) {
+    const byId = new Map(((lxRes.data ?? []) as Row[]).filter(r => !r.archived_at).map(r => [r.id as string, r]));
+    const bySource = new Map<string, string>();
+    for (const r of (srcRes.error ? [] : srcRes.data ?? []) as Row[]) if (r.source?.project && r.source?.lang && byId.has(r.id)) bySource.set(`${r.source.project}|${r.source.lang}`, r.id);
+    const linked = new Set<string>();
+    for (const l of languages) { const id = bySource.get(`${l.projectId}|${l.id}`); if (id) { l.lxId = id; linked.add(id); const r = byId.get(id)!; l.entries = Math.max(l.entries, Number(r.entries) || 0); if (r.updated_at > l.updatedAt) l.updatedAt = r.updated_at; } }
+    for (const r of byId.values()) {
+      if (linked.has(r.id)) continue;
+      languages.push({
+        projectId: r.project_id ?? '', projectName: r.project_name ?? 'Standalone language', id: r.id, name: r.name ?? 'Untitled',
+        native: r.native_name ?? null, kind: null, script: null, family: r.family ?? null, parent: r.parent_name ?? null,
+        entries: Number(r.entries) || 0, rules: 0, stages: 0, grammar: 0, paradigms: 0, lessons: 0, phonology: false, updatedAt: r.updated_at, lxId: r.id,
+      });
+    }
+  }
+
   // activity
   const activityReady = !actRes.error;
   let activity: DashActivity[];

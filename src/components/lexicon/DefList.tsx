@@ -108,10 +108,10 @@ export function DefList({ dict, kind, editable, noun, filterParam }: { dict: Dic
                     </td>}
                     <td className="lx-dname" data-l="Name">{txt('name')}</td>
                     {kind === 'pos' && <td data-l="Abbr.">{txt('abbr', '', 20, 'w-input sm narrow')}</td>}
-                    {(kind === 'classes' || kind === 'tags') && <td data-l="Colour">
+                    {(kind === 'classes' || kind === 'tags') && <td data-l="Colour" className="lx-colorcell">
                       <select className="w-select sm" value={String(it.color ?? '')} onChange={e => save(it, { color: e.target.value || null })} aria-label={`Colour of ${it.name}`} disabled={!editable}>
                         <option value="">None</option>{COLORS.map(c => <option key={c} value={c}>{c}</option>)}
-                      </select><i className={'sw c-' + (it.color ?? 'none')} aria-hidden />
+                      </select>{it.color && <i className={'sw c-' + it.color} aria-hidden />}
                     </td>}
                     {kind === 'classes' && <td data-l="Symbol">{txt('symbol', '≈', 4, 'w-input sm narrow')}</td>}
                     {kind === 'fields' && <>

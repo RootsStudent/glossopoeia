@@ -8,6 +8,8 @@ export interface DashLanguage {
   native: string | null; kind: string | null; script: string | null; family: string | null; parent: string | null;
   entries: number; rules: number; stages: number; grammar: number; paradigms: number; lessons: number;
   phonology: boolean; updatedAt: string;
+  /** the language's dictionary (lx_languages.id), when it has one: its tools open there */
+  lxId?: string | null;
 }
 
 export interface DashActivity {

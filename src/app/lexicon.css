@@ -882,3 +882,5 @@
 .lx-snips .d-dim { margin-right: 4px; }
 .lx-snip { padding: 3px 9px; border: 1px solid var(--w-line-2); border-radius: 12px; background: var(--w-surface); color: var(--w-ink-2); font: 12px var(--w-ui); cursor: pointer; }
 .lx-snip:hover { border-color: var(--w-accent); color: var(--w-accent); }
+.lx-colorcell { white-space: nowrap; } .lx-colorcell .sw { vertical-align: middle; margin-left: 6px; }
+.ws-pick { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--w-accent) 30%, var(--w-line)); border-radius: var(--w-r); background: color-mix(in srgb, var(--w-accent) 6%, var(--w-surface)); font-size: 13.5px; }

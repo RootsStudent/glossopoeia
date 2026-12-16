@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState, useTransition } from 'react';
 import type { DashboardData, DashLanguage } from '@/lib/dashboard/types';
 import type { LibProject } from '@/lib/library';
 import { describe } from '@/lib/dashboard/activity';
-import { TOOLS } from '@/lib/dashboard/tools';
+import { TOOLS, toolHref } from '@/lib/dashboard/tools';
 import { liveStreak } from '@/lib/dashboard/summarize';
 import { studioUrl } from '@/lib/studio';
 import { archiveProject, renameProject, setStar } from '@/app/(app)/library-actions';
@@ -211,15 +211,15 @@ function Tools({ langs }: { langs: DashLanguage[] }) {
       <div className="d-sec-h"><h2 id="h-tools">Language tools</h2>{cur && <span className="d-hint">Opening in <b>{cur.name}</b></span>}</div>
       <ul className="d-tgrid">
         {TOOLS.map(t => (
-          <li key={t.id} className={'d-tool' + (t.planned ? ' planned' : '')}>
-            <a href={t.planned || !cur ? '/tools/' + t.id : langHref(cur, t.hash)} className="d-tool-a">
+          <li key={t.id} className="d-tool">
+            <a href={cur ? toolHref(cur, t, studioUrl) : '/tools/' + t.id} className="d-tool-a">
               <span className={'d-tool-ic t-' + t.id}><Icon name={t.icon} /></span>
-              <span className="d-tool-t"><b>{t.name}</b>{t.planned && <span className="d-tag muted">Planned</span>}</span>
+              <span className="d-tool-t"><b>{t.name}</b></span>
               <span className="d-tool-d">{t.description}</span>
             </a>
-            {!t.planned && langs.length > 1 && (
+            {langs.length > 1 && (
               <Menu label={`Open ${t.name} in another language`} icon="chev" className="d-tool-more" items={[
-                ...langs.slice(0, 8).map(l => ({ label: l.name + (langs.filter(x => x.name === l.name).length > 1 ? ` (${l.projectName})` : ''), href: langHref(l, t.hash) })),
+                ...langs.slice(0, 8).map(l => ({ label: l.name + (langs.filter(x => x.name === l.name).length > 1 ? ` (${l.projectName})` : ''), href: toolHref(l, t, studioUrl) })),
                 { label: 'All languages…', href: '/tools/' + t.id },
               ]} />
             )}
@@ -248,9 +248,9 @@ function Welcome({ data }: { data: DashboardData }) {
       </div>
       <dl className="d-caps">
         <div><dt><Icon name="dictionary" />Lexicon</dt><dd>Entries with roots, compounds, borrowings, custom fields and inflected forms.</dd></div>
-        <div><dt><Icon name="soundchange" />Sound change</dt><dd>Ordered, dated rules tested against every word before they are applied.</dd></div>
-        <div><dt><Icon name="grammar" />Grammar</dt><dd>A reference grammar with glossed examples and inflection tables.</dd></div>
-        <div><dt><Icon name="family" />Families</dt><dd>Daughter languages, borrowing and relationships, on a graph and a timeline.</dd></div>
+        <div><dt><Icon name="soundchange" />Sound change</dt><dd>Changes written one per line, tried on any word, then used to derive a daughter language’s words.</dd></div>
+        <div><dt><Icon name="grammar" />Grammar</dt><dd>A reference grammar with glossed examples, and inflection tables for every entry.</dd></div>
+        <div><dt><Icon name="family" />Families</dt><dd>Daughter languages, borrowings and cognates, with each word traced through its history.</dd></div>
       </dl>
       <GettingStarted data={data} langs={[]} />
     </section>
@@ -264,7 +264,7 @@ function GettingStarted({ data, langs, compact }: { data: DashboardData; langs: 
   const L = data.languages, cur = langs[0];
   const steps = [
     { done: L.length > 0, label: 'Create a language', href: '/projects/new?intent=language' },
-    { done: L.some(l => l.phonology), label: 'Set up its sounds', href: cur ? langHref(cur, '#/phon') : '/tools/phonology' },
+    { done: L.some(l => l.phonology), label: 'Set up its sounds', href: cur ? langHref(cur, '#/phon') : '/tools/pronunciation' },
     { done: L.some(l => l.entries >= 10), label: 'Add ten words', href: cur ? langHref(cur, '#/dict') : '/tools/dictionary' },
     { done: L.some(l => l.rules > 0), label: 'Write a sound change', href: cur ? langHref(cur, '#/sc') : '/tools/sound-changes' },
     { done: L.some(l => l.grammar > 0), label: 'Start the grammar', href: cur ? langHref(cur, '#/grammar') : '/tools/grammar' },
@@ -281,7 +281,7 @@ function GettingStarted({ data, langs, compact }: { data: DashboardData; langs: 
         {steps.map(s => (
           <li key={s.label} className={s.done ? 'done' : ''}>
             <span className="d-tick" aria-hidden>{s.done ? <Icon name="check" /> : null}</span>
-            {s.done ? <span>{s.label}</span> : s.href.startsWith('/studio/') ? <a href={s.href}>{s.label}</a> : <Link href={s.href}>{s.label}</Link>}
+            {s.done ? <span>{s.label}</span> : s.href.startsWith('/studio/') || s.href.startsWith('/l/') ? <a href={s.href}>{s.label}</a> : <Link href={s.href}>{s.label}</Link>}
             <span className="w-sr">{s.done ? ' (done)' : ''}</span>
           </li>
         ))}
@@ -292,6 +292,9 @@ function GettingStarted({ data, langs, compact }: { data: DashboardData; langs: 
 
 /* ── discovery: starters, published work, and what changed in Glossopoeia ── */
 const CHANGES: { date: string; title: string; text: string }[] = [
+  { date: '2026-12-15', title: 'Simpler sound changes', text: 'Write one change per line (p > b / V _ V), try any words step by step, and derive a daughter language. The full Lexurgy notation is there under Advanced.' },
+  { date: '2026-12-15', title: 'Inflection tables', text: 'Declensions and conjugations on the Morphology page fill in every form of every entry; correct any form by hand.' },
+  { date: '2026-12-15', title: 'Spelling to IPA, alphabetical order, quiz', text: 'Rules that write the IPA from spelling, your own letter order for sorting, and vocabulary practice.' },
   { date: '2026-12-14', title: 'Home dashboard', text: 'Continue where you left off, all your languages, activity, notes and lessons on one page.' },
   { date: '2026-12-14', title: 'Examplish starter', text: 'A small language that shows every tool, with a daughter language. Copy it from here.' },
   { date: '2026-12-12', title: 'Family graph', text: 'Descent, borrowing and your own relationship types on a draggable graph.' },

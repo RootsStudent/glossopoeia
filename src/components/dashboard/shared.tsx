@@ -6,8 +6,12 @@ import type { DashLanguage } from '@/lib/dashboard/types';
 import { Icon, type IconName } from '@/components/icons';
 
 /* ── links into the studio ── */
-export const langHref = (l: { projectId: string; id: string }, hash = '#/overview') =>
-  studioUrl(l.projectId) + hash + (hash.includes('?') ? '&' : '?') + 'lang=' + encodeURIComponent(l.id);
+/** studio pages and the dictionary pages that took their place */
+const DICT_PAGE: Record<string, string> = { '#/overview': 'dictionary', '#/dict': 'dictionary', '#/phon': 'pronunciation', '#/sc': 'sound-changes', '#/grammar': 'grammar', '#/langs': 'etymology', '#/morph': 'morphology', '#/gen': 'generate', '#/stats': 'statistics' };
+/** Where a language opens: its dictionary when it has one, otherwise its studio project. */
+export const langHref = (l: { projectId: string; id: string; lxId?: string | null }, hash = '#/overview') =>
+  l.lxId ? `/l/${l.lxId}/${DICT_PAGE[hash.split('?')[0]] ?? 'dictionary'}`
+    : studioUrl(l.projectId) + hash + (hash.includes('?') ? '&' : '?') + 'lang=' + encodeURIComponent(l.id);
 
 /* ── how far along a language is: five areas, each started or not. Never a made-up percentage. ── */
 export interface Area { key: string; label: string; on: boolean; detail: string; hash: string }
