@@ -900,3 +900,10 @@
   .lx-spell td:first-child { grid-column: auto; }
   .lx-spell td.lx-nowrap { grid-column: auto; }
 }
+
+/* your own features, under the Insert bar */
+.lx-feats { gap: 6px 10px; }
+.lx-feat { display: inline-flex; align-items: center; gap: 4px; }
+.lx-feat b { font-weight: 600; color: var(--w-ink); }
+.lx-feat > .d-dim { max-width: 14em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lx-featnote { margin: 0 0 6px; font-size: 12.5px; }

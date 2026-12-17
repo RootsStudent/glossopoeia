@@ -95,14 +95,38 @@ swaps a and e (doing one after the other would make every a and e the same). Whe
 
 ### Features
 
-With features declared (see [Advanced notation](advanced-notation#features)), matrices in square brackets match and change sounds by their features:
+A feature groups sounds by a property, such as length or nasality, so one rule can change many sounds at once. Make your own with a `Feature` line (the **Feature** and **Feature mark** buttons in the Insert bar write one for you). Once declared, they are listed under the Insert bar as **Your features**, with buttons that insert `[+name]` and `[-name]`.
+
+**As pairs of sounds.** List the sounds without the feature, an arrow, and their partners with it:
 
 ```
-[stop] > [fricative] / V _ V
-V > [+long] / _ #
+Feature long: a e i o u > ā ē ī ō ū
 ```
 
-Feature declarations (`Feature`, `Symbol`, `Diacritic`) are written as in the advanced notation and work in the simple notation too.
+**As a mark.** Give the mark that the feature adds:
+
+```
+Feature long: ː
+Feature nasal: tilde
+```
+
+Then `[+long]` adds the mark to any sound (a > aː) and `[-long]` takes it off. Write the mark itself (`ː`, `ʰ`, `ʷ`, `ʲ`), a combining mark on a dotted circle (`◌̄`), or its name: `macron` (ā), `tilde` (ã), `acute` (á), `grave` (à), `breve` (ă), `circumflex` (â), `caron` (ǎ), `diaeresis` (ä), `ring`, `dot`, `dot-below`, `cedilla`, `ogonek`, `aspirated` (ʰ), `labialized` (ʷ), `palatalized` (ʲ), `half-long` (ˑ).
+
+**Using them.** After the arrow, a matrix changes each sound to its partner with those values. Before the arrow, or in a place, it means the sounds that have them; after a class name, only that class’s sounds:
+
+```
+V > [+long] / w _               wazo > wāzo
+[+long] > [-long] / _ C C       pātta > patta
+p > m / [+long] _               āpa > āma
+V[+long] > 0 / _ #              patā > pat
+V > [+long -nasal] / _ n        ãn > ān
+```
+
+A matrix after the arrow changes one sound at a time, so write one sound, class, list or matrix before the arrow. Sounds without a partner are left as they are. Several values apply in whichever order works: with `Feature nasal: a > ã`, `ã` becomes `ā` under `[+long -nasal]`.
+
+To spell results differently from their IPA, add a `Write:` line, such as `Write: aː > ā`.
+
+The advanced notation’s own feature system (`Feature voice(…)`, `Symbol`, `Diacritic`, with matrices such as `[stop] > [fricative]`) also works here; see [Advanced notation](advanced-notation#features). Lines without a colon after the name are read that way.
 
 ### Capturing and copying
 

@@ -13,6 +13,10 @@
    == Old Kel ==                 a stage: the form at this point is kept as an earlier form
    Syllables: (C) V (C)          automatic syllables; Stress: first | last | penult | antepenult
    Read: ph > f                  how source spellings are read; Write: tʃ > ch how results are spelled
+   Feature long: a e > ā ē       your own feature: a e are [-long], ā ē are [+long]
+   Feature long: ː               or a mark: [+long] adds ː (or macron, tilde, ◌̃ …) to any sound
+   V > [+long] / w _             [+long] after the arrow changes each sound to its partner;
+                                 [+long] or V[-long] before it (or in a place) matches those sounds
    Feature, Symbol, Diacritic, Element and Class {…} lines are the advanced notation, used as they are. */
 
 export interface SimpleResult { lsc: string; lines: number[]; labels: Record<string, string>; errors: { line: number; msg: string }[] }
@@ -46,6 +50,47 @@ export function splitTop(s: string, sep: string): string[] {
   out.push(cur);
   return out;
 }
+/* marks for features of your own: a spacing mark such as ː or ʰ, a combining one such as ̄ (written alone or on ◌), or its name */
+const MARK_NAMES: Record<string, string> = {
+  macron: '\u0304', tilde: '\u0303', acute: '\u0301', grave: '\u0300', breve: '\u0306', circumflex: '\u0302', caron: '\u030C',
+  diaeresis: '\u0308', umlaut: '\u0308', ring: '\u030A', dot: '\u0307', 'dot-below': '\u0323', cedilla: '\u0327', ogonek: '\u0328',
+  length: 'ː', long: 'ː', 'half-long': 'ˑ', aspirated: 'ʰ', aspiration: 'ʰ', labialized: 'ʷ', palatalized: 'ʲ', velarized: 'ˠ', nasalized: '\u0303',
+};
+export function markOf(s: string): string | null {
+  const t = s.replace(/^["“”']|["“”']$/g, '').replace(/◌/g, '').normalize('NFD');
+  if (MARK_NAMES[t.toLowerCase()]) return MARK_NAMES[t.toLowerCase()];
+  if (!t || /\s/.test(t) || [...t].length > 2) return null;
+  return /^[A-Za-z]+$/.test(t) ? null : t;
+}
+const combining = (m: string) => /^\p{M}+$/u.test(m);
+const hasMark = (snd: string, mark: string) => snd.normalize('NFD').includes(mark);
+/** a combining mark goes on the sound's first letter (ā, t̪s), a spacing one after it (aː, tʰ) */
+const addMark = (snd: string, mark: string) => {
+  if (hasMark(snd, mark)) return snd;
+  const d = [...snd.normalize('NFD')];
+  if (!combining(mark)) return (d.join('') + mark).normalize('NFC');
+  let k = 1; while (k < d.length && /\p{M}/u.test(d[k])) k++;
+  return (d.slice(0, k).join('') + mark + d.slice(k).join('')).normalize('NFC');
+};
+const dropMark = (snd: string, mark: string) => snd.normalize('NFD').split(mark).join('').normalize('NFC');
+
+/** the features of your own declared in a rule text, for listing on the page */
+export function ownFeatures(text: string): { name: string; detail: string }[] {
+  const out = new Map<string, string>();
+  for (const l of text.normalize('NFC').split(/\r?\n/)) {
+    const m = /^\s*feature\s+([A-Za-z][\w-]*)\s*:\s*(.*)$/i.exec(l);
+    if (!m) continue;
+    const body = m[2].replace(/\s+#.*$/, '').trim();
+    const sides = body.split(ARROW);
+    let detail = body;
+    if (sides.length === 1) { const k = markOf(body); detail = k ? `adds ${combining(k) ? '◌' + k : k}` : body; }
+    else if (sides.length === 3) detail = sides[2].trim();
+    const name = m[1].toLowerCase();
+    out.set(name, out.has(name) ? `${out.get(name)} ${detail}` : detail);
+  }
+  return [...out].map(([name, detail]) => ({ name, detail }));
+}
+
 export const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
 export function simpleToLsc(text: string): SimpleResult {
@@ -63,6 +108,152 @@ export function simpleToLsc(text: string): SimpleResult {
     if (m) classes.add(m[1]);
   }
   const single = new Set([...classes].filter(c => c.length === 1));
+
+  // the sounds of simple classes (V = a e i), for V[+long]
+  const classItems = new Map<string, string[]>();
+  for (const l of src) {
+    const m = /^\s*([A-Za-z][A-Za-z0-9]*)\s*=(?!>)\s*(.*)$/.exec(l);
+    if (m) classItems.set(m[1], (m[2].includes(',') ? m[2].split(',') : m[2].split(/\s+/)).map(x => x.trim()).filter(Boolean));
+  }
+  // your own features:  Feature long: a e i > ā ē ī   (the left sounds are [-long], their partners [+long])
+  const FEAT_LINE = /^\s*feature\s+([A-Za-z][\w-]*)\s*:\s*(.*)$/i;
+  const feats = new Map<string, { plus: Map<string, string>; minus: Map<string, string>; mark?: string }>();
+  src.forEach((l, i) => {
+    const m = FEAT_LINE.exec(l);
+    if (!m) return;
+    const name = m[1].toLowerCase();
+    const sides = m[2].replace(/\s+#.*$/, '').split(ARROW);
+    const list = (x: string) => (x.includes(',') ? x.split(',') : x.split(/\s+/)).map(y => y.trim()).filter(Boolean);
+    if (sides.length === 1) {
+      // a mark:  Feature long: ː   ·   Feature nasal: ̃ (or tilde)   — [+long] adds it to a sound, [-long] takes it off
+      const mark = markOf(sides[0].trim());
+      if (!mark) { errors.push({ line: i + 1, msg: `Feature ${name}: give a mark such as ː, macron or tilde, or pairs of sounds: Feature ${name}: a e i > ā ē ī` }); return; }
+      const f: { plus: Map<string, string>; minus: Map<string, string>; mark?: string } = feats.get(name) ?? { plus: new Map(), minus: new Map() };
+      f.mark = mark; feats.set(name, f); return;
+    }
+    if (sides.length !== 3) { errors.push({ line: i + 1, msg: `Write the sounds without and with ${name}, in pairs: Feature ${name}: a e i > ā ē ī` }); return; }
+    const without = list(sides[0]), withF = list(sides[2]);
+    if (!without.length || without.length !== withF.length) { errors.push({ line: i + 1, msg: `Feature ${name}: give as many sounds after the arrow as before it (${without.length} and ${withF.length})` }); return; }
+    const f: { plus: Map<string, string>; minus: Map<string, string>; mark?: string } = feats.get(name) ?? { plus: new Map(), minus: new Map() };
+    without.forEach((a, k) => { f.plus.set(a, withF[k]); f.minus.set(withF[k], a); });
+    feats.set(name, f);
+  });
+  // every sound named in a class, for matching marks: [+long] is each of them that has the mark
+  const inventory = [...new Set([...classItems.values()].flat())];
+  /** a matrix of your own features, as [sign, feature] pairs; null when it is not one */
+  const ownMatrix = (inner: string): [boolean, string][] | null => {
+    const vals = inner.split(/[\s,]+/).filter(Boolean);
+    if (!vals.length || !feats.size) return null;
+    const out: [boolean, string][] = [];
+    for (const v of vals) {
+      const m = /^([+-]?)([A-Za-z][\w-]*)$/.exec(v);
+      if (!m || !feats.has(m[2].toLowerCase())) return null;
+      out.push([m[1] !== '-', m[2].toLowerCase()]);
+    }
+    return out;
+  };
+  /** the sounds that have every value of a matrix */
+  const soundsWith = (mx: [boolean, string][]): string[] => {
+    let set: string[] | null = null;
+    for (const [plus, name] of mx) {
+      const f = feats.get(name)!;
+      const these = [...(plus ? f.minus.keys() : f.plus.keys())];
+      if (f.mark) {
+        // the class sounds, with and without the mark (ā counts even if only a is in a class)
+        const cands = new Set(inventory.flatMap(x => [x, addMark(x, f.mark!), dropMark(x, f.mark!)]));
+        for (const x of cands) if (hasMark(x, f.mark) === plus && !f.plus.has(x) && !f.minus.has(x)) these.push(x);
+      }
+      set = set ? set.filter(x => these.includes(x)) : these;
+    }
+    return [...new Set(set ?? [])];
+  };
+  /** a sound with the matrix's values; null when the sound has no such partner */
+  const shiftSound = (snd: string, mx: [boolean, string][]): string | null => {
+    // apply the values in whatever order works: ã [+long -nasal] is ã > a > ā
+    let cur = snd, left = [...mx];
+    while (left.length) {
+      const next = left.filter(([plus, name]) => {
+        const f = feats.get(name)!;
+        if (f.mark && !f.plus.has(cur) && !f.minus.has(cur)) { cur = plus ? addMark(cur, f.mark) : dropMark(cur, f.mark); return false; }
+        if (plus ? f.minus.has(cur) : !f.minus.has(cur)) return false;   // already has it (a sound not in the feature is never [+feature])
+        const t = (plus ? f.plus : f.minus).get(cur);
+        if (t == null) return true;
+        cur = t; return false;
+      });
+      if (next.length === left.length) return null;
+      left = next;
+    }
+    return cur;
+  };
+  /** in a class: listed there, or a listed sound with marks of your own features (ā is in V = a e i) */
+  const inClass = (x: string, items: string[]) => {
+    if (items.includes(x)) return true;
+    let bare = x;
+    for (const f of feats.values()) if (f.mark) bare = dropMark(bare, f.mark);
+    return items.includes(bare);
+  };
+  const asList = (xs: string[]) => (xs.length === 1 ? xs[0] : `{${xs.join(' ')}}`);
+  const NO_SUCH = (what: string) => `No sound is ${what}: check the Feature lines`;
+  /** before translating: V[+long], [+long] and {…}[+long] written with your own features become the sounds they mean */
+  const expandOwn = (s: string): string => {
+    if (!feats.size || !s.includes('[')) return s;
+    let o = '';
+    for (let i = 0; i < s.length;) {
+      if (s[i] === '\\') { o += s.slice(i, i + 2); i += 2; continue; }
+      if (s[i] !== '[') { o += s[i++]; continue; }
+      const j = matching(s, i, '[', ']');
+      if (j < 0) throw new Error('A [ has no closing ]');
+      const mx = ownMatrix(s.slice(i + 1, j));
+      if (!mx) { o += s.slice(i, j + 1); i = j + 1; continue; }
+      let set = soundsWith(mx);
+      const label = s.slice(i, j + 1);
+      // directly after a class name: only that class's sounds
+      const run = /([A-Za-z][A-Za-z0-9]*)$/.exec(o)?.[1] ?? '';
+      // the longest class name ending the text before it (wV[+long] is w, then V[+long])
+      let cls = '';
+      for (let k = run.length; k > 0 && !cls; k--) if (classes.has(run.slice(-k)) && (k === run.length || k === 1)) cls = run.slice(-k);
+      const prev = cls ? [cls, cls] as const : null;
+      if (prev && classItems.has(prev[1])) {
+        const items = classItems.get(prev[1])!;
+        set = set.filter(x => inClass(x, items));
+        o = o.slice(0, o.length - prev[1].length);
+        if (!set.length) throw new Error(NO_SUCH(`both ${prev[1]} and ${label}`));
+      } else if (prev && classes.has(prev[1])) throw new Error(`${prev[1]}${label}: write the class with “=” (${prev[1]} = a e i) to combine it with your own features`);
+      if (!set.length) throw new Error(NO_SUCH(label));
+      o += asList(set);
+      i = j + 1;
+    }
+    return o;
+  };
+  /** the sounds a single-sound pattern stands for: a sound, a class, a {list} or a matrix of your own features */
+  const soundsOf = (pat: string): string[] | null => {
+    const p = pat.trim();
+    if (classItems.has(p)) return classItems.get(p)!;
+    let m = /^([A-Za-z][A-Za-z0-9]*)?\[([^\]]*)\]$/.exec(p);
+    if (m) {
+      const mx = ownMatrix(m[2]); if (!mx) return null;
+      let set = soundsWith(mx);
+      if (m[1]) { const items = classItems.get(m[1]); if (!items) return null; set = set.filter(x => inClass(x, items)); }
+      return set;
+    }
+    if ((m = /^\{([^{}]*)\}$/.exec(p))) return (m[1].includes(',') ? m[1].split(',') : m[1].split(/\s+/)).map(x => x.trim()).filter(Boolean);
+    if (/^[^\s\[\]{}()#_,;/=>@$*+?!&~.:…]+$/.test(p) && ![...p].some(ch => single.has(ch))) return [p];
+    return null;
+  };
+  /** "V > [+long]": each sound of the pattern becomes its partner with those values */
+  const featureChange = (from: string, to: string): { from: string; to: string } | null => {
+    const m = /^\s*([A-Za-z][A-Za-z0-9]*)?\[([^\]]*)\]\s*$/.exec(to);
+    if (!m) return null;
+    const mx = ownMatrix(m[2]);
+    if (!mx) return null;
+    const label = `[${m[2].trim()}]`;
+    const sounds = soundsOf(from);
+    if (!sounds) throw new Error(`${label} after the arrow changes one sound at a time: write the sound, a class or [values] before the arrow, e.g. V > ${label}`);
+    if (m[1] && from.trim() !== m[1] && !from.trim().startsWith(m[1] + '[')) throw new Error(`Write just ${label} after the arrow: the sounds come from before it`);
+    const pairs = sounds.map(x => [x, shiftSound(x, mx)] as const).filter((p): p is readonly [string, string] => p[1] != null && p[1] !== p[0]);
+    if (!pairs.length) throw new Error(`None of these sounds has a ${label} partner: add them to the Feature line`);
+    return { from: asList(pairs.map(p => p[0])), to: asList(pairs.map(p => p[1])) };
+  };
 
   const tx = (s: string): string => {
     let o = '';
@@ -134,7 +325,11 @@ export function simpleToLsc(text: string): SimpleResult {
     let toPart = to;
     if (um2) { excl = to.slice(um2.index + um2[0].length); toPart = to.slice(0, um2.index); }
     try {
-      const f = tx(from), tt = tx(toPart);
+      let fromS = from, toS = toPart;
+      const fc = featureChange(fromS, toS);
+      if (fc) { fromS = fc.from; toS = fc.to; }
+      cond = expandOwn(cond); excl = expandOwn(excl);
+      const f = tx(expandOwn(fromS)), tt = tx(expandOwn(toS));
       if (!f) { errors.push({ line: n, msg: 'Nothing before the arrow: use 0 to insert a sound' }); return null; }
       if (!tt) { errors.push({ line: n, msg: 'Nothing after the arrow: use 0 to delete' }); return null; }
       let e = `${f} => ${tt}`;
@@ -175,7 +370,7 @@ export function simpleToLsc(text: string): SimpleResult {
 
   const dero: Part[] = [], romo: Part[] = [];
   let hasSyl = false, hasStress = false;
-  const userStress = /^\s*feature\b.*\bstress\b/im.test(text);
+  const userStress = src.some(l => /^\s*feature\b.*\bstress\b/i.test(l) && !FEAT_LINE.test(l));
 
   for (let i = 0; i < src.length; i++) {
     const n = i + 1;
@@ -183,6 +378,7 @@ export function simpleToLsc(text: string): SimpleResult {
     const t = raw.trim();
     if (!t || t.startsWith('#')) continue;
     let m: RegExpExecArray | null;
+    if (FEAT_LINE.test(t)) continue;   // your own features, read above
     if (/^(feature|symbol|diacritic|element)\b/i.test(t) || /^class\s+[A-Za-z0-9]+\s*\{/i.test(t)) {
       // advanced declarations, possibly spanning lines until braces close
       let s = t, j = i;

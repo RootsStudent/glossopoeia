@@ -5,7 +5,7 @@ import { forwardRef, useDeferredValue, useEffect, useImperativeHandle, useMemo, 
 import type { Dict } from '@/lib/lexicon/types';
 import { canEdit } from '@/lib/lexicon/types';
 import { compileAny, defaultConfig, LSC_EXAMPLE, normalize, studioToLsc, studioToSimple, type Development, type Runner } from '@/lib/lexicon/sound/engine';
-import { SIMPLE_EXAMPLE, simpleToLsc } from '@/lib/lexicon/sound/simple';
+import { ownFeatures, SIMPLE_EXAMPLE, simpleToLsc } from '@/lib/lexicon/sound/simple';
 import { deriveEntries, deriveState, listMyLanguages, loadSoundChanges, saveSoundChanges, sourceLegacy, type DeriveSource, type SoundConfig } from '@/lib/lexicon/client';
 import { Icon } from '@/components/icons';
 import { useDict } from './DictProvider';
@@ -137,6 +137,7 @@ export function SoundChangesPage({ dict }: { dict: Dict }) {
                 </div>
               )}
               {editable && mode === 'simple' && <Snippets onInsert={s => editor.current?.insert(s)} />}
+              {mode === 'simple' && <FeatureBar text={text} editable={editable} onInsert={s => editor.current?.insert(s)} />}
               <LscEditor ref={editor} key={mode} value={text} onChange={setText} readOnly={!editable} bad={new Set(errors.map(e => e.line ?? 0))}
                 placeholder={mode === 'simple' ? 'V = a e i o u\n\np > b / V _ V' : 'Class vowel {a, e, i, o, u}\n\nlenition:\n    {p, t, k} => {b, d, g} / @vowel _ @vowel'} />
               {editable && (
@@ -220,6 +221,8 @@ const SNIPPETS: { label: string; text: string; title: string }[] = [
   { label: 'Change', text: 'p > f / V _ V', title: 'What changes > what it becomes / where' },
   { label: 'Named rule', text: 'Lenition: {p t k} > {b d g} / V _ V', title: 'A change with a name, shown when tracing words' },
   { label: 'Steps', text: 'Vowel harmony (repeat):\n    e > i / i … _\n    o > u / u … _', title: 'Several steps under one name' },
+  { label: 'Feature', text: 'Feature long: a e i o u > ā ē ī ō ū', title: 'A feature of your own, as pairs of sounds: then V > [+long] makes a into ā' },
+  { label: 'Feature mark', text: 'Feature long: ː', title: 'A feature of your own as a mark: [+long] adds ː to any sound, [-long] removes it. Also macron, tilde, acute, ʰ …' },
   { label: 'Stage', text: '== Middle period ==', title: 'Keep the form at this point as an earlier form' },
   { label: 'Syllables', text: 'Syllables: (C) V (C)\nStress: first', title: 'Automatic syllables and stress' },
   { label: 'Spelling', text: 'Read: ch > tʃ\nWrite: tʃ > ch', title: 'How source words are read, and results spelled' },
@@ -229,6 +232,23 @@ function Snippets({ onInsert }: { onInsert: (t: string) => void }) {
     <div className="lx-snips" role="toolbar" aria-label="Insert">
       <span className="d-dim">Insert</span>
       {SNIPPETS.map(s => <button key={s.label} type="button" className="lx-snip" title={s.title} onClick={() => onInsert(s.text)}>{s.label}</button>)}
+    </div>
+  );
+}
+
+/* the features declared in the rules, each insertable as [+name] or [-name] */
+function FeatureBar({ text, editable, onInsert }: { text: string; editable: boolean; onInsert: (t: string) => void }) {
+  const list = useMemo(() => ownFeatures(text), [text]);
+  if (!list.length) return editable ? <p className="lx-hint lx-featnote">Make your own features with <b>Feature</b> in the Insert bar, e.g. <code>Feature long: ː</code>, then write <code>V &gt; [+long] / w _</code>.</p> : null;
+  return (
+    <div className="lx-snips lx-feats" role="toolbar" aria-label="Your features">
+      <span className="d-dim">Your features</span>
+      {list.map(f => (
+        <span key={f.name} className="lx-feat" title={f.detail}>
+          <b>{f.name}</b><span className="d-dim">{f.detail}</span>
+          {editable && <><button type="button" className="lx-snip" onClick={() => onInsert(`[+${f.name}]`)}>[+{f.name}]</button><button type="button" className="lx-snip" onClick={() => onInsert(`[-${f.name}]`)}>[-{f.name}]</button></>}
+        </span>
+      ))}
     </div>
   );
 }
@@ -249,7 +269,10 @@ function SimpleHelp({ open }: { open: boolean }) {
         <tr><td><code>== Old Kel ==</code></td><td>A stage: derived words keep their form at this point as an earlier form.</td></tr>
         <tr><td><code>Syllables: (C) V (C)</code></td><td>Divide words into syllables; then <code>Stress: first</code>, <code>last</code>, <code>penult</code> or <code>antepenult</code>, and <code>&lt;syl&gt;</code> or <code>[+stress]</code> in rules.</td></tr>
         <tr><td><code>Read:</code> <code>Write:</code></td><td>How source spellings are read (<code>Read: ch &gt; tʃ</code>) and results written (<code>Write: tʃ &gt; ch</code>).</td></tr>
-        <tr><td><code>[voiced]</code></td><td>Features, declared with <code>Feature</code> and <code>Symbol</code> lines as in the advanced notation, work here too.</td></tr>
+        <tr><td><code>Feature long: a e &gt; ā ē</code></td><td>A feature of your own, as pairs: a and e are <code>[-long]</code>, ā and ē <code>[+long]</code>. Add more pairs on more lines.</td></tr>
+        <tr><td><code>Feature long: ː</code></td><td>A feature as a mark: <code>[+long]</code> adds ː to a sound, <code>[-long]</code> takes it off. Any mark works: <code>macron</code> (ā), <code>tilde</code> (ã), <code>acute</code>, <code>grave</code>, <code>ʰ</code>, <code>ʷ</code>, or one written on ◌.</td></tr>
+        <tr><td><code>V &gt; [+long] / w _</code></td><td>After the arrow, <code>[+long]</code> changes each sound to its long partner. Before it or in a place, <code>[+long]</code> or <code>V[-long]</code> means those sounds: <code>[+long] &gt; [-long] / _ C C</code>. Combine: <code>[+long -nasal]</code>.</td></tr>
+        <tr><td><code>[voiced]</code></td><td>The advanced notation’s <code>Feature</code> and <code>Symbol</code> lines (without a colon) work here too.</td></tr>
       </tbody></table>
     </details>
   );

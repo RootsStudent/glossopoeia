@@ -88,7 +88,12 @@ export function compileAny(cfg: SoundConfig): { runner: Runner | null; errors: C
     if (t.errors.length) return { runner: null, errors: t.errors };
     text = t.lsc; labels = t.labels; lineMap = t.lines;
   }
-  const { sc, errors } = compileLsc(text);
+  const { sc, errors: raw } = compileLsc(text);
+  // in the simple notation, say how to declare a feature of your own
+  const errors = cfg.mode === 'simple' ? raw.map(e => {
+    const m = /^Unknown feature value "[+-]?([\w-]+)"$/.exec(e.msg);
+    return m ? { ...e, msg: `Unknown feature “${m[1]}”. Declare it with its pairs of sounds, e.g. Feature ${m[1]}: a e i > ā ē ī` } : e;
+  }) : raw;
   if (!sc) return { runner: null, errors: lineMap ? errors.map(e => ({ ...e, line: e.line ? lineMap![e.line - 1] : undefined })) : errors };
   const hasRom = !!sc.rom;
   return {

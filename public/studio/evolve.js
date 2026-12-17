@@ -195,6 +195,7 @@
     var base = m[1], rep = m[2];
     if (!base) { base = tok; rep = ""; }
     if (classes[base]) return { type: "class", neg: neg, items: classes[base], rep: rep, name: base };
+    if (/[\[\]{}()]/.test(base)) throw new Error("Write “" + base + "” with a space before the bracket, or the feature matrix on its own: V > [+long]");
     return { type: "lit", neg: neg, items: [base], rep: rep };
   }
   function frag(t) {
