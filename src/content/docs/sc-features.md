@@ -12,7 +12,7 @@ Every sound has a value for each feature: `+`, `-`, or (for features that don’
 | Manner | `continuant` `nasal` `lateral` `strident` `delayed` (delayed release) `tap` `trill` `click` |
 | Laryngeal | `voice` `spread` (spread glottis) `constricted` (constricted glottis) |
 | Place | `labial` `round` `labiodental` `coronal` `anterior` `distributed` `dorsal` `high` `low` `front` `back` `tense` `pharyngeal` |
-| Length | `long` |
+| Length and stress | `long` `stress` |
 
 Some points of interpretation:
 
@@ -118,6 +118,8 @@ Built-in classes, usable in every rule:
 | `AFF` | `[+delayed]` | affricates |
 | `L` | `[+consonantal, +sonorant, +approximant]` | liquids |
 | `G` | `[-syllabic, -consonantal, +sonorant]` | glides |
+| `STRESSED` | `[+syllabic, +stress]` | vowels in stressed syllables |
+| `UNSTRESSED` | `[+syllabic, -stress]` | vowels in unstressed syllables |
 
 Define your own with `class`:
 

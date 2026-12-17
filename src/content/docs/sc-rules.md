@@ -127,6 +127,59 @@ k > t͡ʃ / _i
 
 Here raising **feeds** palatalization: *ke* becomes *ki*, then *t͡ʃi*. Swap the two lines and *ke* ends as *ki*: palatalization has already run when the new i appears. The same two changes give different languages depending on their order. The **Trace** tab shows each step for any word, and the **Rules** tab shows which rules changed which words, which makes bleeding and feeding relations easy to see.
 
+## Stress
+
+Stress is written in words with ˈ before the stressed syllable (*paˈtaka*), and there are three ways to work with it.
+
+### Placing stress
+
+A `stress` line puts stress on every word, wherever it is in the rules:
+
+```
+stress penult
+```
+
+| Line | Stresses |
+|---|---|
+| `stress first` | the first syllable |
+| `stress second` | the second syllable |
+| `stress last` | the last syllable |
+| `stress penult` | the next-to-last syllable |
+| `stress antepenult` | the third syllable from the end |
+| `stress clear` | nothing: removes primary stress marks |
+
+Add `unless stressed` to leave words that already have a stress mark alone: `stress penult unless stressed` gives a default to unmarked words only.
+
+Syllables are counted by their vowels (and syllabic consonants), and a word too short for the position is stressed on its nearest syllable: with `stress antepenult`, a two-syllable word is stressed on its first. Monosyllables are stressed too, so every word has exactly one primary stress after a `stress` line.
+
+The mark goes before the syllable’s onset: the whole cluster at the start of a word (*ˈastra*, *ˈpatra*), otherwise one consonant, or an obstruent followed by a liquid or glide (*paˈtra*, *pakˈta*). In a word with syllable breaks written in it, the mark replaces the break (*pa.ta.ka* becomes *paˈta.ka*).
+
+### Matching stress
+
+Every vowel has the feature **[stress]**: `+` for the first vowel after a ˈ mark, `-` for the others. Consonants have no value.
+
+```
+STRESSED > [+long] / _C*V          stressed vowels lengthen in open syllables
+UNSTRESSED > ə / _#                unstressed final vowels reduce
+V[-stress] > 0 / VC_CV             syncope of unstressed vowels
+[-sonorant, +continuant, -voice] > [+voice] / UNSTRESSED_     Verner’s law
+```
+
+`STRESSED` and `UNSTRESSED` are built-in classes (`[+syllabic, +stress]` and `[+syllabic, -stress]`). The stress mark itself can also be written in an environment: `e > ie / ˈC*_` is “e in a stressed syllable”.
+
+### Moving stress
+
+Changing [stress] moves the mark:
+
+```
+V > [+stress] / _#                 stress moves to a final vowel
+V[+stress] > [-stress]             all stress is removed
+```
+
+`[+stress]` puts the primary stress on that vowel and takes it off the word’s other syllable; `[-stress]` removes the vowel’s stress. A consonant can’t carry stress; a rule that tries leaves it unchanged, with a warning.
+
+Stress is recalculated after every rule, so a rule that deletes or inserts vowels keeps the marks where they belong.
+
 ## How a rule applies to a word
 
 By default a rule is **simultaneous**: every place where it applies is found in the word as it was before the rule, and all of them change together. Matches don’t overlap and are found from left to right.

@@ -75,7 +75,8 @@ Write the mark alone or on a dotted circle (◌) so it’s easy to see. A declar
 ## Length, stress and tone
 
 - **Length** is the feature [long], written ː: `V > [+long] / _#`. Geminates can be written as two consonants (`tt`) or as a long one (`tː`); they are different spellings, so choose one.
-- **Stress marks** ˈ ˌ, the syllable break `.`, the linking mark ‿ and the group marks | ‖ are **transparent**: rules skip over them, so `p > b / V_V` changes *aˈpa* to *aˈba*, and the mark stays where it was. To require one, write it in the environment: `e > ie / ˈC*_` changes the vowel of a stressed syllable only.
+- **Stress** is written with ˈ before the stressed syllable, and has a full section of its own on [Rules and rule order](sc-rules#stress): `stress penult` places it, `[+stress]` and `STRESSED` match it, and `V > [+stress]` moves it.
+- **Stress marks** ˈ ˌ, the syllable break `.`, the linking mark ‿ and the group marks | ‖ are **transparent**: rules skip over them, so `p > b / V_V` changes *aˈpa* to *aˈba*, and the mark stays where it was.
 - **Tone** marks (á à â ǎ ā ő ȁ and their combinations) and tone letters (˥ ˦ ˧ ˨ ˩) belong to their sound and are kept through every change. Tone has no features; match and change it with the marks themselves.
 
 ## Spelling in and out

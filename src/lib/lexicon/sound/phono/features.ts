@@ -45,7 +45,8 @@ export const FEATURES: FeatureDef[] = [
   { name: 'tense', group: 'Place', desc: 'Tense or advanced tongue root (i e o u against ɪ ɛ ɔ ʊ). Not specified for consonants or ə.', aliases: ['atr'] },
   { name: 'pharyngeal', group: 'Place', desc: 'Constriction in the pharynx: ħ ʕ, and pharyngealized sounds (tˤ).', aliases: ['phar'] },
   // prosody
-  { name: 'long', group: 'Length', desc: 'Long: aː, tː. Written with ː.' },
+  { name: 'long', group: 'Length and stress', desc: 'Long: aː, tː. Written with ː.' },
+  { name: 'stress', group: 'Length and stress', desc: 'A vowel in a stressed syllable: the first vowel after a ˈ mark. Consonants have no value. Changing it moves the ˈ mark.', aliases: ['stressed'] },
 ];
 
 export const FEATURE_NAMES = FEATURES.map(f => f.name);
@@ -86,7 +87,7 @@ const STRIDENT_PLACES = new Set<Place>(['labiodental', 'alveolar', 'postalveolar
 function consonant(place: Place, manner: Manner, voiced: boolean): Bundle {
   const b: Bundle = {};
   for (const f of FEATURE_NAMES) b[f] = '-';
-  b.tense = '0'; b.anterior = '0'; b.distributed = '0';
+  b.tense = '0'; b.anterior = '0'; b.distributed = '0'; b.stress = '0';
   Object.assign(b, PLACE[place]);
   b.consonantal = '+';
   b.voice = voiced ? '+' : '-';
@@ -220,6 +221,8 @@ const LIGATURES: Record<string, string> = { 'ʦ': 't͡s', 'ʣ': 'd͡z', 'ʧ': 't
 
 export interface Segment {
   kind: 'seg' | 'supra' | 'space';
+  /** set by a rule that changes [stress]: where the ˈ mark is to go (resolved after the rule) */
+  stressMark?: '+' | '-';
   base: string;          // NFD
   marks: string[];       // NFD, in order
   feats: Bundle | null;  // null: a symbol without known features
@@ -257,6 +260,7 @@ export class Inventory {
   private possibleCache = new Map<string, boolean>();
   /** can any sound (a symbol, alone or with one diacritic) have all these values? */
   possible(mx: { f: string; v: '+' | '-' }[]): boolean {
+    mx = mx.filter(x => x.f !== 'stress' || mx.some(y => y.f === 'syllabic' && y.v === '-'));   // any vowel can be stressed; a consonant can't
     const key = mx.map(x => x.v + x.f).join(',');
     const hit = this.possibleCache.get(key); if (hit !== undefined) return hit;
     const ok = (b: Bundle) => mx.every(x => b[x.f] === x.v);
@@ -313,7 +317,7 @@ export class Inventory {
     const key = JSON.stringify(target) + '|' + segKey(source) + '|' + [...changed].join(',');
     const hit = this.cache.get(key);
     if (hit) return { seg: hit, exact: true };
-    const names = this.featureNames();
+    const names = this.featureNames().filter(f => f !== 'stress');   // stress is a mark in the word, not part of a symbol
     const featMarks = source.marks.filter(m => { const d = this.diacritics.get(m); return d && Object.keys(d.effect).length; });
     const plainMarks = source.marks.filter(m => !featMarks.includes(m));
     const diaList = [...featMarks.map(m => this.diacritics.get(m)!), ...[...this.diacritics.values()].filter(d => Object.keys(d.effect).length && !featMarks.includes(d.ch.normalize('NFD')))];
@@ -354,6 +358,7 @@ export class Inventory {
     spacing.sort((x, y) => rank(x) - rank(y));
     const marks = [...[...(b.base + combining.join('')).normalize('NFD')].slice([...b.base].length), ...spacing];
     const seg = this.make(b.base, marks);
+    if (seg.feats && target.stress) seg.feats.stress = target.stress;
     if (b.miss === 0) this.cache.set(key, seg);
     return { seg, exact: b.miss === 0 };
   }

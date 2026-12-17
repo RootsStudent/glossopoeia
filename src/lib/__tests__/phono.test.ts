@@ -105,6 +105,26 @@ test('environments: edges, optional parts, gaps, repetition, negation, several p
   assert.match(errors('p > b / V#_')[0].msg, /outer end/);
   assert.match(errors('p > b / VV')[0].msg, /no _/);
 });
+test('stress: placing it, matching it and moving it', () => {
+  assert.deepEqual(out('stress penult', ['pataka', 'ta', 'kasa mira', 'pa.ta.ka']), ['paˈtaka', 'ˈta', 'ˈkasa ˈmira', 'paˈta.ka']);
+  assert.deepEqual(out('stress first', ['paˈtaka', 'patra', 'astra']), ['ˈpataka', 'ˈpatra', 'ˈastra']);
+  assert.deepEqual(out('stress antepenult', ['kalidus']), ['ˈkalidus']);
+  assert.deepEqual(out('stress last unless stressed', ['paˈtaka', 'pataka']), ['paˈtaka', 'pataˈka']);
+  assert.deepEqual(out('stress clear', ['paˈtaka']), ['pataka']);
+  // onsets: one consonant, or an obstruent with a liquid
+  assert.deepEqual(out('stress last', ['pakta', 'patra', 'aka']), ['pakˈta', 'paˈtra', 'aˈka']);
+  // the [stress] feature, and the built-in classes
+  assert.deepEqual(out('stress penult\nUNSTRESSED > ə / _#', ['pataka']), ['paˈtakə']);
+  assert.deepEqual(out('stress penult\nSTRESSED > [+long]', ['pataka']), ['paˈtaːka']);
+  assert.deepEqual(out('[+syllabic, +stress] > [+long]', ['paˈtaka']), ['paˈtaːka']);
+  assert.deepEqual(out('stress antepenult\nV[-stress] > 0 / VC_CV', ['kalidus']), ['ˈkaldus']);
+  // changing [stress] moves the mark
+  assert.deepEqual(out('stress first\nV > [+stress] / _#', ['pataka']), ['pataˈka']);
+  assert.deepEqual(out('V[+stress] > [-stress]', ['ˈpataka']), ['pataka']);
+  const p = ok('p > [+stress]');
+  assert.ok(run(p, 'pa').warnings.some(w => /not a vowel/.test(w.msg)));
+  assert.match(errors('stress frist')[0].msg, /stress first/);
+});
 test('stress marks and syllable breaks are transparent to rules and stay in place', () => {
   assert.deepEqual(out('p > b / V_V', ['aˈpa', 'a.pa']), ['aˈba', 'a.ba']);
   assert.deepEqual(out('e > ie / ˈC*_', ['ˈpede', 'peˈde']), ['ˈpiede', 'peˈdie']);

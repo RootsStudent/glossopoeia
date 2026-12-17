@@ -10,7 +10,7 @@ import { Confirm } from './ui';
 
 type Scope = { kind: 'all' } | { kind: 'lines'; a: number; b: number } | { kind: 'section'; name: string } | { kind: 'func'; name: string };
 const filterOf = (s: Scope): RunFilter | undefined => s.kind === 'all' ? undefined : s.kind === 'lines' ? { lines: [s.a, s.b] } : s.kind === 'section' ? { section: s.name } : { func: s.name };
-const KEYWORDS = ['func', 'let', 'class', 'feature', 'symbol', 'diacritic', 'read', 'write', 'section'];
+const KEYWORDS = ['func', 'let', 'class', 'feature', 'symbol', 'diacritic', 'read', 'write', 'section', 'stress'];
 const hex = (s: string) => [...s].map(c => 'U+' + c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')).join(' ');
 const onCircle = (ch: string) => (/^\p{M}+$/u.test(ch) ? '◌' + ch : ch);
 
@@ -183,7 +183,7 @@ function highlight(line: string, inFunc: boolean): Tok[] {
   const body = line.slice(0, end);
   if (/^\s*==/.test(body) || /^\s*section\s/.test(body)) { out.unshift({ a: lead, b: end, c: 'sec' }); return out; }
   let i = lead;
-  const km = /^(func|let|class|feature|symbol|diacritic|read|write)\b/.exec(t);
+  const km = /^(func|let|class|feature|symbol|diacritic|read|write|stress)\b/.exec(t);
   if (km) {
     out.push({ a: lead, b: lead + km[1].length, c: 'kw' }); i = lead + km[1].length;
     const nm = /^\s+([^\s(=:]+)/.exec(body.slice(i));

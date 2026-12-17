@@ -17,6 +17,7 @@ Every feature, symbol, diacritic and built-in class the sound change engine know
 | `feature name` | A binary feature of your own; every sound starts as `[-name]`. |
 | `symbol x = …` | A sound of your own, or a digraph treated as one sound. |
 | `diacritic ◌̄ = [+long]` | What a diacritic or modifier letter means. |
+| `stress penult` | Puts stress on every word: `first`, `second`, `last`, `penult`, `antepenult`, or `clear`; add `unless stressed` to keep marked stress. |
 | `read x > y` · `write x > y` | Spelling read before the rules, and written after them. |
 | `// comment` · `# comment` | Comments: `//` anywhere, `#` at the start of a line. |
 
@@ -75,7 +76,8 @@ Values are `+`, `-`, or not specified (consonants have no value for [tense]; non
 | `back` | `bk` | Place | Tongue body back: back vowels, velars, uvulars, velarized consonants. Central vowels are [-front, -back]. |
 | `tense` | `atr` | Place | Tense or advanced tongue root (i e o u against ɪ ɛ ɔ ʊ). Not specified for consonants or ə. |
 | `pharyngeal` | `phar` | Place | Constriction in the pharynx: ħ ʕ, and pharyngealized sounds (tˤ). |
-| `long` |  | Length | Long: aː, tː. Written with ː. |
+| `long` |  | Length and stress | Long: aː, tː. Written with ː. |
+| `stress` | `stressed` | Length and stress | A vowel in a stressed syllable: the first vowel after a ˈ mark. Consonants have no value. Changing it moves the ˈ mark. |
 
 ## Built-in classes
 
@@ -91,6 +93,8 @@ Values are `+`, `-`, or not specified (consonants have no value for [tense]; non
 | `AFF` | `[+delayed]` | affricates |
 | `L` | `[+consonantal, +sonorant, +approximant]` | liquids: l r ɾ ɹ ʎ … |
 | `G` | `[-syllabic, -consonantal, +sonorant]` | glides: j w ɥ ɰ |
+| `STRESSED` | `[+syllabic, +stress]` | vowels in stressed syllables |
+| `UNSTRESSED` | `[+syllabic, -stress]` | vowels in unstressed syllables |
 
 Define a class with the same name to replace a built-in one in your rules.
 

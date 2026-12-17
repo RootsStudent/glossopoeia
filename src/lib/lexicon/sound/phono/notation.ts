@@ -39,7 +39,8 @@ export type Elem =
   | { t: 'param'; name: string; src: Src };
 
 export interface Options { dir: 'sim' | 'ltr' | 'rtl'; repeat: boolean }
-export interface Rule { line: number; text: string; target: Elem[]; change: Elem[]; envs: { left: Elem[]; right: Elem[] }[]; excs: { left: Elem[]; right: Elem[] }[]; opts: Options }
+export type StressPlace = 'first' | 'second' | 'last' | 'penult' | 'antepenult' | 'clear';
+export interface Rule { line: number; text: string; target: Elem[]; change: Elem[]; envs: { left: Elem[]; right: Elem[] }[]; excs: { left: Elem[]; right: Elem[] }[]; opts: Options; stress?: { where: StressPlace; keep: boolean } }
 export interface Step { kind: 'rule'; rule: Rule; label: string; section: string | null; chain: { name: string; line: number; label?: string }[] }
 export interface StageStep { kind: 'stage'; name: string; line: number }
 export interface FuncDef { name: string; params: string[]; line: number; end: number; body: { line: number; text: string; col: number }[]; doc: string }
@@ -72,6 +73,8 @@ export const BUILTIN_CLASSES: [string, string, string][] = [
   ['AFF', '[+delayed]', 'affricates'],
   ['L', '[+consonantal, +sonorant, +approximant]', 'liquids: l r ɾ ɹ ʎ …'],
   ['G', '[-syllabic, -consonantal, +sonorant]', 'glides: j w ɥ ɰ'],
+  ['STRESSED', '[+syllabic, +stress]', 'vowels in stressed syllables'],
+  ['UNSTRESSED', '[+syllabic, -stress]', 'vowels in unstressed syllables'],
 ];
 
 /* ───────────── small helpers ───────────── */
@@ -605,6 +608,16 @@ export function compile(text: string): Program {
       return;
     }
     if (/^(feature|symbol|diacritic)\b/.test(t)) { if (args) err(src, 'Declarations go at the top level, not inside a function'); return; }
+    if ((m = /^stress\b\s*(.*)$/.exec(t)) && !findArrow(t)) {
+      const sm = /^(first|second|last|final|penult|penultimate|antepenult|antepenultimate|clear|none)(\s+unless\s+stressed)?\s*$/i.exec(m[1].trim());
+      if (!sm) { err(src, 'Write  stress first, stress second, stress last, stress penult, stress antepenult  or  stress clear  (add  unless stressed  to keep stress that is already marked)'); return; }
+      const w = sm[1].toLowerCase();
+      const where: StressPlace = w === 'final' ? 'last' : w === 'penultimate' ? 'penult' : w === 'antepenultimate' ? 'antepenult' : w === 'none' ? 'clear' : w as StressPlace;
+      const rule: Rule = { line, text: t, target: [], change: [], envs: [], excs: [], opts: { dir: 'sim', repeat: false }, stress: { where, keep: !!sm[2] } };
+      prog.ruleLines.add(line);
+      prog.steps.push({ kind: 'rule', rule, label: (chain.length ? chain.map(c => c.label ?? c.name).join(' › ') + ' › ' : '') + t, section, chain });
+      return;
+    }
     const cm = /^([a-z][a-z0-9-]*)\s*\((.*)\)\s*$/.exec(t);
     if (cm && !findArrow(t.replace(/\([^)]*\)/g, ''))) {
       const f = prog.funcs.find(x => x.name === cm[1]);
@@ -668,7 +681,7 @@ export function compile(text: string): Program {
     }
     // not a statement
     const word = t.split(/[\s(]/)[0];
-    const kw = suggest(word, ['class', 'let', 'func', 'feature', 'symbol', 'diacritic', 'read', 'write', 'section']);
+    const kw = suggest(word, ['class', 'let', 'func', 'feature', 'symbol', 'diacritic', 'read', 'write', 'section', 'stress']);
     const fn = suggest(word, funcNames);
     err(src, kw && word.length > 2 ? `Unknown keyword “${word}”. Did you mean ${kw}?` : fn ? `Not a rule. Did you mean to call ${fn}(…)?` : 'Not a rule: write  target > change / environment  (e.g. p > b / V_V), or a declaration such as  class Name = …');
   }
@@ -905,8 +918,17 @@ function applyMx(inv: Inventory, seg: Segment, mx: MxEntry[], bind: Map<string, 
     if (x.greek) { const b = bind.get(x.greek); if (!b) continue; v = b === '0' ? '0' : x.v === '+' ? b : b === '+' ? '-' : '+'; }
     t[x.f] = v; changed.add(x.f);
   }
+  // [stress] is not part of the sound: it moves the ˈ mark, after the rule
+  let mark: '+' | '-' | undefined;
+  if (changed.has('stress')) {
+    if (seg.feats.syllabic === '+') mark = t.stress === '+' ? '+' : '-';
+    else warn(`${segText(seg)} is not a vowel, so it can’t carry stress`);
+    t.stress = seg.feats.stress; changed.delete('stress');
+    if (!changed.size) return mark && mark !== seg.feats.stress ? { ...seg, stressMark: mark } : seg;
+  }
   imply(t, changed, seg.feats);
-  const r = inv.build(t, seg, changed);
+  const built = inv.build(t, seg, changed);
+  const r = mark && mark !== seg.feats.stress ? { ...built, seg: { ...built.seg, stressMark: mark } } : built;
   if (!r.exact) warn(`No IPA symbol has exactly the features of ${segText(seg)} with [${mx.map(x => x.v + (x.greek ?? '') + x.f).join(', ')}]; the closest, ${segText(r.seg)}, was used`);
   return r.seg;
 }
@@ -954,8 +976,115 @@ function splice(segs: Segment[], st: State, start: number, end: number, rep: Seg
   return [...before, ...supra, ...rep, ...after];
 }
 
+/* ───────────── stress ───────────── */
+
+const isVowel = (s: Segment) => s.kind === 'seg' && s.feats?.syllabic === '+';
+/** each vowel's [stress]: the first vowel after a ˈ mark, within its word */
+export function markStress(segs: Segment[]): Segment[] {
+  let pending = false;
+  return segs.map(s => {
+    if (s.kind === 'space') { pending = false; return s; }
+    if (s.kind === 'supra') { if (s.base === 'ˈ') pending = true; return s; }
+    if (!s.feats || (s.feats.syllabic !== '+' && s.feats.stress === '0')) return s;
+    const v = s.feats.syllabic === '+' ? (pending ? '+' : '-') : s.feats.stress;
+    if (s.feats.syllabic === '+') pending = false;
+    return s.feats.stress === v ? s : { ...s, feats: { ...s.feats, stress: v } };
+  });
+}
+const wordOf = (segs: Segment[], i: number): [number, number] => {
+  let a = i, b = i;
+  while (a > 0 && segs[a - 1].kind !== 'space') a--;
+  while (b < segs.length && segs[b].kind !== 'space') b++;
+  return [a, b];
+};
+/** where a stress mark goes before the vowel at v: before its onset (one consonant, or an obstruent and a liquid or glide) */
+function onsetStart(segs: Segment[], v: number): number {
+  const [a] = wordOf(segs, v);
+  let k = v - 1;
+  const cons: number[] = [];
+  while (k >= a && segs[k].kind === 'seg' && !isVowel(segs[k])) { cons.push(k); k--; }
+  if (k >= a && segs[k].kind === 'supra') return k + 1;          // a written boundary: right after it
+  if (k < a) return a;                                            // the start of the word: the whole cluster
+  if (!cons.length) return v;
+  const near = segs[cons[0]], far = cons[1] !== undefined ? segs[cons[1]] : null;
+  const liquid = near.feats?.sonorant === '+' && near.feats?.nasal !== '+';
+  return far && far.feats?.sonorant === '-' && liquid ? cons[1] : cons[0];
+}
+const STRESS: Segment = { kind: 'supra', base: 'ˈ', marks: [], feats: null };
+const DOT: Segment = { kind: 'supra', base: '.', marks: [], feats: null };
+/** removes the primary stress marks of the word around i (a mark inside a syllabified word becomes a break) */
+function unstressWord(segs: Segment[], i: number): Segment[] {
+  const [a, b] = wordOf(segs, i);
+  const dotted = segs.slice(a, b).some(s => s.kind === 'supra' && s.base === '.');
+  const out: Segment[] = [];
+  segs.forEach((s, k) => {
+    if (k >= a && k < b && s.kind === 'supra' && s.base === 'ˈ') {
+      const prev = out[out.length - 1], next = segs[k + 1];
+      if (dotted && k > a && !(prev?.kind === 'supra') && !(next?.kind === 'supra')) out.push(DOT);
+      return;
+    }
+    out.push(s);
+  });
+  return out;
+}
+/** puts the primary stress on the vowel at v, removing the word's other stress */
+function stressVowel(segs: Segment[], v: number): Segment[] {
+  const target = segs[v];
+  let out = unstressWord(segs, v);
+  const nv = out.indexOf(target);
+  const at = onsetStart(out, nv);
+  if (at > 0 && out[at - 1].kind === 'supra' && out[at - 1].base === '.') out = [...out.slice(0, at - 1), STRESS, ...out.slice(at)];
+  else out = [...out.slice(0, at), STRESS, ...out.slice(at)];
+  return out;
+}
+/** after a rule that changed [stress]: move the marks it asked for */
+function resolveStress(segs: Segment[]): Segment[] {
+  let out = segs;
+  for (;;) {
+    const v = out.findIndex(s => s.stressMark);
+    if (v < 0) break;
+    const s = out[v], want = s.stressMark!;
+    const plain = { ...s, stressMark: undefined };
+    out = [...out.slice(0, v), plain, ...out.slice(v + 1)];
+    if (want === '+') out = stressVowel(out, v);
+    else {
+      // remove the mark that governs this vowel: the nearest ˈ before it with no vowel between
+      let k = v - 1;
+      while (k >= 0 && out[k].kind !== 'space' && !(out[k].kind === 'supra' && out[k].base === 'ˈ') && !isVowel(out[k])) k--;
+      if (k >= 0 && out[k].kind === 'supra' && out[k].base === 'ˈ') out = [...out.slice(0, k), ...out.slice(k + 1)];
+    }
+  }
+  return markStress(out);
+}
+/** stress first, last, penult …: on every word */
+function assignStress(segs: Segment[], where: StressPlace, keep: boolean): Segment[] {
+  let out = segs;
+  let i = 0;
+  while (i < out.length) {
+    const [a, b] = wordOf(out, i);
+    const word = out.slice(a, b);
+    const has = word.some(s => s.kind === 'supra' && s.base === 'ˈ');
+    const nuclei = word.map((s, k) => (isVowel(s) ? a + k : -1)).filter(k => k >= 0);
+    if (where === 'clear') { if (has) { const before = out.length; out = unstressWord(out, a); i = b - (before - out.length); } else i = b; }
+    else if (nuclei.length && !(keep && has)) {
+      const n = nuclei.length;
+      const pick = where === 'first' ? 0 : where === 'second' ? Math.min(1, n - 1) : where === 'last' ? n - 1 : where === 'penult' ? Math.max(0, n - 2) : Math.max(0, n - 3);
+      const before = out.length;
+      out = stressVowel(out, nuclei[pick]);
+      i = b + (out.length - before);
+    } else i = b;
+    i++;
+  }
+  return markStress(out);
+}
+
 /** applies one rule to a word */
 export function applyRule(inv: Inventory, rule: Rule, word: Segment[], warn: (m: string) => void): Segment[] {
+  if (rule.stress) return assignStress(word, rule.stress.where, rule.stress.keep);
+  const res = applyRuleInner(inv, rule, word, warn);
+  return res.some(s => s.stressMark) ? resolveStress(res) : markStress(res);
+}
+function applyRuleInner(inv: Inventory, rule: Rule, word: Segment[], warn: (m: string) => void): Segment[] {
   const once = (segs: Segment[]): Segment[] => {
     const mt = new Matcher(segs);
     const insertion = !rule.target.length;
@@ -1054,7 +1183,7 @@ export function selectSteps(prog: Program, f?: RunFilter): (Step | StageStep)[] 
 export function run(prog: Program, word: string, filter?: RunFilter): RunResult {
   const warnings: RunWarning[] = [];
   const input = word.trim().normalize('NFC');
-  let segs = prog.inv.segment(respell(input, prog.read));
+  let segs = markStress(prog.inv.segment(respell(input, prog.read)));
   for (const s of segs) if (s.kind === 'seg' && !s.feats) { warnings.push({ line: 0, msg: `“${segText(s)}” in ${input} is not an IPA symbol Glossopoeia knows; rules with features skip it` }); break; }
   const trace: TraceRow[] = [];
   const stages: { name: string; form: string }[] = [];

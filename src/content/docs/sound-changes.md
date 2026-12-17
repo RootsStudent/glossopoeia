@@ -89,7 +89,7 @@ Languages that had sound changes before this notation keep them, stored with the
 
 What the current version does not do, so you can plan around it:
 
-- **Syllables are not built automatically.** There is no syllable structure or automatic stress assignment. Stress marks (ˈ ˌ) and syllable breaks (.) written in words are kept and can be required in an environment (`ˈC*_`), but rules can’t say “the penultimate syllable”.
+- **Syllables are counted, not built.** `stress penult` and the [stress] feature work by counting vowels and placing the mark before a simple onset; there is no full syllable structure, so rules can’t refer to codas or syllable weight directly, and secondary stress (ˌ) is kept but has no feature.
 - **Tone has no features.** Tone diacritics and tone letters are kept with their sound and matched as written, but there is no `[+high tone]`; write tone changes with the marks themselves.
 - **Place is binary.** Place of articulation is expressed with binary features ([labial], [coronal], [dorsal], [anterior] …), so assimilation copies those features with α-variables rather than a single “place” value.
 - **Some feature combinations have no IPA letter.** When a change produces one, the closest symbol is built with diacritics, and if none fits exactly the closest one is used with a warning.

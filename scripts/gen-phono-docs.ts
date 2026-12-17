@@ -31,6 +31,7 @@ export function referenceDoc(): string {
     ['`feature name`', 'A binary feature of your own; every sound starts as `[-name]`.'],
     ['`symbol x = …`', 'A sound of your own, or a digraph treated as one sound.'],
     ['`diacritic ◌̄ = [+long]`', 'What a diacritic or modifier letter means.'],
+    ['`stress penult`', 'Puts stress on every word: `first`, `second`, `last`, `penult`, `antepenult`, or `clear`; add `unless stressed` to keep marked stress.'],
     ['`read x > y` · `write x > y`', 'Spelling read before the rules, and written after them.'],
     ['`// comment` · `# comment`', 'Comments: `//` anywhere, `#` at the start of a line.'],
   ];
