@@ -10,8 +10,9 @@ All scripts are **safe to run more than once**. None of them deletes or rewrites
 |---|---|
 | A brand-new Supabase project | `setup.sql`, then `fix-10.sql` |
 | Set up before the redesign (December 2026), or not sure | `fix-10.sql`: it contains every update since the redesign |
-| Already ran `fix-10.sql` before 15 December | `fix-12.sql` if you have not, then `fix-13.sql` |
-| Already ran `fix-12.sql` | `fix-13.sql` |
+| Already ran `fix-10.sql` before 15 December | `fix-12.sql` if you have not, then `fix-13.sql`, then `fix-14.sql` |
+| Already ran `fix-12.sql` | `fix-13.sql`, then `fix-14.sql` |
+| Already ran `fix-13.sql` | `fix-14.sql` |
 
 If a page says “needs the latest database update”, running `fix-10.sql` always brings the database fully up to date.
 
@@ -24,6 +25,7 @@ If a page says “needs the latest database update”, running `fix-10.sql` alwa
 | `fix-11.sql` | Part 4 alone: collections, morphology, pronunciation inventory, etymology | 15 |
 | `fix-12.sql` | Part 5 alone: recordings, sound changes and derivation, comments, published dictionaries | 16 |
 | `fix-13.sql` | Part 6 alone: bulk IPA from spelling rules, inflection tables on published dictionaries | 17 |
+| `fix-14.sql` | Part 7 alone: creating a language outside a project (fixes “You do not have permission”) | 18 |
 
 Parts of `fix-10.sql`: 1 trash and version history (12), 2 home dashboard (13), 3 the dictionary (14), 4 collections and morphology (15), 5 recordings, sound changes, comments, publishing (16), 6 bulk IPA and public tables (17).
 

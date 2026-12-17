@@ -28,6 +28,18 @@ insert into lx_languages (id, project_id, name, native_name) values
   ('cc000000-0000-0000-0000-00000000000c', '99999999-0000-0000-0000-000000000001', 'Namarai', 'Namaraì');
 update lx_languages set parent_id = 'bb000000-0000-0000-0000-00000000000b' where id = 'cc000000-0000-0000-0000-00000000000c';
 select pg_temp.check((select count(*) = 3 from lx_languages where owner_id = :alice), 'owner sees standalone and project languages');
+reset role;
+insert into auth.users (id, email) values ('ffffffff-0000-0000-0000-000000000006', 'fay@example.com');
+set role authenticated;
+-- a brand-new account creates a language outside any project and gets its id back (insert … returning)
+select pg_temp.as_user('ffffffff-0000-0000-0000-000000000006');
+insert into lx_languages (name) values ('Fresh') returning id;   -- failed with an RLS error before migration 18
+select pg_temp.check((select owner_id = 'ffffffff-0000-0000-0000-000000000006' from lx_languages where name = 'Fresh'), 'a new account creates a standalone language and reads it back');
+insert into lx_pos (language_id, name, abbr, position) select id, 'Noun', 'n.', 0 from lx_languages where name = 'Fresh';
+select pg_temp.check((select count(*) = 1 from lx_pos p join lx_languages l on l.id = p.language_id where l.name = 'Fresh'), 'and adds its parts of speech');
+select pg_temp.as_user(:carol);
+select pg_temp.check(not exists (select 1 from lx_languages where name = 'Fresh'), 'nobody else sees it');
+select pg_temp.as_user(:alice);
 select pg_temp.as_user(:bob);
 select pg_temp.check((select count(*) = 2 from lx_languages where project_id = '99999999-0000-0000-0000-000000000001') and not exists (select 1 from lx_languages where name = 'Solo'), 'project editor sees the project''s languages, not standalone ones');
 select pg_temp.check(lx_can_edit('cc000000-0000-0000-0000-00000000000c') and not lx_can_admin('cc000000-0000-0000-0000-00000000000c'), 'project editor can edit but not administer');

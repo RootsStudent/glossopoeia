@@ -2421,3 +2421,8 @@ end $$;
 grant execute on function lx_public_dictionary(text) to anon, authenticated;
 revoke execute on function lx_fill_ipa(uuid, jsonb) from public, anon;
 grant execute on function lx_fill_ipa(uuid, jsonb) to authenticated;
+
+-- ───────────────────────── part 7: creating languages outside a project ─────────────────────────
+-- Safe to run more than once. Changes no data.
+drop policy if exists "read" on lx_languages;
+create policy "read" on lx_languages for select to authenticated using (owner_id = auth.uid() or lx_can_view(id));
