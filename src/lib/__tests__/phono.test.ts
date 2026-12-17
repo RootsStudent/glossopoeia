@@ -149,6 +149,16 @@ test('the arrow is always >', () => {
   for (const r of ['p => b', 'p -> b', 'p → b']) assert.match(errors(r)[0].msg, /Write the arrow as  >/, r);
   assert.deepEqual(out('p>b/V_V', ['apa']), ['aba']);
 });
+test('indices: the same sound wherever the number appears', () => {
+  assert.deepEqual(out('V1 V1 V1 > V1[+long]', ['taaa', 'taea', 'tooo']), ['taː', 'taea', 'toː']);
+  assert.deepEqual(out('V1 V1 > V1[+long]', ['taa', 'tae']), ['taː', 'tae']);
+  assert.deepEqual(out('C1 C1 > C1 / V_V', ['atta', 'atka']), ['ata', 'atka'], 'degemination');
+  assert.deepEqual(out('V1 > 0 / _C V1', ['tapa', 'tapo']), ['tpa', 'tapo'], 'an index in the environment');
+  assert.deepEqual(out('[+syllabic]1 [+syllabic]1 > [+syllabic]1[+long]', ['taa']), ['taː'], 'on a matrix');
+  assert.deepEqual(out('V1 C V2 > V2 C V1', ['tapo']), ['topa'], 'swapping two vowels; C stays');
+  assert.deepEqual(out('class V1 = a\nV1 > o', ['a']), ['o'], 'a defined name wins');
+  assert.match(errors('V > V1')[0].msg, /Index 1 isn’t matched/);
+});
 test('rule order: each rule applies to the output of the one before', () => {
   assert.deepEqual(out('p > b / V_V\nb > β / V_V', ['apa']), ['aβa']);
   assert.deepEqual(out('b > β / V_V\np > b / V_V', ['apa']), ['aba']);

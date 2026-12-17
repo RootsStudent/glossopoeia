@@ -47,6 +47,7 @@ export function referenceDoc(): string {
     ['`{p t k}` `{a, ei, 0}`', 'A list: any one of the items; lists before and after the arrow pair up in order', 'anywhere'],
     ['`0` `∅`', 'Nothing: `0` alone before the arrow inserts, after it deletes', 'target, change'],
     ['`1` `2[+long]`', 'The first, second … part of the target (metathesis, copying, lengthening)', 'change'],
+    ['`V1` `[+syllabic]1`', 'An index: the same sound wherever the same number appears; after the arrow, that sound', 'anywhere'],
     ['`_`', 'Where the target is', 'environment'],
     ['`#`', 'A word edge', 'environment'],
     ['`(C)`', 'Optional', 'environment'],

@@ -95,6 +95,23 @@ V s > 1[+long] / _C           compensatory lengthening: nisdos > niːdos
 
 When the change has a different number of parts from the target, it is written out in full: numbers, sounds, and numbers with features (`1[+long]`). A feature matrix on its own then has no part to apply to, and is reported as an error.
 
+
+### The same sound: indices
+
+A number written right after a class or feature matrix, with no space, is an **index**: every element with the same index must be the same sound. This is the usual subscript notation of phonology (V₁ … V₁).
+
+```
+V1 V1 > V1[+long]                 two identical vowels merge into a long one: taa > taː
+V1 V1 V1 > V1[+long]              three identical vowels: taaa > taː (taea is left alone)
+C1 C1 > C1 / V_V                  degemination: atta > ata, but atka stays
+V1 > 0 / _C V1                    a vowel is lost before a consonant and the same vowel
+V1 C V2 > V2 C V1                 two vowels swap places: tapo > topa
+```
+
+Indices work on classes (`V1`, `C2`, `Stops1`) and on matrices (`[+syllabic]1`), in the target and in the environment. After the arrow, `V1` is the sound that index 1 matched, and `V1[+long]` is that sound with the change. An index used after the arrow must appear before it, in the target or the environment.
+
+A class or variable whose name itself ends in a number (`class V1 = …`) is used by its name, not as an index.
+
 ## Comments and sections
 
 ```

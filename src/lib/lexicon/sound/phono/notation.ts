@@ -36,7 +36,8 @@ export type Elem =
   | { t: 'not'; inner: Elem; src: Src }
   | { t: 'ref'; n: number; src: Src }
   | { t: 'mod'; base: Elem; mx: MxEntry[]; src: Src }
-  | { t: 'param'; name: string; src: Src };
+  | { t: 'param'; name: string; src: Src }
+  | { t: 'idx'; inner: Elem; n: number; src: Src };   // V1: the same sound wherever index 1 appears
 
 export interface Options { dir: 'sim' | 'ltr' | 'rtl'; repeat: boolean }
 export type StressPlace = 'first' | 'second' | 'last' | 'penult' | 'antepenult' | 'clear';
@@ -298,6 +299,8 @@ export function compile(text: string): Program {
         const mx = parseMx(s.slice(i + 1, j), col0 + i + 1, line);
         if (mx) el = { t: 'mx', mx, src: at(j + 1) }; else ok = false;
         i = j + 1;
+        const dm = /^[1-9][0-9]*/.exec(s.slice(i));
+        if (el && dm && ctx !== 'class' && ctx !== 'value') { el = { t: 'idx', inner: el, n: +dm[0], src: { line, col: el.src.col, end: col0 + i + dm[0].length } }; i += dm[0].length; }
       } else if (c === '{') {
         const j = matching(s, i, '{', '}');
         if (j < 0) { bad(i, s.length, 'This { has no closing }'); break; }
@@ -368,6 +371,13 @@ export function compile(text: string): Program {
         if (v.length === 1) el = withSrc(v[0], src);
         else { for (const x of v) out.push(withSrc(x, src)); i += k; el = null; maybeMx(); continue; }
         i += k;
+        if (/[1-9]/.test(s[i] ?? '') && v.length === 1 && (v[0].t === 'cls' || v[0].t === 'mx')) {
+          // V1, C2: an index, the same sound wherever it appears
+          const dm = /^[1-9][0-9]*/.exec(s.slice(i))!;
+          if (ctx === 'class' || ctx === 'value') { bad(i, i + dm[0].length, 'Indices (V1) are used in rules, not in definitions'); i += dm[0].length; continue; }
+          out.push({ t: 'idx', inner: el, n: +dm[0], src: { line, col: col0 + i - k, end: col0 + i + dm[0].length } });
+          i += dm[0].length; el = null; maybeMx(); continue;
+        }
       } else if (SPECIAL.has(c) || c === ']' || c === '}' || c === ')') {
         bad(i, i + 1, c === '>' ? 'A second arrow: a rule has one  >' : c === '/' ? 'A second /: separate several environments with commas' : `Unexpected “${c}”`); i++; continue;
       } else {
@@ -398,7 +408,7 @@ export function compile(text: string): Program {
     function maybeMx() {
       if (s[i] !== '[' || !out.length) return;
       const prev = out[out.length - 1];
-      if (!(prev.t === 'seg' || prev.t === 'cls' || prev.t === 'ref' || prev.t === 'param' || prev.t === 'set' || prev.t === 'mod' || prev.t === 'mx')) return;
+      if (!(prev.t === 'seg' || prev.t === 'cls' || prev.t === 'ref' || prev.t === 'param' || prev.t === 'set' || prev.t === 'mod' || prev.t === 'mx' || prev.t === 'idx')) return;
       const j = matching(s, i, '[', ']');
       if (j < 0) return;
       const mx = parseMx(s.slice(i + 1, j), col0 + i + 1, line);
@@ -527,6 +537,7 @@ export function compile(text: string): Program {
       if (e.t === 'null' && change.length > 1 && !positional) err(e.src, '0 means nothing: alone after the arrow it deletes the target');
       if (e.t === 'mx' && !positional) err(e.src, tgt.length ? `A feature change needs one target part per change part: the target has ${tgt.length}, the change ${change.length}. Use numbers to refer to target parts, e.g. 1[+long]` : 'Features need a sound to change: insert a sound instead, e.g. 0 > ə');
       if (e.t === 'cls' && e.list?.length === 1) return;   // a class of one sound is that sound
+      if (e.t === 'cls' && positional && tgt[k]?.t === 'cls' && (tgt[k] as { name: string }).name === e.name) return;   // C > C: the sound stays
       if ((e.t === 'set' || (e.t === 'cls' && e.list)) && positional) {
         const te = tgt[k], n = e.t === 'set' ? e.alts.length : e.list!.length;
         const tn = te.t === 'set' ? te.alts.length : te.t === 'cls' && te.list ? te.list.length : -1;
@@ -540,6 +551,14 @@ export function compile(text: string): Program {
       if (e.t === 'gap' || e.t === 'bound' || e.t === 'focus' || e.t === 'opt' || e.t === 'star' || e.t === 'not') err(e.src, 'This belongs in the environment');
     });
     for (const e of tgt) if (e.t === 'ref') err(e.src, 'Numbers refer to the target, after the arrow');
+    // an index after the arrow (V1) must be matched before it, in the target or the environment
+    const idxs = (es: Elem[], acc: Set<number>) => { for (const e of es) { if (e.t === 'idx') acc.add(e.n); else if (e.t === 'mod') idxs([e.base], acc); else if (e.t === 'set') e.alts.forEach(a2 => idxs(a2, acc)); else if (e.t === 'opt') idxs(e.inner, acc); } };
+    const seen = new Set<number>(); idxs(tgt, seen); envs.forEach(en => { idxs(en.left, seen); idxs(en.right, seen); });
+    const wanted = new Set<number>(); idxs(change, wanted);
+    for (const n of wanted) if (!seen.has(n)) {
+      const at = change.find(e => { const s2 = new Set<number>(); idxs([e], s2); return s2.has(n); })!;
+      err(at.src, `Index ${n} isn’t matched before the arrow: write it in the target or the environment, e.g. V${n} V${n} > V${n}[+long]`);
+    }
     // α-values after the arrow must be set before it
     const greekIn = (es: Elem[], acc: Set<string>) => { for (const e of es) walk(e, acc); };
     const walk = (e: Elem, acc: Set<string>) => {
@@ -770,7 +789,22 @@ function matchOne(e: Elem, seg: Segment, bind: Map<string, Val>): { bind: Map<st
 }
 
 interface Cap { s: number; e: number; alt: number }
-interface State { bind: Map<string, Val>; caps: Cap[] }
+/** one single-sound element against one segment, including indices (V1) */
+function step1(e: Elem, seg: Segment, st: { bind: Map<string, Val>; same: Map<number, Segment> }): { bind: Map<string, Val>; same: Map<number, Segment>; alt: number } | null {
+  if (e.t === 'idx') {
+    const r = step1(e.inner, seg, st); if (!r) return null;
+    const had = r.same.get(e.n);
+    if (had) return segKey(had) === segKey(seg) ? r : null;
+    return { ...r, same: new Map(r.same).set(e.n, seg) };
+  }
+  if (e.t === 'mod' && e.base.t === 'idx') {
+    const r = step1(e.base, seg, st); if (!r) return null;
+    const b = matchOne({ t: 'mx', mx: e.mx, src: e.src }, seg, r.bind); return b ? { ...r, bind: b.bind } : null;
+  }
+  const r = matchOne(e, seg, st.bind);
+  return r ? { bind: r.bind, same: st.same, alt: r.alt } : null;
+}
+interface State { bind: Map<string, Val>; caps: Cap[]; same: Map<number, Segment> }
 
 class Matcher {
   constructor(public segs: Segment[]) {}
@@ -797,7 +831,7 @@ class Matcher {
       case 'opt': return this.m(e.inner, 0, p, st, (p2, st2) => next(p2, st2)) || next(p, st);
       case 'star': {
         const go = (q: number, s2: State, n: number): boolean => {
-          if (n < 50) { const q0 = this.skip(q); if (q0 < this.segs.length) { const r = matchOne(e.inner, this.segs[q0], s2.bind); if (r && go(q0 + 1, { ...s2, bind: r.bind }, n + 1)) return true; } }
+          if (n < 50) { const q0 = this.skip(q); if (q0 < this.segs.length) { const r = step1(e.inner, this.segs[q0], s2); if (r && go(q0 + 1, { ...s2, bind: r.bind, same: r.same }, n + 1)) return true; } }
           return next(q, s2);
         };
         return go(p, st, 0);
@@ -814,11 +848,11 @@ class Matcher {
       }
       case 'seg': if (e.seg.kind === 'supra') { return p < this.segs.length && this.segs[p].kind === 'supra' && this.segs[p].base === e.seg.base && next(p + 1, st); } // fallthrough
       // eslint-disable-next-line no-fallthrough
-      case 'mx': case 'cls': case 'mod': case 'not': {
+      case 'mx': case 'cls': case 'mod': case 'not': case 'idx': {
         const q = this.skip(p);
         if (q >= this.segs.length) return false;
-        const r = matchOne(e, this.segs[q], st.bind);
-        return !!r && next(q + 1, { ...st, bind: r.bind });
+        const r = step1(e, this.segs[q], st);
+        return !!r && next(q + 1, { ...st, bind: r.bind, same: r.same });
       }
       default: return false;
     }
@@ -838,9 +872,9 @@ class Matcher {
     }
     if (start >= this.segs.length) return false;
     if (e.t === 'seg' && e.seg.kind === 'supra') return false;
-    const r = matchOne(e, this.segs[start], st.bind);
+    const r = step1(e, this.segs[start], st);
     if (!r) return false;
-    return this.target(tg, k + 1, start + 1, { bind: r.bind, caps: [...st.caps, { s: start, e: start + 1, alt: r.alt }] }, done);
+    return this.target(tg, k + 1, start + 1, { bind: r.bind, same: r.same, caps: [...st.caps, { s: start, e: start + 1, alt: r.alt }] }, done);
   }
 
   /** finds the target starting at segment i (or inserting at position i) in one of the environments, and not in an exception */
@@ -864,7 +898,7 @@ class Matcher {
         return this.m(env.right, 0, pe, st2, (_p, st3) => { found = { st: st3, end: pe }; return true; });
       });
     };
-    const empty: State = { bind: new Map(), caps: [] };
+    const empty: State = { bind: new Map(), caps: [], same: new Map() };
     if (!env.left.length) { this.m([], 0, i, empty, afterLeft); return found; }
     for (let s = i; s >= 0; s--) {
       if (this.m(env.left, 0, s, empty, afterLeft)) return found;
@@ -944,10 +978,12 @@ function producePart(inv: Inventory, e: Elem, k: number | null, segs: Segment[],
     case 'seg': return [e.seg];
     case 'mx': return k === null ? [] : modify(partSegs(caps[k]), e.mx);
     case 'ref': return partSegs(caps[e.n - 1]);
+    case 'idx': { const sg = st.same.get(e.n); return sg ? [sg] : []; }
     case 'set': return k === null ? [] : literal(e.alts[caps[k]?.alt ?? 0] ?? []);
-    case 'cls': return e.list?.length === 1 ? [e.list[0]] : k === null || !e.list ? [] : [e.list[caps[k]?.alt ?? 0]].filter(Boolean);
+    case 'cls': return e.list?.length === 1 ? [e.list[0]] : k === null ? [] : !e.list ? partSegs(caps[k]) : [e.list[caps[k]?.alt ?? 0]].filter(Boolean);
     case 'mod': {
       if (e.base.t === 'ref') return modify(partSegs(caps[e.base.n - 1]), e.mx);
+      if (e.base.t === 'idx') { const sg = st.same.get(e.base.n); return sg ? modify([sg], e.mx) : []; }
       return modify(producePart(inv, e.base, k, segs, st, warn), e.mx);
     }
     default: return [];
