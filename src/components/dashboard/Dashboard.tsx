@@ -74,7 +74,7 @@ function Header({ data, mounted, latest }: { data: DashboardData; mounted: boole
         <p><time className="d-date" suppressHydrationWarning dateTime={now.toISOString().slice(0, 10)}>{mounted ? now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : ''}</time><span className="d-ctx">{context}</span></p>
       </div>
       {latest && (
-        <a href={studioUrl(latest.id)} className="w-btn primary d-resume" title={'Open ' + latest.name}>
+        <a href={`/p/${latest.id}`} className="w-btn primary d-resume" title={'Open ' + latest.name}>
           <span>Continue in</span><b>{latest.name}</b><Icon name="arrow" />
         </a>
       )}
@@ -153,7 +153,7 @@ function ContinueWorking({ projects, data, mounted, archiveReady }: { projects: 
               <Mark name={p.name} color={p.color} size="lg" />
               <div className="d-pmain">
                 <div className="d-ptitle">
-                  <a href={studioUrl(p.id)} className="d-pname">{p.name}</a>
+                  <a href={`/p/${p.id}`} className="d-pname">{p.name}</a>
                   {p.category && <span className="d-cat">{p.category}</span>}
                   {!p.mine && <span className="d-cat shared" title={'Owned by ' + p.ownerName}>Shared by {p.ownerName}</span>}
                 </div>
@@ -168,12 +168,12 @@ function ContinueWorking({ projects, data, mounted, archiveReady }: { projects: 
                 <span className="d-dim d-pwhen">{mounted ? ago(p.updatedAt) : ''}</span>
               </div>
               <div className="d-pact">
-                <a href={studioUrl(p.id)} className="w-btn primary sm">Continue</a>
+                <a href={`/p/${p.id}`} className="w-btn primary sm">Continue</a>
                 <button type="button" className={'w-icon star' + (p.starred ? ' on' : '')} aria-pressed={p.starred}
                   aria-label={p.starred ? `Remove ${p.name} from favorites` : `Add ${p.name} to favorites`} title={p.starred ? 'In favorites' : 'Add to favorites'}
                   onClick={() => run(() => setStar(p.id, !p.starred))}><Icon name="star" /></button>
                 <Menu label={`More actions for ${p.name}`} items={[
-                  { label: 'Open', icon: 'arrow', href: studioUrl(p.id) },
+                  { label: 'Open', icon: 'arrow', href: `/p/${p.id}` },
                   { label: 'Rename…', icon: 'edit', on: () => setRename(p), hidden: !p.mine },
                   { label: 'Project settings', icon: 'gear', href: `/p/${p.id}/settings` },
                   { label: 'Version history', icon: 'clock', href: `/p/${p.id}/history` },

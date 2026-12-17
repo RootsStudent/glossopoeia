@@ -34,4 +34,4 @@ export const TOOLS: Tool[] = [
 const OLD: Record<string, string> = { phonology: 'pronunciation', writing: 'pronunciation', families: 'etymology', syntax: 'grammar' };
 export const toolById = (id: string) => TOOLS.find(t => t.id === (OLD[id] ?? id));
 export const toolHref = (l: { projectId: string; id: string; lxId?: string | null }, t: Tool, studio: (projectId: string) => string) =>
-  l.lxId ? `/l/${l.lxId}/${t.slug}` : studio(l.projectId) + t.hash + '?lang=' + encodeURIComponent(l.id);
+  l.lxId ? `/l/${l.lxId}/${t.slug}` : `/p/${l.projectId}?copy=1`;   // not in the dictionary yet: its project copies it

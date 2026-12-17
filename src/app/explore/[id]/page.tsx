@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { studioUrl } from '@/lib/studio';
 import { timeAgo } from '@/lib/format';
 import { tileColor, tileLetter } from '@/lib/tile';
 import { FavoriteButton } from '@/components/FavoriteButton';
@@ -60,7 +59,7 @@ export default async function ExploreProject({ params }: { params: Promise<{ id:
         </dl>
       </header>
       <div className="x-inline" style={{ marginTop: 16, alignItems: 'center' }}>
-        <Link href={studioUrl(d.id)} className="x-btn x-btn-primary">Open it</Link>
+        <Link href={`/p/${d.id}`} className="x-btn x-btn-primary">Open it</Link>
         <FavoriteButton projectId={d.id} favorited={d.favorited} count={d.favorites} signedIn={!!user} big />
         {d.is_owner
           ? <Link href={`/p/${d.id}/settings`} className="x-btn">Sharing and publishing</Link>

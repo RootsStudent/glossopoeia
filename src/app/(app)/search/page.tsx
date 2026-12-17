@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { requireUser } from '@/lib/supabase/server';
 import { loadLibrary } from '@/lib/library';
-import { studioUrl } from '@/lib/studio';
 
 export const metadata = { title: 'Search' };
 
@@ -11,11 +10,9 @@ const GROUPS: { kind: Hit['kind']; title: string }[] = [
 ];
 const enc = encodeURIComponent;
 function href(h: Hit) {
-  const base = studioUrl(h.project_id);
-  if (h.kind === 'language') return `${base}#/lang/${enc(h.lang_id)}`;
-  if (h.kind === 'entry') return `${base}#/e/${enc(h.item)}`;
-  if (h.kind === 'rule') return `${base}#/sc?lang=${enc(h.lang_id)}&rule=${enc(h.item)}`;
-  return `${base}#/grammar?lang=${enc(h.lang_id)}&s=${enc(h.item)}`;
+  // content found in a studio project opens the project, which brings it into the dictionary
+  void enc;
+  return `/p/${h.project_id}?copy=1`;
 }
 
 /* One search across everything you can open: projects, folders, languages, entries, rules and grammar. */

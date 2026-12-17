@@ -3,7 +3,6 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireUser } from '@/lib/supabase/server';
 import type { ProjectRole, Visibility } from '@/lib/types';
-import { studioUrl } from '@/lib/studio';
 import { createExampleCopy, createStarterCopy, type Starter } from '@/lib/examples';
 import { INTENTS } from '@/lib/dashboard/intents';
 
@@ -21,14 +20,14 @@ export async function createProject(form: FormData) {
     if (!id) fail('Could not create the starter project. Try again.');
     const name = str(form, 'name');
     if (name || folder_id) await supabase.from('projects').update({ ...(name ? { name } : {}), folder_id }).eq('id', id!);
-    redirect(studioUrl(id!));
+    redirect(`/p/${id}?copy=1`);
   }
   if (start === 'example') {
     const id = await createExampleCopy(supabase, user.id);
     if (!id) fail('Could not create the example. Try again.');
     const name = str(form, 'name');
     if (name || folder_id) await supabase.from('projects').update({ ...(name ? { name } : {}), folder_id }).eq('id', id!);
-    redirect(studioUrl(id!));
+    redirect(`/p/${id}?copy=1`);
   }
   const name = str(form, 'name') ?? (start === 'tutorial' ? 'My proto-language' : 'Untitled project');
   const color = str(form, 'color');
@@ -41,9 +40,16 @@ export async function createProject(form: FormData) {
   if (error && 'category' in row && /category/.test(error.message)) { delete row.category; ({ data: project, error } = await supabase.from('projects').insert(row).select('id').single()); }
   if (error && 'color' in row && /color/.test(error.message)) { delete row.color; ({ data: project, error } = await supabase.from('projects').insert(row).select('id').single()); }
   if (error || !project) fail(error?.message ?? 'Could not create the project.');
-  // the guided start opens the studio's step-by-step proto-language tutorial
-  redirect(studioUrl(project.id) + (start === 'tutorial' ? '#/tutorial' : intent?.hash ?? ''));
+  // the project's first language, in the dictionary, named like the project
+  const { data: lang } = await supabase.from('lx_languages').insert({ owner_id: user.id, project_id: project.id, name: name.slice(0, 120), description: str(form, 'description'), classification: 'Constructed' }).select('id').single();
+  if (!lang) redirect(`/p/${project.id}`);
+  await supabase.from('lx_pos').insert(POS_STARTER.map(([n, abbr], position) => ({ language_id: lang.id, name: n, abbr, position })));
+  // the guided set-up opens the guide on the language's pages, starting with its sounds
+  if (start === 'tutorial') redirect(`/l/${lang.id}/pronunciation?guide=1`);
+  redirect(`/l/${lang.id}/${PAGE_OF_INTENT[intent?.hash ?? ''] ?? 'dictionary'}`);
 }
+const POS_STARTER: [string, string][] = [['Noun', 'n.'], ['Verb', 'v.'], ['Adjective', 'adj.'], ['Adverb', 'adv.'], ['Pronoun', 'pron.'], ['Preposition', 'prep.'], ['Conjunction', 'conj.'], ['Particle', 'part.'], ['Interjection', 'interj.'], ['Numeral', 'num.']];
+const PAGE_OF_INTENT: Record<string, string> = { '#/dict': 'dictionary', '#/grammar': 'grammar', '#/sc': 'sound-changes', '#/langs': 'etymology' };
 
 /** "Make my copy" of a starter project, from Home or the Learning Center. */
 export async function copyStarter(form: FormData) {
@@ -52,14 +58,14 @@ export async function copyStarter(form: FormData) {
   const { supabase, user } = await requireUser();
   const id = await createStarterCopy(supabase, user.id, kind!);
   if (!id) fail('Could not create your copy. Try again.');
-  redirect(studioUrl(id!));
+  redirect(`/p/${id}?copy=1`);
 }
 
 export async function freshExampleCopy() {
   const { supabase, user } = await requireUser();
   const id = await createExampleCopy(supabase, user.id);
   if (!id) fail('Could not create the example. Try again.');
-  redirect(studioUrl(id));
+  redirect(`/p/${id}?copy=1`);
 }
 
 export async function updateProject(projectId: string, patch: { name?: string; description?: string | null; folder_id?: string | null }) {
@@ -164,11 +170,11 @@ export async function joinByLink(form: FormData) {
     // a bare code could be either kind
     if (!m) {
       const retry = await supabase.rpc('accept_invitation', { p_token: token });
-      if (!retry.error) redirect(studioUrl(retry.data as string));
+      if (!retry.error) redirect(`/p/${retry.data as string}`);
     }
     redirect('/dashboard?error=' + encodeURIComponent(error.message));
   }
-  redirect(studioUrl(data as string));
+  redirect(`/p/${data as string}`);
 }
 
 // ── profile ──

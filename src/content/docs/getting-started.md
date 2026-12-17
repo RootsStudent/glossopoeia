@@ -12,7 +12,9 @@ This walk-through builds a small language from nothing: its sounds, a few words,
 
 The language opens in its **Dictionary**, which is empty. Every tool in the sidebar now works on this language. The language menu at the top switches between languages.
 
-> **Tip:** to look around first, choose **Start from Examplish** on the Home page. It is a small language with every tool filled in, and a daughter language.
+> **Tip:** to look around first, choose **Start from Examplish** on the Home page. It is a small language with every tool filled in, and a daughter language; it is copied into the dictionary as soon as it opens.
+
+> **Guided set-up:** when you create a project from **New project** (or **Create a language** on Home), choose **Guided set-up**. The language is created and a guide appears at the top of its pages, with these steps: its sounds, ten words, an inflection table, the grammar, and a daughter language. Steps tick themselves off as you do them (the last two you tick by hand); fold the guide or close it with ×.
 
 ## 2. Choose the sounds
 

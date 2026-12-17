@@ -2,7 +2,6 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { studioUrl } from '@/lib/studio';
 
 const ID = /^[0-9a-f-]{36}$/i;
 
@@ -46,5 +45,5 @@ export async function copyPublished(projectId: string) {
   const { error: e2 } = await supabase.rpc('save_workspace', { p_project_id: created.id, p_data: data, p_base_version: 0, p_force: false });
   if (e2) throw new Error(e2.message);
   revalidatePath('/dashboard');
-  redirect(studioUrl(created.id));
+  redirect(`/p/${created.id}?copy=1`);
 }

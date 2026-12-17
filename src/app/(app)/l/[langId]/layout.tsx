@@ -1,7 +1,8 @@
 import { notFound, redirect } from 'next/navigation';
 import { requireUser } from '@/lib/supabase/server';
-import { studioUrl } from '@/lib/studio';
+import { Suspense } from 'react';
 import { DictProvider } from '@/components/lexicon/DictProvider';
+import { Guide } from '@/components/lexicon/Guide';
 import { ToastHost } from '@/components/lexicon/ui';
 import '../../../lexicon.css';
 
@@ -16,7 +17,7 @@ export default async function LanguageLayout({ params, children }: { params: Pro
   const { data: lx } = await supabase.from('lx_languages').select('id').eq('id', langId).maybeSingle();
   if (!lx) {
     const { data: old } = await supabase.from('languages').select('project_id').eq('id', langId).maybeSingle();
-    if (old?.project_id) redirect(studioUrl(old.project_id));
+    if (old?.project_id) redirect(`/p/${old.project_id}?copy=1`);
   }
-  return <ToastHost><DictProvider langId={langId}>{children}</DictProvider></ToastHost>;
+  return <ToastHost><DictProvider langId={langId}><Suspense><Guide /></Suspense>{children}</DictProvider></ToastHost>;
 }

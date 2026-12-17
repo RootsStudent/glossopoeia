@@ -54,4 +54,4 @@ A language outside any project is visible only to its owner. See [Sharing and pu
 
 ## The studio
 
-Glossopoeia began as a single-page **studio** that keeps a whole project in one document. Studio projects still open in the studio, and their languages can be copied into the dictionary from the Languages page. See [The studio](studio).
+Glossopoeia began as a single-page **studio** that keeps a whole project in one document. Projects made there open on their project page, which copies their languages into the dictionary; the studio itself is still available from a project’s menu, and keeps lessons. See [The studio](studio).

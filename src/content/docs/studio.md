@@ -4,7 +4,7 @@ The **studio** is Glossopoeia’s original workspace: one page per project with 
 
 ## Opening it
 
-From a project’s menu, choose **Open in the studio**. Links from the Home page to a studio language (for example its lessons) open it too. Viewers of a shared project get a read-only studio.
+From a project’s menu, choose **Open in the studio**. Lessons open in the studio too; everything else opens in the dictionary. Viewers of a shared project get a read-only studio.
 
 ## What it has
 

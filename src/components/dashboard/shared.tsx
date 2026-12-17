@@ -1,7 +1,6 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { studioUrl } from '@/lib/studio';
 import type { DashLanguage } from '@/lib/dashboard/types';
 import { Icon, type IconName } from '@/components/icons';
 
@@ -11,7 +10,7 @@ const DICT_PAGE: Record<string, string> = { '#/overview': 'dictionary', '#/dict'
 /** Where a language opens: its dictionary when it has one, otherwise its studio project. */
 export const langHref = (l: { projectId: string; id: string; lxId?: string | null }, hash = '#/overview') =>
   l.lxId ? `/l/${l.lxId}/${DICT_PAGE[hash.split('?')[0]] ?? 'dictionary'}`
-    : studioUrl(l.projectId) + hash + (hash.includes('?') ? '&' : '?') + 'lang=' + encodeURIComponent(l.id);
+    : `/p/${l.projectId}?copy=1`;   // a studio language not yet in the dictionary: its project copies it
 
 /* ── how far along a language is: five areas, each started or not. Never a made-up percentage. ── */
 export interface Area { key: string; label: string; on: boolean; detail: string; hash: string }

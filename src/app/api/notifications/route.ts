@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { studioUrl } from '@/lib/studio';
 import { describe } from '@/lib/dashboard/activity';
 import type { DashActivity } from '@/lib/dashboard/types';
 
@@ -26,15 +25,15 @@ export async function GET() {
   for (const r of (mem.data ?? []) as Row[]) {
     const p = Array.isArray(r.projects) ? r.projects[0] : r.projects;
     if (!p || p.owner_id === user.id) continue;
-    items.push({ id: 's' + r.project_id, kind: 'share', text: `“${p.name}” was shared with you`, detail: `You can ${r.role === 'editor' ? 'edit' : 'view'} it.`, href: studioUrl(r.project_id), at: r.added_at });
+    items.push({ id: 's' + r.project_id, kind: 'share', text: `“${p.name}” was shared with you`, detail: `You can ${r.role === 'editor' ? 'edit' : 'view'} it.`, href: `/p/${r.project_id}`, at: r.added_at });
   }
   for (const r of (act.data ?? []) as Row[]) {
     if (r.user_id === user.id || !r.detail || r.at < since14) continue;
     const a: DashActivity = { id: String(r.id), projectId: r.project_id, projectName: r.project_name, actor: r.user_name, mine: false, kind: r.action,
       lang: r.detail.lang || null, langName: r.detail.langName || null, n: Number(r.detail.n) || 1, sample: r.detail.sample ?? [], href: '', at: r.at };
-    const d = describe(a), hash = (a.n === 1 ? r.detail.target || r.detail.area : r.detail.area || r.detail.target) || '';
+    const d = describe(a);
     items.push({ id: 'a' + r.id, kind: 'activity', text: `${r.user_name ?? 'A collaborator'}: ${d.text.charAt(0).toLowerCase() + d.text.slice(1)}`,
-      detail: [r.project_name, a.langName].filter(Boolean).join(' · '), href: studioUrl(r.project_id) + (String(hash).startsWith('#/') ? hash : ''), at: r.at });
+      detail: [r.project_name, a.langName].filter(Boolean).join(' · '), href: `/p/${r.project_id}`, at: r.at });
   }
   items.sort((a, b) => b.at.localeCompare(a.at));
   return NextResponse.json({ items: items.slice(0, 20) }, { headers: { 'Cache-Control': 'no-store' } });

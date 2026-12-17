@@ -1,5 +1,4 @@
 import { loadLibrary } from '@/lib/library';
-import { studioUrl } from '@/lib/studio';
 import { learningFromWorkspace, summarizeWorkspace } from './summarize';
 import type { DashActivity, DashboardData, DashCourse, DashFeatured, DashInvite, DashLanguage, DashNote } from './types';
 
@@ -104,13 +103,12 @@ export async function loadDashboard(supabase: Sb, user: { id: string; email?: st
   if (activityReady) {
     activity = ((actRes.data ?? []) as Row[]).filter(r => live.has(r.project_id)).map(r => {
       const d = (r.detail ?? {}) as Row, n = Number(d.n) || 1;
-      const hash = (n === 1 ? d.target || d.area : d.area || d.target) || '';
       return {
         id: String(r.id), projectId: r.project_id, projectName: r.project_name ?? '',
         actor: r.user_id === user.id ? null : (r.user_name ?? 'A collaborator'), mine: r.user_id === user.id,
         kind: r.detail ? r.action : 'legacy', lang: d.lang || null, langName: d.langName || null, n,
         sample: Array.isArray(d.sample) ? d.sample.map(String) : [],
-        href: studioUrl(r.project_id) + (typeof hash === 'string' && hash.startsWith('#/') ? hash : ''),
+        href: `/p/${r.project_id}`,
         at: r.at, text: r.detail ? null : (r.summary ?? r.action),
       };
     });
@@ -120,7 +118,7 @@ export async function loadDashboard(supabase: Sb, user: { id: string; email?: st
   for (const p of projects) {
     if (covered.has(p.id)) continue;
     activity.push({ id: 'p-' + p.id, projectId: p.id, projectName: p.name, actor: null, mine: p.mine, kind: 'project.edit',
-      lang: null, langName: null, n: 1, sample: [], href: studioUrl(p.id), at: p.updatedAt });
+      lang: null, langName: null, n: 1, sample: [], href: `/p/${p.id}`, at: p.updatedAt });
   }
   activity.sort((a, b) => b.at.localeCompare(a.at));
 

@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { INTENTS } from '@/lib/dashboard/intents';
-import { studioUrl } from '@/lib/studio';
 
 type Action = (form: FormData) => void | Promise<void>;
 const SWATCHES = ['slate', 'blue', 'teal', 'green', 'olive', 'amber', 'rust', 'plum'];
@@ -22,7 +21,7 @@ export function NewConlangView({ folders, action, start, intent = 'language', ex
           <h2>Add to a language you already have</h2>
           <ul>
             {existing.map(l => (
-              <li key={l.projectId + l.id}><a href={studioUrl(l.projectId) + it.hash + (it.hash.includes('?') ? '&' : '?') + 'lang=' + encodeURIComponent(l.id)}>{l.name}<span>Open</span></a></li>
+              <li key={l.projectId + l.id}><a href={`/p/${l.projectId}?copy=1`}>{l.name}<span>Open</span></a></li>
             ))}
           </ul>
           <h2 className="w-or">Or start a new project</h2>

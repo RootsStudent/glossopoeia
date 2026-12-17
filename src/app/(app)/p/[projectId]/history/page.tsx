@@ -26,7 +26,7 @@ export default async function History({ params }: { params: Promise<{ projectId:
   return (
     <div className="w-lib">
       <header className="w-pagehead">
-        <nav className="w-crumbs" aria-label="Path"><a href={studioUrl(projectId)}>{project.name}</a><span className="w-crumb"><span aria-hidden>›</span><h1>Version history</h1></span></nav>
+        <nav className="w-crumbs" aria-label="Path"><a href={`/p/${projectId}`}>{project.name}</a><span className="w-crumb"><span aria-hidden>›</span><h1>Version history</h1></span></nav>
       </header>
       <p className="w-note">A copy of the project is kept before it is changed: at most one every 15 minutes while you work, and always before a save from another device replaces it or a version is restored. The newest 25 are kept.</p>
       {!canEdit ? <p className="w-empty">Only editors can see and restore earlier versions.</p>
