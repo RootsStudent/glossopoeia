@@ -132,7 +132,7 @@ export function CreateLanguage({ projects, projectId, onClose }: { projects: Pro
     try {
       const { id } = await createLanguage({ name: f.name.trim(), native_name: f.native_name.trim() || null, classification: f.classification.trim() || null, project_id: f.project_id || null, description: f.description.trim() || null });
       if (f.pos) for (let i = 0; i < POS_STARTER.length; i++) await insertDef('lx_pos', { language_id: id, name: POS_STARTER[i][0], abbr: POS_STARTER[i][1], position: i });
-      router.push(langHref(id));
+      router.push(langHref(id)); router.refresh();
     } catch (x) { setErr((x as Error).message); setBusy(false); }
   }
   return (

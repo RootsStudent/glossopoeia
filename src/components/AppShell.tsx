@@ -43,7 +43,29 @@ export function AppShell({ user, collapsed: collapsed0, languages, children }: {
     if (routeLang) { try { localStorage.setItem('gp.lang', routeLang); } catch {} document.cookie = `gp_lang=${routeLang}; path=/; max-age=31536000; samesite=lax`; setLast(routeLang); }
     else { try { setLast(localStorage.getItem('gp.lang')); } catch {} }
   }, [routeLang]);
-  const active = useMemo(() => (languages ?? []).find(l => l.id === (routeLang ?? last)) ?? null, [languages, routeLang, last]);
+  // the language list comes with the page: a language made since (or elsewhere) is missing from it until it is
+  // reloaded. Inside such a language, it is still the active one, and the list is refreshed once.
+  const router = useRouter();
+  const refreshed = useRef<string | null>(null);
+  const known = (id: string | null) => !!id && (languages ?? []).some(l => l.id === id);
+  useEffect(() => {
+    const want = routeLang ?? last;
+    if (want && languages && !known(want) && refreshed.current !== want) { refreshed.current = want; router.refresh(); }
+  }, [routeLang, last, languages]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [named, setNamed] = useState<Record<string, string>>({});
+  useEffect(() => {
+    // the dictionary of the open language says its name, so the shell can show it before the list catches up
+    const on = (e: Event) => { const d = (e as CustomEvent<{ id: string; name: string }>).detail; if (d?.id) setNamed(n => (n[d.id] === d.name ? n : { ...n, [d.id]: d.name })); };
+    window.addEventListener('gp-language', on);
+    return () => window.removeEventListener('gp-language', on);
+  }, []);
+  const active = useMemo(() => {
+    const id = routeLang ?? last;
+    const hit = (languages ?? []).find(l => l.id === id);
+    if (hit) return named[hit.id] && named[hit.id] !== hit.name ? { ...hit, name: named[hit.id] } : hit;
+    if (routeLang) return { id: routeLang, name: named[routeLang] ?? 'This language', projectId: null, projectName: null, archived: false };
+    return null;
+  }, [languages, routeLang, last, named]);
 
   return (
     <div className={'w-shell' + (collapsed ? ' side-collapsed' : '')}>

@@ -34,6 +34,9 @@ export function DictProvider({ langId, children }: { langId: string; children: R
     finally { if (n === seq.current) setLoading(false); }
   }, [langId]);
   useEffect(() => { setDict(null); reload(); touchRecent('language', langId); }, [langId, reload]);
+  // tell the app frame which language is open, by name
+  const name = dict?.language.name;
+  useEffect(() => { if (name) window.dispatchEvent(new CustomEvent('gp-language', { detail: { id: langId, name } })); }, [langId, name]);
   const update = useCallback((fn: (d: Dict) => Dict) => setDict(d => (d ? fn(d) : d)), []);
   const patchRows = useCallback((ids: string[], fn: (r: Row) => Row) => {
     const set = new Set(ids);
