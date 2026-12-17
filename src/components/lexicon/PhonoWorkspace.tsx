@@ -1,7 +1,7 @@
 'use client';
 /* The sound change workspace for the phonological notation: a code editor with highlighting,
-   problems marked in place and completion; a side panel (outline, features, IPA, diacritics,
-   examples); and a bottom panel (test words, problems, trace, rules). */
+   problems marked in place and completion; references below it (outline, features, IPA, diacritics,
+   examples); and test words and results on the right (test words, problems, trace, rules). */
 import { forwardRef, useDeferredValue, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { compile, run, type Diagnostic, type Program, type RunFilter, type RunResult } from '@/lib/lexicon/sound/phono/notation';
 import { BASE_SYMBOLS, DIACRITICS, FEATURES, Inventory, SUPRA_NAMES, segText, type Bundle } from '@/lib/lexicon/sound/phono/features';
@@ -115,7 +115,7 @@ export function PhonoWorkspace({ code, tests, onCode, onTests, editable, head }:
           </div>
         </aside>
 
-        <section className="ph-bottom" aria-label="Results">
+        <section className="ph-bottom" aria-label="Test words and results">
           <div className="ph-tabs" role="tablist">
             <button type="button" role="tab" aria-selected={bottom === 'test'} onClick={() => setBottom('test')}>Test words</button>
             <button type="button" role="tab" aria-selected={bottom === 'problems'} onClick={() => setBottom('problems')}>Problems {prog.diagnostics.filter(d => d.severity !== 'info').length > 0 && <span className={'ph-count' + (counts.error ? ' bad' : ' warn')}>{prog.diagnostics.filter(d => d.severity !== 'info').length}</span>}</button>

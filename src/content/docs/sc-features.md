@@ -22,7 +22,7 @@ Some points of interpretation:
 - **Affricates** are [-continuant, +delayed]; strident affricates (t͡s t͡ʃ p͡f) are also [+strident].
 - **Secondary articulations** use the same features: labialized kʷ is [+round]; palatalized tʲ [+high, +front]; velarized tˠ [+high, +back]; pharyngealized tˤ [+pharyngeal].
 
-The **Features** tab beside the editor lists every feature with its description, and shows which symbols have each value. The full table, with every symbol’s features, is in the [Notation reference](sc-reference#features).
+The **Features** tab below the editor lists every feature with its description, and shows which symbols have each value. The full table, with every symbol’s features, is in the [Notation reference](sc-reference#features).
 
 ## Feature matrices
 

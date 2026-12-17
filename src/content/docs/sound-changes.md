@@ -29,7 +29,7 @@ Here `[-voice, -sonorant]` is a natural class described by its features, and `[+
 
 ## The workspace
 
-On a wide screen the workspace has three areas; on a phone they stack, with the editor first.
+On a wide screen the workspace has three areas: the editor, the references below it, and the test words and results on the right. On a phone they stack: the editor, then the results, then the references.
 
 **The editor** takes most of the space. One statement per line:
 
@@ -39,7 +39,7 @@ On a wide screen the workspace has three areas; on a phone they stack, with the 
 - **Completion**: inside `[ ]` the editor suggests feature names; after a capital letter, your classes and variables; after `%`, the parameters of the function you are in; at the start of a line, functions and keywords. Press <kbd>Ctrl</kbd> <kbd>Space</kbd> to ask for suggestions, <kbd>↑</kbd> <kbd>↓</kbd> to choose, <kbd>Enter</kbd> or <kbd>Tab</kbd> to accept.
 - **Editing keys**: <kbd>Tab</kbd> indents (or indents every selected line), <kbd>Shift</kbd> <kbd>Tab</kbd> outdents, <kbd>Enter</kbd> keeps the indentation (and indents after a `func` line), <kbd>Ctrl</kbd> <kbd>/</kbd> comments or uncomments the selected lines, <kbd>Ctrl</kbd> <kbd>Enter</kbd> runs the selected lines.
 
-**The side panel** holds the references you need while writing:
+**The references**, below the editor, hold what you need while writing:
 
 - **Outline**: sections (click to jump, ▶ to run one alone), functions with their parameters, your variables and classes, the built-in classes, and your own features, symbols and diacritics.
 - **Features**: every feature, searchable, with its meaning and abbreviations. Open one to see which IPA symbols have it, and insert `[+name]` or `[-name]` with one click.
@@ -47,7 +47,7 @@ On a wide screen the workspace has three areas; on a phone they stack, with the 
 - **Diacritics**: every IPA diacritic and modifier letter, searchable by name, effect or code point, with its feature effect and a live preview on a sound of your choice (type it in the **on** box).
 - **Examples**: three example sets to read or load.
 
-**The bottom panel** shows what the rules do:
+**The results panel**, on the right, shows what the rules do:
 
 - **Test words**: words on the left, results on the right. See [Testing](sc-testing).
 - **Problems**: every error and warning, with its line and column; click one to jump to it.

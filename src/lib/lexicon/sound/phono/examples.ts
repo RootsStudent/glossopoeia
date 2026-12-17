@@ -172,7 +172,7 @@ export const EXAMPLE_SETS: ExampleSet[] = [
 
 /** an example set as one document for the editor */
 export function exampleDocument(set: ExampleSet): string {
-  const out: string[] = [`// ${set.title} examples: ${set.about}`, '// Each section is one example. Run them all, or run one section from the panel on the right.', ''];
+  const out: string[] = [`// ${set.title} examples: ${set.about}`, '// Each section is one example. Run them all, or run one section from the Outline below the editor.', ''];
   for (const ex of set.examples) {
     out.push(`== ${ex.title} ==`);
     out.push(`// ${ex.about}`);

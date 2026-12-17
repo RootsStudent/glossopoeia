@@ -4,7 +4,7 @@ Rules and words are written in the International Phonetic Alphabet. The engine r
 
 ## Sounds
 
-Type IPA directly, or insert it from the **IPA** tab beside the editor.
+Type IPA directly, or insert it from the **IPA** tab below the editor.
 
 ```
 θ > f

@@ -923,10 +923,11 @@
 .ph-status.warn { color: var(--ph-warn); }
 .ph-status.bad { color: var(--w-danger); border-color: var(--w-danger); background: var(--w-danger-soft); }
 
-.ph-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); grid-template-rows: minmax(340px, 56vh) minmax(220px, 34vh); grid-template-areas: "main side" "bottom side"; gap: 10px; }
+/* the editor, with the references below it; test words and results on the right */
+.ph-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 420px); grid-template-rows: minmax(340px, 56vh) minmax(220px, 34vh); grid-template-areas: "main res" "ref res"; gap: 10px; }
 .ph-main { grid-area: main; display: flex; flex-direction: column; min-height: 0; }
-.ph-side { grid-area: side; min-height: 0; display: flex; flex-direction: column; border: 1px solid var(--w-line); border-radius: var(--w-r); background: var(--w-surface); }
-.ph-bottom { grid-area: bottom; min-height: 0; display: flex; flex-direction: column; border: 1px solid var(--w-line); border-radius: var(--w-r); background: var(--w-surface); }
+.ph-side { grid-area: ref; min-height: 0; display: flex; flex-direction: column; border: 1px solid var(--w-line); border-radius: var(--w-r); background: var(--w-surface); }
+.ph-bottom { grid-area: res; min-height: 0; display: flex; flex-direction: column; border: 1px solid var(--w-line); border-radius: var(--w-r); background: var(--w-surface); }
 .ph-tabs { display: flex; gap: 2px; padding: 4px 4px 0; border-bottom: 1px solid var(--w-line); overflow-x: auto; flex: none; scrollbar-width: none; }
 .ph-tabs button { padding: 6px 10px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--w-ink-2); font: 500 12.5px var(--w-ui); cursor: pointer; white-space: nowrap; }
 .ph-tabs button[aria-selected="true"] { color: var(--w-ink); border-bottom-color: var(--w-accent); }
@@ -991,10 +992,10 @@
 .ph-none { color: var(--ph-warn); }
 .ph-wmark { display: inline-block; margin-left: 6px; width: 16px; height: 16px; border-radius: 50%; background: var(--ph-warn); color: #fff; font: 700 11px/16px var(--w-ui); text-align: center; }
 .ph-tag { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 8px; background: var(--w-surface-2); color: var(--w-muted); font: 11px var(--w-ui); vertical-align: 2px; max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ph-test { display: grid; grid-template-columns: minmax(180px, 34%) minmax(0, 1fr); gap: 12px; height: 100%; }
+.ph-test { display: flex; flex-direction: column; gap: 10px; height: 100%; }
 .ph-words { display: flex; flex-direction: column; gap: 4px; font-size: 12px; min-height: 0; }
-.ph-words textarea { flex: 1; min-height: 120px; resize: none; font: 14px/1.5 var(--w-ling); }
-.ph-results { min-width: 0; overflow: auto; }
+.ph-words textarea { min-height: 110px; height: 22vh; resize: vertical; font: 14px/1.5 var(--w-ling); }
+.ph-results { min-width: 0; flex: 1; overflow: auto; }
 .ph-scopenote { margin: 0 0 6px; padding: 4px 8px; border-radius: 4px; background: var(--w-accent-soft); font-size: 12.5px; }
 .ph-problems { list-style: none; margin: 0; padding: 0; }
 .ph-problems button { display: grid; grid-template-columns: 70px 80px 1fr; gap: 8px; width: 100%; padding: 5px 6px; border: 0; border-bottom: 1px solid var(--w-line); background: none; color: var(--w-ink); font: 13px var(--w-ui); text-align: left; cursor: pointer; }
@@ -1046,10 +1047,9 @@
 .ph-ex pre { margin: 6px 0; padding: 8px; background: var(--w-surface-2); border-radius: 4px; white-space: pre-wrap; font-size: 12px; }
 
 @media (max-width: 960px) {
-  .ph-grid { grid-template-columns: 1fr; grid-template-rows: auto; grid-template-areas: "main" "bottom" "side"; }
+  .ph-grid { grid-template-columns: 1fr; grid-template-rows: auto; grid-template-areas: "main" "res" "ref"; }
   .ph-main { height: 56vh; min-height: 300px; }
   .ph-bottom, .ph-side { max-height: 70vh; }
-  .ph-test { grid-template-columns: 1fr; }
   .ph-words textarea { min-height: 90px; }
   .ph-sp { display: none; }
 }
