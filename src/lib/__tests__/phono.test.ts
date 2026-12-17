@@ -155,6 +155,21 @@ test('functions with parameters: sounds, classes, matrices and lists', () => {
   assert.deepEqual(out('func shift(%a, %b):\n    %a > %b\nshift({p t}, {f θ})', ['pata']), ['faθa']);
   assert.deepEqual(out('func lengthen(%v):\n    %v > [+long] / _#\nlengthen(V[-high])', ['ta', 'ti']), ['taː', 'ti']);
 });
+test('a list as an argument runs the function once per item', () => {
+  const f = 'func lenite(%x):\n    %x > [+continuant] / V_V\n';
+  assert.deepEqual(out(f + 'lenite({p, t, k})', ['apataka', 'aba']), ['aɸaθaxa', 'aba']);
+  // in order: each call sees the result of the one before
+  const g = 'func shift(%a, %b):\n    %a > %b\n';
+  assert.deepEqual(out(g + 'shift({a, e}, {e, i})', ['ta', 'te']), ['ti', 'ti'], 'a > e, then e > i');
+  assert.deepEqual(out(g + 'shift({p t k}, {f θ x})', ['pata']), ['faθa'], 'lists are taken item by item together');
+  assert.deepEqual(out(g + 'shift({p, t}, b)', ['pat']), ['bab'], 'other arguments repeat for each item');
+  assert.match(errors(g + 'shift({p, t}, {f, θ, x})')[0].msg, /2 and 3 items/);
+  // a list held by a variable is passed whole
+  assert.deepEqual(out('let L = {a e}\n' + g + 'shift(L, o)', ['tae']), ['too']);
+  const p = ok(f + 'lenite({p, t})');
+  assert.deepEqual(run(p, 'apata').trace.map(t => t.label), ['lenite(p) › %x > [+continuant] / V_V', 'lenite(t) › %x > [+continuant] / V_V']);
+  assert.equal(run(p, 'apata', { func: 'lenite' }).output, 'aɸaθa');
+});
 test('functions calling functions, and parameters scoped to their function', () => {
   assert.deepEqual(out('func voice(%c):\n    %c[-voice] > [+voice] / V_V\nfunc spirantize(%c):\n    %c[+voice] > [+continuant] / V_V\nfunc lenite(%c):\n    voice(%c)\n    spirantize(%c)\nlenite(STOP)', ['apa', 'aka']), ['aβa', 'aɣa']);
   // %x inside a word or a class name is never touched: only whole %names are parameters

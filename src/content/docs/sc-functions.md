@@ -71,7 +71,7 @@ Arguments can be anything an element of a rule can be:
 | a class or variable | `voicing-between(V, V)` |
 | a feature matrix | `voicing-between([+nasal], V)` |
 | a class restricted by features | `lengthen(V[-high])` |
-| a list | `voicing-between([+nasal], {a e})`, `shift({p t}, {f θ})` |
+| a list: the function runs once per item (see below) | `lenite({p, t, k})` |
 
 A parameter can be used anywhere in the body: as the target, the change, or in an environment, and with features after it:
 
@@ -91,6 +91,33 @@ lenite(STOP)
 ```
 
 `%sounds[-voice]` means “the argument, restricted to voiceless sounds”. Separate arguments with commas; a comma inside `{ }` or `[ ]` belongs to the argument.
+
+### Calling with a list
+
+An argument written as a list runs the function **once for each item**, in order:
+
+```
+func lenite(%x):
+    %x > [+continuant] / V_V
+
+lenite({p, t, k})
+```
+
+is the same as writing
+
+```
+lenite(p)
+lenite(t)
+lenite(k)
+```
+
+so *apataka* becomes *aɸaθaxa*. Because the calls run one after another, each sees the result of the one before: with `func shift(%a, %b):` containing `%a > %b`, the call `shift({a, e}, {e, i})` first turns a into e, then every e (old and new) into i.
+
+When several arguments are lists, they are taken **item by item together**, and must have the same number of items: `shift({p t k}, {f θ x})` runs `shift(p, f)`, `shift(t, θ)`, `shift(k, x)`. An argument that isn’t a list is the same in every run: `shift({p, t}, b)` runs `shift(p, b)` and `shift(t, b)`.
+
+To pass a whole list as one value instead (for example, a set of contexts), put it in a variable: with `let HIGH = {i u}`, the call `voicing-between(HIGH, V)` runs once, and `%x` stands for “i or u”.
+
+In traces, each run is labelled with its item: `lenite(p) › %x > [+continuant] / V_V`.
 
 ### Scoping
 

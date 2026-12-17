@@ -40,7 +40,7 @@ export type Elem =
 
 export interface Options { dir: 'sim' | 'ltr' | 'rtl'; repeat: boolean }
 export interface Rule { line: number; text: string; target: Elem[]; change: Elem[]; envs: { left: Elem[]; right: Elem[] }[]; excs: { left: Elem[]; right: Elem[] }[]; opts: Options }
-export interface Step { kind: 'rule'; rule: Rule; label: string; section: string | null; chain: { name: string; line: number }[] }
+export interface Step { kind: 'rule'; rule: Rule; label: string; section: string | null; chain: { name: string; line: number; label?: string }[] }
 export interface StageStep { kind: 'stage'; name: string; line: number }
 export interface FuncDef { name: string; params: string[]; line: number; end: number; body: { line: number; text: string; col: number }[]; doc: string }
 export interface NameDef { name: string; kind: 'class' | 'let'; line: number; text: string; builtin?: boolean; doc?: string }
@@ -109,6 +109,11 @@ function findArrow(s: string): { i: number; len: number; bad?: boolean } | null 
     }
   }
   return null;
+}
+
+/** a list item as text, for traces: p, t͡s, [+voice] */
+function itemText(es: Elem[]): string {
+  return es.map(e => e.t === 'seg' ? segText(e.seg) : e.t === 'null' ? '0' : e.t === 'cls' ? e.name : e.t === 'mx' ? `[${e.mx.map(x => x.v + (x.greek ?? '') + x.f).join(', ')}]` : '…').join('');
 }
 
 /* ───────────── the compiler ───────────── */
@@ -611,6 +616,8 @@ export function compile(text: string): Program {
       const parts = argText.trim() ? splitTop(argText, ',', argCol) : [];
       if (parts.length !== f.params.length) { err(src, `${f.name} takes ${f.params.length} argument${f.params.length === 1 ? '' : 's'}${f.params.length ? ` (${f.params.map(p => '%' + p).join(', ')})` : ''}, but ${parts.length} ${parts.length === 1 ? 'is' : 'are'} given`); return; }
       const am = new Map<string, Elem[]>();
+      // an argument written as a list, {p, t, k}, runs the function once per item, in order
+      const lists = new Map<string, { alts: Elem[][]; src: Src }>();
       let bad = false;
       parts.forEach(([p, pc], k) => {
         if (!p.trim()) { err({ line, col: pc, end: pc + 1 }, 'An empty argument'); bad = true; return; }
@@ -618,13 +625,27 @@ export function compile(text: string): Program {
         // inside a function calling another, arguments may use the outer parameters
         const v2 = v && args ? substitute(v, args, callSrc) : v;
         if (!v2) { bad = true; return; }
+        const pt = p.trim();
+        if (v2.length === 1 && v2[0].t === 'set' && pt.startsWith('{') && matching(pt, 0, '{', '}') === pt.length - 1) lists.set(f.params[k], { alts: v2[0].alts, src: v2[0].src });
         am.set(f.params[k], v2);
       });
       if (bad) return;
+      const sizes = [...lists.values()].map(x => x.alts.length);
+      if (sizes.some(n => n !== sizes[0])) {
+        const [a, b] = [...lists.values()];
+        err(b.src, `The lists in this call have ${a.alts.length} and ${b.alts.length} items: lists in one call are taken item by item together, so they need the same length`);
+        return;
+      }
+      const rounds = lists.size ? sizes[0] : 1;
+      const here = { line, col, end: col + t.length };
       callStack.push(f.name);
       const saved: Set<string> | null = params; params = new Set(f.params);
-      const here = { line, col, end: col + t.length };
-      for (const b of f.body) statement(b.text, b.col, b.line, am, [...chain, { name: f.name, line }], callSrc ?? here);
+      for (let r = 0; r < rounds; r++) {
+        const round = new Map(am);
+        for (const [name, l] of lists) round.set(name, l.alts[r]);
+        const what = lists.size ? `${f.name}(${f.params.map(q => { const l = lists.get(q); return l ? itemText(l.alts[r]) : '%' + q; }).join(', ')})` : f.name;
+        for (const b of f.body) statement(b.text, b.col, b.line, round, [...chain, { name: f.name, line, label: what }], callSrc ?? here);
+      }
       params = saved;
       callStack.pop();
       return;
@@ -640,7 +661,7 @@ export function compile(text: string): Program {
       }
       if (r) {
         prog.ruleLines.add(line);
-        const label = (chain.length ? chain.map(c => c.name).join(' › ') + ' › ' : '') + t;
+        const label = (chain.length ? chain.map(c => c.label ?? c.name).join(' › ') + ' › ' : '') + t;
         prog.steps.push({ kind: 'rule', rule: r, label, section, chain });
       }
       return;
