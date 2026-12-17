@@ -56,6 +56,10 @@ On a wide screen the workspace has three areas: the editor, the references below
 
 The bar above the editor shows whether the rules are ready (or how many errors there are), chooses what to run (everything, a section, a function, or the selected lines), and has **Open** and **Download** for rule files (plain text, UTF-8).
 
+## Without a language
+
+Outside a language, **Sound changes** in the sidebar opens a sound changer of your own: the same editor, references, examples and test words, with no language attached. Its rules and test words are saved with your account (**Save**, or <kbd>Ctrl</kbd> <kbd>S</kbd>), so they are there on any device. It can’t derive words, since there is no dictionary to derive from; to apply rules to a dictionary, open the language and use its Sound changes page, where you can paste rules from here.
+
 ## Saving
 
 Rules and test words are saved together with **Save** (or <kbd>Ctrl</kbd> <kbd>S</kbd>). Until then, reloading the page brings back the saved version. Everyone who can edit the language can change the rules; viewers can read them, run them on their own test words and see every result, but not save.

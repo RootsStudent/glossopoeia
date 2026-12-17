@@ -14,6 +14,8 @@ export async function generateMetadata({ params }: { params: Promise<{ tool: str
 export default async function ToolPage({ params }: { params: Promise<{ tool: string }> }) {
   const { tool } = await params;
   if (tool === 'documentation') redirect('/research');
+  // the sound changer works without a language too
+  if (tool === 'sound-changes') redirect('/sound-changes');
   const t = toolById(tool);
   if (!t) notFound();
   const { supabase, user } = await requireUser();

@@ -49,7 +49,7 @@ export function AppShell({ user, collapsed: collapsed0, languages, children }: {
   const refreshed = useRef<string | null>(null);
   const known = (id: string | null) => !!id && (languages ?? []).some(l => l.id === id);
   useEffect(() => {
-    const want = routeLang ?? last;
+    const want = routeLang;
     if (want && languages && !known(want) && refreshed.current !== want) { refreshed.current = want; router.refresh(); }
   }, [routeLang, last, languages]); // eslint-disable-line react-hooks/exhaustive-deps
   const [named, setNamed] = useState<Record<string, string>>({});
@@ -59,13 +59,14 @@ export function AppShell({ user, collapsed: collapsed0, languages, children }: {
     window.addEventListener('gp-language', on);
     return () => window.removeEventListener('gp-language', on);
   }, []);
+  // the active language is the one in the address: outside a language, nothing is open
   const active = useMemo(() => {
-    const id = routeLang ?? last;
+    const id = routeLang;
     const hit = (languages ?? []).find(l => l.id === id);
     if (hit) return named[hit.id] && named[hit.id] !== hit.name ? { ...hit, name: named[hit.id] } : hit;
     if (routeLang) return { id: routeLang, name: named[routeLang] ?? 'This language', projectId: null, projectName: null, archived: false };
     return null;
-  }, [languages, routeLang, last, named]);
+  }, [languages, routeLang, named]);
 
   return (
     <div className={'w-shell' + (collapsed ? ' side-collapsed' : '')}>
@@ -97,7 +98,8 @@ export function AppShell({ user, collapsed: collapsed0, languages, children }: {
       <nav className="w-bottom" aria-label="Sections">
         <BottomLink href="/dashboard" icon="home" cur={path === '/dashboard'}>Overview</BottomLink>
         <BottomLink href="/languages" icon="languages" cur={path.startsWith('/languages')}>Languages</BottomLink>
-        <BottomLink href={active ? langHref(active.id) : '/languages'} icon="dictionary" cur={/\/dictionary|\/entry/.test(path)}>Dictionary</BottomLink>
+        {active ? <BottomLink href={langHref(active.id)} icon="dictionary" cur={/\/dictionary|\/entry/.test(path)}>Dictionary</BottomLink>
+          : <BottomLink href="/sound-changes" icon="soundchange" cur={path === '/sound-changes'}>Sound changes</BottomLink>}
         <BottomLink href="/projects" icon="folder" cur={path.startsWith('/projects')}>Projects</BottomLink>
         <BottomLink href="/search" icon="search" cur={path === '/search'}>Search</BottomLink>
       </nav>
@@ -127,7 +129,7 @@ function Nav({ path, user, collapsed, active, languages }: { path: string; user:
     return n;
   });
   // language pages need a language; without one they lead to the language list to pick one
-  const lp = (slug: string) => (active ? langHref(active.id, slug) : `/languages?open=${slug}`);
+  const lp = (slug: string) => langHref(active!.id, slug);
   const cur = (slug: string) => !!active && path.startsWith(`/l/${active.id}/${slug}`) || (slug === 'dictionary' && !!active && path.startsWith(`/l/${active.id}/entry`));
   const group = (g: string) => LANG_PAGES.filter(p => p.group === g).map(p => (
     <NavLink key={p.slug} href={lp(p.slug)} icon={p.icon} cur={cur(p.slug)} tag={p.phase ? `Phase ${p.phase}` : undefined}>{p.label}</NavLink>
@@ -144,10 +146,19 @@ function Nav({ path, user, collapsed, active, languages }: { path: string; user:
         <NavLink href="/projects" icon="folder" cur={path.startsWith('/projects') || ['/recent', '/shared', '/starred', '/archived', '/trash'].includes(path)}>Projects</NavLink>
         <NavLink href="/languages" icon="languages" cur={path.startsWith('/languages')}>Languages</NavLink>
       </>)}
-      {sec('lexicon', 'Lexicon', group('lexicon'))}
-      {sec('linguistics', 'Linguistics', group('linguistics'))}
-      {sec('analysis', 'Analysis', <>{group('analysis')}<NavLink href={active ? `/compare?a=${active.id}` : '/compare'} icon="languages" cur={path.startsWith('/compare')}>Compare languages</NavLink></>)}
-      {sec('resources', 'Resources', <>{group('resources')}<NavLink href="/docs" icon="docs" cur={false}>Documentation</NavLink><NavLink href="/help" icon="help" cur={path === '/help'}>Help</NavLink></>)}
+      {active ? <>
+        {sec('lexicon', 'Lexicon', group('lexicon'))}
+        {sec('linguistics', 'Linguistics', group('linguistics'))}
+        {sec('analysis', 'Analysis', <>{group('analysis')}<NavLink href={`/compare?a=${active.id}`} icon="languages" cur={path.startsWith('/compare')}>Compare languages</NavLink></>)}
+        {sec('resources', 'Resources', <>{group('resources')}<NavLink href="/docs" icon="docs" cur={false}>Documentation</NavLink><NavLink href="/help" icon="help" cur={path === '/help'}>Help</NavLink></>)}
+      </> : <>
+        {/* outside a language: only what works without one */}
+        {sec('tools', 'Tools', <>
+          <NavLink href="/sound-changes" icon="soundchange" cur={path === '/sound-changes'}>Sound changes</NavLink>
+          <NavLink href="/compare" icon="languages" cur={path.startsWith('/compare')}>Compare languages</NavLink>
+        </>)}
+        {sec('resources', 'Resources', <><NavLink href="/docs" icon="docs" cur={false}>Documentation</NavLink><NavLink href="/help" icon="help" cur={path === '/help'}>Help</NavLink></>)}
+      </>}
       {sec('account', 'Account', <>
         <NavLink href="/settings#profile" icon="user" cur={false}>Profile</NavLink>
         <NavLink href="/settings" icon="gear" cur={path.startsWith('/settings')}>Settings</NavLink>
@@ -186,7 +197,7 @@ function BottomLink({ href, icon, cur, children }: { href: string; icon: IconNam
 
 /* ── breadcrumb ── */
 const PLACES: Record<string, string> = {
-  '/dashboard': 'Overview', '/projects': 'Projects', '/languages': 'Languages', '/search': 'Search', '/compare': 'Compare languages', '/settings': 'Settings', '/help': 'Help',
+  '/dashboard': 'Overview', '/projects': 'Projects', '/languages': 'Languages', '/search': 'Search', '/compare': 'Compare languages', '/sound-changes': 'Sound changes', '/settings': 'Settings', '/help': 'Help',
   '/recent': 'Recent projects', '/shared': 'Shared with me', '/starred': 'Favorites', '/archived': 'Archived', '/trash': 'Trash',
   '/learn': 'Learning Center', '/research': 'Research notes', '/explore': 'Published work', '/projects/new': 'New project', '/languages/new': 'New language',
 };
@@ -194,7 +205,7 @@ function Crumbs({ path, active, routePage }: { path: string; active: ShellLang |
   let items: { label: string; href?: string }[];
   if (path.startsWith('/l/') && active) {
     items = [
-      active.projectId ? { label: active.projectName ?? 'Project', href: `/projects/${active.projectId}` } : { label: 'Languages', href: '/languages' },
+      active.projectId ? { label: active.projectName ?? 'Project', href: `/p/${active.projectId}` } : { label: 'Languages', href: '/languages' },
       { label: active.name, href: langHref(active.id) },
       { label: routePage === 'entry' ? 'Entry' : routePage === 'settings' ? 'Language settings' : langPage(routePage ?? '')?.label ?? 'Dictionary' },
     ];
