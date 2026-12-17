@@ -4,7 +4,7 @@ import Link from 'next/link';
 const MODULES: [string, string][] = [
   ['Lexicon', 'A dictionary for each language: a sortable, filterable grid or cards, senses, pronunciations with recordings, examples, tags, word classes, custom fields, collections and a full edit history.'],
   ['Phonology', 'Sound inventories on IPA consonant and vowel charts, syllable structure, spelling rules that write the IPA for you, and your own alphabetical order.'],
-  ['Sound changes', 'Rules written one per line (p > b / V _ V) or in full Lexurgy notation, with classes, features, syllables, stress and dated stages. Try them on any word step by step, then derive a daughter language’s words.'],
+  ['Sound changes', 'A phonological rule editor: IPA, distinctive features, natural classes, environments and reusable functions, with errors marked as you type. Test rules on any word step by step, then derive a daughter language’s words.'],
   ['Morphology', 'Roots and affixes, entries segmented into morphemes, and declension and conjugation tables that fill in every form of every entry.'],
   ['Grammar', 'A reference grammar in sections, with tables, interlinear glossed examples and links into the dictionary.'],
   ['Etymology and families', 'Parent and daughter languages, borrowings and cognates; each word traced from its proto-form through every stage.'],

@@ -72,7 +72,7 @@ export function ActivityFeed({ items, ready }: { items: DashActivity[]; ready: b
         </ol>
       )}
       {rows.length > n && <button type="button" className="d-showall" onClick={() => setN(x => x + 12)}>Show more</button>}
-      {!ready && <p className="d-foot">Detailed activity (entries, rules, grammar) is recorded once the latest database update is installed. Until then, only project edits are listed.</p>}
+      {!ready && <p className="d-foot">Only project edits are listed here for now.</p>}
     </section>
   );
 }

@@ -25,7 +25,7 @@ export default function Privacy() {
         </ul>
 
         <h2 className="h-serif text-[15px]">Where it is kept</h2>
-        <p>Accounts and projects are stored with Supabase, and the site is served by Vercel. On your own device, the studio keeps an offline copy of the projects you open, and your browser remembers your sign-in and your light or dark setting.</p>
+        <p>Accounts and projects are stored with our hosting and database providers. On your own device, the studio keeps an offline copy of the projects you open, and your browser remembers your sign-in and your light or dark setting.</p>
 
         <h2 className="h-serif text-[15px]">Who can see it</h2>
         <p>Projects and languages are private until you share them. You choose who can view or edit each project, and you can turn on a share link or make a project public from its sharing page. A dictionary you <b>publish</b> (Language settings → Sharing) can be read by anyone, without an account, until you unpublish it; recordings, comments, history and private notes are never part of a published dictionary. Turning sharing off takes effect straight away. People you share with see your display name, not your email address.</p>

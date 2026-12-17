@@ -1609,7 +1609,7 @@
     var a = clone(draft), b = clone(activeL().cfg); if (!a.features) delete a.features; if (!b.features) delete b.features;
     return JSON.stringify(a) !== JSON.stringify(b);
   }
-  /* rule options are stored as a Lexurgy-style prefix: "propagate ltr cleanup: rule" */
+  /* rule options are stored as a prefix: "propagate ltr cleanup: rule" */
   function ruleMods(text) { try { return W.splitMods(text); } catch (e) { return { mods: {}, body: text }; } }
   function withMods(mods, body) {
     var k = []; if (mods.propagate) k.push("propagate"); if (mods.ltr) k.push("ltr"); if (mods.rtl) k.push("rtl"); if (mods.cleanup) k.push("cleanup");

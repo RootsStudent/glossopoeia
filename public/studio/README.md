@@ -4,7 +4,7 @@ The language workspace that Glossarium opens for each project at `/studio/index.
 It is plain JavaScript with no build step. The website around it (accounts, projects, sharing) is the Next.js app in `src/`.
 
 - **Dictionary**: roots, compounds and same-form words, linked to the words built from them. Search by meaning, form, IPA or any inflected form.
-- **Sound changes**: an ordered rule list per language, with dated stages, feature matrices, syllables and Lexurgy-style options.
+- **Sound changes**: an ordered rule list per language, with dated stages, feature matrices, syllables and rule options.
 - **Families**: split a language off at any rule, borrow words at a given year, and see every language on a timeline.
 - **Forms and Grammar**: inflection tables that evolve with the language, grammar sections with tables and glossed examples, charts and PDF printing.
 - **Translate**: English to the language using the dictionary and forms tables. It learns word order, word choices and forms from corrections, and can write what it learns into the Grammar page.

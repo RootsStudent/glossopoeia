@@ -12,7 +12,6 @@ export function DocPage({ doc }: { doc: Doc }) {
           {doc.prev ? <Link href={docHref(doc.prev.slug)} className="prev"><small>Previous</small>{doc.prev.title}</Link> : <span />}
           {doc.next ? <Link href={docHref(doc.next.slug)} className="next"><small>Next</small>{doc.next.title}</Link> : <span />}
         </nav>
-        <p className="dc-foot">Something unclear or missing? <a href="https://github.com/RootsStudent/glossopoeia/issues" rel="noreferrer">Tell us on GitHub</a>.</p>
       </article>
       {doc.headings.length > 2 && (
         <nav className="dc-toc" aria-label="On this page">

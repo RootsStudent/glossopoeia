@@ -83,6 +83,6 @@ JSON is the format to keep as a **backup**. Importing a JSON export into another
 ## From other tools
 
 - **Spreadsheets**: export as CSV (UTF-8) or `.xlsx`, then import and match the columns.
-- **PolyGlot**: export its lexicon to a spreadsheet, then import it here. Recreate declensions as [inflection tables](inflection-tables) and pronunciation rules as [spelling rules](pronunciation#from-spelling-to-pronunciation).
-- **Lexurgy**: open `.lsc` files directly on the Sound changes page; see [Advanced notation](advanced-notation).
+- **Other conlanging tools**: export the lexicon to a spreadsheet, then import it here. Recreate declensions as [inflection tables](inflection-tables) and pronunciation rules as [spelling rules](pronunciation#from-spelling-to-pronunciation).
+- **Sound change rules**: open a plain text file of rules with **Open** on the Sound changes page, then adjust it to the [notation](sc-rules).
 - **The studio**: studio languages are copied into the dictionary from the Languages page; see [The studio](studio).

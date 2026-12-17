@@ -1,78 +1,98 @@
-# Sound changes and derivation
+# Sound changes: overview
 
-The **Sound changes** page holds the regular changes that turn words of an earlier language into this one. You write the changes, try them on any words step by step, then **derive** this language’s inherited words from the source language. Each derived entry keeps its earlier forms and the changes it went through.
+The **Sound changes** page is a workspace for historical phonology. You write ordered sound changes in a phonological notation (IPA, distinctive features, natural classes, environments, variables and functions), test them on any words, and derive a whole daughter dictionary from its parent.
 
-## The source language
+This page gives a tour of the workspace and how it connects to the dictionary. The pages after it describe the notation in detail:
 
-At the top, choose the **source language**: the earlier language whose words this one inherits. It defaults to the parent set in [Language settings](language-settings#details). The source must be in the same project (or be your own). You can write and test rules without one; deriving needs it.
+- [Rules and rule order](sc-rules): what a rule is, every kind of change, sections and ordering.
+- [IPA, diacritics and Unicode](sc-ipa): how sounds are written and read.
+- [Features and natural classes](sc-features): feature matrices, α-agreement, classes, and features of your own.
+- [Environments](sc-environments): where a change applies.
+- [Variables and functions](sc-functions): reusable values and parameterized rules.
+- [Testing, errors and warnings](sc-testing): running rules, reading the results, and common mistakes.
+- [Example sets](sc-examples): Basic, Intermediate and Advanced examples you can load and run.
+- [Notation reference](sc-reference): every feature, symbol, diacritic and class.
 
-## Writing rules
-
-Rules are written in the editor, one change per line, applied from top to bottom:
+## A first rule
 
 ```
-V = a e i o u
-C = p t k b d g m n s l r
-
-Lenition: {p t k} > {b d g} / V _ V
-Apocope: V > 0 / V C _ #
-== Middle period ==
-k > tʃ / _ {i e}
+p > b / V_V
 ```
 
-The full notation is described in [Sound change notation](sound-change-notation). The editor helps:
+reads “p becomes b between vowels”. In phonological terms: the **target** `p` is rewritten as the **change** `b` in the **environment** `V_V`, where `V` is the class of vowels and `_` marks the target’s position. The same rule written with features applies to every voiceless obstruent at once:
 
-- **Insert** adds ready-made lines: a class, a change, a named rule, a rule with steps, a stage, syllables and stress, spelling.
-- **Problems** are listed above the editor with their line numbers; click **Line N** to jump to it. Problem lines are marked in the margin.
-- <kbd>Tab</kbd> indents (for rules with steps); <kbd>Ctrl S</kbd> saves.
-- **Example** loads a complete example to learn from (after asking, if there are rules to replace).
-- **Open a file** reads a `.txt` or Lexurgy `.lsc` file; **Download** saves the rules as a file.
+```
+[-voice, -sonorant] > [+voice] / V_V
+```
 
-### Three notations
+Here `[-voice, -sonorant]` is a natural class described by its features, and `[+voice]` changes only that feature: p becomes b, t becomes d, s becomes z, and each keeps its place and manner.
 
-The switch above the editor chooses the notation:
+## The workspace
 
-| Notation | For |
-|---|---|
-| **Simple** (default) | One change per line, `p > b / V _ V`. Covers classes, environments, lists, optional sounds, exceptions, simultaneous changes, named rules with steps, repeating rules, stages, syllables, stress, features, and spelling in and out. |
-| **Advanced** | The full [Lexurgy notation](advanced-notation), for rule files written for Lexurgy or for features beyond the simple notation. |
-| **Classic** | The studio’s original rule list, shown only for languages that already have rules in it. |
+On a wide screen the workspace has three areas; on a phone they stack, with the editor first.
 
-Each notation keeps its own text; only the selected one is used. **Open in advanced notation** writes your simple rules out in Lexurgy notation, to continue there. **Convert classic rules** turns a classic rule list into the selected notation; built-in commands such as `syncope` cannot be converted and are left as notes to rewrite.
+**The editor** takes most of the space. One statement per line:
 
-Rules are saved only when you press **Save**. Until then, reloading the page brings the saved rules back.
+- **Highlighting**: sounds, features, classes, functions, parameters, comments and section headings each have their own colour.
+- **Problems in place**: an error is underlined in red at the exact characters it concerns, a warning in amber. The line number turns red, and the message for the line you are on appears under the editor. Hover over a line number to read its messages.
+- **Status in the gutter**: a dot beside each line shows its state: red for an error, amber for a warning, faint green for a rule that compiled, and blue for a rule that changed at least one of your test words.
+- **Completion**: inside `[ ]` the editor suggests feature names; after a capital letter, your classes and variables; after `%`, the parameters of the function you are in; at the start of a line, functions and keywords. Press <kbd>Ctrl</kbd> <kbd>Space</kbd> to ask for suggestions, <kbd>↑</kbd> <kbd>↓</kbd> to choose, <kbd>Enter</kbd> or <kbd>Tab</kbd> to accept.
+- **Editing keys**: <kbd>Tab</kbd> indents (or indents every selected line), <kbd>Shift</kbd> <kbd>Tab</kbd> outdents, <kbd>Enter</kbd> keeps the indentation (and indents after a `func` line), <kbd>Ctrl</kbd> <kbd>/</kbd> comments or uncomments the selected lines, <kbd>Ctrl</kbd> <kbd>Enter</kbd> runs the selected lines.
 
-## Trying words
+**The side panel** holds the references you need while writing:
 
-Under **Try words**, type words of the source language, one per line. Each line shows its result and, if the rules write a spelling, its IPA. Select a word to see:
+- **Outline**: sections (click to jump, ▶ to run one alone), functions with their parameters, your variables and classes, the built-in classes, and your own features, symbols and diacritics.
+- **Features**: every feature, searchable, with its meaning and abbreviations. Open one to see which IPA symbols have it, and insert `[+name]` or `[-name]` with one click.
+- **IPA**: consonants by manner, vowels by height, and stress and boundary marks. Click a symbol to see its description, Unicode code points and features; double-click to insert it.
+- **Diacritics**: every IPA diacritic and modifier letter, searchable by name, effect or code point, with its feature effect and a live preview on a sound of your choice (type it in the **on** box).
+- **Examples**: three example sets to read or load.
 
-- its **stages**: the source form, the form at each stage you marked (`== Old Kel ==`), and the result;
-- the **trace**: every rule that changed the word, with the form before and after, by your rule names (unnamed rules show their own text).
+**The bottom panel** shows what the rules do:
 
-A **syllables?** mark means a word could not be divided by your syllable patterns at some point; the warning names the form, and rules about syllables treat it as one syllable. Usually a class is missing a sound.
+- **Test words**: words on the left, results on the right. See [Testing](sc-testing).
+- **Problems**: every error and warning, with its line and column; click one to jump to it.
+- **Trace**: for the chosen word, every rule that changed it, with the form before and after.
+- **Rules**: each rule, its section, and how many of the test words it changed. A rule that changed none is marked, which helps find rules that never apply.
 
-## Deriving words
+The bar above the editor shows whether the rules are ready (or how many errors there are), chooses what to run (everything, a section, a function, or the selected lines), and has **Open** and **Download** for rule files (plain text, UTF-8).
 
-With a source language chosen and the rules saved, the **Derive** section shows what the rules make of every word of the source language:
+## Saving
 
-| Tab | Shows |
-|---|---|
-| Not derived yet | Source words with no descendant in this language |
-| Would change | Descendants that the current rules would now make differently |
-| Up to date | Descendants that already match the rules |
-| All | Everything |
+Rules and test words are saved together with **Save** (or <kbd>Ctrl</kbd> <kbd>S</kbd>). Until then, reloading the page brings back the saved version. Everyone who can edit the language can change the rules; viewers can read them, run them on their own test words and see every result, but not save.
 
-Each row has the source word, its meaning, the derived form and IPA, what is now in the dictionary, and the changes.
+## Deriving the dictionary
 
-- **Create N new entries** adds a descendant for every word not derived yet. Each new entry is a draft with the derived headword and IPA, the source word’s meanings and part of speech, an etymology recording the source word, its earlier forms and every change, and an *Inherited from* relationship to the source entry.
-- **Update N changed** re-derives the descendants that would change (after asking): their headword, IPA and sound history are updated; meanings and everything else you added are kept.
+Choose a **Source language** above the workspace (usually the parent). Below the workspace, **Derive** runs the saved rules on every headword of the source and lists the results:
 
-Every created or updated entry records the change in its history, so it can be restored. Deriving is done in batches, so large dictionaries work, and the preview waits until you stop typing before recomputing.
+- **Not derived yet**: source words with no entry here. **Create new entries** makes them.
+- **Would change**: entries derived earlier whose result is now different. **Update changed** brings them up to date.
+- **Up to date**: entries that already match.
 
-> **Tip:** derive early and often. Write a few rules, derive, look at the results in the dictionary, adjust the rules, then **Update changed**.
+New entries copy the source word’s meanings and part of speech, start as drafts, are linked “Inherited from” the source word, and record their development in Etymology: the source form, the form at the end of each section, and every change. The rules’ output becomes the entry’s IPA; its headword is the output after your `write` spelling rules (see [IPA, diacritics and Unicode](sc-ipa#spelling-in-and-out)). Updating replaces only the headword, the first IPA and the etymology, and every change is in the entry’s history, so it can be undone.
 
-## Notes
+Derivation is only available when the rules have no errors, and the preview warns when it is using unsaved rules.
 
-- The derived headword is the result after the **Write:** spelling rules, and the IPA is the form before them. Without Write rules, the result is the headword and no IPA is set.
-- Words of the source language marked *Deprecated* are still derived; mark or delete the descendants you do not want.
-- Your own edits to a derived headword are overwritten by **Update changed** for that entry; correct the rules instead, or add an exception with `unless`.
+## How rules are applied
+
+Rules run **in order, from top to bottom**, each on the result of the one before it. Within one rule, every place it applies is found first and all of them change at once; options change that for harmony and other spreading processes. Function calls run their rules where the call is written. See [Rules and rule order](sc-rules#rule-order).
+
+The same rules serve two purposes:
+
+- **Testing words by hand**: type any words under Test words.
+- **Applying to the lexicon**: deriving runs the same rules over every headword of the source language.
+
+## Rules written before this notation
+
+Languages that had sound changes before this notation keep them, stored with the language. When you open the Sound changes page of such a language, a banner offers to **carry them over**: they are written into the editor in this notation, with anything that needs rewriting by hand marked `// earlier:`. Nothing is saved until you press Save, and the earlier rules stay stored either way.
+
+## Limitations
+
+What the current version does not do, so you can plan around it:
+
+- **Syllables are not built automatically.** There is no syllable structure or automatic stress assignment. Stress marks (ˈ ˌ) and syllable breaks (.) written in words are kept and can be required in an environment (`ˈC*_`), but rules can’t say “the penultimate syllable”.
+- **Tone has no features.** Tone diacritics and tone letters are kept with their sound and matched as written, but there is no `[+high tone]`; write tone changes with the marks themselves.
+- **Place is binary.** Place of articulation is expressed with binary features ([labial], [coronal], [dorsal], [anterior] …), so assimilation copies those features with α-variables rather than a single “place” value.
+- **Some feature combinations have no IPA letter.** When a change produces one, the closest symbol is built with diacritics, and if none fits exactly the closest one is used with a warning.
+- **Functions are per document.** A function is available in the rules where it is defined; there is no library of functions shared between languages yet.
+- **Digraphs need declaring.** `ts` is two sounds unless written `t͡s` or declared with `symbol ts = t͡s`.
+- **Words are processed one at a time.** A test line can hold several words separated by spaces; each space counts as a word edge (`#`), and no rule reaches from one word or entry into another.

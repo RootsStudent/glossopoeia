@@ -30,7 +30,7 @@ export default async function History({ params }: { params: Promise<{ projectId:
       </header>
       <p className="w-note">A copy of the project is kept before it is changed: at most one every 15 minutes while you work, and always before a save from another device replaces it or a version is restored. The newest 25 are kept.</p>
       {!canEdit ? <p className="w-empty">Only editors can see and restore earlier versions.</p>
-        : error ? <p className="w-note">Version history needs the latest database update (supabase/migrations/20261212000012_trash_and_versions.sql).</p>
+        : error ? <p className="w-note">Version history isn’t available right now.</p>
         : (
           <div className="w-table" role="table" aria-label="Versions">
             <div className="w-row head hist" role="row"><span>Saved</span><span>By</span><span>Contents</span><span>Note</span><span /></div>

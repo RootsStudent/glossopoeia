@@ -13,7 +13,7 @@ Two places hold history, and both are used by the Etymology page:
 1. **The entry’s Etymology section** ([details](entries#etymology)): the original root or etymon, the source language and source entry, borrowing details, historical forms with dates or stages, the sound change history and the semantic development.
 2. **Relationships** to other entries ([details](entries#relationships)): *Inherited from* / *Descendant*, *Borrowed from* / *Lent to*, *Derived from*, *Has root*, *Cognate*, *Variant of*, *Dialectal equivalent*. A relationship can point to an entry in any language you can open.
 
-[Deriving words with sound changes](sound-changes#deriving-words) fills in both automatically: an *Inherited from* link to the source word, the source language, the historical forms at each stage and every change.
+[Deriving words with sound changes](sound-changes#deriving-the-dictionary) fills in both automatically: an *Inherited from* link to the source word, the source language, the historical forms at each stage and every change.
 
 ## The Etymology page
 

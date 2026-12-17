@@ -46,7 +46,7 @@ export default async function Search({ searchParams }: { searchParams: Promise<{
         <input name="q" defaultValue={q} className="w-input" placeholder="Search projects, languages, words, meanings, rules, grammar" aria-label="Search" autoFocus={!q} />
         <button className="w-btn primary">Search</button>
       </form>
-      {!contentReady && <p className="w-note">Searching inside projects needs the latest database update. Projects and folders are searched by name.</p>}
+      {!contentReady && <p className="w-note">Searching inside projects isn’t available right now. Projects and folders are searched by name.</p>}
       {q && total === 0 && <p className="w-empty">Nothing matches “{q}”. Try part of a word, a meaning, or a form without diacritics.</p>}
       {projects.length > 0 && (
         <section className="w-results"><h2>Projects</h2><ul>{projects.map(p => (

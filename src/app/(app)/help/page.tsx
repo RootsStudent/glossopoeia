@@ -29,16 +29,16 @@ const TOOLS: [string, string][] = [
 ];
 
 const NOTATION: [string, string][] = [
-  ['V = a e i o u', 'a class of sounds, used by its name'],
-  ['p > b / V _ V', 'p becomes b between vowels'],
-  ['e > 0 / _ #', '0 is nothing, # the edge of the word: a final e is lost'],
+  ['p > b / V_V', 'p becomes b between vowels (V is the built-in class of vowels)'],
+  ['[-voice] > [+voice] / V_V', 'features: every voiceless sound between vowels becomes voiced, keeping the rest'],
+  ['e > 0 / _#', '0 is nothing, # the edge of the word: a final e is lost'],
+  ['0 > e / #_sC', '0 before the arrow inserts'],
   ['{p t k} > {b d g}', 'lists pair up in order'],
-  ['a > e / _ (C) i', '(C) is optional; … is anything in between'],
-  ['s > h unless _ #', 'exceptions after unless'],
-  ['Lenition: …', 'a name, shown when tracing words; indented lines below make a rule of several steps'],
-  ['== Old Kel ==', 'a stage: derived words keep their form here'],
-  ['Syllables: (C) V (C)', 'then Stress: first, last, penult or antepenult'],
-  ['Read: ch > tʃ', 'how source spellings are read; Write: tʃ > ch how results are spelled'],
+  ['a > e / _(C)i', '(C) is optional; … is anything in between'],
+  ['s > h / V_V unless _i', 'exceptions after unless; several environments separated by commas'],
+  ['class Front = [+syllabic, +front]', 'a natural class of your own; let NAME = … for any value'],
+  ['func lenite(%c):', 'a reusable rule with parameters, its rules indented below; call it with lenite(p)'],
+  ['== Old period ==', 'a section: run it alone, and derived words keep their form here'],
 ];
 
 export default async function Help() {
@@ -65,7 +65,7 @@ export default async function Help() {
       </section>
 
       <section className="d-sec" aria-labelledby="h-sc"><h2 id="h-sc">Writing sound changes</h2>
-        <p>Changes are written one per line and apply from top to bottom. The Sound changes page has an Insert bar, examples and a full reference; the full Lexurgy notation is available under <b>Advanced</b>. See the <Link href="/docs/sound-change-notation">notation guide</Link> for every detail.</p>
+        <p>Changes are written one per line and apply from top to bottom. The Sound changes page has an editor with completion, references for features, IPA and diacritics, and example sets. See the <Link href="/docs/sound-changes">sound changes guide</Link> for every detail.</p>
         <table className="d-table keys"><tbody>{NOTATION.map(([k, v]) => <tr key={k}><td><code>{k}</code></td><td>{v}</td></tr>)}</tbody></table>
       </section>
 
@@ -88,7 +88,6 @@ export default async function Help() {
         <ul className="d-bullets">
           <li>Projects made in the studio have their own reference guide to its notation, stages, families and tables{latest ? <>: <a href={studioUrl(latest.id) + '#/guide'}>open the studio guide</a></> : ' (open any project, then Guide at the bottom of its sidebar)'}.</li>
           <li>To try every tool on a small language, copy the Examplish starter from the Overview.</li>
-          <li>Problems and requests: <a href="https://github.com/RootsStudent/glossopoeia/issues" rel="noreferrer">open an issue on GitHub</a>.</li>
         </ul>
       </section>
     </div>

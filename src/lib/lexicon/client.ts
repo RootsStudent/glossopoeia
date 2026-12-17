@@ -17,7 +17,7 @@ export function explain(e: PgErr): string {
   if (e.code === '40001') return m || 'Someone else changed this since you opened it. Reload to see their changes.';
   if (e.code === '42501') return /cannot|only/.test(m) ? m.charAt(0).toUpperCase() + m.slice(1) + '.' : 'You do not have permission to do that.';
   if (e.code === '23505') return 'Something with that name already exists here.';
-  if (e.code === 'PGRST202' || e.code === '42883' || e.code === 'PGRST205' || e.code === '42P01') return 'The dictionary needs the latest database update (supabase/fix-10.sql).';
+  if (e.code === 'PGRST202' || e.code === '42883' || e.code === 'PGRST205' || e.code === '42P01') return 'This part of the dictionary isn’t available right now. Please try again later.';
   if (e.code === '22023' || e.code === 'P0002' || e.code === '23514') return m.replace(/^.*violates check constraint.*$/, 'A value is too long or not allowed.');
   return m || 'Something went wrong.';
 }
@@ -119,7 +119,7 @@ export async function uploadAudio(lang: string, entry: string, pron: string, blo
   const ext = /mpeg|mp3/.test(blob.type) ? 'mp3' : /mp4|m4a|aac/.test(blob.type) ? 'm4a' : /wav/.test(blob.type) ? 'wav' : /ogg/.test(blob.type) ? 'ogg' : 'webm';
   const path = `${lang}/${entry}/${crypto.randomUUID()}.${ext}`;
   const { error } = await db().storage.from('lx-audio').upload(path, blob, { contentType: blob.type || 'audio/webm', upsert: false });
-  if (error) throw new Error(/bucket/i.test(error.message) ? 'Audio storage is not set up yet: run supabase/fix-10.sql (or fix-12.sql).' : error.message);
+  if (error) throw new Error(/bucket/i.test(error.message) ? 'Recordings can’t be saved right now. Please try again later.' : error.message);
   await rpc('lx_set_audio', { p_pron: pron, p_path: path });
   return path;
 }
@@ -136,9 +136,13 @@ export async function audioUrl(path: string) {
 
 /* sound changes and derivation */
 export interface SoundConfig {
-  /** 'simple': the simple notation in `simple`; 'lexurgy': the full notation in `lsc`; 'studio': the classic studio rule list. */
-  mode?: 'simple' | 'lexurgy' | 'studio';
-  /** rules in the simple notation (src/lib/lexicon/sound/simple.ts) */
+  /** 'phono': the rules in `code`. Other values mark configurations saved before it (their earlier rules stay in simple, lsc and items). */
+  mode?: 'phono' | 'simple' | 'lexurgy' | 'studio';
+  /** rules in the phonological notation */
+  code?: string;
+  /** test words kept with the rules, one per line */
+  tests?: string;
+  /** earlier rules, kept as they were saved */
   simple?: string;
   lsc?: string;
   classes: string; stress: string; input: string; roman: string; ipa: string; features: string; items: ({ t: 's'; name: string; years?: string } | { t: 'r'; text: string; note?: string; on: boolean })[];

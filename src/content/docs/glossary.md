@@ -13,13 +13,13 @@ Terms used in Glossopoeia and in these docs, linguistic and otherwise.
 | Custom field | A field you add to every entry of a language. See [Language settings](language-settings#custom-fields). |
 | Daughter language | A language descended from another (its parent or source) by sound changes. |
 | Deprecated | An entry status for words no longer in use or replaced; left out of quizzes and the public dictionary. |
-| Derive | Apply sound changes to entries and save the results as entries of a daughter language. See [Sound changes](sound-changes#deriving-words). |
+| Derive | Apply sound changes to entries and save the results as entries of a daughter language. See [Sound changes](sound-changes#deriving-the-dictionary). |
 | Diacritic | A mark added to a letter or IPA symbol, such as ´ or ̃. |
 | Editor | A project member who can change its languages. |
 | Entry | One word, affix or phrase in the dictionary, with all its information. |
 | Environment | The context in which a sound change applies, written after `/`, such as `V _ V` (between vowels). |
 | Etymology | Where a word comes from: inherited, borrowed, coined or derived. See [Etymology](etymology). |
-| Feature | A property of a sound such as voiced, nasal or front, used to write rules for whole groups of sounds. See [Advanced notation](advanced-notation#features). |
+| Feature | A property of a sound such as voiced, nasal or front, used to write rules for whole groups of sounds. See [Features and natural classes](sc-features). |
 | Gloss | A short label for a word’s meaning, used in interlinear examples, such as `dog-PL`. |
 | Headword | The form an entry is listed under. |
 | Inflection | Changing a word’s form for grammar, such as case, number or tense. See [Inflection tables](inflection-tables). |
@@ -27,7 +27,6 @@ Terms used in Glossopoeia and in these docs, linguistic and otherwise.
 | Interlinear | An example laid out line by line: sentence, morpheme breakdown, glosses, translation. |
 | IPA | The International Phonetic Alphabet, used to write pronunciations unambiguously. |
 | Lemma | The citation form of a word; in Glossopoeia, the headword. |
-| Lexurgy | A sound-change language by Graham Hill. Glossopoeia’s advanced notation is compatible with its files. |
 | Morpheme | The smallest unit with meaning: a root or an affix. |
 | Paradigm | All the inflected forms of a word, or the pattern they follow. |
 | Part of speech | A word’s grammatical category: noun, verb, adjective… |

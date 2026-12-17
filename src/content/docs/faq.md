@@ -3,7 +3,7 @@
 ## Accounts and data
 
 **Is my work private?**
-Yes, until you share or publish it. Access is enforced by the database itself, so nobody without access can read a private language. See [Sharing and publishing](sharing-and-publishing).
+Yes, until you share or publish it. Access is checked on the server for every request, so nobody without access can read a private language. See [Sharing and publishing](sharing-and-publishing).
 
 **Can I get all my data out?**
 Yes. **Export → JSON** saves a whole language, with every entry and setting, in one file; CSV, TSV and Excel give you tables. See [Import and export](import-export#exporting).
@@ -36,17 +36,17 @@ With your system’s keyboard or an IPA keyboard app, or paste from the Pronunci
 
 ## Sound changes
 
-**Do I need to learn Lexurgy?**
-No. The [simple notation](sound-change-notation) covers most rules in a readable form, such as `p > f / V _ V`. The [advanced notation](advanced-notation) is there when you need it, and is compatible with Lexurgy files.
+**Do I need to know phonology to write sound changes?**
+No. The simplest rules are just sounds: `p > f / V_V` reads “p becomes f between vowels”. Features, classes and functions are there when you need them; start with the [Basic examples](sc-examples#basic).
 
 **Will running sound changes change my words?**
 Trying words never changes anything. **Deriving** creates or updates entries in a daughter language, each with its own history; the source language is never changed.
 
-**Why does a word show “syllables?”**
-The rules use syllables, and that form couldn’t be divided by your syllable pattern. Check the `Syllables:` line covers it. See [Advanced notation](advanced-notation#syllables).
+**Why does a word show a warning mark?**
+Something about that word needs attention, such as a sound with no known features or a change with no exact IPA symbol. Hover over the mark, or open the word’s trace. See [Testing, errors and warnings](sc-testing#errors-and-warnings).
 
-**I have rules from the studio.**
-Open them in **Classic** mode, which runs them exactly as the studio did, or **Convert classic rules** to the new notation. See [The studio](studio#moving-to-the-dictionary).
+**I have sound changes from before.**
+The Sound changes page offers to carry them over into the current notation; the earlier rules stay stored with the language. See [Rules written before this notation](sound-changes#rules-written-before-this-notation).
 
 ## Sharing
 
@@ -58,8 +58,8 @@ Headwords, pronunciations, meanings, forms and tables, examples and origins. Nev
 
 ## Problems
 
-**A page says the database needs an update.**
-The site’s database is missing a newer script. Whoever runs the site should run `supabase/fix-10.sql` in the Supabase SQL editor; it is safe to run more than once and never deletes data.
+**A page says something isn’t available right now.**
+That part of the site is temporarily unavailable. Your work is safe; try again a little later.
 
 **Something is broken.**
 Reload the page first: work is saved as you go. If it keeps happening, note what you did and the message shown.

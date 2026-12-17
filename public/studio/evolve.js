@@ -6,7 +6,7 @@
                           and shortcuts such as "final devoicing" (see MACROS)
    Several parts can share one rule number when separated by " ; " (run in turn) or " else " (the
    first part that changes the word wins).
-   Lexurgy-style extras:
+   Extras:
      [voiced stop] > [fricative]   feature matrices (features come from the IPA table automatically,
                                    and can be declared: Feature / Symbol lines in cfg.features)
      $                             syllable break in an environment

@@ -24,7 +24,7 @@ export default async function Languages() {
   return (
     <div className="d-page narrow">
       <header className="d-pagehead">
-        <div><h1>Languages</h1><p>The languages inside your studio projects. Run supabase/fix-10.sql to turn on the new dictionary.</p></div>
+        <div><h1>Languages</h1><p>The languages inside your studio projects. The dictionary isn’t available right now.</p></div>
         <Link href="/projects/new?intent=language" className="w-btn primary"><Icon name="plus" />New language</Link>
       </header>
       <LanguagesSection languages={data.languages} heading={false} searchable />

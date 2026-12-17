@@ -25,10 +25,18 @@ export const NAV: { group: string; pages: { slug: string; title: string }[] }[] 
     { slug: 'inflection-tables', title: 'Inflection tables' },
     { slug: 'grammar', title: 'Grammar documents' },
   ] },
+  { group: 'Sound changes', pages: [
+    { slug: 'sound-changes', title: 'Overview and workspace' },
+    { slug: 'sc-rules', title: 'Rules and rule order' },
+    { slug: 'sc-ipa', title: 'IPA, diacritics and Unicode' },
+    { slug: 'sc-features', title: 'Features and natural classes' },
+    { slug: 'sc-environments', title: 'Environments' },
+    { slug: 'sc-functions', title: 'Variables and functions' },
+    { slug: 'sc-testing', title: 'Testing, errors and warnings' },
+    { slug: 'sc-examples', title: 'Example sets' },
+    { slug: 'sc-reference', title: 'Notation reference' },
+  ] },
   { group: 'History', pages: [
-    { slug: 'sound-changes', title: 'Sound changes and derivation' },
-    { slug: 'sound-change-notation', title: 'Sound change notation' },
-    { slug: 'advanced-notation', title: 'Advanced notation (Lexurgy)' },
     { slug: 'etymology', title: 'Etymology and families' },
   ] },
   { group: 'Analysis', pages: [

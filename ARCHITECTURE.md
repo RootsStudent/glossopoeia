@@ -21,7 +21,7 @@ Glossopoeia is a workspace for constructed languages and their histories, with a
 - `lx_languages`: a language, standalone or in a project, with `settings` (JSON: hidden entry sections, inflection tables, spelling rules, alphabetical order), an optional parent language, and `public_slug` when published.
 - `lx_entries` with `lx_senses`, `lx_pronunciations` (and recordings in the private `lx-audio` bucket), `lx_examples`, `lx_forms`, `lx_etymologies`, `lx_relations`, tags, word classes, parts of speech, custom fields, collections, morphemes.
 - `lx_changes`: every save of an entry with the previous state, so any version can be restored and deleted entries brought back.
-- `lx_sound_changes`: one per language: the source language and the rules (`config.mode` is `simple`, `lexurgy` or `studio`; the texts are kept in `config.simple`, `config.lsc` and `config.items`).
+- `lx_sound_changes`: one per language: the source language and the rules (`config.code` and the test words `config.tests`; rules saved before the current notation stay in `config.simple`, `config.lsc` and `config.items`, and can be carried over into the editor).
 - Writes to entries go through `SECURITY DEFINER` functions (`lx_save_entry`, `lx_import`, `lx_derive`, `lx_fill_ipa`) that check `lx_can_edit` and write history. Reads are filtered by row-level security (`lx_can_view`).
 
 ### Studio projects
@@ -31,9 +31,13 @@ Glossopoeia is a workspace for constructed languages and their histories, with a
 
 `src/lib/lexicon/sound/`:
 
-- **lexurgy.ts**: an independent implementation of the Lexurgy rule language (features, symbols, diacritics, classes, elements, syllables, romanizers, rule modifiers, Then/Else blocks, captures, repeaters, matrices with variables, negation, intersection, environments and exclusions, priority between simultaneous expressions). Checked against all 471 enabled behaviour cases of the Lexurgy project.
-- **simple.ts**: the default notation (`p > b / V _ V`), translated line by line to the Lexurgy notation, with a map from generated lines back to the user's lines for error messages and rule names for traces.
-- **engine.ts**: `compileAny(config)` gives one `Runner` (`develop(word)` → headword, IPA, earlier forms, trace) for all three notations; the classic notation runs `public/studio/evolve.js`.
+- **phono/features.ts**: the feature system (major class, manner, laryngeal, place as binary features, length), every IPA symbol's feature bundle, diacritics and their feature effects, splitting Unicode IPA into segments (tie bars, ligatures, combining marks, suprasegmentals), and building the closest IPA spelling for a feature bundle (keeping the source's diacritics, preferring fewer new ones).
+- **phono/notation.ts**: the notation. `compile(text)` parses a whole document (rules, sections, `class`, `let`, `func` with `%parameters`, calls, `feature`, `symbol`, `diacritic`, `read`/`write`) into steps, with diagnostics carrying line and column; function calls are expanded with their arguments at compile time. `run(program, word, filter?)` applies the steps in order (simultaneous by default, `@ltr`, `@rtl`, `@repeat`), with α-variables, optional parts, gaps, repetition, negation, exceptions and transparent suprasegmentals, and returns the output, stages, trace and warnings.
+- **phono/examples.ts**: the three example sets; every example is run by the tests.
+- **phono/convert.ts**: turns rules saved in earlier notations into a starting point in the current one.
+- **engine.ts**: `compileAny(config)` gives the `Runner` (`develop(word)` → headword, IPA, earlier forms, trace) used by the page and by derivation.
+
+The documentation pages `sc-reference.md` and `sc-examples.md` are generated from these tables by `scripts/gen-phono-docs.ts`; a test checks they are up to date.
 
 ## Grammar tools (`src/lib/lexicon/polyglot.ts`)
 
@@ -41,7 +45,7 @@ Inflection tables (dimensions × ordered find/replace rules with conditions), sp
 
 ## Tests
 
-`npm test`: unit tests in `src/lib/__tests__` (sound changes in both notations, tables, spelling, alphabet, the studio engine). `supabase/tests/run.sh`: builds a scratch database from the migrations and checks permissions and every database function.
+`npm test`: unit tests in `src/lib/__tests__` (sound changes, tables, spelling, alphabet, the studio engine). `supabase/tests/run.sh`: builds a scratch database from the migrations and checks permissions and every database function.
 
 ## Exports
 

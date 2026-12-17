@@ -139,7 +139,7 @@ export function Library({ mode, title, projects, folders, allFolders, path, fold
     <div className="w-lib">
       {header}
       {intro}
-      {mode === 'trash' && <p className="w-note">{trashReady ? 'Projects in the Trash are deleted for good 30 days after they were moved here. Only you can see them until then.' : 'The Trash needs the latest database update before deleted projects can be kept here.'}</p>}
+      {mode === 'trash' && <p className="w-note">{trashReady ? 'Projects in the Trash are deleted for good 30 days after they were moved here. Only you can see them until then.' : 'The Trash isn’t available right now.'}</p>}
       {error && <p role="alert" className="w-alert">{error}<button type="button" onClick={() => setError(null)} aria-label="Dismiss">✕</button></p>}
       {empty ? <p className="w-empty">{emptyText}</p> : view === 'list' ? (
         <div className="w-table" role="table" aria-label={title}>

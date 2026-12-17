@@ -68,7 +68,7 @@ export function AppShell({ user, collapsed: collapsed0, languages, children }: {
       </header>
       <main className="w-main" id="main">
         {languages === null && (
-          <p className="w-alert" role="alert">The dictionary database is not installed yet. Run <b>supabase/fix-10.sql</b> in the Supabase SQL editor (open it on GitHub, Raw, copy, paste, Run). Your existing projects are untouched.</p>
+          <p className="w-alert" role="alert">The dictionary isn’t available right now. Your existing projects are untouched; please try again later.</p>
         )}
         {children}
       </main>

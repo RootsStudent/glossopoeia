@@ -31,7 +31,7 @@ Copying **reads** the studio project; it never changes it. You can keep opening 
 After copying, in the new language:
 
 - **Sounds**: *Use the studio’s sounds* reads its consonants and vowels from the studio’s sound classes and spelling.
-- **Sound changes**: the studio’s rule list is available in **Classic** mode, exactly as it ran in the studio. **Convert classic rules** turns it into the simple or advanced notation; see [Sound changes](sound-changes#three-notations).
+- **Sound changes**: the studio’s rule list is kept with the language, and the Sound changes page offers to carry it over into the current notation; see [Sound changes](sound-changes#rules-written-before-this-notation).
 
 ## What is not copied yet
 

@@ -22,17 +22,20 @@ src/
       DictionaryView       table and cards, filters, bulk editing
       EntryEditor          one entry
       LexiconPages         collections, morphology, pronunciation
-      SoundChangesPage     sound changes: editor, tester, derivation
+      SoundChangesPage     sound changes page and derivation
+      PhonoWorkspace       the sound change editor, panels and test words
       AnalysisPages        word generator, lexical analysis, phonology tools
       PolyglotTools        inflection tables, spelling-to-IPA rules, alphabetical order, quiz
       LangPages            settings, tags, word classes, statistics, sharing
   lib/
     lexicon/               dictionary logic shared by pages: types, query (search/sort/filter),
                            client (all database calls), polyglot (tables, spelling, alphabet)…
-      sound/               sound-change engine:
-        lexurgy.ts           an independent implementation of the Lexurgy rule language
-        simple.ts            the simple notation, translated to lexurgy.ts
-        engine.ts            one interface over simple, advanced and the studio's classic rules
+      sound/               sound changes:
+        phono/features.ts    distinctive features, IPA symbols, diacritics, segments
+        phono/notation.ts    the rule notation: parser, diagnostics, matcher, runner
+        phono/examples.ts    the Basic, Intermediate and Advanced example sets
+        phono/convert.ts     carries rules saved in earlier notations into the current one
+        engine.ts            the runner used by the page and by derivation
     dashboard/             Home data and the list of tools
     __tests__/             unit tests (node:test)
   content/docs/            documentation pages (Markdown)
@@ -67,10 +70,9 @@ npm run dev                  # http://localhost:3000
 ## Tests
 
 ```bash
-npm test                                # sound changes (simple and advanced notation), tables, spelling, alphabet, studio engine
+npm test                                # sound changes, tables, spelling, alphabet, studio engine
 PGHOST=/path/to/socket supabase/tests/run.sh   # schema, permissions and every database function, on Postgres 15+
 ```
 
-The Lexurgy engine was also checked against the behaviour cases of the Lexurgy project (all 471 enabled cases pass); those GPL-licensed tests are not included in this repository.
 
 See **ARCHITECTURE.md** for the design and data model.

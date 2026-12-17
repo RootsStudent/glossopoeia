@@ -49,5 +49,5 @@ The safest backup is your own copy: **Export → JSON** saves a complete languag
 ## Privacy and access
 
 - Everything is private unless you share or publish it; see [Sharing and publishing](sharing-and-publishing).
-- Access is enforced by the database itself (row-level security), not only by the pages: someone without access cannot read a private language even by asking the database directly.
+- Access is checked on the server for every request, not only by the pages: someone without access cannot read a private language in any way.
 - See the [privacy notice](/privacy) and [terms](/terms) for how data is handled.

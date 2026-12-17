@@ -41,7 +41,7 @@ export function Dashboard({ data }: { data: DashboardData }) {
         <div className="d-main">
           {fresh ? <Welcome data={data} /> : <ContinueWorking projects={recentProjects.slice(0, 4)} data={data} mounted={mounted} archiveReady={data.ready.archive} />}
           {!fresh && <LanguagesSection languages={data.languages} limit={6} />}
-          {!fresh && !data.ready.summaries && data.projects.length > 6 && <p className="d-foot">Showing the languages of your six most recently edited projects. All of them appear once the latest database update is installed.</p>}
+          {!fresh && !data.ready.summaries && data.projects.length > 6 && <p className="d-foot">Showing the languages of your six most recently edited projects.</p>}
           <Tools langs={recentLangs} />
         </div>
         <aside className="d-rail" aria-label="Activity, notes and learning">
@@ -292,7 +292,7 @@ function GettingStarted({ data, langs, compact }: { data: DashboardData; langs: 
 
 /* ── discovery: starters, published work, and what changed in Glossopoeia ── */
 const CHANGES: { date: string; title: string; text: string }[] = [
-  { date: '2026-12-15', title: 'Simpler sound changes', text: 'Write one change per line (p > b / V _ V), try any words step by step, and derive a daughter language. The full Lexurgy notation is there under Advanced.' },
+  { date: '2026-12-15', title: 'Simpler sound changes', text: 'Write one change per line (p > b / V _ V), try any words step by step, and derive a daughter language.' },
   { date: '2026-12-15', title: 'Inflection tables', text: 'Declensions and conjugations on the Morphology page fill in every form of every entry; correct any form by hand.' },
   { date: '2026-12-15', title: 'Spelling to IPA, alphabetical order, quiz', text: 'Rules that write the IPA from spelling, your own letter order for sorting, and vocabulary practice.' },
   { date: '2026-12-14', title: 'Home dashboard', text: 'Continue where you left off, all your languages, activity, notes and lessons on one page.' },

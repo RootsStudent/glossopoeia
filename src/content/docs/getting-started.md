@@ -48,16 +48,16 @@ Add a *Case* dimension to get a full declension grid. See [Inflection tables](in
 3. Write a few changes, one per line:
 
 ```
-V = a e i o u
-p > b / V _ V
-k > tʃ / _ {i e}
-V > 0 / V C _ #
+p > b / V_V
+k > t͡ʃ / _{i e}
+V > 0 / VC_#
 ```
 
-4. Type some words under **Try words** to see each change step by step.
+   `V` is the built-in class of vowels and `C` of consonants; `_` marks where the sound is and `#` the end of the word.
+4. Type some words under **Test words** to see the results; click a word to see each change step by step.
 5. Press **Save**. In the **Derive** section below the rules, check the preview and create the new entries. Every word of *Old Veshari* now has a descendant in *Veshari*, with its earlier forms and the changes it went through.
 
-See [Sound changes and derivation](sound-changes) and the [notation](sound-change-notation).
+See [Sound changes](sound-changes) and the [example sets](sc-examples).
 
 ## 6. Write the grammar, share, publish
 

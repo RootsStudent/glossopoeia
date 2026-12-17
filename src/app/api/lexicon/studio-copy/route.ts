@@ -27,7 +27,7 @@ export async function POST(req: Request) {
     const { data, error: e } = await supabase.rpc('lx_import_studio', { p_project: body.projectId, p_payload: calls[i] });
     if (e) {
       const missing = e.code === 'PGRST202' || /lx_import_studio/.test(e.message);
-      return NextResponse.json({ error: missing ? 'The dictionary needs the latest database update (supabase/fix-10.sql). Run it in the Supabase SQL editor, then try again.' : e.message, next: i, total: calls.length }, { status: missing ? 409 : 500 });
+      return NextResponse.json({ error: missing ? 'Copying into the dictionary isn’t available right now. Please try again later.' : e.message, next: i, total: calls.length }, { status: missing ? 409 : 500 });
     }
     for (const k of Object.keys(totals) as (keyof typeof totals)[]) totals[k] += Number((data as Record<string, number>)?.[k]) || 0;
     i++;

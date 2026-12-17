@@ -35,7 +35,7 @@ export default function Terms() {
         <p>Keep your password to yourself; you are responsible for what is done with your account. You can delete it at any time from <Link href="/settings" className="font-semibold text-accent">Account settings</Link>, which permanently removes your account and every project you own.</p>
 
         <h2 className="h-serif text-[15px]">Changes and contact</h2>
-        <p>If these terms change, the new version is posted here with its date. How your data is handled is described in the <Link href="/privacy" className="font-semibold text-accent">privacy notice</Link>. Questions: <a href="https://github.com/RootsStudent/glossopoeia/issues" className="font-semibold text-accent" rel="noreferrer">open an issue on GitHub</a>.</p>
+        <p>If these terms change, the new version is posted here with its date. How your data is handled is described in the <Link href="/privacy" className="font-semibold text-accent">privacy notice</Link>.</p>
         <p className="text-muted">Last updated 16 December 2026.</p>
       </article>
     </main>

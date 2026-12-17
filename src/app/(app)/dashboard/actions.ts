@@ -5,7 +5,7 @@ import { requireUser } from '@/lib/supabase/server';
 /* Personal notes (the scratchpad on Home and in the Research Library). Private to their author. */
 
 const ID = /^[0-9a-f-]{36}$/i;
-const MISSING = 'Notes need the latest database update (supabase/fix-10.sql). Until then they are kept in this browser.';
+const MISSING = 'Notes can’t be saved to your account right now, so they are kept in this browser.';
 const missing = (e: { code?: string; message?: string } | null) => !!e && (e.code === '42P01' || e.code === 'PGRST205' || /user_notes/.test(e.message ?? ''));
 function refresh() { revalidatePath('/dashboard'); revalidatePath('/research'); }
 

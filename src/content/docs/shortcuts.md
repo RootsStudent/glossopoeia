@@ -39,8 +39,13 @@ While editing a cell: <kbd>Enter</kbd> saves, <kbd>Esc</kbd> cancels.
 
 | Keys | Does |
 |---|---|
-| <kbd>Tab</kbd> | Indent (insert four spaces) |
-| <kbd>Shift</kbd> <kbd>Tab</kbd> | Leave the editor |
+| <kbd>Ctrl</kbd> <kbd>Space</kbd> | Suggest features, names, parameters or functions |
+| <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Enter</kbd> or <kbd>Tab</kbd> | Choose and accept a suggestion; <kbd>Esc</kbd> closes the list |
+| <kbd>Tab</kbd> | Indent (four spaces), or indent the selected lines |
+| <kbd>Shift</kbd> <kbd>Tab</kbd> | Outdent the selected lines |
+| <kbd>Enter</kbd> | New line with the same indentation (indented after a `func` line) |
+| <kbd>Ctrl</kbd> <kbd>/</kbd> | Comment or uncomment the selected lines |
+| <kbd>Ctrl</kbd> <kbd>Enter</kbd> | Run only the selected lines |
 | <kbd>Ctrl</kbd> <kbd>S</kbd> | Save |
 
 ## Quiz

@@ -67,7 +67,7 @@ export function NotesPanel({ notes: initial, ready, languages, full, limit = 5 }
       <div className="d-sec-h"><h2 id="h-notes">{full ? 'Notes' : 'Quick notes'}{full && <span className="d-count">{list.length}</span>}</h2></div>
       <Composer opts={opts} onSave={add} pending={pending} autoFocus={full && mounted && typeof location !== 'undefined' && location.hash === '#new-note'} />
       {error && <p role="alert" className="w-alert">{error}</p>}
-      {!ready && <p className="d-foot">Notes are saved in this browser until the latest database update is installed; then they can be moved to your account.</p>}
+      {!ready && <p className="d-foot">Notes are saved in this browser for now; later they can be moved to your account.</p>}
       {ready && local.length > 0 && (
         <p className="d-migrate">{local.length} {local.length === 1 ? 'note is' : 'notes are'} saved only in this browser. <button type="button" className="d-linkbtn" onClick={migrate} disabled={pending}>Move to my account</button></p>
       )}
