@@ -4,13 +4,13 @@
    examples); and test words and results on the right (test words, problems, trace, rules). */
 import { forwardRef, useDeferredValue, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { compile, run, type Diagnostic, type Program, type RunFilter, type RunResult } from '@/lib/lexicon/sound/phono/notation';
-import { BASE_SYMBOLS, DIACRITICS, FEATURES, Inventory, SUPRA_NAMES, segText, type Bundle } from '@/lib/lexicon/sound/phono/features';
+import { ALL_FEATURES, BASE_SYMBOLS, DIACRITICS, Inventory, SUPRA_NAMES, segText, type Bundle } from '@/lib/lexicon/sound/phono/features';
 import { EXAMPLE_SETS, exampleDocument, type ExampleSet } from '@/lib/lexicon/sound/phono/examples';
 import { Confirm } from './ui';
 
 type Scope = { kind: 'all' } | { kind: 'lines'; a: number; b: number } | { kind: 'section'; name: string } | { kind: 'func'; name: string };
 const filterOf = (s: Scope): RunFilter | undefined => s.kind === 'all' ? undefined : s.kind === 'lines' ? { lines: [s.a, s.b] } : s.kind === 'section' ? { section: s.name } : { func: s.name };
-const KEYWORDS = ['func', 'let', 'class', 'feature', 'symbol', 'diacritic', 'read', 'write', 'section', 'stress'];
+const KEYWORDS = ['func', 'let', 'class', 'feature', 'symbol', 'diacritic', 'read', 'write', 'section', 'stress', 'weight'];
 const hex = (s: string) => [...s].map(c => 'U+' + c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')).join(' ');
 const onCircle = (ch: string) => (/^\p{M}+$/u.test(ch) ? '◌' + ch : ch);
 
@@ -183,7 +183,7 @@ function highlight(line: string, inFunc: boolean): Tok[] {
   const body = line.slice(0, end);
   if (/^\s*==/.test(body) || /^\s*section\s/.test(body)) { out.unshift({ a: lead, b: end, c: 'sec' }); return out; }
   let i = lead;
-  const km = /^(func|let|class|feature|symbol|diacritic|read|write|stress)\b/.exec(t);
+  const km = /^(func|let|class|feature|symbol|diacritic|read|write|stress|weight)\b/.exec(t);
   if (km) {
     out.push({ a: lead, b: lead + km[1].length, c: 'kw' }); i = lead + km[1].length;
     const nm = /^\s+([^\s(=:]+)/.exec(body.slice(i));
@@ -292,7 +292,7 @@ const PhonoEditor = forwardRef<EditorHandle, {
     if (openBr > closeBr) {
       const m = /^([+\-αβγδε-]*)(.*)$/.exec(word)!;
       from = pos - m[2].length;
-      const all = [...FEATURES.map(f => ({ label: f.name, detail: f.group })), ...prog.customFeatures.map(f => ({ label: f.name, detail: 'your feature' }))];
+      const all = [...ALL_FEATURES.map(f => ({ label: f.name, detail: f.group })), ...prog.customFeatures.map(f => ({ label: f.name, detail: 'your feature' }))];
       items = all.filter(f => f.label.startsWith(m[2].toLowerCase())).map(f => ({ ...f, insert: f.label }));
     } else if (word.startsWith('%')) {
       const f = prog.funcs.find(x => x.body.some(b => b.line === ln));
@@ -475,10 +475,15 @@ function Outline({ prog, goto, insert, run: runScope }: { prog: Program; goto: (
 function FeaturesPanel({ prog, insert }: { prog: Program; insert: (t: string) => void }) {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState<string | null>(null);
-  const all = [...FEATURES, ...prog.customFeatures.map(f => ({ name: f.name, group: 'Your features', desc: f.doc || 'Declared in your rules.', aliases: [] as string[] }))];
+  const all = [...ALL_FEATURES, ...prog.customFeatures.map(f => ({ name: f.name, group: 'Your features', desc: f.doc || 'Declared in your rules.', aliases: [] as string[] }))];
   const shown = all.filter(f => !q || (f.name + ' ' + (f.aliases ?? []).join(' ') + ' ' + f.desc + ' ' + f.group).toLowerCase().includes(q.toLowerCase()));
   const groups = [...new Set(shown.map(f => f.group))];
-  const holders = (name: string, v: string) => [...prog.inv.order].filter(s => prog.inv.symbols.get(s)?.[name] === v).map(s => s.normalize('NFC'));
+  const holders = (name: string, v: string) => {
+    const def = ALL_FEATURES.find(f => f.name === name);
+    const has = (b: Bundle) => def?.match ? Object.entries(def.match).every(([f, x]) => (b[f] ?? '0') === x) === (v === '+')
+      : def?.inverse ? b[def.inverse] === (v === '+' ? '-' : '+') : b[name] === v;
+    return [...prog.inv.order].filter(s => { const b = prog.inv.symbols.get(s); return b && has(b); }).map(s => s.normalize('NFC'));
+  };
   return (
     <div className="ph-ref">
       <input className="w-input sm" type="search" placeholder="Search features" value={q} onChange={e => setQ(e.target.value)} aria-label="Search features" />
@@ -500,7 +505,7 @@ function FeaturesPanel({ prog, insert }: { prog: Program; insert: (t: string) =>
   );
 }
 
-const CONS_GROUPS: [string, RegExp][] = [['Plosives', /stop$/], ['Nasals', /nasal$/], ['Trills', /trill/], ['Taps', /tap$/], ['Fricatives', /(?<!lateral )fricative/], ['Lateral fricatives', /lateral fricative/], ['Approximants', /(?<!lateral )approximant/], ['Lateral approximants', /lateral approximant/], ['Affricates', /affricate/], ['Implosives', /implosive/], ['Clicks', /click/]];
+const CONS_GROUPS: [string, RegExp][] = [['Plosives', /plosive$/], ['Nasals', /nasal$/], ['Trills', /trill/], ['Taps', /tap$/], ['Fricatives', /(?<!lateral )fricative/], ['Lateral fricatives', /lateral fricative/], ['Approximants', /(?<!lateral )approximant/], ['Lateral approximants', /lateral approximant/], ['Affricates', /affricate/], ['Implosives', /implosive/], ['Clicks', /click/]];
 function IpaPanel({ prog, insert }: { prog: Program; insert: (t: string) => void }) {
   const [q, setQ] = useState('');
   const [pick, setPick] = useState<string | null>(null);

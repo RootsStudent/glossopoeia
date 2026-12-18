@@ -306,6 +306,26 @@ STRESSED > [+long] / _C*V
 
 **Why:** stress penult writes ˈ before the next-to-last syllable of each word. UNSTRESSED and STRESSED are built-in classes of vowels in unstressed and stressed syllables. The first change weakens a final unstressed vowel to ə; the second lengthens a stressed vowel followed by another syllable.
 
+### Weight-sensitive stress
+
+Latin stresses the next-to-last syllable if it is heavy (a long vowel, a diphthong, or a closed syllable) and the one before it otherwise. Long words also get secondary stress on every second syllable before the main one.
+
+```
+weight coda
+stress penult if heavy else antepenult
+stress secondary alternate left
+```
+
+| Input | Output |
+|---|---|
+| amiːkus | aˈmiːkus |
+| dominus | ˈdominus |
+| fenestra | feˈnestra |
+| kantaːbamus | kanˈtaːbamus |
+| imperaːtoːrem | imˌperaːˈtoːrem |
+
+**Why:** weight coda makes closed syllables heavy as well as long vowels, so the nes of fenestra counts. The stress line tries the penult if heavy, and otherwise takes the antepenult. The last line puts ˌ on every second syllable counting leftward from the main stress.
+
 ## Advanced
 
 Whole historical processes: ordered rule interactions conditioned by stress, chain shifts, functions called with lists, place assimilation with α-variables, nasal vowels from lost nasals, and two-feature vowel harmony.
@@ -346,6 +366,11 @@ stress first
 Classical Latin length becomes vowel quality; the new open-mid vowels break into diphthongs in stressed syllables (petra > piedra, focus > fuego) and close up elsewhere; then stops voice between vowels, and final -m is lost.
 
 ```
+== Latin stress ==
+// the penult if heavy, else the antepenult
+weight coda
+stress penult if heavy else antepenult
+
 == Vowel quality ==
 // length becomes quality, all at once
 {iː i eː e aː o oː u uː} > {i e e ɛ a ɔ o o u}
@@ -364,14 +389,16 @@ w > b / #_
 
 | Input | Output |
 |---|---|
-| ˈpetram | ˈpjedra |
-| ˈfokum | ˈfwego |
-| ˈportam | ˈpwerta |
-| ˈmuːrum | ˈmuro |
-| ˈwiːtam | ˈbida |
-| ˈlakum | ˈlago |
+| petram | ˈpjedra |
+| fokum | ˈfwego |
+| portam | ˈpwerta |
+| muːrum | ˈmuro |
+| wiːtam | ˈbida |
+| lakum | ˈlago |
+| amiːkum | aˈmigo |
+| mariːtum | maˈrido |
 
-**Why:** The first rule is one simultaneous mapping, so short e becomes ɛ while long eː becomes e without the two colliding. ˈC*_ finds the vowel of the stressed syllable (stress marks in the input words). (L) lets the stop voice before a liquid too: petram > pjedra. Final u lowers to o only after -m has gone, so -um ends as -o.
+**Why:** Stress is placed first, while vowel length still decides it: amiːkum is stressed on its long penult, petram on its first syllable. The vowel-quality rule is one simultaneous mapping, so short e becomes ɛ while long eː becomes e without the two colliding. ˈC*_ finds the vowel of the stressed syllable. (L) lets the stop voice before a liquid too: petram > pjedra. Final u lowers to o only after -m has gone, so -um ends as -o.
 
 ### A lenition chain from one function call
 

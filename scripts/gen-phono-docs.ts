@@ -5,7 +5,7 @@
    Run:  npx tsx scripts/gen-phono-docs.ts   (the tests check the files are up to date) */
 import fs from 'node:fs';
 import path from 'node:path';
-import { BASE_SYMBOLS, DIACRITICS, FEATURES, SUPRA_NAMES } from '../src/lib/lexicon/sound/phono/features';
+import { ALL_FEATURES, BASE_SYMBOLS, DIACRITICS, SUPRA_NAMES } from '../src/lib/lexicon/sound/phono/features';
 import { BUILTIN_CLASSES } from '../src/lib/lexicon/sound/phono/notation';
 import { EXAMPLE_SETS } from '../src/lib/lexicon/sound/phono/examples';
 
@@ -31,7 +31,10 @@ export function referenceDoc(): string {
     ['`feature name`', 'A binary feature of your own; every sound starts as `[-name]`.'],
     ['`symbol x = …`', 'A sound of your own, or a digraph treated as one sound.'],
     ['`diacritic ◌̄ = [+long]`', 'What a diacritic or modifier letter means.'],
-    ['`stress penult`', 'Puts stress on every word: `first`, `second`, `last`, `penult`, `antepenult`, or `clear`; add `unless stressed` to keep marked stress.'],
+    ['`stress penult`', 'Puts primary stress on every word: `first`, `second`, `last`, `penult`, `antepenult`, or `clear`; add `unless stressed` to keep marked stress. See [Stress and syllable weight](#stress-and-syllable-weight).'],
+    ['`stress penult if heavy else antepenult`', 'Stress that depends on syllable weight. `first heavy` and `last heavy` pick the first or last heavy syllable.'],
+    ['`stress secondary alternate`', 'Secondary stress: `alternate` (every second syllable from the main stress; add `left` or `right` for one side), `first`, `last`, `heavy`, or `clear`.'],
+    ['`weight coda`', 'Which syllables are heavy (two moras): `weight long` (long vowels and diphthongs, the default) or `weight coda` (closed syllables too).'],
     ['`read x > y` · `write x > y`', 'Spelling read before the rules, and written after them.'],
     ['`// comment` · `# comment`', 'Comments: `//` anywhere, `#` at the start of a line.'],
   ];
@@ -61,8 +64,9 @@ export function referenceDoc(): string {
 
   o.push('', '## Features', '');
   o.push('Values are `+`, `-`, or not specified (consonants have no value for [tense]; non-coronals none for [anterior] and [distributed]). Abbreviations work anywhere a feature name does.', '');
+  o.push('Every place and manner of articulation also has a name you can use as a feature: `[+bilabial]`, `[+velar]`, `[+plosive]`, `[+fricative]`, `[+obstruent]`. So b is `[+voice, +bilabial, +plosive]`. Before the arrow, `[+velar]` matches every velar consonant and `[-velar]` every other sound. After the arrow, `[+velar]` moves the sound to the velar place and keeps its manner and voicing (`[+velar] > [+palatal] / _[+front]` turns k into c and g into ɟ); `[+fricative]` keeps place and voicing (`[+plosive, +voice] > [+fricative] / V_V` turns b d g into β ð ɣ). A name with − can’t be used after the arrow, because it doesn’t say what the sound becomes. Opposites such as `obstruent` and `voiceless` are the same as `[-sonorant]` and `[-voice]`.', '');
   o.push('| Feature | Abbreviations | Group | Meaning |', '|---|---|---|---|');
-  for (const f of FEATURES) o.push(`| \`${f.name}\` | ${(f.aliases ?? []).map(a => '`' + a + '`').join(' ')} | ${f.group} | ${cell(f.desc)} |`);
+  for (const f of ALL_FEATURES) o.push(`| \`${f.name}\` | ${(f.aliases ?? []).map(a => '`' + a + '`').join(' ')} | ${f.group} | ${cell(f.desc)} |`);
 
   o.push('', '## Built-in classes', '');
   o.push('| Class | Definition | Contains |', '|---|---|---|');
@@ -80,6 +84,31 @@ export function referenceDoc(): string {
   o.push('Marks with features change the sound’s features; the others are kept with the sound, matched as written, and carried through every change.', '');
   o.push('| Mark | Unicode | Name | Feature effect |', '|---|---|---|---|');
   for (const d of DIACRITICS) o.push(`| ${onCircle(d.ch)} | ${hex(d.ch)} | ${cell(d.name)}${d.note ? ` (${cell(d.note)})` : ''} | ${Object.keys(d.effect).length ? Object.entries(d.effect).map(([f, v]) => '`' + v + f + '`').join(' ') : 'kept as written'}${d.coronalOnly ? ' (on coronals)' : ''} |`);
+  o.push('', '## Stress and syllable weight', '');
+  o.push('Stress is written in the word with ˈ (primary) and ˌ (secondary) before the syllable, and read as features of its vowel:', '');
+  o.push('| Feature or class | Meaning |', '|---|---|');
+  for (const [a, b] of [
+    ['`[+stress]`, `STRESSED`', 'Primary stress. `V > [+stress]` moves the ˈ mark to that vowel; the word’s other primary stress goes.'],
+    ['`[+secondary]`, `SECONDARY`', 'Secondary stress. `V > [+secondary]` puts a ˌ mark before the syllable; `[-secondary]` removes it.'],
+    ['`[-stress, -secondary]`, `UNSTRESSED`', 'No stress.'],
+    ['`[+heavy]`, `HEAVY`', 'A heavy syllable: two moras. A long vowel (aː) or a diphthong (ai, au, ai̯) is always heavy; after `weight coda`, so is any closed syllable (one ending in a consonant). Weight follows from the word, so it is matched but not changed: change [+long] or the consonants instead.'],
+    ['`[-heavy]`, `[+light]`, `LIGHT`', 'A light syllable: one mora.'],
+  ] as [string, string][]) o.push(`| ${a} | ${cell(b)} |`);
+  o.push('', 'Syllables are found from the vowels: each consonant cluster between vowels gives its last consonant (or an obstruent and a liquid or glide) to the next syllable and the rest to the one before.', '');
+  o.push('Statements that place stress on every word:', '');
+  o.push('| Statement | What it does |', '|---|---|');
+  for (const [a, b] of [
+    ['`stress penult`', 'Primary stress on the second-last syllable. Also `first`, `second`, `last`, `antepenult`. A word too short for the place takes the nearest syllable.'],
+    ['`weight coda` then `stress penult if heavy else antepenult`', 'Latin: the penult if it is heavy, otherwise the antepenult. Choices are tried in order.'],
+    ['`stress last heavy else first`', 'The last heavy syllable; in a word with none, the first syllable.'],
+    ['`stress first heavy else last`', 'The first heavy syllable, or else the last.'],
+    ['`stress penult unless stressed`', 'Leaves words that already have a primary stress alone.'],
+    ['`stress secondary alternate`', 'Secondary stress on every second syllable counting away from the primary stress, on both sides. `alternate left` and `alternate right` do one side only.'],
+    ['`stress secondary first` / `last`', 'Secondary stress on the first (or last) syllable, unless that is next to the primary stress.'],
+    ['`stress secondary heavy`', 'Secondary stress on every heavy syllable without primary stress.'],
+    ['`stress clear` · `stress secondary clear`', 'Remove all primary (or secondary) stress marks.'],
+  ] as [string, string][]) o.push(`| ${a} | ${cell(b)} |`);
+  o.push('', 'Rules then use stress and weight like any other feature: `[+stress, -heavy] > [+long]` lengthens stressed vowels in light syllables, `UNSTRESSED > ə / _#` reduces unstressed final vowels, and `[+secondary] > [+stress]` turns secondary stress into primary.', '');
   o.push('', '## Stress and boundaries', '');
   o.push('| Mark | Unicode | Name |', '|---|---|---|');
   for (const [c, n] of Object.entries(SUPRA_NAMES)) o.push(`| ${cell(c)} | ${hex(c)} | ${n} |`);

@@ -263,6 +263,38 @@ test('every example produces its expected output, alone and as a section of its 
     }
   }
 });
+/* ── places and manners by name ── */
+test('places and manners work as features: matched, and changed keeping the rest', () => {
+  assert.deepEqual(out('[+velar] > [+palatal] / _[+front]', ['ki', 'gen', 'ŋi', 'ka']), ['ci', 'ɟen', 'ɲi', 'ka']);
+  assert.deepEqual(out('[+plosive, +voice] > [+fricative] / V_V', ['aba', 'ada', 'aga', 'ama']), ['aβa', 'aða', 'aɣa', 'ama']);
+  assert.deepEqual(out('[+obstruent] > [+voiceless] / _#', ['bad', 'tag', 'am']), ['bat', 'tak', 'am']);
+  assert.deepEqual(out('[+plosive, -velar] > [+glottal] / _#', ['pap', 'tak']), ['paʔ', 'tak']);
+  assert.deepEqual(out('[+bilabial] > 0', ['ampa', 'awa']), ['aa', 'awa'], 'w is labiovelar, not bilabial');
+  assert.equal(errors('[+velar] > [-velar]').length, 1, 'a name with − says nothing about the result');
+  assert.equal(errors('[αvelar] > [+nasal] / _[αvelar]').length, 2, 'names take no α');
+  assert.match(BASE_SYMBOLS.find(x => x.sym === 'b')!.desc, /voiced bilabial plosive/);
+});
+
+/* ── stress: secondary, weight and moras ── */
+test('weight decides stress: long vowels, diphthongs, and closed syllables with weight coda', () => {
+  assert.deepEqual(out('weight coda\nstress penult if heavy else antepenult', ['amiːkus', 'faketa', 'fakesta', 'kanis', 'a']), ['aˈmiːkus', 'ˈfaketa', 'faˈkesta', 'ˈkanis', 'ˈa']);
+  assert.deepEqual(out('stress penult if heavy else antepenult', ['fakesta', 'fakaita']), ['ˈfakesta', 'faˈkaita'], 'without weight coda only long vowels and diphthongs are heavy');
+  assert.deepEqual(out('stress last heavy else first', ['patakaːni', 'patakani']), ['pataˈkaːni', 'ˈpatakani']);
+  assert.deepEqual(out('weight coda\nstress penult\nHEAVY > [+long]', ['pasta', 'pata']), ['ˈpaːsta', 'ˈpata']);
+  assert.deepEqual(out('weight coda\nstress penult\n[+stress, -heavy] > [+long]', ['pata', 'pasta']), ['ˈpaːta', 'ˈpasta']);
+  assert.equal(errors('stress penult heavy').length, 1);
+  assert.equal(errors('weight syllables').length, 1);
+});
+test('secondary stress: placed, matched and changed', () => {
+  assert.deepEqual(out('stress penult\nstress secondary alternate', ['patakamanila']), ['ˌpataˌkamaˈnila']);
+  assert.deepEqual(out('stress penult\nstress secondary alternate left', ['patakamanilaso']), ['paˌtakaˌmaniˈlaso']);
+  assert.deepEqual(out('stress first\nstress secondary last', ['patakamani', 'pata']), ['ˈpatakamaˌni', 'ˈpata']);
+  assert.deepEqual(out('[+secondary] > [+stress]', ['ˌpataˈkama']), ['ˈpatakama']);
+  assert.deepEqual(out('STRESSED > [+secondary]', ['paˈtaka']), ['paˌtaka']);
+  assert.deepEqual(out('SECONDARY > [-secondary]\nUNSTRESSED > ə / _#', ['ˌpataˈkama']), ['pataˈkamə']);
+  assert.deepEqual(out('stress secondary clear', ['ˌpataˈkama']), ['pataˈkama']);
+});
+
 test('the dictionary runs the phonological notation and keeps earlier rules stored', () => {
   assert.equal(defaultConfig().mode, 'phono');
   assert.equal(normalize(null).mode, 'phono');

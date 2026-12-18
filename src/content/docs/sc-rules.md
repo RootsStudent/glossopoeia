@@ -146,15 +146,34 @@ Here raising **feeds** palatalization: *ke* becomes *ki*, then *t͡ʃi*. Swap th
 
 ## Stress
 
-Stress is written in words with ˈ before the stressed syllable (*paˈtaka*), and there are three ways to work with it.
+Stress is written in words with ˈ before the syllable with primary stress and ˌ before one with secondary stress (*ˌpataˈkama*). Every vowel carries it as features, so rules match and change stress like anything else.
+
+| Feature | Class | Means |
+|---|---|---|
+| `[+stress]` | `STRESSED` | primary stress (after ˈ) |
+| `[+secondary]` | `SECONDARY` | secondary stress (after ˌ) |
+| `[-stress, -secondary]` | `UNSTRESSED` | no stress |
+| `[+heavy]` | `HEAVY` | a heavy syllable: two moras |
+| `[-heavy]` (or `[+light]`) | `LIGHT` | a light syllable: one mora |
+
+Consonants have no value for any of these.
+
+### Syllable weight and moras
+
+A short vowel is one mora; a long vowel (*aː*) or a diphthong (*ai*, *au*, *ai̯*) is two, so its syllable is **heavy**. Whether a consonant at the end of a syllable adds a mora differs between languages, so you choose:
+
+```
+weight long        only long vowels and diphthongs are heavy (the default)
+weight coda        closed syllables are heavy too, as in Latin
+```
+
+A `weight` line applies to the rules below it, so a language can change its weight system partway through its history. Syllables are found from the vowels: the consonants between two vowels give their last consonant (or an obstruent and a liquid or glide) to the next syllable, and the rest close the syllable before. *pas.tor* has a closed first syllable; *pa.tra* doesn't.
+
+Weight follows from the word: you match `[+heavy]`, but change `[+long]` or the consonants to change it.
 
 ### Placing stress
 
-A `stress` line puts stress on every word, wherever it is in the rules:
-
-```
-stress penult
-```
+A `stress` line puts primary stress on every word:
 
 | Line | Stresses |
 |---|---|
@@ -165,37 +184,62 @@ stress penult
 | `stress antepenult` | the third syllable from the end |
 | `stress clear` | nothing: removes primary stress marks |
 
-Add `unless stressed` to leave words that already have a stress mark alone: `stress penult unless stressed` gives a default to unmarked words only.
+A word too short for the position is stressed on its nearest syllable. Add `unless stressed` to leave words that already have a primary stress alone.
 
-Syllables are counted by their vowels (and syllabic consonants), and a word too short for the position is stressed on its nearest syllable: with `stress antepenult`, a two-syllable word is stressed on its first. Monosyllables are stressed too, so every word has exactly one primary stress after a `stress` line.
+**Weight-sensitive stress** tries choices in order, separated by `else`:
 
-The mark goes before the syllable’s onset: the whole cluster at the start of a word (*ˈastra*, *ˈpatra*), otherwise one consonant, or an obstruent followed by a liquid or glide (*paˈtra*, *pakˈta*). In a word with syllable breaks written in it, the mark replaces the break (*pa.ta.ka* becomes *paˈta.ka*).
+```
+weight coda
+stress penult if heavy else antepenult      Latin: aˈmiːkus, ˈfaketa, faˈkesta
+stress last heavy else first                the last heavy syllable, or the first
+stress first heavy else last                the first heavy syllable, or the last
+```
+
+`penult if heavy` stresses the penult only when it is heavy; `last heavy` and `first heavy` search the word for a heavy syllable.
+
+**Secondary stress** is placed relative to the primary stress, so put it after a `stress` line:
+
+```
+stress penult
+stress secondary alternate      ˌpataˌkamaˈnila: every second syllable away from the primary
+```
+
+| Line | Secondary stress on |
+|---|---|
+| `stress secondary alternate` | every second syllable counting away from the primary stress, both sides |
+| `stress secondary alternate left` / `right` | the same, on one side only |
+| `stress secondary first` | the first syllable, unless it is next to the primary stress |
+| `stress secondary last` | the last syllable, unless it is next to the primary stress |
+| `stress secondary heavy` | every heavy syllable without primary stress |
+| `stress secondary clear` | nothing: removes secondary stress marks |
+
+The marks go before the syllable’s onset: the whole cluster at the start of a word (*ˈastra*), otherwise one consonant, or an obstruent followed by a liquid or glide (*paˈtra*, *pakˈta*). In a word with syllable breaks written in it, the mark replaces the break.
 
 ### Matching stress
 
-Every vowel has the feature **[stress]**: `+` for the first vowel after a ˈ mark, `-` for the others. Consonants have no value.
-
 ```
-STRESSED > [+long] / _C*V          stressed vowels lengthen in open syllables
-UNSTRESSED > ə / _#                unstressed final vowels reduce
-V[-stress] > 0 / VC_CV             syncope of unstressed vowels
-[-sonorant, +continuant, -voice] > [+voice] / UNSTRESSED_     Verner’s law
+[+stress, -heavy] > [+long]          stressed vowels lengthen in light syllables
+UNSTRESSED > ə / _#                  unstressed final vowels reduce
+V[-stress, -secondary] > 0 / VC_CV   syncope of unstressed vowels
+[+obstruent, +continuant, -voice] > [+voice] / UNSTRESSED_     Verner’s law
 ```
 
-`STRESSED` and `UNSTRESSED` are built-in classes (`[+syllabic, +stress]` and `[+syllabic, -stress]`). The stress mark itself can also be written in an environment: `e > ie / ˈC*_` is “e in a stressed syllable”.
+The marks themselves can also be written in an environment: `e > ie / ˈC*_` is “e in a syllable with primary stress”.
 
 ### Moving stress
 
-Changing [stress] moves the mark:
+Changing a stress feature moves the marks:
 
 ```
-V > [+stress] / _#                 stress moves to a final vowel
-V[+stress] > [-stress]             all stress is removed
+V > [+stress] / _#                 primary stress moves to a final vowel
+[+secondary] > [+stress]           secondary stress becomes primary
+STRESSED > [+secondary]            primary stress is demoted to secondary
+SECONDARY > [-secondary]           secondary stress is lost
 ```
 
-`[+stress]` puts the primary stress on that vowel and takes it off the word’s other syllable; `[-stress]` removes the vowel’s stress. A consonant can’t carry stress; a rule that tries leaves it unchanged, with a warning.
+`[+stress]` puts the primary stress on that vowel and takes it off the word’s other syllable; `[+secondary]` adds a ˌ, replacing any mark the syllable had; `[-stress]` and `[-secondary]` remove the vowel’s mark. A consonant can’t carry stress; a rule that tries leaves it unchanged, with a warning.
 
-Stress is recalculated after every rule, so a rule that deletes or inserts vowels keeps the marks where they belong.
+Stress and weight are recalculated after every rule, so a rule that deletes or inserts vowels or consonants keeps the marks where they belong.
 
 ## How a rule applies to a word
 

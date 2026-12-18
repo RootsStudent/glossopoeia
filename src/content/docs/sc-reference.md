@@ -17,7 +17,10 @@ Every feature, symbol, diacritic and built-in class the sound change engine know
 | `feature name` | A binary feature of your own; every sound starts as `[-name]`. |
 | `symbol x = …` | A sound of your own, or a digraph treated as one sound. |
 | `diacritic ◌̄ = [+long]` | What a diacritic or modifier letter means. |
-| `stress penult` | Puts stress on every word: `first`, `second`, `last`, `penult`, `antepenult`, or `clear`; add `unless stressed` to keep marked stress. |
+| `stress penult` | Puts primary stress on every word: `first`, `second`, `last`, `penult`, `antepenult`, or `clear`; add `unless stressed` to keep marked stress. See [Stress and syllable weight](#stress-and-syllable-weight). |
+| `stress penult if heavy else antepenult` | Stress that depends on syllable weight. `first heavy` and `last heavy` pick the first or last heavy syllable. |
+| `stress secondary alternate` | Secondary stress: `alternate` (every second syllable from the main stress; add `left` or `right` for one side), `first`, `last`, `heavy`, or `clear`. |
+| `weight coda` | Which syllables are heavy (two moras): `weight long` (long vowels and diphthongs, the default) or `weight coda` (closed syllables too). |
 | `read x > y` · `write x > y` | Spelling read before the rules, and written after them. |
 | `// comment` · `# comment` | Comments: `//` anywhere, `#` at the start of a line. |
 
@@ -46,6 +49,8 @@ Every feature, symbol, diacritic and built-in class the sound change engine know
 ## Features
 
 Values are `+`, `-`, or not specified (consonants have no value for [tense]; non-coronals none for [anterior] and [distributed]). Abbreviations work anywhere a feature name does.
+
+Every place and manner of articulation also has a name you can use as a feature: `[+bilabial]`, `[+velar]`, `[+plosive]`, `[+fricative]`, `[+obstruent]`. So b is `[+voice, +bilabial, +plosive]`. Before the arrow, `[+velar]` matches every velar consonant and `[-velar]` every other sound. After the arrow, `[+velar]` moves the sound to the velar place and keeps its manner and voicing (`[+velar] > [+palatal] / _[+front]` turns k into c and g into ɟ); `[+fricative]` keeps place and voicing (`[+plosive, +voice] > [+fricative] / V_V` turns b d g into β ð ɣ). A name with − can’t be used after the arrow, because it doesn’t say what the sound becomes. Opposites such as `obstruent` and `voiceless` are the same as `[-sonorant]` and `[-voice]`.
 
 | Feature | Abbreviations | Group | Meaning |
 |---|---|---|---|
@@ -77,8 +82,34 @@ Values are `+`, `-`, or not specified (consonants have no value for [tense]; non
 | `back` | `bk` | Place | Tongue body back: back vowels, velars, uvulars, velarized consonants. Central vowels are [-front, -back]. |
 | `tense` | `atr` | Place | Tense or advanced tongue root (i e o u against ɪ ɛ ɔ ʊ). Not specified for consonants or ə. |
 | `pharyngeal` | `phar` | Place | Constriction in the pharynx: ħ ʕ, and pharyngealized sounds (tˤ). |
-| `long` |  | Length and stress | Long: aː, tː. Written with ː. |
-| `stress` | `stressed` | Length and stress | A vowel in a stressed syllable: the first vowel after a ˈ mark. Consonants have no value. Changing it moves the ˈ mark. |
+| `long` |  | Length and stress | Long: aː, tː. Written with ː. A long vowel has two moras. |
+| `stress` | `stressed` `primary` | Length and stress | Primary stress: the vowel after a ˈ mark. Consonants have no value. Changing it moves the ˈ mark; the word’s other primary stress goes. |
+| `secondary` | `secondarystress` `sec` | Length and stress | Secondary stress: the vowel after a ˌ mark. Changing it adds or removes the ˌ mark. |
+| `heavy` | `bimoraic` | Length and stress | A vowel in a heavy (two-mora) syllable: a long vowel or a diphthong, and, after  weight coda , any closed syllable. It follows from the word: change [long] or the consonants instead. |
+| `bilabial` |  | Places | Both lips: p b m ɸ β ʙ. |
+| `dental` |  | Places | Tongue tip or blade on the teeth: θ ð t̪. |
+| `alveolar` |  | Places | Tongue tip on the alveolar ridge: t d n s z r l. |
+| `postalveolar` | `palatoalveolar` | Places | Behind the alveolar ridge: ʃ ʒ t͡ʃ d͡ʒ. |
+| `retroflex` |  | Places | Tongue tip curled back: ʈ ɖ ɳ ʂ ʐ ɻ ɭ. |
+| `alveolopalatal` |  | Places | ɕ ʑ t͡ɕ d͡ʑ. |
+| `palatal` |  | Places | Tongue body on the hard palate: c ɟ ɲ ç ʝ j ʎ. |
+| `velar` |  | Places | Tongue body on the soft palate: k g ŋ x ɣ ɰ ʟ. |
+| `uvular` |  | Places | Tongue body at the uvula: q ɢ ɴ χ ʁ ʀ. |
+| `labiovelar` | `labialvelar` | Places | Lips and soft palate together: w ʍ k͡p. |
+| `glottal` |  | Places | At the glottis: ʔ h ɦ. |
+| `plosive` | `stop` `occlusive` | Manners | Stops: p b t d k g ʔ. |
+| `fricative` |  | Manners | Friction: f v s z ʃ x h. |
+| `affricate` |  | Manners | A stop released into a fricative: t͡s t͡ʃ p͡f. |
+| `sibilant` |  | Manners | Hissing and hushing sounds: s z ʃ ʒ ɕ ʂ and their affricates. |
+| `liquid` |  | Manners | l and r sounds: l ɾ r ɹ ʎ. |
+| `glide` | `semivowel` | Manners | Semivowels: j w ɥ ɰ. |
+| `obstruent` | `obs` | Opposites | The same as [-sonorant]: stops, fricatives, affricates. |
+| `voiceless` | `unvoiced` | Opposites | The same as [-voice]. |
+| `unrounded` |  | Opposites | The same as [-round]. |
+| `short` |  | Opposites | The same as [-long]. |
+| `oral` |  | Opposites | The same as [-nasal]. |
+| `unstressed` |  | Opposites | The same as [-stress]. |
+| `light` | `monomoraic` | Opposites | The same as [-heavy]: a one-mora syllable. |
 
 ## Built-in classes
 
@@ -94,8 +125,11 @@ Values are `+`, `-`, or not specified (consonants have no value for [tense]; non
 | `AFF` | `[+delayed]` | affricates |
 | `L` | `[+consonantal, +sonorant, +approximant]` | liquids: l r ɾ ɹ ʎ … |
 | `G` | `[-syllabic, -consonantal, +sonorant]` | glides: j w ɥ ɰ |
-| `STRESSED` | `[+syllabic, +stress]` | vowels in stressed syllables |
-| `UNSTRESSED` | `[+syllabic, -stress]` | vowels in unstressed syllables |
+| `STRESSED` | `[+syllabic, +stress]` | vowels with primary stress |
+| `SECONDARY` | `[+syllabic, +secondary]` | vowels with secondary stress |
+| `UNSTRESSED` | `[+syllabic, -stress, -secondary]` | vowels with no stress |
+| `HEAVY` | `[+syllabic, +heavy]` | vowels of heavy (two-mora) syllables |
+| `LIGHT` | `[+syllabic, -heavy]` | vowels of light (one-mora) syllables |
 
 Define a class with the same name to replace a built-in one in your rules.
 
@@ -103,21 +137,21 @@ Define a class with the same name to replace a built-in one in your rules.
 
 | Symbol | Unicode | Description | Features (+) |
 |---|---|---|---|
-| p | U+0070 | voiceless bilabial stop | consonantal, labial |
-| b | U+0062 | voiced bilabial stop | consonantal, voice, labial |
-| t | U+0074 | voiceless alveolar stop | consonantal, coronal, anterior |
-| d | U+0064 | voiced alveolar stop | consonantal, voice, coronal, anterior |
-| ʈ | U+0288 | voiceless retroflex stop | consonantal, coronal |
-| ɖ | U+0256 | voiced retroflex stop | consonantal, voice, coronal |
-| c | U+0063 | voiceless palatal stop | consonantal, dorsal, high, front |
-| ɟ | U+025F | voiced palatal stop | consonantal, voice, dorsal, high, front |
-| k | U+006B | voiceless velar stop | consonantal, dorsal, high, back |
-| g | U+0067 | voiced velar stop | consonantal, voice, dorsal, high, back |
-| ɡ | U+0261 | voiced velar stop (IPA script g) | consonantal, voice, dorsal, high, back |
-| q | U+0071 | voiceless uvular stop | consonantal, dorsal, back |
-| ɢ | U+0262 | voiced uvular stop | consonantal, voice, dorsal, back |
-| ʡ | U+02A1 | voiceless pharyngeal stop | consonantal, low, pharyngeal |
-| ʔ | U+0294 | voiceless glottal stop | constricted |
+| p | U+0070 | voiceless bilabial plosive | consonantal, labial |
+| b | U+0062 | voiced bilabial plosive | consonantal, voice, labial |
+| t | U+0074 | voiceless alveolar plosive | consonantal, coronal, anterior |
+| d | U+0064 | voiced alveolar plosive | consonantal, voice, coronal, anterior |
+| ʈ | U+0288 | voiceless retroflex plosive | consonantal, coronal |
+| ɖ | U+0256 | voiced retroflex plosive | consonantal, voice, coronal |
+| c | U+0063 | voiceless palatal plosive | consonantal, dorsal, high, front |
+| ɟ | U+025F | voiced palatal plosive | consonantal, voice, dorsal, high, front |
+| k | U+006B | voiceless velar plosive | consonantal, dorsal, high, back |
+| g | U+0067 | voiced velar plosive | consonantal, voice, dorsal, high, back |
+| ɡ | U+0261 | voiced velar plosive (IPA script g) | consonantal, voice, dorsal, high, back |
+| q | U+0071 | voiceless uvular plosive | consonantal, dorsal, back |
+| ɢ | U+0262 | voiced uvular plosive | consonantal, voice, dorsal, back |
+| ʡ | U+02A1 | voiceless pharyngeal plosive | consonantal, low, pharyngeal |
+| ʔ | U+0294 | voiceless glottal plosive | constricted |
 | m | U+006D | bilabial nasal | consonantal, sonorant, nasal, voice, labial |
 | ɱ | U+0271 | labiodental nasal | consonantal, sonorant, nasal, voice, labial, labiodental |
 | n | U+006E | alveolar nasal | consonantal, sonorant, nasal, voice, coronal, anterior |
@@ -202,8 +236,8 @@ Define a class with the same name to replace a built-in one in your rules.
 | ǃ | U+01C3 | voiceless postalveolar click | consonantal, click, coronal, distributed |
 | ǂ | U+01C2 | voiceless alveolopalatal click | consonantal, click, coronal, distributed, dorsal, high, front |
 | ǁ | U+01C1 | alveolar lateral click | consonantal, lateral, click, coronal, anterior |
-| k͡p | U+006B U+0361 U+0070 | voiceless labial-velar stop | consonantal, labial, dorsal, high, back |
-| g͡b | U+0067 U+0361 U+0062 | voiced labial-velar stop | consonantal, voice, labial, dorsal, high, back |
+| k͡p | U+006B U+0361 U+0070 | voiceless labial-velar plosive | consonantal, labial, dorsal, high, back |
+| g͡b | U+0067 U+0361 U+0062 | voiced labial-velar plosive | consonantal, voice, labial, dorsal, high, back |
 | ŋ͡m | U+014B U+0361 U+006D | labial-velar nasal | consonantal, sonorant, nasal, voice, labial, dorsal, high, back |
 | t͡ɬ | U+0074 U+0361 U+026C | voiceless alveolar lateral affricate | consonantal, lateral, delayed, coronal, anterior |
 | d͡ɮ | U+0064 U+0361 U+026E | voiced alveolar lateral affricate | consonantal, lateral, delayed, voice, coronal, anterior |
@@ -304,6 +338,37 @@ Marks with features change the sound’s features; the others are kept with the 
 | ˩ | U+02E9 | extra-low tone letter | kept as written |
 | ꜛ | U+A71B | upstep | kept as written |
 | ꜜ | U+A71C | downstep | kept as written |
+
+## Stress and syllable weight
+
+Stress is written in the word with ˈ (primary) and ˌ (secondary) before the syllable, and read as features of its vowel:
+
+| Feature or class | Meaning |
+|---|---|
+| `[+stress]`, `STRESSED` | Primary stress. `V > [+stress]` moves the ˈ mark to that vowel; the word’s other primary stress goes. |
+| `[+secondary]`, `SECONDARY` | Secondary stress. `V > [+secondary]` puts a ˌ mark before the syllable; `[-secondary]` removes it. |
+| `[-stress, -secondary]`, `UNSTRESSED` | No stress. |
+| `[+heavy]`, `HEAVY` | A heavy syllable: two moras. A long vowel (aː) or a diphthong (ai, au, ai̯) is always heavy; after `weight coda`, so is any closed syllable (one ending in a consonant). Weight follows from the word, so it is matched but not changed: change [+long] or the consonants instead. |
+| `[-heavy]`, `[+light]`, `LIGHT` | A light syllable: one mora. |
+
+Syllables are found from the vowels: each consonant cluster between vowels gives its last consonant (or an obstruent and a liquid or glide) to the next syllable and the rest to the one before.
+
+Statements that place stress on every word:
+
+| Statement | What it does |
+|---|---|
+| `stress penult` | Primary stress on the second-last syllable. Also `first`, `second`, `last`, `antepenult`. A word too short for the place takes the nearest syllable. |
+| `weight coda` then `stress penult if heavy else antepenult` | Latin: the penult if it is heavy, otherwise the antepenult. Choices are tried in order. |
+| `stress last heavy else first` | The last heavy syllable; in a word with none, the first syllable. |
+| `stress first heavy else last` | The first heavy syllable, or else the last. |
+| `stress penult unless stressed` | Leaves words that already have a primary stress alone. |
+| `stress secondary alternate` | Secondary stress on every second syllable counting away from the primary stress, on both sides. `alternate left` and `alternate right` do one side only. |
+| `stress secondary first` / `last` | Secondary stress on the first (or last) syllable, unless that is next to the primary stress. |
+| `stress secondary heavy` | Secondary stress on every heavy syllable without primary stress. |
+| `stress clear` · `stress secondary clear` | Remove all primary (or secondary) stress marks. |
+
+Rules then use stress and weight like any other feature: `[+stress, -heavy] > [+long]` lengthens stressed vowels in light syllables, `UNSTRESSED > ə / _#` reduces unstressed final vowels, and `[+secondary] > [+stress]` turns secondary stress into primary.
+
 
 ## Stress and boundaries
 

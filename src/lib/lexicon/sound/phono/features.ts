@@ -9,7 +9,13 @@
 export type Val = '+' | '-' | '0';
 export type Bundle = Record<string, Val>;
 
-export interface FeatureDef { name: string; group: string; desc: string; aliases?: string[] }
+export interface FeatureDef {
+  name: string; group: string; desc: string; aliases?: string[];
+  /** a name for a place or manner: matches sounds with all of `match`; [+name] in a change sets `set` */
+  match?: Partial<Bundle>; set?: Partial<Bundle>;
+  /** the opposite of another feature: [+obstruent] is [-sonorant] */
+  inverse?: string;
+}
 
 export const FEATURES: FeatureDef[] = [
   // major class
@@ -45,13 +51,59 @@ export const FEATURES: FeatureDef[] = [
   { name: 'tense', group: 'Place', desc: 'Tense or advanced tongue root (i e o u against ɪ ɛ ɔ ʊ). Not specified for consonants or ə.', aliases: ['atr'] },
   { name: 'pharyngeal', group: 'Place', desc: 'Constriction in the pharynx: ħ ʕ, and pharyngealized sounds (tˤ).', aliases: ['phar'] },
   // prosody
-  { name: 'long', group: 'Length and stress', desc: 'Long: aː, tː. Written with ː.' },
-  { name: 'stress', group: 'Length and stress', desc: 'A vowel in a stressed syllable: the first vowel after a ˈ mark. Consonants have no value. Changing it moves the ˈ mark.', aliases: ['stressed'] },
+  { name: 'long', group: 'Length and stress', desc: 'Long: aː, tː. Written with ː. A long vowel has two moras.' },
+  { name: 'stress', group: 'Length and stress', desc: 'Primary stress: the vowel after a ˈ mark. Consonants have no value. Changing it moves the ˈ mark; the word’s other primary stress goes.', aliases: ['stressed', 'primary'] },
+  { name: 'secondary', group: 'Length and stress', desc: 'Secondary stress: the vowel after a ˌ mark. Changing it adds or removes the ˌ mark.', aliases: ['secondarystress', 'sec'] },
+  { name: 'heavy', group: 'Length and stress', desc: 'A vowel in a heavy (two-mora) syllable: a long vowel or a diphthong, and, after  weight coda , any closed syllable. It follows from the word: change [long] or the consonants instead.', aliases: ['bimoraic'] },
 ];
 
+/* ───────────── names for places and manners ─────────────
+   [+velar] matches every velar consonant; in a change it moves the sound to the velar place, keeping its manner and voicing.
+   [-velar] matches every sound that is not velar; in a change it says nothing about where the sound goes, so it is not allowed there. */
+const RESET: Partial<Bundle> = { labial: '-', labiodental: '-', coronal: '-', anterior: '0', distributed: '0', dorsal: '-', high: '-', low: '-', front: '-', back: '-', pharyngeal: '-' };
+const place = (name: string, desc: string, match: Partial<Bundle>, set?: Partial<Bundle>, aliases?: string[]): FeatureDef =>
+  ({ name, group: 'Places', desc, aliases, match: { syllabic: '-', ...match }, set: { ...RESET, ...(set ?? match) } });
+const manner = (name: string, desc: string, match: Partial<Bundle>, set: Partial<Bundle>, aliases?: string[]): FeatureDef =>
+  ({ name, group: 'Manners', desc, aliases, match: { syllabic: '-', ...match }, set });
+const NO_MANNER: Partial<Bundle> = { nasal: '-', approximant: '-', trill: '-', tap: '-', delayed: '-', click: '-' };
+export const NAMED_FEATURES: FeatureDef[] = [
+  place('bilabial', 'Both lips: p b m ɸ β ʙ.', { labial: '+', labiodental: '-', coronal: '-', dorsal: '-' }),
+  place('dental', 'Tongue tip or blade on the teeth: θ ð t̪.', { coronal: '+', anterior: '+', distributed: '+', dorsal: '-' }),
+  place('alveolar', 'Tongue tip on the alveolar ridge: t d n s z r l.', { coronal: '+', anterior: '+', distributed: '-', dorsal: '-' }),
+  place('postalveolar', 'Behind the alveolar ridge: ʃ ʒ t͡ʃ d͡ʒ.', { coronal: '+', anterior: '-', distributed: '+', dorsal: '-' }, undefined, ['palatoalveolar']),
+  place('retroflex', 'Tongue tip curled back: ʈ ɖ ɳ ʂ ʐ ɻ ɭ.', { coronal: '+', anterior: '-', distributed: '-' }),
+  place('alveolopalatal', 'ɕ ʑ t͡ɕ d͡ʑ.', { coronal: '+', anterior: '-', dorsal: '+' }, { coronal: '+', anterior: '-', distributed: '+', dorsal: '+', high: '+', front: '+' }),
+  place('palatal', 'Tongue body on the hard palate: c ɟ ɲ ç ʝ j ʎ.', { dorsal: '+', high: '+', front: '+', coronal: '-', labial: '-' }),
+  place('velar', 'Tongue body on the soft palate: k g ŋ x ɣ ɰ ʟ.', { dorsal: '+', high: '+', back: '+', coronal: '-', labial: '-' }),
+  place('uvular', 'Tongue body at the uvula: q ɢ ɴ χ ʁ ʀ.', { dorsal: '+', back: '+', high: '-', low: '-' }, { dorsal: '+', back: '+' }),
+  place('labiovelar', 'Lips and soft palate together: w ʍ k͡p.', { labial: '+', dorsal: '+', high: '+', back: '+' }, { labial: '+', round: '+', dorsal: '+', high: '+', back: '+' }, ['labialvelar']),
+  place('glottal', 'At the glottis: ʔ h ɦ.', { consonantal: '-', sonorant: '-', labial: '-', coronal: '-', dorsal: '-', pharyngeal: '-' }, { consonantal: '-' }),
+  manner('plosive', 'Stops: p b t d k g ʔ.', { sonorant: '-', continuant: '-', delayed: '-', click: '-' }, { ...NO_MANNER, sonorant: '-', continuant: '-', strident: '-', lateral: '-' }, ['stop', 'occlusive']),
+  manner('fricative', 'Friction: f v s z ʃ x h.', { sonorant: '-', continuant: '+' }, { ...NO_MANNER, sonorant: '-', continuant: '+' }),
+  manner('affricate', 'A stop released into a fricative: t͡s t͡ʃ p͡f.', { delayed: '+' }, { ...NO_MANNER, sonorant: '-', continuant: '-', delayed: '+' }),
+  manner('sibilant', 'Hissing and hushing sounds: s z ʃ ʒ ɕ ʂ and their affricates.', { strident: '+', coronal: '+' }, { strident: '+' }),
+  manner('liquid', 'l and r sounds: l ɾ r ɹ ʎ.', { consonantal: '+', sonorant: '+', approximant: '+', nasal: '-' }, { consonantal: '+', sonorant: '+', approximant: '+', continuant: '+', nasal: '-', delayed: '-' }),
+  manner('glide', 'Semivowels: j w ɥ ɰ.', { consonantal: '-', sonorant: '+' }, { consonantal: '-', sonorant: '+', approximant: '+', continuant: '+', nasal: '-', lateral: '-', trill: '-', tap: '-' }, ['semivowel']),
+  { name: 'obstruent', group: 'Opposites', desc: 'The same as [-sonorant]: stops, fricatives, affricates.', inverse: 'sonorant', aliases: ['obs'] },
+  { name: 'voiceless', group: 'Opposites', desc: 'The same as [-voice].', inverse: 'voice', aliases: ['unvoiced'] },
+  { name: 'unrounded', group: 'Opposites', desc: 'The same as [-round].', inverse: 'round' },
+  { name: 'short', group: 'Opposites', desc: 'The same as [-long].', inverse: 'long' },
+  { name: 'oral', group: 'Opposites', desc: 'The same as [-nasal].', inverse: 'nasal' },
+  { name: 'unstressed', group: 'Opposites', desc: 'The same as [-stress].', inverse: 'stress' },
+  { name: 'light', group: 'Opposites', desc: 'The same as [-heavy]: a one-mora syllable.', inverse: 'heavy', aliases: ['monomoraic'] },
+];
+const NAMED = new Map(NAMED_FEATURES.map(f => [f.name, f]));
+/** a place or manner name ([+velar]): what it matches and what it sets */
+export const namedFeature = (name: string) => { const f = NAMED.get(name); return f?.match ? f : null; };
+/** the feature an opposite stands for ([obstruent] → sonorant) */
+export const inverseOf = (name: string) => NAMED.get(name)?.inverse ?? null;
+/** features of the word rather than the sound: kept out of symbols */
+export const PROSODIC = new Set(['stress', 'secondary', 'heavy']);
+
 export const FEATURE_NAMES = FEATURES.map(f => f.name);
+export const ALL_FEATURES: FeatureDef[] = [...FEATURES, ...NAMED_FEATURES];
 const ALIAS = new Map<string, string>();
-for (const f of FEATURES) { ALIAS.set(f.name, f.name); for (const a of f.aliases ?? []) ALIAS.set(a, f.name); }
+for (const f of ALL_FEATURES) { ALIAS.set(f.name, f.name); for (const a of f.aliases ?? []) ALIAS.set(a, f.name); }
 /** a feature's full name from its name or abbreviation (case-insensitive), or null */
 export const featureName = (s: string, custom?: Set<string>): string | null => {
   const k = s.toLowerCase().replace(/[\s_-]/g, '');
@@ -87,7 +139,7 @@ const STRIDENT_PLACES = new Set<Place>(['labiodental', 'alveolar', 'postalveolar
 function consonant(place: Place, manner: Manner, voiced: boolean): Bundle {
   const b: Bundle = {};
   for (const f of FEATURE_NAMES) b[f] = '-';
-  b.tense = '0'; b.anterior = '0'; b.distributed = '0'; b.stress = '0';
+  b.tense = '0'; b.anterior = '0'; b.distributed = '0'; b.stress = '0'; b.secondary = '0'; b.heavy = '0';
   Object.assign(b, PLACE[place]);
   b.consonantal = '+';
   b.voice = voiced ? '+' : '-';
@@ -170,9 +222,9 @@ export interface SymbolInfo { sym: string; bundle: Bundle; kind: 'consonant' | '
 export const BASE_SYMBOLS: SymbolInfo[] = [];
 {
   const voiceName = (v: boolean) => (v ? 'voiced' : 'voiceless');
-  const mannerName: Record<Manner, string> = { stop: 'stop', nasal: 'nasal', trill: 'trill', tap: 'tap', fricative: 'fricative', latfric: 'lateral fricative', approximant: 'approximant', latapprox: 'lateral approximant', lattap: 'lateral tap', affricate: 'affricate', implosive: 'implosive', click: 'click', latclick: 'lateral click' };
+  const mannerName: Record<Manner, string> = { stop: 'plosive', nasal: 'nasal', trill: 'trill', tap: 'tap', fricative: 'fricative', latfric: 'lateral fricative', approximant: 'approximant', latapprox: 'lateral approximant', lattap: 'lateral tap', affricate: 'affricate', implosive: 'implosive', click: 'click', latclick: 'lateral click' };
   for (const [s, p, m, v] of C_TABLE) BASE_SYMBOLS.push({ sym: s, bundle: consonant(p, m, v), kind: 'consonant', desc: `${m === 'nasal' || m.startsWith('lat') && m !== 'latfric' || m === 'trill' || m === 'tap' || m === 'approximant' || m === 'implosive' ? '' : voiceName(v) + ' '}${p} ${mannerName[m]}`.replace(/^ /, '') + (p === 'epiglottal' ? ' (trilled)' : '') + (s === 'ɡ' ? ' (IPA script g)' : '') });
-  for (const [s, m, v] of DOUBLE) { const b = consonant('velar', m, v); b.labial = '+'; BASE_SYMBOLS.push({ sym: s, bundle: b, kind: 'consonant', desc: `${m === 'nasal' ? '' : voiceName(v) + ' '}labial-velar ${m}` }); }
+  for (const [s, m, v] of DOUBLE) { const b = consonant('velar', m, v); b.labial = '+'; BASE_SYMBOLS.push({ sym: s, bundle: b, kind: 'consonant', desc: `${m === 'nasal' ? '' : voiceName(v) + ' '}labial-velar ${m === 'stop' ? 'plosive' : m}` }); }
   for (const [s, v] of LAT_AFF) { const b = consonant('alveolar', 'affricate', v); b.lateral = '+'; b.strident = '-'; BASE_SYMBOLS.push({ sym: s, bundle: b, kind: 'consonant', desc: `${voiceName(v)} alveolar lateral affricate` }); }
   { const b = consonant('alveolar', 'latapprox', true); b.high = '+'; b.back = '+'; b.dorsal = '-'; BASE_SYMBOLS.push({ sym: 'ɫ', bundle: b, kind: 'consonant', desc: 'velarized alveolar lateral approximant' }); }
   const H: Record<string, string> = { '+-': 'close', '--': 'mid', '-+': 'open' };
@@ -219,10 +271,11 @@ const LIGATURES: Record<string, string> = { 'ʦ': 't͡s', 'ʣ': 'd͡z', 'ʧ': 't
 
 /* ───────────── segments ───────────── */
 
+export type StressMark = '+' | '-' | '2+' | '2-';
 export interface Segment {
   kind: 'seg' | 'supra' | 'space';
-  /** set by a rule that changes [stress]: where the ˈ mark is to go (resolved after the rule) */
-  stressMark?: '+' | '-';
+  /** set by a rule that changes [stress] or [secondary]: the mark to add or remove (resolved after the rule) */
+  stressMark?: StressMark;
   base: string;          // NFD
   marks: string[];       // NFD, in order
   feats: Bundle | null;  // null: a symbol without known features
@@ -260,7 +313,7 @@ export class Inventory {
   private possibleCache = new Map<string, boolean>();
   /** can any sound (a symbol, alone or with one diacritic) have all these values? */
   possible(mx: { f: string; v: '+' | '-' }[]): boolean {
-    mx = mx.filter(x => x.f !== 'stress' || mx.some(y => y.f === 'syllabic' && y.v === '-'));   // any vowel can be stressed; a consonant can't
+    mx = mx.filter(x => !PROSODIC.has(x.f) || mx.some(y => y.f === 'syllabic' && y.v === '-'));   // any vowel can be stressed or heavy; a consonant can't
     const key = mx.map(x => x.v + x.f).join(',');
     const hit = this.possibleCache.get(key); if (hit !== undefined) return hit;
     const ok = (b: Bundle) => mx.every(x => b[x.f] === x.v);
@@ -317,7 +370,7 @@ export class Inventory {
     const key = JSON.stringify(target) + '|' + segKey(source) + '|' + [...changed].join(',');
     const hit = this.cache.get(key);
     if (hit) return { seg: hit, exact: true };
-    const names = this.featureNames().filter(f => f !== 'stress');   // stress is a mark in the word, not part of a symbol
+    const names = this.featureNames().filter(f => !PROSODIC.has(f));   // stress and weight belong to the word, not to a symbol
     const featMarks = source.marks.filter(m => { const d = this.diacritics.get(m); return d && Object.keys(d.effect).length; });
     const plainMarks = source.marks.filter(m => !featMarks.includes(m));
     const diaList = [...featMarks.map(m => this.diacritics.get(m)!), ...[...this.diacritics.values()].filter(d => Object.keys(d.effect).length && !featMarks.includes(d.ch.normalize('NFD')))];
@@ -358,7 +411,7 @@ export class Inventory {
     spacing.sort((x, y) => rank(x) - rank(y));
     const marks = [...[...(b.base + combining.join('')).normalize('NFD')].slice([...b.base].length), ...spacing];
     const seg = this.make(b.base, marks);
-    if (seg.feats && target.stress) seg.feats.stress = target.stress;
+    if (seg.feats) for (const f of PROSODIC) if (target[f]) seg.feats[f] = target[f];
     if (b.miss === 0) this.cache.set(key, seg);
     return { seg, exact: b.miss === 0 };
   }

@@ -133,6 +133,13 @@ export const EXAMPLE_SETS: ExampleSet[] = [
         words: [['pataka', 'paˈtaːkə'], ['kasa', 'ˈkaːsə'], ['mirelo', 'miˈreːlə']],
         why: 'stress penult writes ˈ before the next-to-last syllable of each word. UNSTRESSED and STRESSED are built-in classes of vowels in unstressed and stressed syllables. The first change weakens a final unstressed vowel to ə; the second lengthens a stressed vowel followed by another syllable.',
       },
+      {
+        title: 'Weight-sensitive stress',
+        about: 'Latin stresses the next-to-last syllable if it is heavy (a long vowel, a diphthong, or a closed syllable) and the one before it otherwise. Long words also get secondary stress on every second syllable before the main one.',
+        code: 'weight coda\nstress penult if heavy else antepenult\nstress secondary alternate left',
+        words: [['amiːkus', 'aˈmiːkus'], ['dominus', 'ˈdominus'], ['fenestra', 'feˈnestra'], ['kantaːbamus', 'kanˈtaːbamus'], ['imperaːtoːrem', 'imˌperaːˈtoːrem']],
+        why: 'weight coda makes closed syllables heavy as well as long vowels, so the nes of fenestra counts. The stress line tries the penult if heavy, and otherwise takes the antepenult. The last line puts ˌ on every second syllable counting leftward from the main stress.',
+      },
     ],
   },
   {
@@ -148,9 +155,9 @@ export const EXAMPLE_SETS: ExampleSet[] = [
       {
         title: 'Latin vowels to Old Spanish',
         about: 'Classical Latin length becomes vowel quality; the new open-mid vowels break into diphthongs in stressed syllables (petra > piedra, focus > fuego) and close up elsewhere; then stops voice between vowels, and final -m is lost.',
-        code: '== Vowel quality ==\n// length becomes quality, all at once\n{iː i eː e aː o oː u uː} > {i e e ɛ a ɔ o o u}\n\n== Diphthongization ==\n// open-mid vowels break when stressed, and close up elsewhere\n{ɛ ɔ} > {je we} / ˈC*_\n{ɛ ɔ} > {e o}\n\n== Consonants ==\n[-voice, -continuant, -sonorant] > [+voice] / V_(L)V\nm > 0 / _#\nu > o / _#\nw > b / #_',
-        words: [['ˈpetram', 'ˈpjedra'], ['ˈfokum', 'ˈfwego'], ['ˈportam', 'ˈpwerta'], ['ˈmuːrum', 'ˈmuro'], ['ˈwiːtam', 'ˈbida'], ['ˈlakum', 'ˈlago']],
-        why: 'The first rule is one simultaneous mapping, so short e becomes ɛ while long eː becomes e without the two colliding. ˈC*_ finds the vowel of the stressed syllable (stress marks in the input words). (L) lets the stop voice before a liquid too: petram > pjedra. Final u lowers to o only after -m has gone, so -um ends as -o.',
+        code: '== Latin stress ==\n// the penult if heavy, else the antepenult\nweight coda\nstress penult if heavy else antepenult\n\n== Vowel quality ==\n// length becomes quality, all at once\n{iː i eː e aː o oː u uː} > {i e e ɛ a ɔ o o u}\n\n== Diphthongization ==\n// open-mid vowels break when stressed, and close up elsewhere\n{ɛ ɔ} > {je we} / ˈC*_\n{ɛ ɔ} > {e o}\n\n== Consonants ==\n[-voice, -continuant, -sonorant] > [+voice] / V_(L)V\nm > 0 / _#\nu > o / _#\nw > b / #_',
+        words: [['petram', 'ˈpjedra'], ['fokum', 'ˈfwego'], ['portam', 'ˈpwerta'], ['muːrum', 'ˈmuro'], ['wiːtam', 'ˈbida'], ['lakum', 'ˈlago'], ['amiːkum', 'aˈmigo'], ['mariːtum', 'maˈrido']],
+        why: 'Stress is placed first, while vowel length still decides it: amiːkum is stressed on its long penult, petram on its first syllable. The vowel-quality rule is one simultaneous mapping, so short e becomes ɛ while long eː becomes e without the two colliding. ˈC*_ finds the vowel of the stressed syllable. (L) lets the stop voice before a liquid too: petram > pjedra. Final u lowers to o only after -m has gone, so -um ends as -o.',
       },
       {
         title: 'A lenition chain from one function call',

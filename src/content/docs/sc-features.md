@@ -12,7 +12,7 @@ Every sound has a value for each feature: `+`, `-`, or (for features that don’
 | Manner | `continuant` `nasal` `lateral` `strident` `delayed` (delayed release) `tap` `trill` `click` |
 | Laryngeal | `voice` `spread` (spread glottis) `constricted` (constricted glottis) |
 | Place | `labial` `round` `labiodental` `coronal` `anterior` `distributed` `dorsal` `high` `low` `front` `back` `tense` `pharyngeal` |
-| Length and stress | `long` `stress` |
+| Length and stress | `long` `stress` `secondary` `heavy` (see [Stress](sc-rules#stress)) |
 
 Some points of interpretation:
 
@@ -21,6 +21,27 @@ Some points of interpretation:
 - **Glides** j w ɥ ɰ and the laryngeals h ɦ ʔ are [-consonantal].
 - **Affricates** are [-continuant, +delayed]; strident affricates (t͡s t͡ʃ p͡f) are also [+strident].
 - **Secondary articulations** use the same features: labialized kʷ is [+round]; palatalized tʲ [+high, +front]; velarized tˠ [+high, +back]; pharyngealized tˤ [+pharyngeal].
+
+## Places and manners by name
+
+Every place and manner of articulation also works as a feature, so a sound can be described the way a phonetics textbook would: b is a voiced bilabial plosive, `[+voice, +bilabial, +plosive]`.
+
+| Group | Names |
+|---|---|
+| Places | `bilabial` `labiodental` `dental` `alveolar` `postalveolar` `retroflex` `alveolopalatal` `palatal` `velar` `uvular` `labiovelar` `pharyngeal` `glottal` |
+| Manners | `plosive` (or `stop`) `fricative` `affricate` `nasal` `trill` `tap` `lateral` `approximant` `sibilant` `liquid` `glide` |
+| Opposites | `obstruent` = `[-sonorant]`, `voiceless` = `[-voice]`, `unrounded` = `[-round]`, `short` = `[-long]`, `oral` = `[-nasal]`, `unstressed` = `[-stress]`, `light` = `[-heavy]` |
+
+Before the arrow and in environments, a name matches every consonant made that way: `[+velar]` is k g ŋ x ɣ ɰ ʟ, and `[-velar]` is every sound that isn’t one. After the arrow, a place name moves the sound to that place and keeps its manner and voicing, and a manner name changes the manner and keeps place and voicing:
+
+```
+[+velar] > [+palatal] / _[+front]               k g ŋ x before front vowels: c ɟ ɲ ç
+[+plosive, +voice] > [+fricative] / V_V         b d g between vowels: β ð ɣ
+[+obstruent] > [+voiceless] / _#                final devoicing
+[+plosive, -velar] > [+glottal] / _#            final p t become ʔ
+```
+
+A name with − can’t be used after the arrow (`> [-velar]` doesn’t say where the sound goes), and names can’t take α; agree on the binary features instead, as below.
 
 The **Features** tab below the editor lists every feature with its description, and shows which symbols have each value. The full table, with every symbol’s features, is in the [Notation reference](sc-reference#features).
 

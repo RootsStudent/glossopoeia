@@ -17,14 +17,14 @@
    Everything is parsed into elements (sounds, feature matrices, classes, lists, optional parts …),
    rules are compiled to patterns, and run() applies them in order to a word split into segments. */
 
-import { featureName, FEATURE_NAMES, Inventory, segKey, segText, suggest, wordText, type Bundle, type Segment, type Val } from './features';
+import { ALL_FEATURES, featureName, inverseOf, Inventory, namedFeature, segKey, segText, suggest, wordText, type Bundle, type Segment, type StressMark, type Val } from './features';
 
 export type Severity = 'error' | 'warning' | 'info';
 export interface Diagnostic { line: number; col: number; end: number; severity: Severity; msg: string }
 interface Src { line: number; col: number; end: number }
 
 /* ───────────── elements ───────────── */
-export interface MxEntry { f: string; v: '+' | '-'; greek?: string; src: Src }
+export interface MxEntry { f: string; v: '+' | '-'; greek?: string; src: Src; /** a place or manner name such as velar */ named?: boolean }
 export type Elem =
   | { t: 'seg'; seg: Segment; src: Src }
   | { t: 'mx'; mx: MxEntry[]; src: Src }
@@ -40,8 +40,7 @@ export type Elem =
   | { t: 'idx'; inner: Elem; n: number; src: Src };   // V1: the same sound wherever index 1 appears
 
 export interface Options { dir: 'sim' | 'ltr' | 'rtl'; repeat: boolean }
-export type StressPlace = 'first' | 'second' | 'last' | 'penult' | 'antepenult' | 'clear';
-export interface Rule { line: number; text: string; target: Elem[]; change: Elem[]; envs: { left: Elem[]; right: Elem[] }[]; excs: { left: Elem[]; right: Elem[] }[]; opts: Options; stress?: { where: StressPlace; keep: boolean } }
+export interface Rule { line: number; text: string; target: Elem[]; change: Elem[]; envs: { left: Elem[]; right: Elem[] }[]; excs: { left: Elem[]; right: Elem[] }[]; opts: Options; stress?: StressSpec; weight?: Weight }
 export interface Step { kind: 'rule'; rule: Rule; label: string; section: string | null; chain: { name: string; line: number; label?: string }[] }
 export interface StageStep { kind: 'stage'; name: string; line: number }
 export interface FuncDef { name: string; params: string[]; line: number; end: number; body: { line: number; text: string; col: number }[]; doc: string }
@@ -74,8 +73,11 @@ export const BUILTIN_CLASSES: [string, string, string][] = [
   ['AFF', '[+delayed]', 'affricates'],
   ['L', '[+consonantal, +sonorant, +approximant]', 'liquids: l r ɾ ɹ ʎ …'],
   ['G', '[-syllabic, -consonantal, +sonorant]', 'glides: j w ɥ ɰ'],
-  ['STRESSED', '[+syllabic, +stress]', 'vowels in stressed syllables'],
-  ['UNSTRESSED', '[+syllabic, -stress]', 'vowels in unstressed syllables'],
+  ['STRESSED', '[+syllabic, +stress]', 'vowels with primary stress'],
+  ['SECONDARY', '[+syllabic, +secondary]', 'vowels with secondary stress'],
+  ['UNSTRESSED', '[+syllabic, -stress, -secondary]', 'vowels with no stress'],
+  ['HEAVY', '[+syllabic, +heavy]', 'vowels of heavy (two-mora) syllables'],
+  ['LIGHT', '[+syllabic, -heavy]', 'vowels of light (one-mora) syllables'],
 ];
 
 /* ───────────── small helpers ───────────── */
@@ -231,12 +233,18 @@ export function compile(text: string): Program {
       if (!mm) { err(src, `“${tok}” is not a feature value: write +voice, -nasal, or αvoice`); ok = false; continue; }
       const name = featureName(mm[3], inv.custom);
       if (!name) {
-        const sug = suggest(mm[3], [...FEATURE_NAMES, ...inv.custom]);
+        const sug = suggest(mm[3], [...ALL_FEATURES.map(x => x.name), ...inv.custom]);
         err({ line, col: c + mm[1].length + mm[2].length, end: c + tok.length }, `Unknown feature: ${mm[3]}.${sug ? ` Did you mean ${sug}?` : ' See the Features panel for the full list.'}`);
         ok = false; continue;
       }
-      if (out.some(e => e.f === name)) err(src, `${name} is given twice in this matrix`, 'warning');
-      out.push({ f: name, v: mm[1] === '-' || mm[1] === '−' ? '-' : '+', greek: mm[2] || undefined, src });
+      let v: '+' | '-' = mm[1] === '-' || mm[1] === '−' ? '-' : '+';
+      const inv0 = inverseOf(name);
+      const f = inv0 ?? name;
+      if (inv0) v = v === '+' ? '-' : '+';
+      const named = !!namedFeature(f);
+      if (named && mm[2]) { err(src, `${mm[2]}${name}: a place or manner name can’t take α. Agree on the features it stands for instead, e.g. [αlabial, αcoronal, αdorsal]`); ok = false; continue; }
+      if (out.some(e => e.f === f)) err(src, `${f} is given twice in this matrix`, 'warning');
+      out.push({ f, v, greek: mm[2] || undefined, src, named: named || undefined });
     }
     const val = (f: string) => out.find(e => e.f === f && !e.greek)?.v;
     for (const [a, b] of [['high', 'low'], ['front', 'back']]) if (val(a) === '+' && val(b) === '+') { err({ line, col: col - 1, end: col + body.length + 1 }, `A sound can’t be both +${a} and +${b}`); ok = false; }
@@ -532,6 +540,12 @@ export function compile(text: string): Program {
       if (e.t === 'ref' && (e.n > tgt.length)) err(e.src, `The target has ${tgt.length} part${tgt.length === 1 ? '' : 's'}: there is no part ${e.n}`);
       if (e.t === 'mod' && e.base.t === 'ref' && e.base.n > tgt.length) err(e.src, `The target has ${tgt.length} part${tgt.length === 1 ? '' : 's'}: there is no part ${e.base.n}`);
     }
+    const negNamed = (es: Elem[]) => es.forEach(e => {
+      const mx = e.t === 'mx' || e.t === 'mod' ? e.mx : [];
+      for (const x of mx) if (x.named && x.v === '-') err(x.src, `-${x.f} doesn’t say what the sound becomes: write the new place or manner, e.g. [+alveolar] or [+fricative]`);
+      if (e.t === 'set') e.alts.forEach(negNamed);
+    });
+    negNamed(change);
     const positional = !deletion && !insertion && change.length === tgt.length;
     if (!deletion) change.forEach((e, k) => {
       if (e.t === 'null' && change.length > 1 && !positional) err(e.src, '0 means nothing: alone after the arrow it deletes the target');
@@ -577,7 +591,7 @@ export function compile(text: string): Program {
     }
     // static warnings: matrices no sound has
     const check = (es: Elem[]) => es.forEach(e => {
-      if (e.t === 'mx' && !e.mx.some(x => x.greek)) { if (!inv.possible(e.mx)) err(e.src, `No IPA symbol has all of [${e.mx.map(x => x.v + x.f).join(', ')}], so this never matches`, 'warning'); }
+      if (e.t === 'mx' && !e.mx.some(x => x.greek)) { if (!inv.possible(expandNamed(e.mx))) err(e.src, `No IPA symbol has all of [${e.mx.map(x => x.v + x.f).join(', ')}], so this never matches`, 'warning'); }
       else if (e.t === 'set') e.alts.forEach(check); else if (e.t === 'opt') check(e.inner); else if (e.t === 'star' || e.t === 'not') check([e.inner]);
     });
     check(tgt); envs.forEach(en => { check(en.left); check(en.right); });
@@ -627,14 +641,44 @@ export function compile(text: string): Program {
       return;
     }
     if (/^(feature|symbol|diacritic)\b/.test(t)) { if (args) err(src, 'Declarations go at the top level, not inside a function'); return; }
-    if ((m = /^stress\b\s*(.*)$/.exec(t)) && !findArrow(t)) {
-      const sm = /^(first|second|last|final|penult|penultimate|antepenult|antepenultimate|clear|none)(\s+unless\s+stressed)?\s*$/i.exec(m[1].trim());
-      if (!sm) { err(src, 'Write  stress first, stress second, stress last, stress penult, stress antepenult  or  stress clear  (add  unless stressed  to keep stress that is already marked)'); return; }
-      const w = sm[1].toLowerCase();
-      const where: StressPlace = w === 'final' ? 'last' : w === 'penultimate' ? 'penult' : w === 'antepenultimate' ? 'antepenult' : w === 'none' ? 'clear' : w as StressPlace;
-      const rule: Rule = { line, text: t, target: [], change: [], envs: [], excs: [], opts: { dir: 'sim', repeat: false }, stress: { where, keep: !!sm[2] } };
+    const addStatement = (extra: Partial<Rule>) => {
+      const rule: Rule = { line, text: t, target: [], change: [], envs: [], excs: [], opts: { dir: 'sim', repeat: false }, ...extra };
       prog.ruleLines.add(line);
       prog.steps.push({ kind: 'rule', rule, label: (chain.length ? chain.map(c => c.label ?? c.name).join(' › ') + ' › ' : '') + t, section, chain });
+    };
+    if ((m = /^(weight|moras?)\b\s*:?\s*(.*)$/i.exec(t)) && !findArrow(t)) {
+      const w = m[2].trim().toLowerCase();
+      if (!/^(long|coda|closed|vowels?)$/.test(w)) { err(src, 'Write  weight long  (only long vowels and diphthongs make a heavy syllable) or  weight coda  (closed syllables are heavy too)'); return; }
+      addStatement({ weight: w === 'coda' || w === 'closed' ? 'coda' : 'long' });
+      return;
+    }
+    if ((m = /^stress\b\s*(.*)$/.exec(t)) && !findArrow(t)) {
+      let body = m[1].trim().toLowerCase().replace(/\s+/g, ' ');
+      const PLACE: Record<string, StressPick['place']> = { first: 'first', initial: 'first', second: 'second', last: 'last', final: 'last', penult: 'penult', penultimate: 'penult', antepenult: 'antepenult', antepenultimate: 'antepenult' };
+      const help = 'Write  stress first ,  stress penult ,  stress penult if heavy else antepenult ,  stress last heavy else first ,  stress secondary alternate  or  stress clear . See Stress in the reference.';
+      const sm = /^secondary (.+)$/.exec(body);
+      if (sm) {
+        const h = sm[1];
+        const how: SecondaryHow | null = /^alternate( both)?$/.test(h) ? 'alternate' : h === 'alternate left' ? 'alternate-left' : h === 'alternate right' ? 'alternate-right'
+          : h === 'first' || h === 'initial' ? 'first' : h === 'last' || h === 'final' ? 'last' : h === 'heavy' ? 'heavy' : h === 'clear' || h === 'none' ? 'clear' : null;
+        if (!how) { err(src, 'Write  stress secondary alternate  (every second syllable from the main stress; add  left  or  right  for one side),  stress secondary first ,  stress secondary last ,  stress secondary heavy  or  stress secondary clear'); return; }
+        addStatement({ stress: { where: 'first', keep: false, secondary: how } });
+        return;
+      }
+      if (body === 'clear' || body === 'none') { addStatement({ stress: { where: 'clear', keep: false } }); return; }
+      let keep = false;
+      if (/ unless stressed$/.test(body)) { keep = true; body = body.replace(/ unless stressed$/, ''); }
+      const picks: StressPick[] = [];
+      for (const part of body.split(/ else /)) {
+        const pm = /^([a-z]+)( if heavy| heavy)?$/.exec(part.trim());
+        const place = pm ? PLACE[pm[1]] : undefined;
+        if (!pm || !place) { err(src, help); return; }
+        if (pm[2] === ' heavy' && place !== 'first' && place !== 'last') { err(src, `Only  first heavy  and  last heavy  pick a heavy syllable by searching; write  ${pm[1]} if heavy  to stress the ${pm[1]} only when it is heavy`); return; }
+        picks.push({ place, heavy: pm[2] === ' if heavy' ? 'if' : pm[2] ? 'find' : undefined });
+      }
+      if (!picks.length) { err(src, help); return; }
+      if (picks.slice(0, -1).some(p => !p.heavy)) err(src, 'Everything after the first choice without a condition is never used: put  else  only after  if heavy  or  heavy ', 'warning');
+      addStatement({ stress: { where: picks[0].place, keep, picks } });
       return;
     }
     const cm = /^([a-z][a-z0-9-]*)\s*\((.*)\)\s*$/.exec(t);
@@ -700,7 +744,7 @@ export function compile(text: string): Program {
     }
     // not a statement
     const word = t.split(/[\s(]/)[0];
-    const kw = suggest(word, ['class', 'let', 'func', 'feature', 'symbol', 'diacritic', 'read', 'write', 'section', 'stress']);
+    const kw = suggest(word, ['class', 'let', 'func', 'feature', 'symbol', 'diacritic', 'read', 'write', 'section', 'stress', 'weight']);
     const fn = suggest(word, funcNames);
     err(src, kw && word.length > 2 ? `Unknown keyword “${word}”. Did you mean ${kw}?` : fn ? `Not a rule. Did you mean to call ${fn}(…)?` : 'Not a rule: write  target > change / environment  (e.g. p > b / V_V), or a declaration such as  class Name = …');
   }
@@ -747,8 +791,16 @@ export function compile(text: string): Program {
 
 /* ───────────── matching ───────────── */
 
+/** [+velar, +voice] as plain features, for checks that need them (a name with − is left out) */
+export const expandNamed = (mx: MxEntry[]): MxEntry[] => mx.flatMap(x => {
+  if (!x.named) return [x];
+  if (x.v === '-') return [];
+  return (Object.entries(namedFeature(x.f)!.match!) as [string, Val][]).filter(([, v]) => v !== '0').map(([f, v]) => ({ f, v: v as '+' | '-', src: x.src }));
+});
+const satisfies = (b: Bundle, spec: Partial<Bundle>) => Object.entries(spec).every(([f, v]) => (b[f] ?? '0') === v);
 export const matchesMx = (b: Bundle, mx: MxEntry[], bind?: Map<string, Val>): boolean => {
   for (const x of mx) {
+    if (x.named) { if (satisfies(b, namedFeature(x.f)!.match!) !== (x.v === '+')) return false; continue; }
     const v = b[x.f] ?? '0';
     if (x.greek) {
       // α agrees in any value, including “not specified” (p has no [anterior], so neither does a nasal agreeing with it)
@@ -948,21 +1000,29 @@ function applyMx(inv: Inventory, seg: Segment, mx: MxEntry[], bind: Map<string, 
   const t: Bundle = { ...seg.feats };
   const changed = new Set<string>();
   for (const x of mx) {
+    if (x.named) {
+      if (x.v === '-') continue;   // reported when the rule is read
+      for (const [f, v] of Object.entries(namedFeature(x.f)!.set!) as [string, Val][]) { t[f] = v; changed.add(f); }
+      continue;
+    }
     let v: Val = x.v;
     if (x.greek) { const b = bind.get(x.greek); if (!b) continue; v = b === '0' ? '0' : x.v === '+' ? b : b === '+' ? '-' : '+'; }
     t[x.f] = v; changed.add(x.f);
   }
-  // [stress] is not part of the sound: it moves the ˈ mark, after the rule
-  let mark: '+' | '-' | undefined;
-  if (changed.has('stress')) {
-    if (seg.feats.syllabic === '+') mark = t.stress === '+' ? '+' : '-';
-    else warn(`${segText(seg)} is not a vowel, so it can’t carry stress`);
-    t.stress = seg.feats.stress; changed.delete('stress');
-    if (!changed.size) return mark && mark !== seg.feats.stress ? { ...seg, stressMark: mark } : seg;
+  // weight follows from the word
+  if (changed.has('heavy')) { warn('[heavy] follows from the syllable: change [+long], or add or remove a consonant, instead'); t.heavy = seg.feats.heavy; changed.delete('heavy'); }
+  // [stress] and [secondary] are not part of the sound: they move the ˈ and ˌ marks, after the rule
+  let mark: StressMark | undefined;
+  if (changed.has('stress') || changed.has('secondary')) {
+    if (seg.feats.syllabic !== '+') warn(`${segText(seg)} is not a vowel, so it can’t carry stress`);
+    else if (changed.has('stress') && t.stress !== seg.feats.stress) mark = t.stress === '+' ? '+' : '-';
+    else if (changed.has('secondary') && t.secondary !== seg.feats.secondary) mark = t.secondary === '+' ? '2+' : '2-';
+    t.stress = seg.feats.stress; t.secondary = seg.feats.secondary; changed.delete('stress'); changed.delete('secondary');
+    if (!changed.size) return mark ? { ...seg, stressMark: mark } : seg;
   }
   imply(t, changed, seg.feats);
   const built = inv.build(t, seg, changed);
-  const r = mark && mark !== seg.feats.stress ? { ...built, seg: { ...built.seg, stressMark: mark } } : built;
+  const r = mark ? { ...built, seg: { ...built.seg, stressMark: mark } } : built;
   if (!r.exact) warn(`No IPA symbol has exactly the features of ${segText(seg)} with [${mx.map(x => x.v + (x.greek ?? '') + x.f).join(', ')}]; the closest, ${segText(r.seg)}, was used`);
   return r.seg;
 }
@@ -1012,21 +1072,12 @@ function splice(segs: Segment[], st: State, start: number, end: number, rep: Seg
   return [...before, ...supra, ...rep, ...after];
 }
 
-/* ───────────── stress ───────────── */
+/* ───────────── stress and syllable weight ───────────── */
 
+export type Weight = 'long' | 'coda';
+export interface RunCtx { weight: Weight }
 const isVowel = (s: Segment) => s.kind === 'seg' && s.feats?.syllabic === '+';
-/** each vowel's [stress]: the first vowel after a ˈ mark, within its word */
-export function markStress(segs: Segment[]): Segment[] {
-  let pending = false;
-  return segs.map(s => {
-    if (s.kind === 'space') { pending = false; return s; }
-    if (s.kind === 'supra') { if (s.base === 'ˈ') pending = true; return s; }
-    if (!s.feats || (s.feats.syllabic !== '+' && s.feats.stress === '0')) return s;
-    const v = s.feats.syllabic === '+' ? (pending ? '+' : '-') : s.feats.stress;
-    if (s.feats.syllabic === '+') pending = false;
-    return s.feats.stress === v ? s : { ...s, feats: { ...s.feats, stress: v } };
-  });
-}
+const isStressMark = (s: Segment, ch?: string) => s.kind === 'supra' && (ch ? s.base === ch : s.base === 'ˈ' || s.base === 'ˌ');
 const wordOf = (segs: Segment[], i: number): [number, number] => {
   let a = i, b = i;
   while (a > 0 && segs[a - 1].kind !== 'space') a--;
@@ -1046,15 +1097,46 @@ function onsetStart(segs: Segment[], v: number): number {
   const liquid = near.feats?.sonorant === '+' && near.feats?.nasal !== '+';
   return far && far.feats?.sonorant === '-' && liquid ? cons[1] : cons[0];
 }
+/** the vowels of the word a..b in heavy (two-mora) syllables: a long vowel, a diphthong, and with  weight coda  a closed syllable */
+function heavyNuclei(segs: Segment[], a: number, b: number, weight: Weight): Set<number> {
+  const nuclei: number[] = [];
+  for (let k = a; k < b; k++) if (isVowel(segs[k])) nuclei.push(k);
+  const out = new Set<number>();
+  nuclei.forEach((v, j) => {
+    let heavy = segs[v].feats?.long === '+';
+    const end = j + 1 < nuclei.length ? onsetStart(segs, nuclei[j + 1]) : b;
+    const coda = segs.slice(v + 1, end).filter(x => x.kind === 'seg');
+    if (!heavy && coda[0]?.feats?.consonantal === '-' && coda[0].feats.sonorant === '+') heavy = true;   // a diphthong: ai, au, ai̯
+    if (!heavy && weight === 'coda' && coda.length) heavy = true;
+    if (heavy) out.add(v);
+  });
+  return out;
+}
+/** each vowel's [stress] (after ˈ), [secondary] (after ˌ) and [heavy], within its word */
+export function markStress(segs: Segment[], weight: Weight = 'long'): Segment[] {
+  const heavy = new Set<number>();
+  for (let i = 0; i < segs.length;) { const [a, b] = wordOf(segs, i); for (const v of heavyNuclei(segs, a, b, weight)) heavy.add(v); i = b + 1; }
+  let pending: string | null = null;
+  return segs.map((s, k) => {
+    if (s.kind === 'space') { pending = null; return s; }
+    if (s.kind === 'supra') { if (isStressMark(s)) pending = s.base; return s; }
+    if (!s.feats || s.feats.syllabic !== '+') return s;
+    const st: Val = pending === 'ˈ' ? '+' : '-', sec: Val = pending === 'ˌ' ? '+' : '-', hv: Val = heavy.has(k) ? '+' : '-';
+    pending = null;
+    if (s.feats.stress === st && s.feats.secondary === sec && s.feats.heavy === hv) return s;
+    return { ...s, feats: { ...s.feats, stress: st, secondary: sec, heavy: hv } };
+  });
+}
 const STRESS: Segment = { kind: 'supra', base: 'ˈ', marks: [], feats: null };
+const SECONDARY: Segment = { kind: 'supra', base: 'ˌ', marks: [], feats: null };
 const DOT: Segment = { kind: 'supra', base: '.', marks: [], feats: null };
-/** removes the primary stress marks of the word around i (a mark inside a syllabified word becomes a break) */
-function unstressWord(segs: Segment[], i: number): Segment[] {
+/** removes the marks ch of the word around i (a mark inside a syllabified word becomes a break) */
+function unstressWord(segs: Segment[], i: number, ch = 'ˈ'): Segment[] {
   const [a, b] = wordOf(segs, i);
   const dotted = segs.slice(a, b).some(s => s.kind === 'supra' && s.base === '.');
   const out: Segment[] = [];
   segs.forEach((s, k) => {
-    if (k >= a && k < b && s.kind === 'supra' && s.base === 'ˈ') {
+    if (k >= a && k < b && isStressMark(s, ch)) {
       const prev = out[out.length - 1], next = segs[k + 1];
       if (dotted && k > a && !(prev?.kind === 'supra') && !(next?.kind === 'supra')) out.push(DOT);
       return;
@@ -1063,62 +1145,109 @@ function unstressWord(segs: Segment[], i: number): Segment[] {
   });
   return out;
 }
-/** puts the primary stress on the vowel at v, removing the word's other stress */
-function stressVowel(segs: Segment[], v: number): Segment[] {
-  const target = segs[v];
-  let out = unstressWord(segs, v);
-  const nv = out.indexOf(target);
-  const at = onsetStart(out, nv);
-  if (at > 0 && out[at - 1].kind === 'supra' && out[at - 1].base === '.') out = [...out.slice(0, at - 1), STRESS, ...out.slice(at)];
-  else out = [...out.slice(0, at), STRESS, ...out.slice(at)];
-  return out;
+/** the stress mark that belongs to the vowel at v: the nearest ˈ or ˌ before it with no vowel between, or -1 */
+function governing(segs: Segment[], v: number): number {
+  let k = v - 1;
+  while (k >= 0 && segs[k].kind !== 'space' && !isStressMark(segs[k]) && !isVowel(segs[k])) k--;
+  return k >= 0 && isStressMark(segs[k]) ? k : -1;
 }
-/** after a rule that changed [stress]: move the marks it asked for */
-function resolveStress(segs: Segment[]): Segment[] {
+/** puts ˈ (removing the word's other primary stress) or ˌ on the vowel at v, replacing the mark it had */
+function placeMark(segs: Segment[], v: number, ch: 'ˈ' | 'ˌ'): Segment[] {
+  const target = segs[v];
+  let out = ch === 'ˈ' ? unstressWord(segs, v) : segs;
+  const g = governing(out, out.indexOf(target));
+  if (g >= 0) out = [...out.slice(0, g), ...out.slice(g + 1)];
+  const at = onsetStart(out, out.indexOf(target));
+  const mark = ch === 'ˈ' ? STRESS : SECONDARY;
+  if (at > 0 && out[at - 1].kind === 'supra' && out[at - 1].base === '.') return [...out.slice(0, at - 1), mark, ...out.slice(at)];
+  return [...out.slice(0, at), mark, ...out.slice(at)];
+}
+/** after a rule that changed [stress] or [secondary]: move the marks it asked for */
+function resolveStress(segs: Segment[], weight: Weight): Segment[] {
   let out = segs;
   for (;;) {
     const v = out.findIndex(s => s.stressMark);
     if (v < 0) break;
-    const s = out[v], want = s.stressMark!;
-    const plain = { ...s, stressMark: undefined };
-    out = [...out.slice(0, v), plain, ...out.slice(v + 1)];
-    if (want === '+') out = stressVowel(out, v);
+    const want = out[v].stressMark!;
+    out = [...out.slice(0, v), { ...out[v], stressMark: undefined }, ...out.slice(v + 1)];
+    if (want === '+') out = placeMark(out, v, 'ˈ');
+    else if (want === '2+') out = placeMark(out, v, 'ˌ');
     else {
-      // remove the mark that governs this vowel: the nearest ˈ before it with no vowel between
-      let k = v - 1;
-      while (k >= 0 && out[k].kind !== 'space' && !(out[k].kind === 'supra' && out[k].base === 'ˈ') && !isVowel(out[k])) k--;
-      if (k >= 0 && out[k].kind === 'supra' && out[k].base === 'ˈ') out = [...out.slice(0, k), ...out.slice(k + 1)];
+      const g = governing(out, v);
+      if (g >= 0 && out[g].base === (want === '-' ? 'ˈ' : 'ˌ')) out = [...out.slice(0, g), ...out.slice(g + 1)];
     }
   }
-  return markStress(out);
+  return markStress(out, weight);
 }
-/** stress first, last, penult …: on every word */
-function assignStress(segs: Segment[], where: StressPlace, keep: boolean): Segment[] {
+
+export type StressPlace = 'first' | 'second' | 'last' | 'penult' | 'antepenult' | 'clear';
+/** one choice in  stress penult if heavy else antepenult : a place, only if heavy ('if'), or the first/last heavy syllable ('find') */
+export interface StressPick { place: Exclude<StressPlace, 'clear'>; heavy?: 'if' | 'find' }
+export type SecondaryHow = 'alternate' | 'alternate-left' | 'alternate-right' | 'first' | 'last' | 'heavy' | 'clear';
+export interface StressSpec { where: StressPlace; keep: boolean; picks?: StressPick[]; secondary?: SecondaryHow }
+
+function choose(nuclei: number[], heavy: Set<number>, picks: StressPick[]): number {
+  const n = nuclei.length;
+  const at = (p: StressPick['place']) => p === 'first' ? 0 : p === 'second' ? Math.min(1, n - 1) : p === 'last' ? n - 1 : p === 'penult' ? Math.max(0, n - 2) : Math.max(0, n - 3);
+  for (const p of picks) {
+    if (p.heavy === 'find') {
+      const order = [...Array(n).keys()];
+      if (p.place === 'last') order.reverse();
+      const j = order.find(x => heavy.has(nuclei[x]));
+      if (j !== undefined) return j;
+      continue;
+    }
+    const j = at(p.place);
+    if (p.heavy === 'if' && !heavy.has(nuclei[j])) continue;
+    return j;
+  }
+  return -1;
+}
+/** stress first, stress penult if heavy else antepenult, stress secondary alternate …: on every word */
+function assignStress(segs: Segment[], spec: StressSpec, weight: Weight): Segment[] {
   let out = segs;
   let i = 0;
   while (i < out.length) {
     const [a, b] = wordOf(out, i);
-    const word = out.slice(a, b);
-    const has = word.some(s => s.kind === 'supra' && s.base === 'ˈ');
-    const nuclei = word.map((s, k) => (isVowel(s) ? a + k : -1)).filter(k => k >= 0);
-    if (where === 'clear') { if (has) { const before = out.length; out = unstressWord(out, a); i = b - (before - out.length); } else i = b; }
-    else if (nuclei.length && !(keep && has)) {
+    const nuclei: number[] = [];
+    for (let k = a; k < b; k++) if (isVowel(out[k])) nuclei.push(k);
+    const has = out.slice(a, b).some(s => isStressMark(s, 'ˈ'));
+    let next = out;
+    if (spec.secondary === 'clear') next = unstressWord(out, a, 'ˌ');
+    else if (spec.secondary) {
       const n = nuclei.length;
-      const pick = where === 'first' ? 0 : where === 'second' ? Math.min(1, n - 1) : where === 'last' ? n - 1 : where === 'penult' ? Math.max(0, n - 2) : Math.max(0, n - 3);
-      const before = out.length;
-      out = stressVowel(out, nuclei[pick]);
-      i = b + (out.length - before);
-    } else i = b;
-    i++;
+      const p = nuclei.findIndex(v => { const g = governing(out, v); return g >= 0 && out[g].base === 'ˈ'; });
+      const heavy = heavyNuclei(out, a, b, weight);
+      const want = [...Array(n).keys()].filter(j => {
+        if (j === p) return false;
+        switch (spec.secondary) {
+          case 'alternate': return p >= 0 && Math.abs(j - p) % 2 === 0;
+          case 'alternate-left': return p >= 0 && j < p && (p - j) % 2 === 0;
+          case 'alternate-right': return p >= 0 && j > p && (j - p) % 2 === 0;
+          case 'first': return j === 0 && (p < 0 || p > 1);
+          case 'last': return j === n - 1 && (p < 0 || p < n - 2);
+          case 'heavy': return heavy.has(nuclei[j]);
+          default: return false;
+        }
+      });
+      for (const j of want.reverse()) if (governing(next, nuclei[j]) < 0) next = placeMark(next, nuclei[j], 'ˌ');
+    } else if (spec.where === 'clear') { if (has) next = unstressWord(out, a); }
+    else if (nuclei.length && !(spec.keep && has)) {
+      const j = choose(nuclei, heavyNuclei(out, a, b, weight), spec.picks ?? [{ place: spec.where }]);
+      if (j >= 0) next = placeMark(out, nuclei[j], 'ˈ');
+    }
+    i = b + (next.length - out.length) + 1;
+    out = next;
   }
-  return markStress(out);
+  return markStress(out, weight);
 }
 
-/** applies one rule to a word */
-export function applyRule(inv: Inventory, rule: Rule, word: Segment[], warn: (m: string) => void): Segment[] {
-  if (rule.stress) return assignStress(word, rule.stress.where, rule.stress.keep);
+/** applies one rule to a word; ctx carries settings such as syllable weight from one rule to the next */
+export function applyRule(inv: Inventory, rule: Rule, word: Segment[], warn: (m: string) => void, ctx: RunCtx = { weight: 'long' }): Segment[] {
+  if (rule.weight) { ctx.weight = rule.weight; return markStress(word, ctx.weight); }
+  if (rule.stress) return assignStress(word, rule.stress, ctx.weight);
   const res = applyRuleInner(inv, rule, word, warn);
-  return res.some(s => s.stressMark) ? resolveStress(res) : markStress(res);
+  return res.some(s => s.stressMark) ? resolveStress(res, ctx.weight) : markStress(res, ctx.weight);
 }
 function applyRuleInner(inv: Inventory, rule: Rule, word: Segment[], warn: (m: string) => void): Segment[] {
   const once = (segs: Segment[]): Segment[] => {
@@ -1219,15 +1348,20 @@ export function selectSteps(prog: Program, f?: RunFilter): (Step | StageStep)[] 
 export function run(prog: Program, word: string, filter?: RunFilter): RunResult {
   const warnings: RunWarning[] = [];
   const input = word.trim().normalize('NFC');
-  let segs = markStress(prog.inv.segment(respell(input, prog.read)));
+  const steps = selectSteps(prog, filter);
+  // the syllable weight in force where the run starts
+  const ctx: RunCtx = { weight: 'long' };
+  const first = steps.find(x => x.kind === 'rule');
+  for (const x of prog.steps) { if (x === first || (first && x.kind === 'rule' && first.kind === 'rule' && x.rule === first.rule)) break; if (x.kind === 'rule' && x.rule.weight) ctx.weight = x.rule.weight; }
+  let segs = markStress(prog.inv.segment(respell(input, prog.read)), ctx.weight);
   for (const s of segs) if (s.kind === 'seg' && !s.feats) { warnings.push({ line: 0, msg: `“${segText(s)}” in ${input} is not an IPA symbol Glossopoeia knows; rules with features skip it` }); break; }
   const trace: TraceRow[] = [];
   const stages: { name: string; form: string }[] = [];
-  for (const st of selectSteps(prog, filter)) {
+  for (const st of steps) {
     if (st.kind === 'stage') { const f = wordText(segs); if (!stages.length || stages[stages.length - 1].form !== f) stages.push({ name: st.name, form: f }); continue; }
     const before = wordText(segs);
     const warn = (msg: string) => { if (!warnings.some(w => w.line === st.rule.line && w.msg === msg)) warnings.push({ line: st.rule.line, msg }); };
-    const next = applyRule(prog.inv, st.rule, segs, warn);
+    const next = applyRule(prog.inv, st.rule, segs, warn, ctx);
     const after = wordText(next);
     if (after !== before) trace.push({ line: st.rule.line, label: st.label, before, after, section: st.section });
     segs = next;
