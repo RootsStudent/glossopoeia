@@ -114,4 +114,4 @@ Some problems only appear when words are run, and are shown with the word’s re
 
 **Changing weight or syllable type directly.** `[+heavy]` and `[+closed]` follow from the word, so a rule can match them but not change them. Change the vowel’s length, or add or remove a consonant.
 
-For more working patterns, see the [cookbook](sc-cookbook).
+For more working patterns, see the [sound change cookbook](cb-introduction), and [Errors and debugging](cb-debugging) for every message.

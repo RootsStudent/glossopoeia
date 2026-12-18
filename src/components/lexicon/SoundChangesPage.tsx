@@ -25,7 +25,7 @@ export function SoundChangesPage({ dict }: { dict: Dict }) {
   const [source, setSource] = useState<string | null>(dict.language.parent_id ?? null);
   const [savedSource, setSavedSource] = useState<string | null>(null);
   const [earlier, setEarlier] = useState<{ kind: 'simple' | 'advanced' | 'list'; text: string } | null>(null);
-  const [langs, setLangs] = useState<{ id: string; name: string; project_id: string | null }[]>([]);
+  const [langs, setLangs] = useState<{ id: string; name: string; project_id: string | null; project_name: string | null; role: string | null }[]>([]);
   const [replace, setReplace] = useState<{ text: string; why: string } | null>(null);
 
   useEffect(() => {
@@ -81,7 +81,11 @@ export function SoundChangesPage({ dict }: { dict: Dict }) {
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
-  const candidates = langs.filter(l => l.id !== langId && (l.project_id === dict.language.project_id || !dict.language.project_id));
+  // a source can be any language in the same project, or (for the owner) any other language they own: the same rule derivation checks
+  const own = dict.role === 'owner';
+  const candidates = langs.filter(l => l.id !== langId && ((!!dict.language.project_id && l.project_id === dict.language.project_id) || (own && l.role === 'owner') || l.id === source || l.id === dict.language.parent_id));
+  const groups = [...new Set(candidates.map(l => l.project_name ?? ''))].sort((a, b) => (a === '' ? 1 : b === '' ? -1 : a.localeCompare(b)));
+  const listed = (id: string | null) => !!id && candidates.some(l => l.id === id);
   if (!loaded) return <div className="lx-state" aria-busy="true"><span className="lx-spinner" aria-hidden />Loading…</div>;
   const showEarlier = earlier && editable && !(cfg.code ?? '').includes(earlier.text.split('\n')[0]);
   return (
@@ -95,11 +99,16 @@ export function SoundChangesPage({ dict }: { dict: Dict }) {
           <label className="w-label lx-inline">Source language
             <select className="w-select" value={source ?? ''} onChange={e => setSource(e.target.value || null)} disabled={!editable} aria-label="Source language">
               <option value="">None chosen</option>
-              {candidates.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
+              {groups.map(g => (
+                <optgroup key={g || '-'} label={g || 'No project'}>
+                  {candidates.filter(l => (l.project_name ?? '') === g).map(l => <option key={l.id} value={l.id}>{l.name}{l.id === dict.language.parent_id ? ' (parent)' : ''}</option>)}
+                </optgroup>
+              ))}
+              {source && !listed(source) && <option value={source}>{source === dict.language.parent_id ? dict.language.parent_name ?? 'Parent language' : 'The current source'}</option>}
             </select>
           </label>
           {dict.language.parent_id && source !== dict.language.parent_id && <button type="button" className="d-linkbtn" onClick={() => setSource(dict.language.parent_id)}>Use the parent language ({dict.language.parent_name})</button>}
-          <span className="lx-hint">Words are derived from the headwords of the source{dict.language.project_id ? ', which must be in the same project' : ''}.</span>
+          <span className="lx-hint">Words are derived from the headwords of the source: a language in the same project{own ? ', or any other language you own' : ''}.</span>
         </div>
       </section>
 

@@ -1,0 +1,10 @@
+import { compile, run } from './src/lib/lexicon/sound/phono/notation';
+const t = (rules: string, words: string[]) => { const p = compile(rules); for (const d of p.diagnostics) console.log('  diag', d.line, d.severity, d.msg); console.log(JSON.stringify(rules), '::', words.map(w => w + '→' + run(p, w).output).join('  ')); };
+t('CODA > 0', ['pasta', 'pat', 'patra', 'aks']);
+t('[+obstruent, +coda] > [-voice]', ['badga', 'bad', 'abra']);
+t('t > d / V_V', ['kat+a']);
+t('t > d / _+V', ['kat+a', 'kata']);
+t('0 > ə / C+_C', ['kat+ta', 'kat+a']);
+t('{r, l} > {l, r} / _…l, r…_', ['rala', 'raka']);
+t('ONSET > [+spread] / _V[+stress]', ['paˈta']);
+t('[+nasal, -syllabic] > [αplace] / _+[-syllabic, αplace]', ['in+possibilis']);

@@ -54,6 +54,7 @@ export const FEATURES: FeatureDef[] = [
   { name: 'long', group: 'Length and stress', desc: 'Long: aː, tː. Written with ː. A long vowel has two moras.' },
   { name: 'stress', group: 'Length and stress', desc: 'Primary stress: the vowel after a ˈ mark. Consonants have no value. Changing it moves the ˈ mark; the word’s other primary stress goes.', aliases: ['stressed', 'primary'] },
   { name: 'secondary', group: 'Length and stress', desc: 'Secondary stress: the vowel after a ˌ mark. Changing it adds or removes the ˌ mark.', aliases: ['secondarystress', 'sec'] },
+  { name: 'coda', group: 'Length and stress', desc: 'A consonant at the end of its syllable (s in pas.ta, the final t of pat). [-coda] is a consonant in an onset. Vowels have no value. It follows from the word.', aliases: ['syllablefinal'] },
   { name: 'closed', group: 'Length and stress', desc: 'A vowel in a closed syllable: one that ends in a consonant (pas in pas.ta). [-closed] is an open syllable. It follows from the word: add or remove consonants to change it.', aliases: ['checked'] },
   { name: 'heavy', group: 'Length and stress', desc: 'A vowel in a heavy (two-mora) syllable: a long vowel or a diphthong, and, after  weight coda , any closed syllable. It follows from the word: change [long] or the consonants instead.', aliases: ['bimoraic'] },
   // tone: one tone per vowel; setting one takes the others away
@@ -115,7 +116,7 @@ export const namedFeature = (name: string) => { const f = NAMED.get(name); retur
 /** the feature an opposite stands for ([obstruent] → sonorant) */
 export const inverseOf = (name: string) => NAMED.get(name)?.inverse ?? null;
 /** features of the word rather than the sound: kept out of symbols */
-export const PROSODIC = new Set(['stress', 'secondary', 'heavy', 'closed']);
+export const PROSODIC = new Set(['stress', 'secondary', 'heavy', 'closed', 'coda']);
 
 export const FEATURE_NAMES = FEATURES.map(f => f.name);
 export const ALL_FEATURES: FeatureDef[] = [...FEATURES, ...NAMED_FEATURES];
@@ -156,7 +157,7 @@ const STRIDENT_PLACES = new Set<Place>(['labiodental', 'alveolar', 'postalveolar
 function consonant(place: Place, manner: Manner, voiced: boolean): Bundle {
   const b: Bundle = {};
   for (const f of FEATURE_NAMES) b[f] = '-';
-  b.tense = '0'; b.anterior = '0'; b.distributed = '0'; b.stress = '0'; b.secondary = '0'; b.heavy = '0'; b.closed = '0'; for (const t of TONES) b[t] = '0';
+  b.tense = '0'; b.anterior = '0'; b.distributed = '0'; b.stress = '0'; b.secondary = '0'; b.heavy = '0'; b.closed = '0'; b.coda = '-'; for (const t of TONES) b[t] = '0';
   Object.assign(b, PLACE[place]);
   b.consonantal = '+';
   b.voice = voiced ? '+' : '-';
@@ -231,7 +232,7 @@ const V_TABLE: [string, Val, Val, Val, Val, Val, Val][] = [
 function vowel(h: Val, l: Val, f: Val, bk: Val, r: Val, t: Val): Bundle {
   const b: Bundle = {};
   for (const x of FEATURE_NAMES) b[x] = '-';
-  Object.assign(b, { syllabic: '+', sonorant: '+', approximant: '+', continuant: '+', voice: '+', dorsal: '+', anterior: '0', distributed: '0', high: h, low: l, front: f, back: bk, round: r, labial: r, tense: t });
+  Object.assign(b, { coda: '0', syllabic: '+', sonorant: '+', approximant: '+', continuant: '+', voice: '+', dorsal: '+', anterior: '0', distributed: '0', high: h, low: l, front: f, back: bk, round: r, labial: r, tense: t });
   return b;
 }
 
@@ -281,8 +282,8 @@ export const DIACRITICS: DiacriticDef[] = [
   D('ꜛ', 'upstep', {}), D('ꜜ', 'downstep', {}),
 ];
 const SPACING_ORDER = ['ʷ', 'ʲ', 'ˠ', 'ˤ', 'ʰ', 'ʼ', 'ˀ', 'ⁿ', 'ˡ', '˞', 'ː', 'ˑ', '˥', '˦', '˧', '˨', '˩', 'ꜛ', 'ꜜ'];
-export const SUPRA = new Set(['ˈ', 'ˌ', '.', '‿', '|', '‖']);
-export const SUPRA_NAMES: Record<string, string> = { 'ˈ': 'primary stress', 'ˌ': 'secondary stress', '.': 'syllable break', '‿': 'linking', '|': 'minor group', '‖': 'major group' };
+export const SUPRA = new Set(['ˈ', 'ˌ', '.', '‿', '|', '‖', '+']);
+export const SUPRA_NAMES: Record<string, string> = { 'ˈ': 'primary stress', 'ˌ': 'secondary stress', '.': 'syllable break', '‿': 'linking', '|': 'minor group', '‖': 'major group', '+': 'morpheme boundary' };
 const TIE = '\u0361';
 const SOFT = new Set(['distributed']);
 const LIGATURES: Record<string, string> = { 'ʦ': 't͡s', 'ʣ': 'd͡z', 'ʧ': 't͡ʃ', 'ʤ': 'd͡ʒ', 'ʨ': 't͡ɕ', 'ʥ': 'd͡ʑ' };
@@ -331,7 +332,7 @@ export class Inventory {
   private possibleCache = new Map<string, boolean>();
   /** can any sound (a symbol, alone or with one diacritic) have all these values? */
   possible(mx: { f: string; v: '+' | '-' }[]): boolean {
-    mx = mx.filter(x => !PROSODIC.has(x.f) || mx.some(y => y.f === 'syllabic' && y.v === '-'));   // any vowel can be stressed or heavy; a consonant can't
+    mx = mx.filter(x => x.f !== 'coda' && (!PROSODIC.has(x.f) || mx.some(y => y.f === 'syllabic' && y.v === '-')));   // any vowel can be stressed or heavy; a consonant can't
     const key = mx.map(x => x.v + x.f).join(',');
     const hit = this.possibleCache.get(key); if (hit !== undefined) return hit;
     const ok = (b: Bundle) => mx.every(x => b[x.f] === x.v);

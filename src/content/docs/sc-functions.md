@@ -168,9 +168,189 @@ In the **Run** menu, or with ▶ in the Outline:
 
 In traces and derived etymologies, a rule that came from a function is labelled with the function: `lenite › voice › %c[-voice] > [+voice] / V_V`.
 
-## More patterns
+## Patterns: ways to use functions
 
-The [cookbook](sc-cookbook#functions-and-variables) has working recipes for each way of using functions: one rule on a list of sounds, two lists paired item by item, a place or a change passed as an argument, an argument narrowed with features, processes built from smaller functions, named stages without parameters, and a library of processes called in order.
+### Name a group of sounds
+
+`class` and `let` give a name to sounds or features. Names start with a capital letter:
+
+```
+class SIBILANT = {s z ʃ ʒ}
+let FRONT = [+syllabic, +front]
+SIBILANT > ʃ / _FRONT
+```
+
+| Input | Output |
+|---|---|
+| si | ʃi |
+| za | za |
+
+### Write a rule once and use it several times
+
+A function’s rules are indented under `func`; `%x` is filled in by each call:
+
+```
+func voice-between(%x):
+    %x > [+voice] / V_V
+
+voice-between(p)
+voice-between(s)
+```
+
+| Input | Output |
+|---|---|
+| apasa | abaza |
+| ata | ata |
+
+### Run one rule on a list of sounds
+
+A list as an argument runs the function once for each item, in order:
+
+```
+func lenite(%x):
+    %x > [+continuant] / V_V
+
+lenite({b, d, g})
+```
+
+| Input | Output |
+|---|---|
+| abadaga | aβaðaɣa |
+
+### Pair two lists item by item
+
+Several list arguments are taken together: the first items, then the second items, and so on:
+
+```
+func shift(%from, %to):
+    %from > %to / _#
+
+shift({a, e, o}, {ə, i, u})
+```
+
+| Input | Output |
+|---|---|
+| kata | katə |
+| kote | koti |
+| pato | patu |
+
+### Pass a place as an argument
+
+Arguments can go in the environment too:
+
+```
+func lose-before(%c):
+    V > 0 / C_%c
+
+lose-before(r)
+```
+
+| Input | Output |
+|---|---|
+| kapera | kapra |
+
+### Restrict an argument with features
+
+`%x[-voice]` is the argument, limited to its voiceless sounds:
+
+```
+func voice-in(%x):
+    %x[-voice] > [+voice] / V_V
+
+voice-in(STOP)
+```
+
+| Input | Output |
+|---|---|
+| apaba | ababa |
+
+### Pass a change as an argument
+
+```
+func between-vowels(%target, %change):
+    %target > %change / V_V
+
+between-vowels(s, h)
+between-vowels([+plosive, -voice], [+voice])
+```
+
+| Input | Output |
+|---|---|
+| asata | ahada |
+
+### Build a process from smaller ones
+
+Functions can call other functions, passing their parameters on:
+
+```
+func voice(%c):
+    %c[-voice] > [+voice] / V_V
+
+func spirantize(%c):
+    %c[+voice] > [+continuant] / V_V
+
+func lenite(%c):
+    voice(%c)
+    spirantize(%c)
+
+lenite(STOP)
+```
+
+| Input | Output |
+|---|---|
+| apa | aβa |
+
+### Name a stage without parameters
+
+A function with no parameters is a named block of rules. Call it where it belongs in the history:
+
+```
+func lose-finals():
+    V > 0 / _#
+    C > 0 / _C#
+
+p > f / #_
+lose-finals()
+```
+
+| Input | Output |
+|---|---|
+| pasta | fat |
+
+You can also run any function on its own from the **Outline** (▶), to test it without the rest of the rules.
+
+### Keep a library of processes
+
+Define your processes once at the top, then write the history as a list of calls. Functions can be defined anywhere, before or after their calls:
+
+```
+func voice(%x):
+    %x[-voice] > [+voice] / V_V
+
+func drop-final(%x):
+    %x > 0 / _#
+
+== Old period ==
+voice(STOP)
+drop-final(V)
+
+== Middle period ==
+voice(F)
+drop-final(C)
+```
+
+| Input | Output |
+|---|---|
+| apasate | abaza |
+
+### Variable, class or function?
+
+| Use | When | Example |
+|---|---|---|
+| `class` or `let` | the same set of sounds or features appears in several rules | `class FRONT = {i e y}` |
+| `func` with parameters | the same kind of rule applies to different sounds or places | `lenite({b, d, g})` |
+| `func` without parameters | a group of rules belongs together and you want to name it or run it alone | `lose-finals()` |
+| a section `== Name ==` | a period of the history whose result you want to see | `== Old Keshi ==` |
 
 ## Choosing between them
 

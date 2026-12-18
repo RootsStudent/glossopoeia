@@ -320,6 +320,20 @@ test('negation before the target, and undefined names reported whole', () => {
   assert.match(errors('VOICELESS > [+voice]')[0].msg, /Undefined name: VOICELESS\./);
   assert.deepEqual(errors('p > b / VCV_'), []);
 });
+test('syllable position, morpheme boundaries, and stress marks at the start of a word', () => {
+  assert.deepEqual(out('CODA > 0', ['pasta', 'pat', 'patra']), ['pata', 'pa', 'patra']);
+  assert.deepEqual(out('V > 0 / VC_CV\n[+obstruent, +coda] > [-voice]', ['kabida', 'kaba']), ['kapda', 'kaba'], 'resyllabification');
+  assert.deepEqual(out('t > d / V_V', ['kat+a']), ['kad+a'], 'a boundary is transparent');
+  assert.deepEqual(out('t > d / _+V', ['kat+a', 'kata']), ['kad+a', 'kata'], 'and can be required');
+  assert.deepEqual(out('[+nasal, -syllabic] > [αplace] / _+[-syllabic, αplace]', ['in+possibilis']), ['im+possibilis'], 'a matrix after + is a sound of its own');
+  assert.deepEqual(out('stress penult\nUNSTRESSED > 0 / #_C', ['eskwira']), ['ˈskwira'], 'no stress mark inside an initial cluster');
+});
+test('agreement letters agree with themselves, delabialization, empty exceptions', () => {
+  assert.deepEqual(out('[+sibilant] > [αanterior, αdistributed] / _…[+sibilant, αanterior, αdistributed] @rtl', ['sakaʃ']), ['sakaʃ']);
+  assert.deepEqual(out('[+sibilant] > [αanterior, βdistributed] / _…[+sibilant, αanterior, βdistributed] @rtl', ['sizaʃ']), ['ʃiʒaʃ']);
+  assert.deepEqual(out('[+round, -syllabic] > [-round]', ['kʷa', 'pʷa']), ['ka', 'pa']);
+  assert.match(errors('p > b / V_V unless')[0].msg, /Nothing after unless/);
+});
 test('every example in the documentation gives the result shown', async () => {
   const { readdirSync, readFileSync } = await import('node:fs');
   const { docExamples } = await import('../../../scripts/doc-examples');

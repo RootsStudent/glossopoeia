@@ -974,3 +974,10 @@
 .ov-langs i { font-style: normal; }
 .ov-meta { font-size: 12px; }
 @media (max-width: 900px) { .ov-cols { grid-template-columns: 1fr; } }
+/* phones: the rules wrap instead of scrolling sideways (the layer and the textarea wrap the same way) */
+.ph-code.wrap .ph-layer, .ph-code.wrap .ph-input { white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; }
+.ph-code.wrap .ph-layer { min-width: 0; box-sizing: border-box; }
+.ph-code.wrap .ph-input { overflow-x: hidden; }
+.ph-l { min-height: 20px; }
+.ph-gutter .g { align-items: flex-start; }
+.ph-gutter .g .g-dot { margin-top: 7px; }

@@ -20,7 +20,7 @@ export function referenceDoc(): string {
   o.push('## Statements', '');
   o.push('| Statement | Meaning |', '|---|---|');
   const st: [string, string][] = [
-    ['`target > change / environment`', 'A rule. `->` and `→` work as arrows too. The environment is optional.'],
+    ['`target > change / environment`', 'A rule. The arrow is always `>`; the environment is optional.'],
     ['`… unless environment`', 'An exception: the rule does not apply there.'],
     ['`… @ltr` `@rtl` `@repeat`', 'Application options, at the end of a rule.'],
     ['`== Name ==` or `section Name`', 'A section. Its result is kept as an earlier form.'],
@@ -60,6 +60,7 @@ export function referenceDoc(): string {
     ['`!V`', 'Any one sound that is not a V', 'environment'],
     ['`,`', 'Separates environments: `/ #_, V_V`', 'environment'],
     ['`%x`', 'A parameter, inside a function', 'function bodies'],
+    ['`+` `.` `ˈ` `ˌ`', 'A morpheme boundary, syllable break or stress mark written in the word. Rules look through them unless they mention one, which then requires it there: `t > d / _+V`', 'environment'],
   ];
   for (const [a, b, c] of syn) o.push(`| ${a} | ${cell(b)} | ${c} |`);
 

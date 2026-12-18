@@ -2,7 +2,7 @@
 /* The sound change workspace for the phonological notation: a code editor with highlighting,
    problems marked in place and completion; references below it (outline, features, IPA, diacritics,
    examples); and test words and results on the right (test words, problems, trace, rules). */
-import { forwardRef, useDeferredValue, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { forwardRef, useDeferredValue, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { compile, run, type Diagnostic, type Program, type RunFilter, type RunResult } from '@/lib/lexicon/sound/phono/notation';
 import { ALL_FEATURES, BASE_SYMBOLS, DIACRITICS, Inventory, SUPRA_NAMES, segText, type Bundle } from '@/lib/lexicon/sound/phono/features';
 import { EXAMPLE_SETS, exampleDocument, type ExampleSet } from '@/lib/lexicon/sound/phono/examples';
@@ -223,6 +223,16 @@ const PhonoEditor = forwardRef<EditorHandle, {
   const mirror = useRef<HTMLDivElement>(null);
   const [comp, setComp] = useState<{ items: { label: string; insert: string; detail: string }[]; sel: number; from: number; x: number; y: number } | null>(null);
   const lines = value.split('\n');
+  // on a phone the rules wrap instead of scrolling sideways; line numbers then follow the height of each line
+  const [wrap, setWrap] = useState(false);
+  const [heights, setHeights] = useState<number[]>([]);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 699px)');
+    const on = () => setWrap(mq.matches);
+    on(); mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  const tops = useMemo(() => { const t = [0]; for (let i = 0; i < lines.length; i++) t.push(t[i] + (wrap ? heights[i] ?? 20 : 20)); return t; }, [heights, wrap, lines.length]);
 
   const lineStarts = useMemo(() => { const s = [0]; for (let i = 0; i < value.length; i++) if (value[i] === '\n') s.push(i + 1); return s; }, [value]);
   const lineOf = (pos: number) => { let lo = 0, hi = lineStarts.length - 1; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (lineStarts[mid] <= pos) lo = mid; else hi = mid - 1; } return lo + 1; };
@@ -232,7 +242,7 @@ const PhonoEditor = forwardRef<EditorHandle, {
       const el = ta.current; if (!el) return;
       const at = (lineStarts[line - 1] ?? value.length) + col;
       el.focus(); el.setSelectionRange(at, at);
-      el.scrollTop = Math.max(0, (line - 4) * 20);
+      el.scrollTop = Math.max(0, (tops[line - 1] ?? (line - 1) * 20) - 60);
       onCaret(line);
     },
     insert(t) {
@@ -269,8 +279,23 @@ const PhonoEditor = forwardRef<EditorHandle, {
     flush();
     if (marks[l.length] && !l.length) out += `<span class="sq-${marks[l.length]}"> </span>`;
     else if (marks[l.length] && marks[l.length - 1] !== marks[l.length]) out += `<span class="sq-${marks[l.length]}"> </span>`;
-    return out;
-  }).join('\n') + '\n', [value, byLine, funcBodies]); // eslint-disable-line react-hooks/exhaustive-deps
+    return wrap ? `<div class="ph-l">${out || '<br>'}</div>` : out;
+  }).join(wrap ? '' : '\n') + (wrap ? '' : '\n'), [value, byLine, funcBodies, wrap]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // measure each wrapped line (again when the editor’s width changes)
+  useLayoutEffect(() => {
+    if (!wrap) return;
+    const measure = () => {
+      const el = ta.current, ly = layer.current; if (!el || !ly) return;
+      ly.style.width = el.clientWidth + 'px';
+      const hs = [...ly.children].map(c => (c as HTMLElement).offsetHeight || 20);
+      setHeights(h => (h.length === hs.length && h.every((x, i) => x === hs[i]) ? h : hs));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (ta.current) ro.observe(ta.current);
+    return () => ro.disconnect();
+  }, [html, wrap]);
 
   const sync = () => {
     const el = ta.current; if (!el) return;
@@ -307,7 +332,10 @@ const PhonoEditor = forwardRef<EditorHandle, {
     if (!items.length || (items.length === 1 && items[0].insert === word)) return null;
     // where the caret is on screen
     const mi = mirror.current; let x = 0, y = 0;
-    if (mi) { mi.textContent = before; const r = mi.getBoundingClientRect(); x = r.width; y = (ln - 1) * 20; }
+    if (mi) {
+      mi.textContent = before; const r = mi.getBoundingClientRect(); x = r.width; y = (ln - 1) * 20;
+      if (wrap) { const w = Math.max(1, el.clientWidth - 24); y = (tops[ln - 1] ?? y) + Math.floor(x / w) * 20; x = x % w; }
+    }
     return { items: items.slice(0, 12), sel: 0, from, x: x + 12 - (el.scrollLeft), y: y + 30 - el.scrollTop };
   }
   function accept(i: number) {
@@ -376,15 +404,15 @@ const PhonoEditor = forwardRef<EditorHandle, {
           const ch = changedLines.get(n);
           const isRule = prog.ruleLines.has(n);
           return (
-            <span key={i} className={'g' + (sev ? ' g-' + sev : '')} title={ds.map(d => d.msg).join('\n') || (isRule ? `Rule ready${ch ? `; changed ${ch} test ${ch === 1 ? 'word' : 'words'}` : '; changed no test word'}` : undefined)}>
+            <span key={i} className={'g' + (sev ? ' g-' + sev : '')} style={wrap && heights[i] && heights[i] !== 20 ? { height: heights[i] } : undefined} title={ds.map(d => d.msg).join('\n') || (isRule ? `Rule ready${ch ? `; changed ${ch} test ${ch === 1 ? 'word' : 'words'}` : '; changed no test word'}` : undefined)}>
               <i className={'g-dot' + (sev ? ' ' + sev : ch ? ' ch' : isRule ? ' ok' : '')} />{n}
             </span>
           );
         })}</div>
       </div>
-      <div className="ph-code">
+      <div className={'ph-code' + (wrap ? ' wrap' : '')}>
         <pre ref={layer} className="ph-layer" aria-hidden dangerouslySetInnerHTML={{ __html: html }} />
-        <textarea ref={ta} className="ph-input" value={value} readOnly={readOnly} spellCheck={false} autoCapitalize="off" autoCorrect="off" wrap="off"
+        <textarea ref={ta} className="ph-input" value={value} readOnly={readOnly} spellCheck={false} autoCapitalize="off" autoCorrect="off" wrap={wrap ? 'soft' : 'off'}
           aria-label="Sound change rules" placeholder={'// Write one sound change per line, for example:\np > b / V_V\n[-voice] > [+voice] / V_V\n\n// Or load an example set from the Examples tab.'}
           onChange={e => { onChange(e.target.value); if (comp) setTimeout(() => setComp(suggestions()), 0); else if (/[\[%A-Z]$|[\[,]\s*[+-]?[a-z]{1,}$|^\s*[a-z]{2,}$/.test(e.target.value.slice(0, e.target.selectionStart).split('\n').pop() ?? '')) setTimeout(() => setComp(suggestions()), 0); }}
           onScroll={sync} onKeyDown={onKey} onBlur={() => setTimeout(() => setComp(null), 150)}

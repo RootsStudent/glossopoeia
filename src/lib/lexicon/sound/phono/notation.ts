@@ -78,6 +78,8 @@ export const BUILTIN_CLASSES: [string, string, string][] = [
   ['UNSTRESSED', '[+syllabic, -stress, -secondary]', 'vowels with no stress'],
   ['HEAVY', '[+syllabic, +heavy]', 'vowels of heavy (two-mora) syllables'],
   ['LIGHT', '[+syllabic, -heavy]', 'vowels of light (one-mora) syllables'],
+  ['CODA', '[-syllabic, +coda]', 'consonants at the end of a syllable'],
+  ['ONSET', '[-syllabic, -coda]', 'consonants at the start of a syllable'],
   ['CLOSED', '[+syllabic, +closed]', 'vowels of closed syllables (ending in a consonant)'],
   ['OPEN', '[+syllabic, -closed]', 'vowels of open syllables'],
 ];
@@ -441,6 +443,7 @@ export function compile(text: string): Program {
       if (s[i] !== '[' || !out.length) return;
       const prev = out[out.length - 1];
       if (!(prev.t === 'seg' || prev.t === 'cls' || prev.t === 'ref' || prev.t === 'param' || prev.t === 'set' || prev.t === 'mod' || prev.t === 'mx' || prev.t === 'idx')) return;
+      if (prev.t === 'seg' && prev.seg.kind !== 'seg') return;   // after a boundary or stress mark, a matrix is a sound of its own
       const j = matching(s, i, '[', ']');
       if (j < 0) return;
       const mx = parseMx(s.slice(i + 1, j), col0 + i + 1, line);
@@ -521,18 +524,22 @@ export function compile(text: string): Program {
     const slashParts = splitTop(after, '/', afterCol);
     if (slashParts.length > 2) { const [, c2] = slashParts[2]; err({ line, col: c2 - 1, end: c2 }, 'A second /: separate several environments with commas'); }
     let [changeText, changeCol] = slashParts[0];
-    let envText = slashParts[1]?.[0] ?? '', envCol = slashParts[1]?.[1] ?? 0, excText = '', excCol = 0;
+    let envText = slashParts[1]?.[0] ?? '', envCol = slashParts[1]?.[1] ?? 0, excText = '', excCol = 0, hadUnless = false;
     const un = (txt: string, c0: number) => { const m = /(^|\s)unless(\s|$)/.exec(txt); return m ? { head: txt.slice(0, m.index), tail: txt.slice(m.index + m[0].length), tailCol: c0 + m.index + m[0].length } : null; };
     const u1 = un(envText, envCol);
-    if (slashParts.length > 1 && u1) { excText = u1.tail; excCol = u1.tailCol; envText = u1.head; }
-    else if (slashParts.length === 1) { const u2 = un(changeText, changeCol); if (u2) { excText = u2.tail; excCol = u2.tailCol; changeText = u2.head; } }
+    if (slashParts.length > 1 && u1) { hadUnless = true; excText = u1.tail; excCol = u1.tailCol; envText = u1.head; }
+    else if (slashParts.length === 1) { const u2 = un(changeText, changeCol); if (u2) { hadUnless = true; excText = u2.tail; excCol = u2.tailCol; changeText = u2.head; } }
     const targetCol = col;
     const subst = (es: Elem[] | null): Elem[] | null => (es && args ? substitute(es, args, callSrc) : es);
     const target = subst(parseSeq(before, targetCol, line, 'pattern'));
     const change = subst(parseSeq(changeText, changeCol, line, 'change'));
     const envOf = (txt: string, c0: number, what: string) => {
       const out: { left: Elem[]; right: Elem[] }[] = [];
-      if (!txt.trim()) { if (what === 'environment' && slashParts.length > 1) err({ line, col: c0 - 1, end: c0 + 1 }, 'Nothing after /: write where the change happens, e.g. V_V'); return out; }
+      if (!txt.trim()) {
+        if (what === 'environment' && slashParts.length > 1) err({ line, col: c0 - 1, end: c0 + 1 }, 'Nothing after /: write where the change happens, e.g. V_V');
+        else if (what !== 'environment' && hadUnless) err({ line, col: Math.max(0, c0 - 7), end: c0 }, 'Nothing after unless: write where the rule doesn’t apply, e.g. unless _i');
+        return out;
+      }
       for (const [p, pc] of splitTop(txt, ',', c0)) {
         if (!p.trim()) { err({ line, col: pc, end: pc + 1 }, `An empty ${what}`); continue; }
         const es = subst(parseSeq(p, pc, line, 'env'));
@@ -838,10 +845,14 @@ export const matchesMx = (b: Bundle, mx: MxEntry[], bind?: Map<string, Val>): bo
 function bindMx(seg: Segment, mx: MxEntry[], bind: Map<string, Val>): Map<string, Val> | null {
   if (!seg.feats || !matchesMx(seg.feats, mx, bind)) return null;
   let out = bind;
-  for (const x of mx) if (x.greek && !bind.has(x.greek)) {
-    const v = seg.feats[x.f] as Val;
+  for (const x of mx) if (x.greek) {
+    const v = (seg.feats[x.f] ?? '0') as Val;
+    const val: Val = v === '0' ? '0' : x.v === '+' ? v : v === '+' ? '-' : '+';
+    const had = out.get(x.greek);
+    // a letter used twice in one matrix must agree with itself: [αanterior, αdistributed] needs both the same
+    if (had !== undefined) { if (had !== val) return null; continue; }
     if (out === bind) out = new Map(bind);
-    out.set(x.greek, v === '0' ? '0' : x.v === '+' ? v : v === '+' ? '-' : '+');
+    out.set(x.greek, val);
   }
   return out;
 }
@@ -999,6 +1010,8 @@ export function imply(t: Bundle, changed: Set<string>, was: Bundle) {
   if (on('back')) set('front', '-');
   if (t.syllabic === '+' || t.consonantal === '-') { if (changed.has('round')) set('labial', t.round); }
   if (on('round') && t.consonantal === '+') setAny('labial', '+');
+  // delabializing kʷ tʷ: the lips came with the rounding (a labial such as pʷ keeps its lips)
+  if (off('round') && t.consonantal === '+' && t.syllabic !== '+' && (t.dorsal === '+' || t.coronal === '+') && t.labiodental !== '+' && was.round === '+') setAny('labial', '-');
   if (on('spread')) set('constricted', '-');
   if (on('constricted')) set('spread', '-');
   if (on('tap')) set('trill', '-');
@@ -1035,7 +1048,7 @@ function applyMx(inv: Inventory, seg: Segment, mx: MxEntry[], bind: Map<string, 
     t[x.f] = v; changed.add(x.f);
   }
   // weight follows from the word
-  for (const f of ['heavy', 'closed']) if (changed.has(f)) { warn(`[${f}] follows from the syllable: change [+long], or add or remove a consonant, instead`); t[f] = seg.feats[f]; changed.delete(f); }
+  for (const f of ['heavy', 'closed', 'coda']) if (changed.has(f)) { warn(`[${f}] follows from the syllable: change [+long], or add or remove a consonant, instead`); t[f] = seg.feats[f]; changed.delete(f); }
   // [stress] and [secondary] are not part of the sound: they move the ˈ and ˌ marks, after the rule
   let mark: StressMark | undefined;
   if (changed.has('stress') || changed.has('secondary')) {
@@ -1123,31 +1136,40 @@ function onsetStart(segs: Segment[], v: number): number {
   return far && far.feats?.sonorant === '-' && liquid ? cons[1] : cons[0];
 }
 /** the vowels of the word a..b in closed syllables, and in heavy (two-mora) ones: a long vowel, a diphthong, and with  weight coda  a closed syllable */
-function syllables(segs: Segment[], a: number, b: number, weight: Weight): { heavy: Set<number>; closed: Set<number> } {
+function syllables(segs: Segment[], a: number, b: number, weight: Weight): { heavy: Set<number>; closed: Set<number>; codas: Set<number> } {
   const nuclei: number[] = [];
   for (let k = a; k < b; k++) if (isVowel(segs[k])) nuclei.push(k);
-  const heavy = new Set<number>(), closed = new Set<number>();
+  const heavy = new Set<number>(), closed = new Set<number>(), codas = new Set<number>();
   nuclei.forEach((v, j) => {
     let hv = segs[v].feats?.long === '+';
     const end = j + 1 < nuclei.length ? onsetStart(segs, nuclei[j + 1]) : b;
+    for (let k = v + 1; k < end; k++) if (segs[k].kind === 'seg') codas.add(k);
     let coda = segs.slice(v + 1, end).filter(x => x.kind === 'seg');
     if (coda[0]?.feats?.consonantal === '-' && coda[0].feats.sonorant === '+' && coda[0].feats.syllabic !== '+') { hv = true; coda = coda.slice(1); }   // a diphthong: ai, au, ai̯
     if (coda.length) closed.add(v);
     if (weight === 'coda' && coda.length) hv = true;
     if (hv) heavy.add(v);
   });
-  return { heavy, closed };
+  return { heavy, closed, codas };
 }
 const heavyNuclei = (segs: Segment[], a: number, b: number, weight: Weight) => syllables(segs, a, b, weight).heavy;
 /** each vowel's [stress] (after ˈ), [secondary] (after ˌ) and [heavy], within its word */
 export function markStress(segs: Segment[], weight: Weight = 'long'): Segment[] {
-  const heavy = new Set<number>(), closed = new Set<number>();
-  for (let i = 0; i < segs.length;) { const [a, b] = wordOf(segs, i); const sy = syllables(segs, a, b, weight); sy.heavy.forEach(v => heavy.add(v)); sy.closed.forEach(v => closed.add(v)); i = b + 1; }
+  // a stress mark with only consonants before it in its word goes to the start of the word (sˈkwira → ˈskwira)
+  for (let k = 0; k < segs.length; k++) {
+    if (!isStressMark(segs[k])) continue;
+    let a = k;
+    while (a > 0 && segs[a - 1].kind === 'seg' && !isVowel(segs[a - 1])) a--;
+    if (a < k && (a === 0 || segs[a - 1].kind === 'space')) segs = [...segs.slice(0, a), segs[k], ...segs.slice(a, k), ...segs.slice(k + 1)];
+  }
+  const heavy = new Set<number>(), closed = new Set<number>(), codas = new Set<number>();
+  for (let i = 0; i < segs.length;) { const [a, b] = wordOf(segs, i); const sy = syllables(segs, a, b, weight); sy.heavy.forEach(v => heavy.add(v)); sy.closed.forEach(v => closed.add(v)); sy.codas.forEach(v => codas.add(v)); i = b + 1; }
   let pending: string | null = null;
   return segs.map((s, k) => {
     if (s.kind === 'space') { pending = null; return s; }
     if (s.kind === 'supra') { if (isStressMark(s)) pending = s.base; return s; }
-    if (!s.feats || s.feats.syllabic !== '+') return s;
+    if (!s.feats) return s;
+    if (s.feats.syllabic !== '+') { const cd: Val = codas.has(k) ? '+' : '-'; return s.feats.coda === cd ? s : { ...s, feats: { ...s.feats, coda: cd } }; }
     const st: Val = pending === 'ˈ' ? '+' : '-', sec: Val = pending === 'ˌ' ? '+' : '-', hv: Val = heavy.has(k) ? '+' : '-', cl: Val = closed.has(k) ? '+' : '-';
     pending = null;
     if (s.feats.stress === st && s.feats.secondary === sec && s.feats.heavy === hv && s.feats.closed === cl) return s;

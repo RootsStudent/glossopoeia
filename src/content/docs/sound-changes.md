@@ -13,7 +13,7 @@ This page gives a tour of the workspace and how it connects to the dictionary. T
 - [Example sets](sc-examples): Basic, Intermediate and Advanced examples you can load and run.
 - [Notation reference](sc-reference): every feature, symbol, diacritic and class.
 
-New here? The [tutorial](sc-tutorial) walks through everything step by step, and the [cookbook](sc-cookbook) shows how to write each kind of change, from apocope to vowel harmony.
+New here? The [sound change cookbook](cb-introduction) starts from a first rule and walks through every kind of change, from apocope to vowel harmony, with 26 chapters of recipes and projects.
 
 ## A first rule
 

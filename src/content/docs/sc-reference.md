@@ -6,7 +6,7 @@ Every feature, symbol, diacritic and built-in class the sound change engine know
 
 | Statement | Meaning |
 |---|---|
-| `target > change / environment` | A rule. `->` and `→` work as arrows too. The environment is optional. |
+| `target > change / environment` | A rule. The arrow is always `>`; the environment is optional. |
 | `… unless environment` | An exception: the rule does not apply there. |
 | `… @ltr` `@rtl` `@repeat` | Application options, at the end of a rule. |
 | `== Name ==` or `section Name` | A section. Its result is kept as an earlier form. |
@@ -46,6 +46,7 @@ Every feature, symbol, diacritic and built-in class the sound change engine know
 | `!V` | Any one sound that is not a V | environment |
 | `,` | Separates environments: `/ #_, V_V` | environment |
 | `%x` | A parameter, inside a function | function bodies |
+| `+` `.` `ˈ` `ˌ` | A morpheme boundary, syllable break or stress mark written in the word. Rules look through them unless they mention one, which then requires it there: `t > d / _+V` | environment |
 
 ## Features
 
@@ -86,6 +87,7 @@ Every place and manner of articulation also has a name you can use as a feature:
 | `long` |  | Length and stress | Long: aː, tː. Written with ː. A long vowel has two moras. |
 | `stress` | `stressed` `primary` | Length and stress | Primary stress: the vowel after a ˈ mark. Consonants have no value. Changing it moves the ˈ mark; the word’s other primary stress goes. |
 | `secondary` | `secondarystress` `sec` | Length and stress | Secondary stress: the vowel after a ˌ mark. Changing it adds or removes the ˌ mark. |
+| `coda` | `syllablefinal` | Length and stress | A consonant at the end of its syllable (s in pas.ta, the final t of pat). [-coda] is a consonant in an onset. Vowels have no value. It follows from the word. |
 | `closed` | `checked` | Length and stress | A vowel in a closed syllable: one that ends in a consonant (pas in pas.ta). [-closed] is an open syllable. It follows from the word: add or remove consonants to change it. |
 | `heavy` | `bimoraic` | Length and stress | A vowel in a heavy (two-mora) syllable: a long vowel or a diphthong, and, after  weight coda , any closed syllable. It follows from the word: change [long] or the consonants instead. |
 | `hightone` | `h` `hi-tone` | Tone | High tone: á. Consonants have no value. |
@@ -140,6 +142,8 @@ Every place and manner of articulation also has a name you can use as a feature:
 | `UNSTRESSED` | `[+syllabic, -stress, -secondary]` | vowels with no stress |
 | `HEAVY` | `[+syllabic, +heavy]` | vowels of heavy (two-mora) syllables |
 | `LIGHT` | `[+syllabic, -heavy]` | vowels of light (one-mora) syllables |
+| `CODA` | `[-syllabic, +coda]` | consonants at the end of a syllable |
+| `ONSET` | `[-syllabic, -coda]` | consonants at the start of a syllable |
 | `CLOSED` | `[+syllabic, +closed]` | vowels of closed syllables (ending in a consonant) |
 | `OPEN` | `[+syllabic, -closed]` | vowels of open syllables |
 
@@ -408,5 +412,6 @@ Extra-high and extra-low marks (ő ȁ), other contours and tone letters (˥ ˦ �
 | ‿ | U+203F | linking |
 | \| | U+007C | minor group |
 | ‖ | U+2016 | major group |
+| + | U+002B | morpheme boundary |
 
 These are transparent to rules: `p > b / V_V` matches across a stress mark or syllable break, which stays in place. Mention one in an environment to require it, e.g. `ˈC*_` for the vowel of a stressed syllable.
