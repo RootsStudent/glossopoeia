@@ -1,6 +1,5 @@
 'use client';
-import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { DashCourse, DashLearning } from '@/lib/dashboard/types';
 import { liveStreak } from '@/lib/dashboard/summarize';
 import { studioUrl } from '@/lib/studio';
@@ -23,57 +22,6 @@ export function useGoal(courses: DashCourse[]) {
 
 /* Lessons are built in the studio from a language's own dictionary, so any language can be learned:
    one you are making, or one you are documenting. This panel only reports what is there. */
-export function LearningPanel({ learning }: { learning: DashLearning }) {
-  const mounted = useMounted();
-  const { courses } = learning;
-  const { goal } = useGoal(courses);
-  const total = courses.reduce((s, c) => s + c.lessons.length, 0), done = courses.reduce((s, c) => s + doneOf(c), 0);
-  const streak = mounted ? liveStreak(learning.streak, learning.lastStudied) : 0;
-  const order = useMemo(() => [...courses].sort((a, b) => (doneOf(b) > 0 ? 1 : 0) - (doneOf(a) > 0 ? 1 : 0) || doneOf(b) / b.lessons.length - doneOf(a) / a.lessons.length), [courses]);
-  const next = order.map(c => ({ c, l: c.lessons.find(l => l.best == null) })).filter(x => x.l).slice(0, 3);
-
-  return (
-    <section className="d-sec d-learn" aria-labelledby="h-learn">
-      <div className="d-sec-h"><h2 id="h-learn">Learning</h2><Link href="/learn" className="d-more">Learning Center<Icon name="arrow" /></Link></div>
-      {courses.length === 0 ? (
-        <p className="d-quiet">No lessons yet. Lessons are made from a language’s dictionary (in the studio, under Lessons), so you can study a language you are building or one you are documenting.</p>
-      ) : (
-        <>
-          <dl className="d-lstats">
-            <div><dt>Days in a row</dt><dd>{mounted ? streak : '–'}</dd></div>
-            <div><dt>Lessons done</dt><dd>{done}<small> / {total}</small></dd></div>
-            <div><dt>Courses</dt><dd>{courses.length}</dd></div>
-          </dl>
-          {goal && (
-            <p className="d-goal"><Icon name="check" />Goal: finish <b>{goal.name}</b> · {doneOf(goal)} of {goal.lessons.length} lessons</p>
-          )}
-          <ul className="d-courses">
-            {order.slice(0, 3).map(c => {
-              const d = doneOf(c);
-              return (
-                <li key={courseKey(c)}>
-                  <a href={courseHref(c)}>
-                    <span className="d-cname">{c.name}</span><span className="d-dim">{d} of {c.lessons.length}</span>
-                    <span className="d-bar" role="progressbar" aria-valuemin={0} aria-valuemax={c.lessons.length} aria-valuenow={d} aria-label={`${c.name}: ${d} of ${c.lessons.length} lessons done`}><i style={{ width: `${(d / c.lessons.length) * 100}%` }} /></span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-          {next.length > 0 && (
-            <>
-              <h3 className="d-sub">Next lessons</h3>
-              <ul className="d-next">
-                {next.map(({ c, l }) => <li key={courseKey(c) + l!.id}><a href={lessonHref(c, l!.id)}><span>{l!.title}</span><small>{c.name}</small><Icon name="arrow" /></a></li>)}
-              </ul>
-            </>
-          )}
-        </>
-      )}
-    </section>
-  );
-}
-
 /* The Learning Center page: every course (a language with lessons), every lesson and its best score. */
 export function LearningCenter({ learning, languages }: { learning: DashLearning; languages: { projectId: string; id: string; name: string; entries: number; lessons: number }[] }) {
   const mounted = useMounted();

@@ -24,9 +24,6 @@ export function columns(d: Dict): Col[] {
   const pos = new Map(d.pos.map(p => [p.id, p])), cls = new Map(d.classes.map(c => [c.id, c])), tags = new Map(d.tags.map(t => [t.id, t]));
   const day = (iso: string) => iso.slice(0, 10);
   const mor = new Map((d.morphemes ?? []).map(m => [m.id, m]));
-  const coll = new Map((d.collections ?? []).map(c => [c.id, c]));
-  const inColl = new Map<string, string[]>();
-  for (const c of d.collections ?? []) if (c.kind === 'manual') for (const e of c.entries) inColl.set(e, [...(inColl.get(e) ?? []), c.id]);
   const cols: Col[] = [
     { key: 'h', label: 'Headword', width: 180, type: 'text', get: r => r.h, text: r => r.h, edit: 'text' },
     { key: 'i', label: 'IPA', width: 130, type: 'text', get: r => r.i ?? '', text: r => r.i ?? '', edit: 'text' },
@@ -51,8 +48,6 @@ export function columns(d: Dict): Col[] {
     { key: 'fm', label: 'Inflected forms', width: 200, type: 'longtext', get: r => r.fm ?? '', text: r => r.fm ?? '' },
     { key: 'mo', label: 'Morphemes', width: 170, type: 'tags', get: r => r.mo ?? [], text: r => (r.mo ?? []).map(m => mor.get(m)?.form).filter(Boolean).join(' + '),
       options: (d.morphemes ?? []).map(m => ({ value: m.id, label: m.form + (m.gloss ? ` ‘${m.gloss}’` : '') })) },
-    { key: 'cl', label: 'Collections', width: 170, type: 'tags', get: r => inColl.get(r.id) ?? [], text: r => (inColl.get(r.id) ?? []).map(c => coll.get(c)?.name).filter(Boolean).join(', '),
-      options: (d.collections ?? []).filter(c => c.kind === 'manual').map(c => ({ value: c.id, label: c.name })) },
   ];
   for (const f of d.fields) {
     const v = (r: Row) => r.f[f.id];

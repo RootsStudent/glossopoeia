@@ -2,12 +2,11 @@ import Link from 'next/link';
 
 // What the software does, stated plainly. No claims beyond what the studio actually provides.
 const MODULES: [string, string][] = [
-  ['Lexicon', 'A dictionary for each language: a sortable, filterable grid or cards, senses, pronunciations with recordings, examples, tags, word classes, custom fields, collections and a full edit history.'],
+  ['Lexicon', 'A dictionary for each language: a sortable, filterable grid or cards, senses, pronunciations with recordings, examples, tags, word classes, custom fields and a full edit history.'],
   ['Phonology', 'Sound inventories on IPA consonant and vowel charts, syllable structure, spelling rules that write the IPA for you, and your own alphabetical order.'],
   ['Sound changes', 'A phonological rule editor: IPA, distinctive features, natural classes, environments and reusable functions, with errors marked as you type. Test rules on any word step by step, then derive a daughter language’s words.'],
   ['Morphology', 'Roots and affixes, entries segmented into morphemes, and declension and conjugation tables that fill in every form of every entry.'],
   ['Grammar', 'A reference grammar in sections, with tables, interlinear glossed examples and links into the dictionary.'],
-  ['Etymology and families', 'Parent and daughter languages, borrowings and cognates; each word traced from its proto-form through every stage.'],
   ['Analysis', 'Statistics, word shapes, sound and letter frequencies, homophones, a basic-vocabulary check, comparison between languages, a word generator and a vocabulary quiz.'],
   ['Import and export', 'CSV, TSV, Excel and JSON in both directions, with a preview of every row before anything is saved.'],
   ['Projects and sharing', 'Folders, starring, trash and version history. Work is saved to your account, shared with editors or viewers, or published for anyone to read.'],

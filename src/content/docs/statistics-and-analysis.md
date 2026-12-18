@@ -6,7 +6,7 @@ Three pages look at the dictionary as a whole: **Statistics** counts it, **Lexic
 
 Counted from the dictionary as it is now:
 
-- **Totals**: entries, approved entries, definitions per entry, entries missing a definition or IPA, entries with an etymology, with relationships, segmented into morphemes, in a collection, and the number of tags in use.
+- **Totals**: entries, approved entries, definitions per entry, entries missing a definition or IPA, entries with an etymology, with relationships, segmented into morphemes, and the number of tags in use.
 - **Vocabulary growth**: entries added over time.
 - **By part of speech**, **by word class**, **by tag** and **by status**: bar charts; click a bar to open those entries in the dictionary.
 - The language’s **phonological summary**.

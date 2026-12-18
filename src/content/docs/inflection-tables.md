@@ -18,7 +18,7 @@ Each form starts as the **headword**. Every rule that applies to a cell, **from 
 |---|---|
 | Applies to | *Every form*, every form with a given value (*every plural*), or one cell (*plural genitive*) |
 | If the headword matches | Optional pattern: the rule only applies to headwords that match it, e.g. `[aeiou]$` for words ending in a vowel |
-| Word class | Optional: only entries of that [word class](organizing#word-classes) |
+| Word class | Optional: only entries of that word class (word classes are set in each entry) |
 | Find | A pattern to find in the form |
 | Replace with | What to put instead; `$1`, `$2` repeat groups in parentheses |
 

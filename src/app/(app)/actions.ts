@@ -3,7 +3,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireUser } from '@/lib/supabase/server';
 import type { ProjectRole, Visibility } from '@/lib/types';
-import { createExampleCopy, createStarterCopy, type Starter } from '@/lib/examples';
+import { createExampleCopy, createStarterCopy } from '@/lib/examples';
 import { INTENTS } from '@/lib/dashboard/intents';
 
 const str = (f: FormData, k: string) => { const v = String(f.get(k) ?? '').trim(); return v || null; };
@@ -49,70 +49,7 @@ export async function createProject(form: FormData) {
   redirect(`/l/${lang.id}/${PAGE_OF_INTENT[intent?.hash ?? ''] ?? 'dictionary'}`);
 }
 const POS_STARTER: [string, string][] = [['Noun', 'n.'], ['Verb', 'v.'], ['Adjective', 'adj.'], ['Adverb', 'adv.'], ['Pronoun', 'pron.'], ['Preposition', 'prep.'], ['Conjunction', 'conj.'], ['Particle', 'part.'], ['Interjection', 'interj.'], ['Numeral', 'num.']];
-const PAGE_OF_INTENT: Record<string, string> = { '#/dict': 'dictionary', '#/grammar': 'grammar', '#/sc': 'sound-changes', '#/langs': 'etymology' };
-
-/** "Make my copy" of a starter project, from Home or the Learning Center. */
-export async function copyStarter(form: FormData) {
-  const kind = str(form, 'starter') as Starter | null;
-  if (kind !== 'examplish' && kind !== 'italian') fail('That starter project does not exist.');
-  const { supabase, user } = await requireUser();
-  const id = await createStarterCopy(supabase, user.id, kind!);
-  if (!id) fail('Could not create your copy. Try again.');
-  redirect(`/p/${id}?copy=1`);
-}
-
-export async function freshExampleCopy() {
-  const { supabase, user } = await requireUser();
-  const id = await createExampleCopy(supabase, user.id);
-  if (!id) fail('Could not create the example. Try again.');
-  redirect(`/p/${id}?copy=1`);
-}
-
-export async function updateProject(projectId: string, patch: { name?: string; description?: string | null; folder_id?: string | null }) {
-  const { supabase } = await requireUser();
-  const { error } = await supabase.from('projects').update(patch).eq('id', projectId);
-  if (error) fail(error.message);
-  revalidatePath('/dashboard');
-}
-
-export async function deleteProject(projectId: string) {
-  const { supabase } = await requireUser();
-  const { error } = await supabase.from('projects').delete().eq('id', projectId);
-  if (error) fail(error.message);
-  revalidatePath('/', 'layout');
-}
-
-// ── folders ──
-export async function createFolder(form: FormData) {
-  const { supabase, user } = await requireUser();
-  const name = str(form, 'name') ?? fail('Folder name required.');
-  const { error } = await supabase.from('folders').insert({ owner_id: user.id, name });
-  if (error) fail(error.message);
-  revalidatePath('/dashboard');
-}
-export async function renameFolder(form: FormData) {
-  const { supabase } = await requireUser();
-  const id = str(form, 'id') ?? fail('Folder missing.');
-  const name = str(form, 'name') ?? fail('Folder name required.');
-  const { error } = await supabase.from('folders').update({ name: name.slice(0, 120) }).eq('id', id);
-  if (error) fail(error.message);
-  revalidatePath('/dashboard');
-}
-export async function removeFolder(form: FormData) {
-  const { supabase } = await requireUser();
-  const id = str(form, 'id') ?? fail('Folder missing.');
-  await supabase.from('folders').delete().eq('id', id);
-  revalidatePath('/dashboard');
-  redirect('/dashboard');
-}
-export async function deleteFolder(id: string) {
-  const { supabase } = await requireUser();
-  await supabase.from('folders').delete().eq('id', id);
-  revalidatePath('/dashboard');
-}
-export async function moveProjectToFolder(projectId: string, folderId: string | null) {
-  await updateProject(projectId, { folder_id: folderId });
-}
+const PAGE_OF_INTENT: Record<string, string> = { '#/dict': 'dictionary', '#/grammar': 'grammar', '#/sc': 'sound-changes', '#/langs': 'dictionary' };
 
 // ── sharing ──
 export async function setVisibility(projectId: string, visibility: Visibility) {
@@ -158,25 +95,6 @@ export async function removeMember(projectId: string, userId: string) {
   revalidatePath(userId === user.id ? '/' : `/p/${projectId}/settings`, userId === user.id ? 'layout' : 'page');
   return { left: userId === user.id };
 }
-export async function joinByLink(form: FormData) {
-  const { supabase } = await requireUser();
-  let token = str(form, 'token') ?? fail('Paste a share link or code.');
-  const m = token.match(/\/(join|invite)\/([A-Za-z0-9-]+)/);
-  const isInvite = m?.[1] === 'invite';
-  if (m) token = m[2];
-  const { data, error } = await supabase.rpc(isInvite ? 'accept_invitation' : 'join_project_by_link',
-    isInvite ? { p_token: token } : { p_share_token: token });
-  if (error) {
-    // a bare code could be either kind
-    if (!m) {
-      const retry = await supabase.rpc('accept_invitation', { p_token: token });
-      if (!retry.error) redirect(`/p/${retry.data as string}`);
-    }
-    redirect('/dashboard?error=' + encodeURIComponent(error.message));
-  }
-  redirect(`/p/${data as string}`);
-}
-
 // ── profile ──
 export async function saveProfile(form: FormData) {
   const { supabase, user } = await requireUser();

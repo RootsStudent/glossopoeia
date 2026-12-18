@@ -18,12 +18,12 @@ const KEYS: [string, string][] = [
 
 const TOOLS: [string, string][] = [
   ['Dictionary', 'Every entry of the language as a table or cards: search, filter, sort, choose columns, and select entries to tag or edit them together. Open an entry to edit its meanings, pronunciations, examples, grammar, morphology, etymology and relationships.'],
-  ['Collections, word classes and tags', 'Ways to group entries: hand-picked or automatic collections, your own classes (noun classes, genders), and free labels.'],
+  ['Word classes and tags', 'Added in each entry: choose a class or tag, or make a new one right there.'],
   ['Word generator', 'New words built from the language’s sounds and syllable shapes, never repeating a word already in the dictionary.'],
   ['Pronunciation', 'The sound inventory on IPA charts, syllable structure and stress, spelling rules that write IPA from a headword, and the alphabetical order the dictionary is sorted in.'],
   ['Morphology', 'Roots and affixes, and inflection tables: dimensions such as number and case, and rules that build each form. Every entry then shows its full table, and any form can be corrected by hand.'],
   ['Sound changes', 'The changes from a source language to this one, one per line, tried on any word step by step. Derive then creates or updates this language’s inherited words, each with its earlier forms.'],
-  ['Etymology and grammar', 'Word histories across languages, and the reference grammar as documents with tables and glossed examples.'],
+  ['Grammar', 'The reference grammar as documents with tables and glossed examples.'],
   ['Statistics, lexical analysis and quiz', 'Counts and charts, word shapes and frequencies, homophones and the basic-vocabulary check, and vocabulary practice.'],
   ['Import and export', 'Bring entries in from a spreadsheet or file (you see every row first), and take the dictionary out as CSV, Excel or JSON.'],
 ];
@@ -53,9 +53,9 @@ export default async function Help() {
 
       <section className="d-sec" aria-labelledby="h-org"><h2 id="h-org">How it is organised</h2>
         <dl className="d-deflist">
-          <div><dt>Projects</dt><dd>A project holds one language or a whole family. Organise projects in folders under <Link href="/projects">All projects</Link>; mark favourites with the star.</dd></div>
-          <div><dt>Languages</dt><dd>Each language has its own dictionary and tools. <Link href="/languages">Languages</Link> lists all of yours; a language can stand alone or belong to a project.</dd></div>
-          <div><dt>Language tools</dt><dd>The tools in the sidebar work on the language chosen at the top of the sidebar (or the one you opened last). Change it from the language menu in the top bar.</dd></div>
+          <div><dt>Overview</dt><dd>The way in: choose a project, then a language in it, or a language without a project. Folders, archive and trash are under <Link href="/projects">Folders, archive and trash</Link>.</dd></div>
+          <div><dt>Languages</dt><dd>Each language has its own dictionary and tools. A language can stand alone or belong to a project; <Link href="/languages">All languages</Link> also lists archived ones.</dd></div>
+          <div><dt>Language tools</dt><dd>Inside a language, the sidebar shows its tools, and they all work on that language. Outside a language, only tools that need none are shown, such as the sound changer.</dd></div>
           <div><dt>Notes</dt><dd>Private notes live in the <Link href="/research">Research notes</Link> and on the Overview. A note can be linked to a language.</dd></div>
         </dl>
       </section>

@@ -9,7 +9,6 @@ Terms used in Glossopoeia and in these docs, linguistic and otherwise.
 | Alternate spelling | Another way of writing a headword; found by search. |
 | Archive | Taking a language or project out of your lists without changing it. See [History, trash and backups](history-and-safety#archive). |
 | Cognate | Words in related languages descended from the same ancestor word. |
-| Collection | A hand-picked, ordered list of entries, such as “Swadesh list”. See [Organizing](organizing). |
 | Custom field | A field you add to every entry of a language. See [Language settings](language-settings#custom-fields). |
 | Daughter language | A language descended from another (its parent or source) by sound changes. |
 | Deprecated | An entry status for words no longer in use or replaced; left out of quizzes and the public dictionary. |
@@ -18,7 +17,7 @@ Terms used in Glossopoeia and in these docs, linguistic and otherwise.
 | Editor | A project member who can change its languages. |
 | Entry | One word, affix or phrase in the dictionary, with all its information. |
 | Environment | The context in which a sound change applies, written after `/`, such as `V _ V` (between vowels). |
-| Etymology | Where a word comes from: inherited, borrowed, coined or derived. See [Etymology](etymology). |
+| Etymology | Where a word comes from: inherited, borrowed, coined or derived. Recorded in each entry; see [Entries](entries#etymology). |
 | Feature | A property of a sound such as voiced, nasal or front, used to write rules for whole groups of sounds. See [Features and natural classes](sc-features). |
 | Gloss | A short label for a word’s meaning, used in interlinear examples, such as `dog-PL`. |
 | Headword | The form an entry is listed under. |
@@ -44,9 +43,9 @@ Terms used in Glossopoeia and in these docs, linguistic and otherwise.
 | Stem | The part of a word that affixes attach to. |
 | Studio | Glossopoeia’s original project workspace. See [The studio](studio). |
 | Syllable pattern | The shapes syllables can take, such as `(C)V(C)`. |
-| Tag | A label for grouping entries, such as *body* or *archaic*. See [Organizing](organizing). |
+| Tag | A label for grouping entries, such as *body* or *archaic*, added in each entry. |
 | Trash | Where deleted projects and languages are kept for 30 days before being deleted for good. |
 | Viewer | A project member who can read, comment, export and quiz, but not change. |
 | View | A saved combination of filters, sorting and columns in the dictionary. Views are personal. |
-| Word class | A subgroup of a part of speech that inflects alike, such as a noun declension. |
+| Word class | A subgroup of a part of speech that inflects alike, such as a noun declension; chosen or made in each entry. |
 | Word generator | A tool that makes new words from your sounds and syllable patterns. See [Word generator](word-generator). |

@@ -37,16 +37,6 @@ export async function archiveProject(id: string, on: boolean) {
   refresh();
 }
 
-/** A free label for what the project is: "Language", "Research project", "Language family"… */
-export async function setCategory(id: string, category: string | null) {
-  check(id);
-  const { supabase } = await requireUser();
-  const { error } = await supabase.from('projects').update({ category: category?.trim().slice(0, 40) || null }).eq('id', id);
-  if (error && /category/.test(error.message)) throw new Error('Project categories aren’t available right now.');
-  if (error) throw new Error(error.message);
-  refresh();
-}
-
 export async function moveProjects(ids: string[], folderId: string | null) {
   ids.forEach(check); if (folderId) check(folderId);
   const { supabase } = await requireUser();

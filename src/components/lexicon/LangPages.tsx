@@ -4,7 +4,6 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import type { Dict } from '@/lib/lexicon/types';
 import { SECTIONS, STATUSES, canAdmin, canEdit } from '@/lib/lexicon/types';
-import { langPage } from '@/lib/lexicon/pages';
 import { createClient } from '@/lib/supabase/client';
 import { deletedEntries, publicSlug, publishDictionary, restoreChange, unpublishDictionary, updateLanguage } from '@/lib/lexicon/client';
 import { Icon } from '@/components/icons';
@@ -18,26 +17,6 @@ export function PageHead({ dict, title, children, lede }: { dict: Dict; title: s
       <div className="lx-title"><h1>{title}<span className="lx-sub">{dict.language.name}</span></h1>{lede && <p className="lx-lede">{lede}</p>}</div>
       {children && <div className="lx-head-acts">{children}</div>}
     </header>
-  );
-}
-
-export function WordClassesPage({ dict }: { dict: Dict }) {
-  return (
-    <div className="lx-page">
-      <PageHead dict={dict} title="Word classes" lede="Your own classification of words, separate from parts of speech: semantic classes, noun classes, gender systems, anything the language needs. Give each a colour or symbol; the dictionary shows them and can be filtered by them." />
-      <DefList dict={dict} kind="classes" editable={canEdit(dict.role)} noun="Word class" filterParam="class" />
-      <p className="lx-hint">Assign classes in an entry’s Grammar section, inline in the dictionary table, or to many entries at once by selecting them.</p>
-    </div>
-  );
-}
-
-export function TagsPage({ dict }: { dict: Dict }) {
-  return (
-    <div className="lx-page">
-      <PageHead dict={dict} title="Tags" lede="Free labels for organising entries: topics, sources, “needs revision”. An entry can have any number of tags." />
-      <DefList dict={dict} kind="tags" editable={canEdit(dict.role)} noun="Tag" filterParam="tag" />
-      <p className="lx-hint">Select entries in the dictionary to add or remove a tag on all of them at once.</p>
-    </div>
   );
 }
 
@@ -231,10 +210,9 @@ export function StatisticsPage({ dict }: { dict: Dict }) {
         <div><span className="d-statbox"><dt>Definitions per entry</dt><dd>{s.avgDefs.toFixed(2)}</dd><span className="d-stat-sub">on average</span></span></div>
         <div><span className="d-statbox"><dt>Tags in use</dt><dd>{s.tags.size}</dd><span className="d-stat-sub">of {dict.tags.length}</span></span></div>
         <div><span className="d-statbox"><dt>Approved</dt><dd>{(s.status.get('approved') ?? 0).toLocaleString()}</dd><span className="d-stat-sub">{pct(s.status.get('approved') ?? 0)} of entries</span></span></div>
-        <div><Link href={`/l/${langId}/etymology`}><dt>With an etymology</dt><dd>{dict.entries.filter(r => r.e).length.toLocaleString()}</dd><span className="d-stat-sub">{pct(dict.entries.filter(r => r.e).length)} of entries</span></Link></div>
+        <div><span className="d-statbox"><dt>With an etymology</dt><dd>{dict.entries.filter(r => r.e).length.toLocaleString()}</dd><span className="d-stat-sub">{pct(dict.entries.filter(r => r.e).length)} of entries</span></span></div>
         <div><span className="d-statbox"><dt>With relationships</dt><dd>{dict.entries.filter(r => r.r).length.toLocaleString()}</dd><span className="d-stat-sub">{pct(dict.entries.filter(r => r.r).length)} of entries</span></span></div>
         <div><Link href={`/l/${langId}/morphology`}><dt>Segmented into morphemes</dt><dd>{dict.entries.filter(r => (r.mo ?? []).length).length.toLocaleString()}</dd><span className="d-stat-sub">{(dict.morphemes ?? []).length} morphemes</span></Link></div>
-        <div><Link href={`/l/${langId}/collections`}><dt>In a collection</dt><dd>{new Set((dict.collections ?? []).filter(c => c.kind === 'manual').flatMap(c => c.entries)).size.toLocaleString()}</dd><span className="d-stat-sub">{(dict.collections ?? []).length} collections</span></Link></div>
       </dl>
       <div className="lx-statgrid">
         <Bars title="By part of speech" rows={name(s.pos, dict.pos)} total={n} href={k => k ? `/l/${langId}/dictionary?pos=${k}` : null} />
@@ -286,29 +264,6 @@ function Growth({ months, created, modified, growth }: { months: string[]; creat
   );
 }
 
-/* ── pages of later phases: what they will do, and what already does part of it ── */
-export function PlannedPage({ dict, slug }: { dict: Dict; slug: string }) {
-  const p = langPage(slug);
-  const [docs, setDocs] = useState<{ id: string; title: string; body: string }[] | null>(null);
-  useEffect(() => {
-    if (slug !== 'grammar') return;
-    createClient().from('lx_grammar_docs').select('id, title, body').eq('language_id', dict.language.id).order('position').then(({ data }) => setDocs((data ?? []) as { id: string; title: string; body: string }[]));
-  }, [slug, dict.language.id]);
-  if (!p) return <div className="lx-state"><b>This page does not exist.</b></div>;
-  return (
-    <div className="lx-page">
-      <PageHead dict={dict} title={p.label} />
-      <div className="d-plannedbox" role="note"><Icon name="clock" /><p><b>Planned for phase {p.phase}.</b> {p.plan}</p></div>
-      {slug === 'pronunciation' && dict.language.phonology_summary && <section className="lx-block"><h2>Phonological summary</h2><pre className="lx-pre">{dict.language.phonology_summary}</pre></section>}
-      {slug === 'grammar' && (docs == null ? null : docs.length === 0 ? <p className="lx-hint">No grammar documents yet.</p> : (
-        <section className="lx-block lx-docs">
-          <h2>Grammar documents ({docs.length})</h2>
-          {docs.map(d => <details key={d.id}><summary>{d.title}</summary><pre className="lx-pre">{d.body}</pre></details>)}
-        </section>
-      ))}
-    </div>
-  );
-}
 
 /* who can work on the language (through its project) and its public, read-only dictionary */
 function Sharing({ dict, admin }: { dict: Dict; admin: boolean }) {

@@ -6,11 +6,7 @@ export interface LangPage { slug: string; label: string; icon: IconName; group: 
 
 export const LANG_PAGES: LangPage[] = [
   { slug: 'dictionary', label: 'Dictionary', icon: 'dictionary', group: 'lexicon' },
-  { slug: 'collections', label: 'Collections', icon: 'collection', group: 'lexicon' },
-  { slug: 'word-classes', label: 'Word classes', icon: 'wordclass', group: 'lexicon' },
-  { slug: 'tags', label: 'Tags', icon: 'tag', group: 'lexicon' },
   { slug: 'generate', label: 'Word generator', icon: 'spark', group: 'lexicon' },
-  { slug: 'etymology', label: 'Etymology', icon: 'etymology', group: 'linguistics' },
   { slug: 'morphology', label: 'Morphology', icon: 'morphology', group: 'linguistics' },
   { slug: 'pronunciation', label: 'Pronunciation', icon: 'phonology', group: 'linguistics' },
   { slug: 'sound-changes', label: 'Sound changes', icon: 'soundchange', group: 'linguistics' },

@@ -25,4 +25,4 @@ A bar shows your progress; **Stop** ends the round.
 
 At the end you see your score and a list of the words **to review**, with their meaning and IPA. **Practise the N missed** starts a round with just those; **New round** starts a fresh one; **Change settings** goes back to the setup.
 
-> **Tip:** use [collections](organizing#collections) and parts of speech to drill one area at a time, for example all verbs.
+> **Tip:** use parts of speech to drill one area at a time, for example all verbs.

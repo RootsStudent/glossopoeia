@@ -1,12 +1,11 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import type { DashLanguage } from '@/lib/dashboard/types';
 import { Icon, type IconName } from '@/components/icons';
 
 /* ── links into the studio ── */
 /** studio pages and the dictionary pages that took their place */
-const DICT_PAGE: Record<string, string> = { '#/overview': 'dictionary', '#/dict': 'dictionary', '#/phon': 'pronunciation', '#/sc': 'sound-changes', '#/grammar': 'grammar', '#/langs': 'etymology', '#/morph': 'morphology', '#/gen': 'generate', '#/stats': 'statistics' };
+const DICT_PAGE: Record<string, string> = { '#/overview': 'dictionary', '#/dict': 'dictionary', '#/phon': 'pronunciation', '#/sc': 'sound-changes', '#/grammar': 'grammar', '#/langs': 'dictionary', '#/morph': 'morphology', '#/gen': 'generate', '#/stats': 'statistics' };
 /** Where a language opens: its dictionary when it has one, otherwise its studio project. */
 export const langHref = (l: { projectId: string; id: string; lxId?: string | null }, hash = '#/overview') =>
   l.lxId ? `/l/${l.lxId}/${DICT_PAGE[hash.split('?')[0]] ?? 'dictionary'}`
@@ -14,27 +13,6 @@ export const langHref = (l: { projectId: string; id: string; lxId?: string | nul
 
 /* ── how far along a language is: five areas, each started or not. Never a made-up percentage. ── */
 export interface Area { key: string; label: string; on: boolean; detail: string; hash: string }
-export function areasOf(l: DashLanguage): Area[] {
-  const n = (x: number, one: string, many: string) => `${x.toLocaleString()} ${x === 1 ? one : many}`;
-  return [
-    { key: 'phon', label: 'Phonology', on: l.phonology, detail: l.phonology ? 'Sound classes defined' : 'Not set up', hash: '#/phon' },
-    { key: 'lex', label: 'Lexicon', on: l.entries > 0, detail: n(l.entries, 'entry', 'entries'), hash: '#/dict' },
-    { key: 'gram', label: 'Grammar', on: l.grammar > 0, detail: n(l.grammar, 'section', 'sections'), hash: '#/grammar' },
-    { key: 'morph', label: 'Morphology', on: l.paradigms > 0, detail: n(l.paradigms, 'inflection table', 'inflection tables'), hash: '#/grammar?sec=forms' },
-    { key: 'hist', label: 'History', on: l.rules > 0, detail: n(l.rules, 'sound change', 'sound changes'), hash: '#/sc' },
-  ];
-}
-export function Areas({ areas, compact }: { areas: Area[]; compact?: boolean }) {
-  const on = areas.filter(a => a.on).length;
-  const label = `${on} of ${areas.length} areas started: ` + areas.map(a => `${a.label} ${a.on ? '(' + a.detail + ')' : 'not started'}`).join(', ');
-  return (
-    <span className={'d-areas' + (compact ? ' compact' : '')} role="img" aria-label={label} title={areas.map(a => `${a.on ? '■' : '□'} ${a.label}: ${a.detail}`).join('\n')}>
-      {areas.map(a => <i key={a.key} className={a.on ? 'on' : ''} />)}
-      {!compact && <small>{on}/{areas.length}</small>}
-    </span>
-  );
-}
-
 /* ── project mark: the project's colour and initial ── */
 export function Mark({ name, color, size }: { name: string; color: string | null; size?: 'lg' }) {
   return <span className={'w-mark' + (color ? ' c-' + color : '') + (size === 'lg' ? ' big' : '')} aria-hidden>{(name.trim()[0] ?? '·').toUpperCase()}</span>;

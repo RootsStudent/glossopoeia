@@ -72,7 +72,6 @@
 .dc-pager a:hover { border-color: var(--dc-accent); text-decoration: none !important; }
 .dc-pager a small { display: block; color: var(--dc-muted); font-weight: 400; font-size: 12.5px; }
 .dc-pager .next { text-align: right; }
-.dc-foot { margin-top: 24px; font-size: 13.5px; color: var(--dc-muted); }
 .dc-toc { position: sticky; top: 84px; align-self: start; max-height: calc(100vh - 100px); overflow: auto; font-size: 13.5px; }
 .dc-toc ul { list-style: none; margin: 6px 0 0; padding: 0; border-left: 1px solid var(--dc-line); }
 .dc-toc li a { display: block; padding: 3px 10px; color: var(--dc-ink2); line-height: 1.35; }

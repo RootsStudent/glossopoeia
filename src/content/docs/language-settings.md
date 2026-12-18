@@ -11,10 +11,10 @@
 | Classification | Free text: *a priori*, *naturalistic*, *auxlang*… |
 | Status | *In development*, *Draft*, *Stable*, *Complete*, *On hold*, *Abandoned*, or your own |
 | Language family | Free text, shown in lists |
-| Parent language | Another language you can open. Makes this one its descendant for [etymology](etymology) and [sound changes](sound-changes) |
+| Parent language | Another language you can open. Makes this one its descendant for [sound changes](sound-changes) |
 | Project | Which project the language belongs to, or none |
 | Writing system | How it is written |
-| Description | Shown on the Languages page and on a published dictionary |
+| Description | Shown in language lists and on a published dictionary |
 | Dialect information | Free text |
 | Phonological summary | Shown on Statistics and on a published dictionary |
 

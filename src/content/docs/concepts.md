@@ -15,20 +15,21 @@ A project is a container for a family, a world, or any set of languages that bel
 
 A language can stand alone or belong to a project.
 
-- **Languages** in the sidebar lists every language you own or can open through a project, with its number of entries, project and last change. Search, filter by project, sort, or show archived languages.
-- **New language** creates one. Only the name is required.
-- A language can have a **parent** (Language settings → Details). Parents and children form families: the [Etymology](etymology) page follows words across them, and [Sound changes](sound-changes) derive a child’s words from its parent.
+- The **Overview** shows your projects, each with its languages, and the languages without a project. Open a project to see its languages, then open a language to work in it.
+- **New language** on the Overview (or in a project) creates one. Only the name is required.
+- **All languages** (from the Overview) lists every language with its entries, project and last change, including archived ones.
+- A language can have a **parent** (Language settings → Details). Parents and children form families: [Sound changes](sound-changes) derive a child’s words from its parent, and each derived word records where it came from.
 - A language’s menu adds it to a project or moves it to another one, archives it, or moves it to the trash.
 
 ## The workspace
 
-The sidebar holds the tools. Inside a language, the tools under **Lexicon**, **Linguistics**, **Analysis** and **Resources** work on that language. Outside a language (on Home, Projects, Languages and so on) those tools are not shown, because they need a language; the sidebar offers what works on its own instead: the [sound changer](sound-changes#without-a-language) and Compare languages. To work in a language, open it from **Languages** or the **language menu** in the top bar, which also switches language and keeps you on the same tool.
+The sidebar holds the tools. Inside a language, the tools under **Lexicon**, **Linguistics**, **Analysis** and **Resources** work on that language. Outside a language (on the Overview, a project page and so on) those tools are not shown, because they need a language; the sidebar offers what works on its own instead: the [sound changer](sound-changes#without-a-language) and Compare languages. To work in a language, choose it on the **Overview**: the project, then the language.
 
 | Sidebar group | Tools |
 |---|---|
-| Workspace | Overview (Home), Projects, Languages |
-| Lexicon | Dictionary, Collections, Word classes, Tags, Word generator |
-| Linguistics | Etymology, Morphology, Pronunciation, Sound changes, Grammar |
+| Workspace | Overview: projects, then languages |
+| Lexicon | Dictionary, Word generator |
+| Linguistics | Morphology, Pronunciation, Sound changes, Grammar |
 | Analysis | Statistics, Lexical analysis, Quiz, Compare languages |
 | Resources | Import, Export, Documentation |
 

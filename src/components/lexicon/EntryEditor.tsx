@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Collection, Dict, Entry, Ety, FieldDef, Form, Morpheme, MorphKind, Relation, Row, Section } from '@/lib/lexicon/types';
+import type { Dict, Entry, Ety, FieldDef, Form, Morpheme, MorphKind, Relation, Row, Section } from '@/lib/lexicon/types';
 import { MORPH_KINDS, REL_CHOICES, STATUSES, canEdit, emptyEntry, relLabel } from '@/lib/lexicon/types';
 import { applyPattern, morphLabel, segmentation } from '@/lib/lexicon/morph';
 import { addComment, addRelation, audioUrl, deleteAudioFile, deleteComment, deleteEntries, duplicateEntries, entryComments, findEntries, insertDef, loadEntry, removeAudio, removeRelation, restoreChange, saveEntry, updateComment, uploadAudio, type Comment } from '@/lib/lexicon/client';
@@ -77,9 +77,7 @@ export function EntryEditor({ dict, entryId }: { dict: Dict; entryId: string }) 
       const fresh = isNew ? null : await loadEntry(r.id).catch(() => null);
       const next: Entry = fresh ? { ...emptyEntry(), ...fresh, senses: fresh.senses.length ? fresh.senses : [{}] } : { ...entry, id: r.id, updated_at: r.updated_at };
       const row = toRow(next, r.id, r.updated_at);
-      const inColl = new Set(next.collections ?? []);
       update(d => ({ ...d, entries: isNew ? [...d.entries, row] : d.entries.map(x => (x.id === r.id ? row : x)),
-        collections: (d.collections ?? []).map(c => c.kind !== 'manual' ? c : inColl.has(c.id) ? (c.entries.includes(r.id) ? c : { ...c, entries: [...c.entries, r.id] }) : { ...c, entries: c.entries.filter(x => x !== r.id) }),
         morphemes: (d.morphemes ?? []).map(m => ({ ...m, uses: m.uses + (next.morph?.segments.includes(m.id) ? 1 : 0) - (entry.id && (saved.includes(m.id)) ? 1 : 0) })) }));
       toast({ kind: 'ok', text: r.unchanged ? 'No changes to save.' : `Saved “${entry.headword.trim()}”.` });
       if (then === 'new') { const blank = emptyEntry(); setEntry(blank); setSaved(strip(blank)); if (!isNew) router.push(`/l/${langId}/entry/new`); return; }
@@ -182,12 +180,10 @@ export function EntryEditor({ dict, entryId }: { dict: Dict; entryId: string }) 
             <label className="w-label">Part of speech
               <select className="w-select" value={entry.pos ?? ''} onChange={e => set({ pos: e.target.value || null })}><option value="">—</option>{dict.pos.map(p => <option key={p.id} value={p.id}>{p.name}{p.abbr ? ` (${p.abbr})` : ''}</option>)}</select>
             </label>
-            <label className="w-label">Word class
-              <select className="w-select" value={entry.cls ?? ''} onChange={e => set({ cls: e.target.value || null })}><option value="">—</option>{dict.classes.map(c => <option key={c.id} value={c.id}>{c.symbol ? c.symbol + ' ' : ''}{c.name}</option>)}</select>
-            </label>
+            <ClassPicker dict={dict} value={entry.cls} onChange={cls => set({ cls })} editable={editable} />
           </div>
           <Fields defs={fieldsIn('grammar')} entry={entry} set={set} />
-          <p className="lx-hint">Grammatical properties such as gender, number, case, noun class or aspect are defined for this language in <Link href={`/l/${langId}/settings#fields`}>Language settings</Link>; parts of speech and word classes there and on the <Link href={`/l/${langId}/word-classes`}>Word classes</Link> page.</p>
+          <p className="lx-hint">Grammatical properties such as gender, number, case, noun class or aspect are defined for this language in <Link href={`/l/${langId}/settings#fields`}>Language settings</Link>, along with its parts of speech. Word classes and tags are added right here, word by word.</p>
         </>)}
 
         {sec('usage', 'Usage', <>
@@ -217,7 +213,6 @@ export function EntryEditor({ dict, entryId }: { dict: Dict; entryId: string }) 
 
         {sec('metadata', 'Metadata', <>
           <TagPicker dict={dict} value={entry.tags} onChange={tags => set({ tags })} editable={editable} />
-          <CollectionPicker dict={dict} value={entry.collections ?? []} onChange={collections => set({ collections })} editable={editable} />
           <label className="w-label">Notes<textarea className="w-input" rows={3} value={entry.notes ?? ''} onChange={e => set({ notes: e.target.value })} maxLength={20000} /></label>
           <Fields defs={fieldsIn('metadata')} entry={entry} set={set} />
           {!isNew && <p className="lx-meta-line">Created {fmtDate(entry.created_at)} · Last modified {entry.updated_at ? fmtTime(entry.updated_at) : ''}</p>}
@@ -390,6 +385,42 @@ function Relationships({ entry, dict, langId, editable, onChanged }: { entry: En
   );
 }
 
+/* a word class, chosen from the language's classes or made here */
+function ClassPicker({ dict, value, onChange, editable }: { dict: Dict; value: string | null; onChange: (v: string | null) => void; editable: boolean }) {
+  const { update } = useDict();
+  const toast = useToast();
+  const [adding, setAdding] = useState(false);
+  const [name, setName] = useState('');
+  async function create() {
+    const n = name.trim(); if (!n) return;
+    const same = dict.classes.find(c => c.name.toLowerCase() === n.toLowerCase());
+    if (same) { onChange(same.id); setAdding(false); setName(''); return; }
+    try {
+      const c = await insertDef<Dict['classes'][number]>('lx_word_classes', { language_id: dict.language.id, name: n, position: dict.classes.length });
+      update(d => ({ ...d, classes: [...d.classes, c] }));
+      onChange(c.id); setAdding(false); setName('');
+    } catch (x) { toast({ kind: 'error', text: (x as Error).message }); }
+  }
+  return (
+    <div className="w-label">
+      <span>Word class</span>
+      {adding ? (
+        <form className="lx-row" onSubmit={e => { e.preventDefault(); void create(); }}>
+          <input className="w-input" autoFocus value={name} onChange={e => setName(e.target.value)} placeholder="New word class, e.g. animate" aria-label="New word class" maxLength={60} />
+          <button className="w-btn sm primary" disabled={!name.trim()}>Add</button>
+          <button type="button" className="w-btn sm" onClick={() => { setAdding(false); setName(''); }}>Cancel</button>
+        </form>
+      ) : (
+        <select className="w-select" value={value ?? ''} disabled={!editable} onChange={e => { if (e.target.value === '+new') setAdding(true); else onChange(e.target.value || null); }} aria-label="Word class">
+          <option value="">—</option>
+          {dict.classes.map(c => <option key={c.id} value={c.id}>{c.symbol ? c.symbol + ' ' : ''}{c.name}</option>)}
+          {editable && <option value="+new">New word class…</option>}
+        </select>
+      )}
+    </div>
+  );
+}
+
 function TagPicker({ dict, value, onChange, editable }: { dict: Dict; value: string[]; onChange: (v: string[]) => void; editable: boolean }) {
   const { update } = useDict();
   const toast = useToast();
@@ -534,34 +565,6 @@ function MorphologyForm({ dict, entry, set, editable }: { dict: Dict; entry: Ent
   );
 }
 
-function CollectionPicker({ dict, value, onChange, editable }: { dict: Dict; value: string[]; onChange: (v: string[]) => void; editable: boolean }) {
-  const { update, langId } = useDict();
-  const toast = useToast();
-  const [name, setName] = useState('');
-  const manual = (dict.collections ?? []).filter(c => c.kind === 'manual');
-  return (
-    <div className="w-label">
-      <span>Collections</span>
-      <div className="lx-tagpick">
-        {manual.length === 0 && <span className="lx-hint">No collections yet. <Link href={`/l/${langId}/collections`}>About collections</Link></span>}
-        {manual.map(c => (
-          <label key={c.id} className={'lx-tagchk' + (value.includes(c.id) ? ' on' : '')}>
-            <input type="checkbox" checked={value.includes(c.id)} disabled={!editable} onChange={e => onChange(e.target.checked ? [...value, c.id] : value.filter(x => x !== c.id))} />{c.name}
-          </label>
-        ))}
-        {editable && (
-          <form className="lx-tagnew" onSubmit={async e => {
-            e.preventDefault(); const n = name.trim(); if (!n) return;
-            try { const c = await insertDef<Collection>('lx_collections', { language_id: dict.language.id, name: n, kind: 'manual', position: (dict.collections ?? []).length }); update(d => ({ ...d, collections: [...(d.collections ?? []), { ...c, entries: [] }] })); onChange([...value, c.id]); setName(''); }
-            catch (x) { toast({ kind: 'error', text: (x as Error).message }); }
-          }}>
-            <input className="w-input sm" value={name} onChange={e => setName(e.target.value)} placeholder="New collection" aria-label="New collection" maxLength={120} />
-          </form>
-        )}
-      </div>
-    </div>
-  );
-}
 
 /* ── a recording for one pronunciation: record in the browser or upload a file; stored privately ── */
 function Audio({ lang, entryId, pron, editable }: { lang: string; entryId: string | null; pron: { id?: string; audio?: string | null; ipa: string }; editable: boolean }) {

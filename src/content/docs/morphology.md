@@ -19,7 +19,7 @@ Add morphemes here, or while segmenting an entry. The list shows how many entrie
 
 ### Segmenting entries
 
-In an entry’s **Morphology** section, **Built from** lists its morphemes in order: type a form or gloss to pick an existing morpheme, or create a new one there. The dictionary has a **Morphemes** column and can filter by morpheme, and the [Etymology](etymology) page lists the most productive roots.
+In an entry’s **Morphology** section, **Built from** lists its morphemes in order: type a form or gloss to pick an existing morpheme, or create a new one there. The dictionary has a **Morphemes** column and can filter by morpheme, and the Etymology page lists the most productive roots.
 
 ## Morphology rules
 

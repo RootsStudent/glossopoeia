@@ -9,8 +9,3 @@ export function tileColor(id: string) {
 export function tileLetter(name: string) {
   return (Array.from(name.trim())[0] ?? '?').toUpperCase();
 }
-/** a soft two-colour background for a project card's top */
-export function tileGradient(id: string) {
-  const a = tileColor(id), b = tileColor(id + '·');
-  return `linear-gradient(135deg, ${a} 0%, ${a === b ? '#8b5cf6' : b} 100%)`;
-}

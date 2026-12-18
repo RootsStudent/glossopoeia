@@ -1,21 +1,18 @@
 'use client';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
-import type { Collection, Dict, Morpheme, MorphKind, MorphRule, Phoneme, Phonology, Row, RuleKind } from '@/lib/lexicon/types';
+import type { Dict, Morpheme, MorphKind, MorphRule, Phoneme, Phonology, Row, RuleKind } from '@/lib/lexicon/types';
 import { MORPH_KINDS, RULE_KINDS, canEdit } from '@/lib/lexicon/types';
-import { apply, columns, defaultView, searchBlob, type Cond } from '@/lib/lexicon/query';
 import { applyPattern, morphLabel } from '@/lib/lexicon/morph';
 import { BACKNESS, CONSONANTS, HEIGHTS, MANNERS, OTHER_CONSONANTS, PLACES, VOWELS, ipaInfo, segmentIpa, studioInventory } from '@/lib/lexicon/ipa';
-import { addToCollection, deleteDef, insertDef, legacyConfig, orderCollection, removeFromCollection, savePhonology, updateDef } from '@/lib/lexicon/client';
+import { deleteDef, insertDef, legacyConfig, savePhonology, updateDef } from '@/lib/lexicon/client';
 import { AlphabetOrder, InflectionTables, SpellingRules } from './PolyglotTools';
 import { Icon } from '@/components/icons';
 import { useDict } from './DictProvider';
 import { PageHead } from './LangPages';
 import { PhonoTools } from './AnalysisPages';
 import { Confirm, Empty, useToast } from './ui';
-
-const gloss = (r: Row) => r.d[0] ?? r.tr[0] ?? r.g[0] ?? '';
 
 /* A text box that saves when it loses focus (or on Enter), and shows the stored value otherwise. */
 function Txt({ value, onSave, className = 'w-input sm', placeholder, max = 200, disabled, label, area }: {
@@ -27,156 +24,6 @@ function Txt({ value, onSave, className = 'w-input sm', placeholder, max = 200, 
   const p = { className, value: cur, placeholder, maxLength: max, disabled, 'aria-label': label, onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setV(e.target.value), onBlur: commit };
   return area ? <textarea rows={2} {...p} /> : <input {...p} onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); if (e.key === 'Escape') setV(null); }} />;
 }
-
-/* ═════════════════════════ Collections ═════════════════════════ */
-
-export function CollectionsPage({ dict }: { dict: Dict }) {
-  const { langId, update } = useDict();
-  const sp = useSearchParams();
-  const router = useRouter();
-  const toast = useToast();
-  const editable = canEdit(dict.role);
-  const list = dict.collections ?? [];
-  const [sel, setSel] = useState<string | null>(sp.get('c') ?? list[0]?.id ?? null);
-  const cur = list.find(c => c.id === sel) ?? null;
-  const [name, setName] = useState('');
-  const [desc, setDesc] = useState('');
-  const cols = useMemo(() => columns(dict), [dict]);
-  const byId = useMemo(() => new Map(dict.entries.map(r => [r.id, r])), [dict.entries]);
-  const blobs = useMemo(() => new Map(dict.entries.map(r => [r.id, searchBlob(r, dict, false)])), [dict]);
-  const smartRows = (c: Collection) => {
-    const f = c.filter ?? {};
-    const accents = !!f.accents;
-    const b = accents ? new Map(dict.entries.map(r => [r.id, searchBlob(r, dict, true)])) : blobs;
-    return apply(dict.entries, b, { ...defaultView(), q: f.q ?? '', accents, filter: { join: f.join ?? 'and', conds: (f.conds ?? []) as Cond[] } }, cols);
-  };
-  const rowsOf = (c: Collection): Row[] => (c.kind === 'manual' ? c.entries.map(id => byId.get(id)).filter(Boolean) as Row[] : smartRows(c));
-  const patch = (id: string, p: Partial<Collection>) => update(d => ({ ...d, collections: (d.collections ?? []).map(c => (c.id === id ? { ...c, ...p } : c)) }));
-  const [delOpen, setDelOpen] = useState(false);
-
-  async function create(e: React.FormEvent) {
-    e.preventDefault();
-    try {
-      const c = await insertDef<Collection>('lx_collections', { language_id: langId, name: name.trim(), description: desc.trim() || null, kind: 'manual', position: list.length });
-      update(d => ({ ...d, collections: [...(d.collections ?? []), { ...c, entries: [] }] })); setSel(c.id); setName(''); setDesc('');
-    } catch (x) { toast({ kind: 'error', text: (x as Error).message }); }
-  }
-  function toExport(c: Collection) {
-    try { sessionStorage.setItem(`gp.export.${langId}`, JSON.stringify(rowsOf(c).map(r => r.id))); sessionStorage.setItem(`gp.export.${langId}.label`, c.name); } catch {}
-    router.push(`/l/${langId}/export?scope=collection`);
-  }
-
-  return (
-    <div className="lx-page lx-colls">
-      <PageHead dict={dict} title="Collections" lede="Sets of entries: hand-picked lists in your own order, and smart collections that keep a search and filters and always show what matches. An entry can be in any number of collections." />
-      <div className="lx-split">
-        <aside className="lx-splitnav" aria-label="Collections">
-          {list.length === 0 && <p className="lx-hint">No collections yet.</p>}
-          <ul className="lx-navlist">{list.map(c => (
-            <li key={c.id}><button type="button" aria-current={c.id === sel} onClick={() => setSel(c.id)}>
-              <span><b>{c.name}</b>{c.description && <small>{c.description}</small>}</span>
-              <span className="lx-navmeta"><span className={'lx-badge' + (c.kind === 'smart' ? ' s-review' : '')}>{c.kind === 'smart' ? 'Smart' : 'Hand-picked'}</span><em>{rowsOf(c).length.toLocaleString()}</em></span>
-            </button></li>
-          ))}</ul>
-          {editable && (
-            <form className="lx-col lx-newcoll" onSubmit={create}>
-              <div className="lx-sub">New hand-picked collection</div>
-              <input className="w-input sm" value={name} onChange={e => setName(e.target.value)} placeholder="Name, e.g. Basic vocabulary" maxLength={120} aria-label="Name" />
-              <input className="w-input sm" value={desc} onChange={e => setDesc(e.target.value)} placeholder="Description (optional)" maxLength={4000} aria-label="Description" />
-              <button className="w-btn sm primary" disabled={!name.trim()}><Icon name="plus" />Create</button>
-              <p className="lx-hint">For a smart collection, search or filter the <Link href={`/l/${langId}/dictionary`}>dictionary</Link> and choose <b>Save as collection</b>.</p>
-            </form>
-          )}
-        </aside>
-
-        <section className="lx-splitmain">
-          {!cur ? (
-            <Empty icon="collection" title="Group entries the way you work">
-              <p>Examples: basic vocabulary, food, animals, words needing revision. Hand-picked collections keep your order; smart ones update themselves.</p>
-            </Empty>
-          ) : (
-            <CollectionDetail key={cur.id} dict={dict} c={cur} rows={rowsOf(cur)} editable={editable} patch={p => patch(cur.id, p)} onExport={() => toExport(cur)} onDelete={() => setDelOpen(true)} />
-          )}
-        </section>
-      </div>
-      {delOpen && cur && (
-        <Confirm title={`Delete the collection “${cur.name}”?`} action="Delete collection" onClose={() => setDelOpen(false)}
-          body={<p>Only the collection goes; its entries stay in the dictionary.</p>}
-          onConfirm={async () => {
-            try { await deleteDef('lx_collections', cur.id); update(d => ({ ...d, collections: (d.collections ?? []).filter(c => c.id !== cur.id) })); setSel(null); setDelOpen(false); }
-            catch (x) { toast({ kind: 'error', text: (x as Error).message }); }
-          }} />
-      )}
-    </div>
-  );
-}
-
-function CollectionDetail({ dict, c, rows, editable, patch, onExport, onDelete }: { dict: Dict; c: Collection; rows: Row[]; editable: boolean; patch: (p: Partial<Collection>) => void; onExport: () => void; onDelete: () => void }) {
-  const { langId } = useDict();
-  const toast = useToast();
-  const [q, setQ] = useState('');
-  const pos = useMemo(() => new Map(dict.pos.map(p => [p.id, p])), [dict.pos]);
-  const manual = c.kind === 'manual';
-  const hits = manual && q.trim() ? dict.entries.filter(r => !c.entries.includes(r.id) && (r.h.toLowerCase().includes(q.trim().toLowerCase()) || gloss(r).toLowerCase().includes(q.trim().toLowerCase()))).slice(0, 8) : [];
-  const save = async (p: Partial<Collection>) => { try { await updateDef('lx_collections', c.id, p); patch(p); } catch (e) { toast({ kind: 'error', text: (e as Error).message }); } };
-  async function order(ids: string[]) { patch({ entries: ids }); try { await orderCollection(c.id, ids); } catch (e) { toast({ kind: 'error', text: (e as Error).message }); } }
-  async function add(r: Row) {
-    try { await addToCollection(c.id, [r.id], c.entries.length); patch({ entries: [...c.entries, r.id] }); setQ(''); } catch (e) { toast({ kind: 'error', text: (e as Error).message }); }
-  }
-  async function remove(id: string) {
-    try { await removeFromCollection(c.id, [id]); patch({ entries: c.entries.filter(x => x !== id) }); } catch (e) { toast({ kind: 'error', text: (e as Error).message }); }
-  }
-  const move = (i: number, d: number) => { const a = [...c.entries]; const j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; void order(a); };
-  const conds = c.filter?.conds ?? [];
-  return (
-    <>
-      <div className="lx-colhead">
-        <div className="lx-col lx-grow">
-          {editable ? <Txt className="w-input lx-colname" value={c.name} label="Collection name" max={120} onSave={v => (v ? save({ name: v }) : undefined)} /> : <h2>{c.name}</h2>}
-          {editable ? <Txt className="w-input sm" value={c.description} label="Description" placeholder="Description" max={4000} onSave={v => save({ description: v })} /> : c.description && <p className="lx-hint">{c.description}</p>}
-        </div>
-        <div className="lx-row lx-colacts">
-          <Link href={`/l/${langId}/dictionary?collection=${c.id}`} className="w-btn sm"><Icon name="table" />Open in dictionary</Link>
-          <button type="button" className="w-btn sm" onClick={onExport} disabled={!rows.length}><Icon name="export" />Export</button>
-          {editable && <button type="button" className="w-btn sm danger" onClick={onDelete}><Icon name="trash" />Delete</button>}
-        </div>
-      </div>
-      {!manual && (
-        <p className="lx-hint lx-smartnote">
-          Smart collection: {c.filter?.q ? <>search “<b>{c.filter.q}</b>”</> : 'no search words'}{conds.length ? `, ${conds.length} ${conds.length === 1 ? 'filter' : 'filters'} (${c.filter?.join === 'or' ? 'any' : 'all'} must match)` : ''}.
-          It updates as entries change. To change it, <Link href={`/l/${langId}/dictionary?collection=${c.id}`}>open it in the dictionary</Link>, adjust the search or filters and choose <b>Update “{c.name}”</b>.
-        </p>
-      )}
-      {manual && editable && (
-        <div className="lx-pick lx-coladd">
-          <input className="w-input" value={q} onChange={e => setQ(e.target.value)} placeholder="Add an entry: type a headword or meaning" aria-label="Add an entry"
-            onKeyDown={e => { if (e.key === 'Enter' && hits[0]) { e.preventDefault(); void add(hits[0]); } }} />
-          {hits.length > 0 && <ul className="lx-pick-res">{hits.map(r => <li key={r.id}><button type="button" onClick={() => add(r)}><b>{r.h}</b><span>{gloss(r)}</span><small>{r.p ? pos.get(r.p)?.abbr ?? pos.get(r.p)?.name : ''}</small></button></li>)}</ul>}
-        </div>
-      )}
-      {rows.length === 0 ? <p className="lx-hint">{manual ? 'Empty. Add entries above, from an entry’s Metadata section, or select several in the dictionary and choose Add to collection.' : 'No entries match right now.'}</p> : (
-        <>
-          <div className="lx-row lx-colbar"><span className="d-dim">{rows.length.toLocaleString()} {rows.length === 1 ? 'entry' : 'entries'}{manual ? ', in your order' : ', A to Z'}</span>
-            {manual && editable && rows.length > 1 && <button type="button" className="d-linkbtn" onClick={() => order([...c.entries].sort((a, b) => (byH(dict, a)).localeCompare(byH(dict, b))))}>Sort A to Z</button>}
-          </div>
-          <ol className="lx-collist">{rows.slice(0, 500).map((r, i) => (
-            <li key={r.id}>
-              {manual && <span className="lx-num">{i + 1}</span>}
-              <Link href={`/l/${langId}/entry/${r.id}`} className="lx-collink"><b className="lx-serif">{r.h}</b>{r.i && <span className="lx-ipa">/{r.i}/</span>}{r.p && <abbr>{pos.get(r.p)?.abbr ?? pos.get(r.p)?.name}</abbr>}<span>{gloss(r)}</span></Link>
-              {manual && editable && <span className="lx-segacts">
-                <button type="button" className="w-icon sm" aria-label={`Move ${r.h} up`} onClick={() => move(i, -1)} disabled={i === 0}><span aria-hidden>↑</span></button>
-                <button type="button" className="w-icon sm" aria-label={`Move ${r.h} down`} onClick={() => move(i, 1)} disabled={i === rows.length - 1}><span aria-hidden>↓</span></button>
-                <button type="button" className="w-icon sm" aria-label={`Remove ${r.h} from the collection`} onClick={() => remove(r.id)}><Icon name="close" /></button>
-              </span>}
-            </li>
-          ))}</ol>
-          {rows.length > 500 && <p className="lx-hint">The first 500 are listed; open it in the dictionary to see all.</p>}
-        </>
-      )}
-    </>
-  );
-}
-const byH = (d: Dict, id: string) => d.entries.find(r => r.id === id)?.h.toLowerCase() ?? '';
 
 /* ═════════════════════════ Morphology ═════════════════════════ */
 

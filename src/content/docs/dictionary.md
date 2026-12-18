@@ -21,7 +21,7 @@ In the table:
 | IPA | The first pronunciation |
 | Part of speech, Word class | As set in the entry |
 | Definition, Translation, Gloss | From the entry’s senses (several senses are numbered) |
-| Tags, Collections, Morphemes | What the entry belongs to or is built from |
+| Tags, Morphemes | What the entry is labelled with or built from |
 | Status | Draft, In review, Approved or Deprecated |
 | Alternate spellings, Transliteration | From Basic information |
 | Notes, Examples, Etymology, Related words | Summaries of those sections |
@@ -43,7 +43,7 @@ Accents are ignored by default, so `e` finds `é`. Turn **Match accents** on whe
 
 - Text columns: *contains*, *does not contain*, *is*, *starts with*, *ends with*, *is empty*, *is not empty*.
 - Lists (part of speech, word class, status): *is*, *is not*, *is empty*, *is not empty*.
-- Tags, collections and morphemes: *includes*, *does not include*, *is empty*, *is not empty*.
+- Tags and morphemes: *includes*, *does not include*, *is empty*, *is not empty*.
 - Numbers: =, ≠, <, >; yes-or-no fields: *is yes*, *is not yes*.
 - Dates: *in the last … days*, *before*, *after*.
 
@@ -53,15 +53,12 @@ Accents are ignored by default, so `e` finds `é`. Turn **Match accents** on whe
 
 A **view** remembers the columns, sort, search and filters. Open **Views**, give the current setup a name and save it; choose it later to get the same list back. **Replace with the current settings** updates a view. Views are personal: other people who open the language do not see yours.
 
-A set of filters can also become a **smart collection**, which is shared with everyone who can open the language; see [Collections](organizing#collections).
-
 ## Changing many entries at once
 
 Tick the boxes at the start of rows (or press <kbd>Ctrl A</kbd> to select every entry shown), and a bar appears with the number selected and:
 
 - **Part of speech**, **Word class** and **Status**: set them for every selected entry.
 - **Add tag** and **Remove tag**.
-- **Add to collection**, including **New collection…**.
 - **Set field**: a [custom field](language-settings#custom-fields), for every selected entry.
 - **Duplicate**: copies the entries as new entries you can edit freely.
 - **Export**: the selected entries as a CSV file.

@@ -13,7 +13,6 @@ export const NAV: { group: string; pages: { slug: string; title: string }[] }[] 
   { group: 'The dictionary', pages: [
     { slug: 'dictionary', title: 'Browsing and editing the dictionary' },
     { slug: 'entries', title: 'Entries' },
-    { slug: 'organizing', title: 'Collections, word classes and tags' },
     { slug: 'language-settings', title: 'Language settings and custom fields' },
   ] },
   { group: 'Sounds', pages: [
@@ -35,9 +34,6 @@ export const NAV: { group: string; pages: { slug: string; title: string }[] }[] 
     { slug: 'sc-testing', title: 'Testing, errors and warnings' },
     { slug: 'sc-examples', title: 'Example sets' },
     { slug: 'sc-reference', title: 'Notation reference' },
-  ] },
-  { group: 'History', pages: [
-    { slug: 'etymology', title: 'Etymology and families' },
   ] },
   { group: 'Analysis', pages: [
     { slug: 'statistics-and-analysis', title: 'Statistics, analysis and comparison' },

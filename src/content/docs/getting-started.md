@@ -5,12 +5,12 @@ This walk-through builds a small language from nothing: its sounds, a few words,
 ## 1. Create an account and a language
 
 1. Sign up with an email address and password, and confirm the email if asked.
-2. Open **Languages** in the sidebar and choose **New language**.
+2. On the **Overview**, choose **New language** (or open a project and add the language there).
 3. Give it a name (for example *Old Veshari*). The native name, classification and description are optional and can be changed later.
 4. Choose a project to keep it in, or leave it standalone. Projects group related languages, such as a family; see [Projects, languages and the workspace](concepts).
 5. Leave **Start with common parts of speech** ticked to get noun, verb, adjective and the rest.
 
-The language opens in its **Dictionary**, which is empty. Every tool in the sidebar now works on this language. The language menu at the top switches between languages.
+The language opens in its **Dictionary**, which is empty. Every tool in the sidebar now works on this language. To switch to another language, go back to the **Overview** and choose it.
 
 > **Tip:** to look around first, choose **Start from Examplish** on the Home page. It is a small language with every tool filled in, and a daughter language; it is copied into the dictionary as soon as it opens.
 

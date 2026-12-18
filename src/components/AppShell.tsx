@@ -84,7 +84,6 @@ export function AppShell({ user, collapsed: collapsed0, languages, children }: {
         <Crumbs path={path} active={active} routePage={m?.[2] ?? null} />
         <Suspense fallback={<div className="w-search" />}><SearchBox /></Suspense>
         <div className="w-top-actions">
-          <LangSelect languages={languages} active={active} path={path} />
           <Notifications />
           <ProfileMenu user={user} />
         </div>
@@ -97,10 +96,8 @@ export function AppShell({ user, collapsed: collapsed0, languages, children }: {
       </main>
       <nav className="w-bottom" aria-label="Sections">
         <BottomLink href="/dashboard" icon="home" cur={path === '/dashboard'}>Overview</BottomLink>
-        <BottomLink href="/languages" icon="languages" cur={path.startsWith('/languages')}>Languages</BottomLink>
         {active ? <BottomLink href={langHref(active.id)} icon="dictionary" cur={/\/dictionary|\/entry/.test(path)}>Dictionary</BottomLink>
           : <BottomLink href="/sound-changes" icon="soundchange" cur={path === '/sound-changes'}>Sound changes</BottomLink>}
-        <BottomLink href="/projects" icon="folder" cur={path.startsWith('/projects')}>Projects</BottomLink>
         <BottomLink href="/search" icon="search" cur={path === '/search'}>Search</BottomLink>
       </nav>
       {drawer && (
@@ -137,14 +134,13 @@ function Nav({ path, user, collapsed, active, languages }: { path: string; user:
   const sec = (id: string, title: string, kids: React.ReactNode) => <Section id={id} title={title} open={!closed.includes(id)} onFlip={flip} collapsed={collapsed}>{kids}</Section>;
   return (
     <>
-      <Link href={active ? langHref(active.id, 'settings') : '/languages'} className={'w-active' + (active ? '' : ' none')} title={active ? `${active.name}: language settings` : 'Choose a language'}>
+      {/* the open language; languages are chosen on the Overview: project, then language */}
+      <Link href={active ? langHref(active.id, 'settings') : '/dashboard'} className={'w-active' + (active ? '' : ' none')} title={active ? `${active.name}: language settings` : 'Open a language from the Overview'}>
         <span className="w-active-mark" aria-hidden>{active ? active.name.trim()[0]?.toUpperCase() : '?'}</span>
-        <span className="w-active-txt"><small>{active ? (active.projectName ?? 'Standalone language') : 'No language open'}</small><b>{active ? active.name : languages?.length ? 'Choose a language' : 'Create a language'}</b></span>
+        <span className="w-active-txt"><small>{active ? (active.projectName ?? 'Language without a project') : 'No language open'}</small><b>{active ? active.name : languages?.length ? 'Choose on the Overview' : 'Create a language'}</b></span>
       </Link>
       {sec('workspace', 'Workspace', <>
-        <NavLink href="/dashboard" icon="home" cur={path === '/dashboard'}>Overview</NavLink>
-        <NavLink href="/projects" icon="folder" cur={path.startsWith('/projects') || ['/recent', '/shared', '/starred', '/archived', '/trash'].includes(path)}>Projects</NavLink>
-        <NavLink href="/languages" icon="languages" cur={path.startsWith('/languages')}>Languages</NavLink>
+        <NavLink href="/dashboard" icon="home" cur={path === '/dashboard' || path.startsWith('/projects') || path.startsWith('/p/') || ['/recent', '/shared', '/starred', '/archived', '/trash'].includes(path)}>Overview</NavLink>
       </>)}
       {active ? <>
         {sec('lexicon', 'Lexicon', group('lexicon'))}
@@ -205,7 +201,8 @@ function Crumbs({ path, active, routePage }: { path: string; active: ShellLang |
   let items: { label: string; href?: string }[];
   if (path.startsWith('/l/') && active) {
     items = [
-      active.projectId ? { label: active.projectName ?? 'Project', href: `/p/${active.projectId}` } : { label: 'Languages', href: '/languages' },
+      { label: 'Overview', href: '/dashboard' },
+      ...(active.projectId ? [{ label: active.projectName ?? 'Project', href: `/p/${active.projectId}` }] : []),
       { label: active.name, href: langHref(active.id) },
       { label: routePage === 'entry' ? 'Entry' : routePage === 'settings' ? 'Language settings' : langPage(routePage ?? '')?.label ?? 'Dictionary' },
     ];
@@ -224,44 +221,6 @@ function Crumbs({ path, active, routePage }: { path: string; active: ShellLang |
   );
 }
 
-/* ── language selector: switches the active language, keeping the current page ── */
-function LangSelect({ languages, active, path }: { languages: ShellLang[] | null; active: ShellLang | null; path: string }) {
-  const { open, setOpen, ref } = usePopover();
-  const router = useRouter();
-  const [q, setQ] = useState('');
-  const inp = useRef<HTMLInputElement>(null);
-  useEffect(() => { if (open) { setQ(''); setTimeout(() => inp.current?.focus(), 0); } }, [open]);
-  if (!languages) return null;
-  const page = path.match(/^\/l\/[0-9a-f-]{36}\/([^/]+)/)?.[1];
-  const target = (id: string) => langHref(id, page && page !== 'entry' ? page : 'dictionary');
-  const list = languages.filter(l => !l.archived && (!q.trim() || (l.name + ' ' + (l.projectName ?? '')).toLowerCase().includes(q.trim().toLowerCase())));
-  const groups = new Map<string, ShellLang[]>();
-  for (const l of list) { const k = l.projectName ?? ''; groups.set(k, [...(groups.get(k) ?? []), l]); }
-  return (
-    <div className="w-pop" ref={ref}>
-      <button type="button" className="w-langsel" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(o => !o)} title="Current language">
-        <Icon name="languages" /><span className="w-hide-sm">{active ? active.name : 'Choose a language'}</span><Icon name="chev" />
-      </button>
-      {open && (
-        <div className="w-menu right w-langmenu" role="dialog" aria-label="Choose a language">
-          <input ref={inp} className="w-langq" value={q} onChange={e => setQ(e.target.value)} placeholder="Find a language" aria-label="Find a language"
-            onKeyDown={e => { if (e.key === 'Enter' && list[0]) { setOpen(false); router.push(target(list[0].id)); } }} />
-          <div className="w-langlist">
-            {list.length === 0 && <p className="w-notif-empty">{languages.length ? 'No match.' : 'No languages yet.'}</p>}
-            {[...groups.entries()].map(([g, ls]) => (
-              <div key={g || '_'}>
-                <div className="w-langgrp">{g || 'Standalone'}</div>
-                {ls.map(l => <Link key={l.id} href={target(l.id)} onClick={() => setOpen(false)} className={active?.id === l.id ? 'cur' : ''} aria-current={active?.id === l.id ? 'true' : undefined}>{l.name}</Link>)}
-              </div>
-            ))}
-          </div>
-          <hr />
-          <Link href="/languages?new=1" onClick={() => setOpen(false)} className="w-langnew"><Icon name="plus" />New language</Link>
-        </div>
-      )}
-    </div>
-  );
-}
 
 /* ── search ── */
 function SearchBox() {

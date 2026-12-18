@@ -355,7 +355,6 @@ export function ExportPage({ dict }: { dict: Dict }) {
           relation_types: dict.reltypes.map(t => ({ name: t.name, inverse_name: t.inverse_name })),
           morphemes: (dict.morphemes ?? []).map(m => ({ id: m.id, form: m.form, kind: m.kind, gloss: m.gloss, meaning: m.meaning, notes: m.notes })),
           rules: (dict.rules ?? []).map(r => ({ id: r.id, name: r.name, kind: r.kind, part_of_speech: r.pos_id ? pos.get(r.pos_id) ?? null : null, pattern: r.pattern, description: r.description, examples: r.examples })),
-          collections: (dict.collections ?? []).map(c => ({ name: c.name, description: c.description, kind: c.kind, filter: c.filter, entries: c.kind === 'manual' ? c.entries : undefined })),
           phonemes: (dict.phonemes ?? []).map(p => ({ symbol: p.symbol, kind: p.kind, place: p.place, manner: p.manner, voiced: p.voiced, height: p.height, backness: p.backness, rounded: p.rounded, grapheme: p.grapheme, allophones: p.allophones, notes: p.notes })),
           phonology: dict.phonology ? { syllable: dict.phonology.syllable, phonotactics: dict.phonology.phonotactics, stress: dict.phonology.stress, tone: dict.phonology.tone, notes: dict.phonology.notes } : null,
           entries: all.map(e => ({
@@ -396,7 +395,6 @@ export function ExportPage({ dict }: { dict: Dict }) {
           {dict.tags.length > 0 && <label className="lx-inline"><input type="radio" checked={scope === 'tag'} onChange={() => setScope('tag')} />Entries tagged
             <select className="w-select sm" value={tag} onChange={e => { setTag(e.target.value); setScope('tag'); }} aria-label="Tag">{dict.tags.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>}
         </fieldset>
-        {(dict.collections ?? []).length > 0 && <p className="lx-hint">To export a collection, open it on the <Link href={`/l/${langId}/collections`}>Collections</Link> page and choose Export.</p>}
       </section>
       <section className="lx-block">
         <h2>Format</h2>

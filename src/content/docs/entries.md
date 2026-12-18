@@ -37,7 +37,7 @@ Drag the handle or use the arrows to reorder senses.
 
 ### Grammar
 
-**Part of speech** and **Word class** (see [Organizing](organizing#word-classes)), and the custom fields placed in this section, such as gender, noun class or aspect. Define those fields in [Language settings](language-settings#custom-fields).
+**Part of speech** and **Word class** (choose one, or **New word class…** to make one right there), and the custom fields placed in this section, such as gender, noun class or aspect. Define those fields in [Language settings](language-settings#custom-fields).
 
 ### Usage
 
@@ -81,7 +81,7 @@ A relationship is stored once and shown on both entries. You can add your own ki
 
 ### Metadata
 
-**Tags**, **Collections**, **Notes**, custom fields placed here, the dates the entry was created and last modified, and its **history**.
+**Tags** (tick existing ones, or type a new tag and press Enter), **Notes**, custom fields placed here, the dates the entry was created and last modified, and its **history**.
 
 ## History
 

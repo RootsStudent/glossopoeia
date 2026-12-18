@@ -27,16 +27,4 @@ export function describe(a: DashActivity): { area: Area; text: string; quote: st
   }
 }
 
-export const AREA_LABEL: Record<Area, string> = {
-  lexicon: 'Lexicon', sound: 'Sound changes', grammar: 'Grammar', phonology: 'Phonology', family: 'Languages', learning: 'Learning', project: 'Project',
-};
-
-/** "Today", "Yesterday", or a date, in the person's own time zone (call in the browser). */
-export function dayLabel(iso: string, now = new Date()) {
-  const d = new Date(iso), key = (t: Date) => t.toDateString();
-  const y = new Date(now); y.setDate(y.getDate() - 1);
-  if (key(d) === key(now)) return 'Today';
-  if (key(d) === key(y)) return 'Yesterday';
-  return d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', ...(d.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}) });
-}
 export const clock = (iso: string) => new Date(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });

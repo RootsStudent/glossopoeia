@@ -14,13 +14,11 @@ Glossopoeia is a workspace for constructed languages: a full dictionary for ever
 |---|---|---|
 | Dictionary | Every entry as a table or cards: search, filter, sort, bulk edit | [Browsing and editing](dictionary) |
 | Entry | One word: meanings, pronunciations and recordings, examples, grammar, morphology, etymology, relationships, history | [Entries](entries) |
-| Collections, word classes, tags | Ways to group entries | [Organizing](organizing) |
 | Pronunciation | Sound inventory on IPA charts, syllables, stress, spelling-to-IPA rules, alphabetical order | [Sounds, spelling and IPA](pronunciation) |
 | Word generator | New words that fit the language’s sounds | [Word generator](word-generator) |
 | Morphology | Roots and affixes, morphology rules, inflection tables | [Morphemes](morphology), [Inflection tables](inflection-tables) |
 | Grammar | The reference grammar as documents | [Grammar documents](grammar) |
 | Sound changes | Changes from a parent language; deriving its descendants | [Sound changes](sound-changes), [Rules](sc-rules), [Examples](sc-examples) |
-| Etymology | Word histories across languages | [Etymology and families](etymology) |
 | Statistics, analysis, comparison | Counts, charts, patterns, basic vocabulary, comparing languages | [Statistics and analysis](statistics-and-analysis) |
 | Quiz | Vocabulary practice | [Quiz](quiz) |
 | Import and export | Spreadsheets and files in and out | [Import and export](import-export) |

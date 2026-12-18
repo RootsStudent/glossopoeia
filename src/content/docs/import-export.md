@@ -1,6 +1,6 @@
 # Import and export
 
-Bring a word list into a dictionary from a spreadsheet or file, and take any dictionary out again: whole, or just a selection, a tag or a collection.
+Bring a word list into a dictionary from a spreadsheet or file, and take any dictionary out again: whole, or just a selection or a tag.
 
 ## Importing
 
@@ -64,7 +64,7 @@ Open **Export** (under Resources), or use the **Export** menu in the dictionary.
 ### Which entries
 
 - **All entries**.
-- **The selection** you came with, from the dictionary (selected or shown entries) or from a collection’s **Export**.
+- **The selection** you came with, from the dictionary (selected or shown entries).
 - **Entries tagged** with a given tag.
 
 ### Format and fields
@@ -74,7 +74,7 @@ Open **Export** (under Resources), or use the **Export** menu in the dictionary.
 | CSV | The chosen columns, UTF-8 with a byte-order mark so Excel reads accents correctly |
 | TSV | The same, tab-separated |
 | Excel (`.xlsx`) | The same, as a workbook |
-| JSON | **Everything**: the language and its settings (inflection tables, spelling rules, alphabetical order), parts of speech, word classes, tags, custom fields, relationship types, morphemes, morphology rules, collections, the sound inventory and phonology, and every entry in full (senses, pronunciations, examples, forms, etymology, relationships, custom field values) |
+| JSON | **Everything**: the language and its settings (inflection tables, spelling rules, alphabetical order), parts of speech, word classes, tags, custom fields, relationship types, morphemes, morphology rules, the sound inventory and phonology, and every entry in full (senses, pronunciations, examples, forms, etymology, relationships, custom field values) |
 
 For CSV, TSV and Excel, choose the columns. Definitions keep their senses apart with ` | `, and inflected forms are written `label: form; …`, so an exported file imports back cleanly.
 
@@ -85,4 +85,4 @@ JSON is the format to keep as a **backup**. Importing a JSON export into another
 - **Spreadsheets**: export as CSV (UTF-8) or `.xlsx`, then import and match the columns.
 - **Other conlanging tools**: export the lexicon to a spreadsheet, then import it here. Recreate declensions as [inflection tables](inflection-tables) and pronunciation rules as [spelling rules](pronunciation#from-spelling-to-pronunciation).
 - **Sound change rules**: open a plain text file of rules with **Open** on the Sound changes page, then adjust it to the [notation](sc-rules).
-- **The studio**: studio languages are copied into the dictionary from the Languages page; see [The studio](studio).
+- **The studio**: studio languages are copied into the dictionary when their project is opened; see [The studio](studio).

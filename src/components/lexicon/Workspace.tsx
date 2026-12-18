@@ -36,83 +36,108 @@ const ago = (iso: string) => {
 
 /* ───────────────────────── Overview ───────────────────────── */
 
-export function Overview({ data, name, pending }: { data: OverviewData; name: string; pending: StudioPending[] }) {
+export interface OverviewProject { id: string; name: string; description: string | null; color: string | null; updatedAt: string; mine: boolean }
+
+/* Overview: the way in. Choose a project, then a language in it; or a language that stands alone. */
+export function Overview({ data, name, pending, projects, langs, options }: {
+  data: OverviewData; name: string; pending: StudioPending[]; projects: OverviewProject[]; langs: LangRow[]; options: ProjectOpt[];
+}) {
   const [creating, setCreating] = useState(false);
-  const last = data.recent_languages[0];
+  const live = langs.filter(l => !l.archived_at && !l.deleted_at);
+  const inProject = (id: string) => live.filter(l => l.project_id === id);
+  const standalone = live.filter(l => !l.project_id).sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+  const sorted = [...projects].sort((a, b) => {
+    const la = inProject(a.id).reduce((m, l) => (l.updated_at > m ? l.updated_at : m), a.updatedAt);
+    const lb = inProject(b.id).reduce((m, l) => (l.updated_at > m ? l.updated_at : m), b.updatedAt);
+    return lb.localeCompare(la);
+  });
+  const empty = !projects.length && !standalone.length && !pending.length;
   return (
     <div className="d-page ws-page">
       <header className="d-pagehead">
-        <div><h1>Overview</h1><p>Welcome back{name ? `, ${name}` : ''}. Your languages, projects and recent dictionary work.</p></div>
+        <div><h1>Overview</h1><p>Welcome{name ? `, ${name}` : ''}. Choose a project, then a language to work in.</p></div>
         <div className="lx-row">
-          {last && <Link href={langHref(last.id)} className="w-btn"><Icon name="dictionary" />Open {last.name}</Link>}
           <Link href="/projects/new" className="w-btn"><Icon name="folder" />New project</Link>
           <button type="button" className="w-btn primary" onClick={() => setCreating(true)}><Icon name="plus" />New language</button>
         </div>
       </header>
       {pending.length > 0 && <StudioBanner pending={pending} />}
-      <dl className="ws-stats">
-        <div><dt>Languages</dt><dd>{data.languages.toLocaleString()}</dd><Link href="/languages">Manage</Link></div>
-        <div><dt>Projects</dt><dd>{data.projects.toLocaleString()}</dd><Link href="/projects">Browse</Link></div>
-        <div><dt>Dictionary entries</dt><dd>{data.entries.toLocaleString()}</dd>{last && <Link href={langHref(last.id)}>Latest dictionary</Link>}</div>
-      </dl>
 
-      {data.languages === 0 && !pending.length ? (
-        <Empty icon="languages" title="No languages yet">
-          <p>A language holds a dictionary: entries with their pronunciation, meanings, examples, etymology and relationships. It can stand alone or belong to a project.</p>
-          <button type="button" className="w-btn primary" onClick={() => setCreating(true)}><Icon name="plus" />Create your first language</button>
+      {empty ? (
+        <Empty icon="languages" title="Nothing here yet">
+          <p>A project groups related languages, such as a family or a world; a language holds a dictionary, its sounds, grammar and sound changes.</p>
+          <div className="lx-row" style={{ justifyContent: 'center' }}>
+            <Link href="/projects/new?intent=language&start=tutorial" className="w-btn primary"><Icon name="spark" />Start with the guided set-up</Link>
+            <button type="button" className="w-btn" onClick={() => setCreating(true)}><Icon name="plus" />Create a language</button>
+          </div>
         </Empty>
       ) : (
-        <div className="ws-grid">
-          <section className="ws-card">
-            <h2>Recent languages</h2>
-            {data.recent_languages.length ? (
-              <ul className="ws-list">{data.recent_languages.map(l => (
-                <li key={l.id}><Link href={langHref(l.id)}><b className="lx-serif">{l.name}</b>{l.native_name && <i className="lx-native">{l.native_name}</i>}</Link>
-                  <span>{l.entries.toLocaleString()} {l.entries === 1 ? 'entry' : 'entries'}{l.project_name ? ` · ${l.project_name}` : ''}</span><time dateTime={l.at}>{ago(l.at)}</time></li>
-              ))}</ul>
-            ) : <p className="lx-hint">None yet.</p>}
-          </section>
-          <section className="ws-card">
-            <h2>Recently edited entries</h2>
-            {data.recent_entries.length ? (
-              <ul className="ws-list">{data.recent_entries.map(e => (
-                <li key={e.id}><Link href={`/l/${e.language_id}/entry/${e.id}`}><b className="lx-serif">{e.headword}</b></Link>
-                  <span>{e.language_name} · {ACTION[e.action] ?? e.action}</span><time dateTime={e.at}>{ago(e.at)}</time></li>
-              ))}</ul>
-            ) : <p className="lx-hint">Entries you add or edit appear here.</p>}
-          </section>
-          <section className="ws-card">
-            <h2>Recent projects</h2>
-            {data.recent_projects.length ? (
-              <ul className="ws-list">{data.recent_projects.map(p => (
-                <li key={p.id}><Link href={`/p/${p.id}`}><b>{p.name}</b></Link>
-                  <span>{p.languages.toLocaleString()} {p.languages === 1 ? 'language' : 'languages'}</span><time dateTime={p.at}>{ago(p.at)}</time></li>
-              ))}</ul>
-            ) : <p className="lx-hint">Projects group related languages. <Link href="/projects/new">Create one</Link>.</p>}
-          </section>
-          <section className="ws-card">
-            <h2>Activity</h2>
-            {data.activity.length ? (
-              <ol className="ws-act">{data.activity.slice(0, 14).map(a => (
-                <li key={a.id}>
-                  <span>{a.mine ? 'You' : a.user_name ?? 'Someone'} {ACTION[a.action] ?? a.action} {a.entry_id && a.action !== 'delete' ? <Link className="lx-serif" href={`/l/${a.language_id}/entry/${a.entry_id}`}>{a.headword ?? 'an entry'}</Link> : <b className="lx-serif">{a.headword ?? a.summary ?? 'entries'}</b>} in <Link href={langHref(a.language_id)}>{a.language_name}</Link></span>
-                  <time dateTime={a.at} title={fmtTime(a.at)}>{ago(a.at)}</time>
-                </li>
-              ))}</ol>
-            ) : <p className="lx-hint">Changes to your dictionaries are listed here.</p>}
-          </section>
-          <section className="ws-card ws-more">
-            <h2>More in Glossopoeia</h2>
-            <ul>
-              <li><Link href="/learn"><Icon name="cap" />Learning Center</Link></li>
-              <li><Link href="/research"><Icon name="note" />Research notes</Link></li>
-              <li><Link href="/explore"><Icon name="compass" />Published work</Link></li>
-              <li><Link href="/docs"><Icon name="help" />Documentation</Link></li>
-            </ul>
-          </section>
+        <div className="ov-cols">
+          <div className="ov-main">
+            <section aria-labelledby="ov-projects">
+              <div className="ov-head"><h2 id="ov-projects">Projects</h2><span className="d-dim">{projects.length}</span><Link href="/projects" className="d-linkbtn">Folders, archive and trash</Link></div>
+              {sorted.length ? (
+                <ul className="ov-projects">{sorted.map(p => {
+                  const ls = inProject(p.id);
+                  return (
+                    <li key={p.id} className={p.color ? 'c-' + p.color : ''}>
+                      <Link href={`/p/${p.id}`} className="ov-pcard">
+                        <b>{p.name}</b>
+                        {p.description && <span className="ov-desc">{p.description}</span>}
+                        <span className="ov-langs">{ls.length ? ls.slice(0, 4).map(l => <i key={l.id} className="lx-serif">{l.name}</i>) : <i className="d-dim">No languages yet</i>}{ls.length > 4 && <i className="d-dim">+{ls.length - 4}</i>}</span>
+                        <span className="d-dim ov-meta">{ls.length} {ls.length === 1 ? 'language' : 'languages'} · {ls.reduce((n, l) => n + l.entries, 0).toLocaleString()} entries{!p.mine ? ' · shared with you' : ''}</span>
+                      </Link>
+                    </li>
+                  );
+                })}</ul>
+              ) : <p className="lx-hint">No projects yet. <Link href="/projects/new">Create one</Link> to group related languages.</p>}
+            </section>
+            {standalone.length > 0 && (
+              <section aria-labelledby="ov-alone">
+                <div className="ov-head"><h2 id="ov-alone">Languages without a project</h2><span className="d-dim">{standalone.length}</span><Link href="/languages" className="d-linkbtn">All languages and archived ones</Link></div>
+                <ul className="ws-list ov-alone">{standalone.map(l => (
+                  <li key={l.id}><Link href={langHref(l.id)}><b className="lx-serif">{l.name}</b>{l.native_name && <i className="lx-native">{l.native_name}</i>}</Link>
+                    <span>{l.entries.toLocaleString()} {l.entries === 1 ? 'entry' : 'entries'}</span><time dateTime={l.updated_at}>{ago(l.updated_at)}</time></li>
+                ))}</ul>
+              </section>
+            )}
+          </div>
+          <aside className="ov-side" aria-label="Recent work">
+            <section className="ws-card">
+              <h2>Recently edited entries</h2>
+              {data.recent_entries.length ? (
+                <ul className="ws-list">{data.recent_entries.slice(0, 8).map(e => (
+                  <li key={e.id}><Link href={`/l/${e.language_id}/entry/${e.id}`}><b className="lx-serif">{e.headword}</b></Link>
+                    <span>{e.language_name} · {ACTION[e.action] ?? e.action}</span><time dateTime={e.at}>{ago(e.at)}</time></li>
+                ))}</ul>
+              ) : <p className="lx-hint">Entries you add or edit appear here.</p>}
+            </section>
+            <section className="ws-card">
+              <h2>Activity</h2>
+              {data.activity.length ? (
+                <ol className="ws-act">{data.activity.slice(0, 10).map(a => (
+                  <li key={a.id}>
+                    <span>{a.mine ? 'You' : a.user_name ?? 'Someone'} {ACTION[a.action] ?? a.action} {a.entry_id && a.action !== 'delete' ? <Link className="lx-serif" href={`/l/${a.language_id}/entry/${a.entry_id}`}>{a.headword ?? 'an entry'}</Link> : <b>{a.headword ?? a.summary ?? 'entries'}</b>} <span className="d-dim">in {a.language_name}</span></span>
+                    <time dateTime={a.at} title={fmtTime(a.at)}>{ago(a.at)}</time>
+                  </li>
+                ))}</ol>
+              ) : <p className="lx-hint">Changes to your dictionaries are listed here.</p>}
+            </section>
+            <section className="ws-card ws-more">
+              <h2>More</h2>
+              <ul>
+                <li><Link href="/languages"><Icon name="languages" />All languages</Link></li>
+                <li><Link href="/sound-changes"><Icon name="soundchange" />Sound changer</Link></li>
+                <li><Link href="/explore"><Icon name="compass" />Published work</Link></li>
+                <li><Link href="/learn"><Icon name="cap" />Learning Center</Link></li>
+                <li><Link href="/research"><Icon name="note" />Research notes</Link></li>
+                <li><Link href="/docs"><Icon name="help" />Documentation</Link></li>
+              </ul>
+            </section>
+          </aside>
         </div>
       )}
-      {creating && <CreateLanguage projects={[]} onClose={() => setCreating(false)} />}
+      {creating && <CreateLanguage projects={options} onClose={() => setCreating(false)} />}
     </div>
   );
 }

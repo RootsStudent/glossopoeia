@@ -33,9 +33,3 @@ export async function createStarterCopy(supabase: Supa, userId: string, kind: St
 /** Creates a private copy of the Latin to Italian example. */
 export const createExampleCopy = (supabase: Supa, userId: string) => createStarterCopy(supabase, userId, 'italian');
 
-/** Gives each account its example copy once (on the first dashboard visit). */
-export async function ensureExampleCopy(supabase: Supa, userId: string, settings: Record<string, unknown> | null) {
-  if (settings?.examples_seeded) return;
-  await supabase.from('profiles').update({ settings: { ...(settings ?? {}), examples_seeded: true } }).eq('id', userId);
-  await createExampleCopy(supabase, userId);
-}

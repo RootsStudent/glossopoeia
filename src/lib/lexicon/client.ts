@@ -50,7 +50,7 @@ export const deletedEntries = (lang: string) =>
   q<{ id: number; entry_id: string; headword: string; at: string }[]>(db().from('lx_changes').select('id, entry_id, headword, at').eq('language_id', lang).eq('action', 'delete').order('id', { ascending: false }).limit(100));
 
 /* definitions: parts of speech, word classes, tags, fields, relationship types */
-type Table = 'lx_pos' | 'lx_word_classes' | 'lx_tags' | 'lx_field_defs' | 'lx_relation_types' | 'lx_collections' | 'lx_morphemes' | 'lx_morph_rules' | 'lx_phonemes' | 'lx_grammar_docs';
+type Table = 'lx_pos' | 'lx_word_classes' | 'lx_tags' | 'lx_field_defs' | 'lx_relation_types' | 'lx_morphemes' | 'lx_morph_rules' | 'lx_phonemes' | 'lx_grammar_docs';
 export const insertDef = <T>(table: Table, row: Record<string, unknown>) => q<T>(db().from(table).insert(row).select().single());
 export const updateDef = <T>(table: Table, id: string, patch: Record<string, unknown>) => q<T>(db().from(table).update(patch).eq('id', id).select().single());
 export const deleteDef = (table: Table, id: string) => q<null>(db().from(table).delete().eq('id', id));
@@ -81,33 +81,11 @@ export const deleteView = (id: string) => q<null>(db().from('lx_views').delete()
 export const touchRecent = (kind: 'language' | 'project', id: string) => db().rpc('lx_touch_recent', { p_kind: kind, p_id: id }).then(() => null, () => null);
 export const exportEntries = (lang: string, ids: string[] | null) => rpc<(Entry & { relations: { kind: string; custom_type_id: string | null; note: string | null; dir: 'out' | 'in'; headword: string; language: string; language_id: string }[] })[]>('lx_export', { p_lang: lang, p_ids: ids });
 
-/* collections: hand-picked entries, in order */
-export async function addToCollection(collection: string, ids: string[], start: number) {
-  if (!ids.length) return;
-  await q(db().from('lx_collection_entries').upsert(ids.map((entry_id, i) => ({ collection_id: collection, entry_id, position: start + i })), { onConflict: 'collection_id,entry_id', ignoreDuplicates: true }));
-}
-export const removeFromCollection = (collection: string, ids: string[]) =>
-  q<null>(db().from('lx_collection_entries').delete().eq('collection_id', collection).in('entry_id', ids));
-export async function orderCollection(collection: string, ids: string[]) {
-  await Promise.all(ids.map((id, i) => q(db().from('lx_collection_entries').update({ position: i }).eq('collection_id', collection).eq('entry_id', id))));
-}
-
-/* morphology: which entries use a morpheme */
-export const entriesWithMorpheme = (morpheme: string) =>
-  q<{ entry_id: string }[]>(db().from('lx_entry_morphemes').select('entry_id').eq('morpheme_id', morpheme).limit(2000));
-
 /* pronunciation */
 export const savePhonology = (lang: string, patch: Record<string, unknown>) =>
   q<null>(db().from('lx_phonology').upsert({ language_id: lang, ...patch, updated_at: new Date().toISOString() }, { onConflict: 'language_id' }));
 export const legacyConfig = (lang: string) =>
   q<{ legacy: { cfg?: { classes?: string; ipa?: string } } | null } | null>(db().from('lx_languages').select('legacy').eq('id', lang).maybeSingle());
-
-/* etymology */
-export interface EtymNode { id: string; headword: string; language_id: string; language_name: string; depth: number; gloss: string | null; ipa: string | null;
-  ety: { origin: string | null; source_language: string | null; borrowing: string | null; forms: { form: string; label?: string }[] | null; semantic: string | null; sound_changes: string | null } | null }
-export interface EtymEdge { id: string; from: string; to: string; kind: string; note: string | null }
-export const etymGraph = (entry: string, depth = 4) => rpc<{ nodes: EtymNode[]; edges: EtymEdge[] }>('lx_etym_graph', { p_entry: entry, p_depth: depth });
-export const etymSummary = (lang: string) => rpc<{ with_ety: number; inherited: number; borrowed: number; sources: { name: string; n: number }[]; roots: { id: string; headword: string; n: number }[] }>('lx_etym_summary', { p_lang: lang });
 
 /* grammar */
 export interface GrammarDoc { id: string; language_id: string; title: string; body: string; section: string | null; position: number; created_at: string; updated_at: string }
