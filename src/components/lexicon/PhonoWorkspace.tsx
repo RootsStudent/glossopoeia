@@ -282,9 +282,11 @@ const PhonoEditor = forwardRef<EditorHandle, {
   /* completion */
   function suggestions(): typeof comp {
     const el = ta.current; if (!el) return null;
-    const pos = el.selectionStart;
-    const ln = lineOf(pos), lineText = lines[ln - 1] ?? '', col = pos - lineStarts[ln - 1];
-    const before = lineText.slice(0, col);
+    // read the text from the editor itself: the state can lag a keystroke behind (and a phone keyboard can send a whole word at once)
+    const text = el.value, pos = el.selectionStart;
+    const lineStart = text.lastIndexOf('\n', pos - 1) + 1;
+    const ln = text.slice(0, pos).split('\n').length;
+    const before = text.slice(lineStart, pos);
     const word = /[%A-Za-z0-9+\-αβγδε]*$/.exec(before)![0];
     let items: { label: string; insert: string; detail: string }[] = [];
     let from = pos - word.length;
@@ -305,14 +307,15 @@ const PhonoEditor = forwardRef<EditorHandle, {
     if (!items.length || (items.length === 1 && items[0].insert === word)) return null;
     // where the caret is on screen
     const mi = mirror.current; let x = 0, y = 0;
-    if (mi) { mi.textContent = value.slice(lineStarts[ln - 1], pos); const r = mi.getBoundingClientRect(); x = r.width; y = (ln - 1) * 20; }
+    if (mi) { mi.textContent = before; const r = mi.getBoundingClientRect(); x = r.width; y = (ln - 1) * 20; }
     return { items: items.slice(0, 12), sel: 0, from, x: x + 12 - (el.scrollLeft), y: y + 30 - el.scrollTop };
   }
   function accept(i: number) {
     if (!comp) return;
-    const el = ta.current!; const pos = el.selectionStart;
+    const el = ta.current!; const pos = el.selectionStart, text = el.value;
     const it = comp.items[i];
-    onChange(value.slice(0, comp.from) + it.insert + value.slice(pos));
+    // replace the whole word being typed, from where it starts to the caret
+    onChange(text.slice(0, comp.from) + it.insert + text.slice(pos));
     const at = comp.from + it.insert.length;
     requestAnimationFrame(() => { el.focus(); el.setSelectionRange(at, at); });
     setComp(null);
