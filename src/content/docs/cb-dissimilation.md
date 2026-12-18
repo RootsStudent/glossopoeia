@@ -1,135 +1,131 @@
 # 9. Dissimilation
 
-**Dissimilation** is the opposite of assimilation: a sound becomes *less* like a similar sound nearby. It usually affects sounds that are hard to produce twice in a short span (two r’s, two l’s, two aspirates), and it often happens at a distance, across several syllables. Dissimilation is more sporadic than assimilation in real languages, but where it is regular it is written the same way.
+**Dissimilation** is a change by which a sound becomes less similar to another sound nearby. Where assimilation reduces articulatory effort, dissimilation reduces the difficulty of producing, or perceiving, the same complex articulation twice in close succession. It typically affects segments with marked properties (liquids, aspirates, nasals, labials) and usually operates **at a distance**, across one or more syllables.
 
-The key tool is `…` (anything in between), which lets the environment reach across the word.
+Dissimilation is more often **sporadic** than assimilation: it affects some words and not others. Where it is regular, it is expressed like any other conditioned change, with `…` (any intervening material) or an explicit pattern reaching from target to trigger.
 
-## Consonant dissimilation
+## Liquid dissimilation
 
-**Goal.** Change the second of two liquids.
+**Overview.** One of two identical liquids in a word changes into the other liquid.
 
-**Background.** Latin suffix *-alis* became *-aris* after a stem containing l: *lunaris*, *militaris* (not *\*lunalis*), but *natalis*. Spanish *árbol* from Latin *arbor* is the reverse, r…r > r…l.
+**Linguistic explanation.** Sequences of two /r/ or two /l/ in neighbouring syllables are articulatorily and perceptually costly, and one of them is often replaced by the other liquid, which shares its sonority and manner but not its tongue configuration.
 
-**Sounds.** l, r.
+**Example.** The Latin adjectival suffix *-alis* appears as *-aris* after a stem containing *l*: *lunaris* ‘lunar’, *militaris* ‘military’, but *natalis* ‘natal’. Spanish *árbol* from Latin *arbor* shows the reverse change, *r…r* > *r…l*.
 
-**Rule.**
+**Implementation.**
 
 ```
 l > r / l…_
 ```
 
-| Input | Output |
-|---|---|
-| lunalis | lunaris |
-| militalis | militaris |
-| natalis | natalis |
+`l…_` is satisfied when an *l* occurs anywhere earlier in the word. The first *l* of a word can never be a target, since nothing precedes it.
 
-**How it works.** `l…_`: an l anywhere earlier in the word, then the target l. The first l is never a target, because nothing earlier matches. In *natalis* there is only one l.
+**Worked example.**
 
-**Mistakes.** `l > r / l_` only dissimilates adjacent l’s, which almost never occur. Without `…` the rule does nothing.
+| Input | Output | |
+|---|---|---|
+| *lunalis* | *lunaris* | the suffix l follows the l of the stem |
+| *militalis* | *militaris* | the same |
+| *natalis* | *natalis* | the word contains only one l |
 
-**Variations.** r…r > r…l: `r > l / r…_` (*arbor* > *arbol*). The first of the two changes instead (anticipatory dissimilation): `r > l / _…r` (Latin *peregrinus* > Italian *pellegrino*).
+**Variations.** *r…r* > *r…l*: `r > l / r…_` (*arbor* > *arbol*). **Anticipatory** dissimilation, in which the first of the two liquids changes: `r > l / _…r` (Latin *peregrinus* > Italian *pellegrino*).
 
 ## Dissimilation of aspiration: Grassmann’s law
 
-**Goal.** Remove the first of two aspirated stops in a word.
+**Overview.** The first of two aspirated stops in a word loses its aspiration.
 
-**Background.** In Sanskrit and Greek, an aspirated stop lost its aspiration when another aspirate followed in the same root: Greek *thriks* ‘hair’, genitive *trikhos* (from *\*thrikhos*); Sanskrit reduplication *bʰa-bʰūva* > *ba-bʰūva*.
+**Linguistic explanation.** Aspiration is a salient laryngeal gesture. When two aspirates occur in successive syllables, the first is deaspirated. Grassmann’s law operated independently in Sanskrit and Greek, and is a standard example of regular dissimilation.
 
-**Rule.**
+**Example.** Greek *thrix* ‘hair’, genitive *trikhos* (from *\*thrikhos*); Sanskrit reduplicated perfect *ba-bhūva* (from *\*bha-bhūva*).
+
+**Implementation.** `[+spread]` is aspiration (spread glottis). The target is an aspirated obstruent with another aspirate anywhere later in the word:
 
 ```
-[+obstruent, +spread] > [-spread] / _…[+spread]
+[+obstruent, +spread] > [-spread] / _…[+obstruent, +spread]
 ```
 
-| Input | Output |
-|---|---|
-| tʰrikʰos | trikʰos |
-| bʰabʰuːva | babʰuːva |
-| tʰriks | tʰriks |
+**Worked example.**
 
-**How it works.** `[+spread]` is aspiration. The target is an aspirated obstruent with another aspirated sound anywhere later in the word; it loses its aspiration. The last aspirate has no aspirate after it, so it keeps its.
+| Input | Output | |
+|---|---|---|
+| *tʰrikʰos* | *trikʰos* | tʰ precedes kʰ and is deaspirated |
+| *bʰabʰuːva* | *babʰuːva* | the first bʰ precedes bʰ |
+| *tʰriks* | *tʰriks* | no aspirate follows tʰ |
 
-**Mistakes.** Writing the trigger as `[+obstruent, +spread]` too is more exact if your language has h, which is [+spread]: otherwise *tʰaha* would dissimilate.
+The trigger is restricted to obstruents because /h/ is also [+spread]; without the restriction a word such as *tʰaha* would be affected.
 
 ## Vowel dissimilation
 
-**Goal.** Lower the first of two identical high vowels.
+**Overview.** One of two identical vowels in successive syllables changes its quality.
 
-**Background.** Latin *vīcīnus* ‘neighbour’ > Spanish *vecino*, French *voisin*: the first of two i’s became e.
+**Example.** Latin *vīcīnus* ‘neighbour’ > Spanish *vecino*, French *voisin*: the first of two *i*’s was lowered.
 
-**Rule.**
+**Implementation.**
 
 ```
 i > e / _C*i
 ```
 
-| Input | Output |
-|---|---|
-| vikinus | vekinus |
-| finis | fenis |
-| kasa | kasa |
+**Worked example.**
 
-**How it works.** `_C*i`: before any number of consonants and an i, which is “the vowel of the next syllable is also i”.
+| Input | Output | |
+|---|---|---|
+| *vikinus* | *vekinus* | the first i precedes another i in the next syllable |
+| *finis* | *fenis* | the same |
+| *fines* | *fines* | the next vowel is e |
 
-**Variations.** Any two high vowels with the same backness: `[+syllabic, +high] > [-high] / _C*[+syllabic, +high]`.
+**Variations.** Any two high vowels: `[+syllabic, +high] > [-high] / _C*[+syllabic, +high]`.
 
-## Dissimilation across syllables
+## Nasal dissimilation across syllables
 
-**Goal.** Remove nasality from a nasal that follows a nasal in the preceding syllable.
+**Overview.** A nasal loses its nasality when a nasal occurs in the preceding syllable.
 
-**Background.** **Meinhof’s rule** in several Bantu languages turns a nasal + voiced stop into a plain nasal or an oral stop when the next syllable also contains a nasal. A simplified version: a nasal consonant becomes the oral stop at the same place when the preceding syllable begins with a nasal.
+**Linguistic explanation.** In several Bantu languages, **Meinhof’s rule** affects a nasal followed by a voiced stop when the next syllable also contains a nasal. A simplified constructed version is used here: a nasal consonant becomes the oral stop at the same place when the preceding syllable begins with a nasal.
 
-**Rule.** There are two ways to write this, and they give different results.
+**Implementation.** The scope of the trigger determines the result, and two formulations illustrate the difference. In the first, `N…_` allows the trigger anywhere earlier in the word:
 
 ```
 [+nasal, -syllabic] > [-nasal, -sonorant] / N…_
 ```
 
-| Input | Output |
-|---|---|
-| manana | madada |
-| nima | niba |
-| kana | kana |
+| Input | Output | |
+|---|---|---|
+| *manana* | *madada* | both n’s have a nasal earlier in the word |
+| *nima* | *niba* | m follows n |
+| *kana* | *kana* | only one nasal |
 
-`N…_`: a nasal consonant with another nasal consonant **anywhere** before it. All matches are found in the word as it was before the rule, so in *manana* both n’s match (each has m before it), and both change.
+In the second, the trigger must be in the immediately preceding syllable (`N V _`), and `@ltr` applies the rule from left to right so that each change is visible to the next match:
 
 ```
 [+nasal, -syllabic] > [-nasal, -sonorant] / N V _ @ltr
 ```
 
-| Input | Output |
-|---|---|
-| manana | madana |
-| kanamana | kanabana |
-| nima | niba |
+| Input | Output | |
+|---|---|---|
+| *manana* | *madana* | the first n follows *ma* and becomes d; the second n now follows *da* and is unaffected |
+| *kanamana* | *kanabana* | m follows *na*; the following n then follows *ba* |
+| *nima* | *niba* | m follows *ni* |
 
-`N V _`: a nasal in the **immediately preceding syllable** (a nasal, a vowel, then the target). `@ltr` applies the rule from left to right, and each change is visible to the next match. In *manana*, the first n follows *ma* and becomes d; the second n now follows *da*, not a nasal syllable, so it stays. This gives the alternating pattern that distant dissimilation typically shows.
+The second formulation yields the alternating pattern typical of distant dissimilation. `[-nasal, -sonorant]` produces the oral stop at the nasal’s place (n > d, m > b): nasals are sonorants, and a stop must be [−sonorant].
 
-**How it works.** `[-nasal, -sonorant]` turns a nasal into the oral stop at the same place (n > d, m > b): a nasal is a sonorant, so making it a plosive needs `-sonorant` too.
+## Avoidance of repeated place: the OCP
 
-**Mistakes.** Using `…` when the trigger should be local. `…` reaches across the whole word.
+**Overview.** Two consonants with the same place of articulation are avoided within a root; historically, one of them shifts.
 
-**Variations.** The first of the two changes instead: `[+nasal, -syllabic] > [-nasal, -sonorant] / _V N`.
+**Linguistic explanation.** The **Obligatory Contour Principle** (OCP) disfavours adjacent identical features, and in many languages it extends to consonants separated by vowels within a root. Semitic roots avoid two labials (no *\*b-m-f*); Proto-Indo-European roots avoid two plain voiced stops.
 
-## Avoiding repeated articulatory features
-
-**Goal.** Prevent two labials in the same word.
-
-**Background.** Many languages restrict two consonants with the same place in a root (the **Obligatory Contour Principle**): Arabic roots avoid two labials, Proto-Indo-European roots avoid *\*b…b*. As a historical change, one of the two shifts place.
-
-**Rule.**
+**Implementation.** A constructed change that repairs such sequences by moving the second labial to the alveolar place:
 
 ```
 [+bilabial] > [+alveolar] / [+bilabial]…_
 ```
 
-| Input | Output |
-|---|---|
-| paba | pada |
-| mapa | mata |
-| pata | pata |
+**Worked example.**
 
-**How it works.** A bilabial after another bilabial anywhere earlier moves to the alveolar place, keeping its manner and voicing: b > d, p > t.
+| Input | Output | |
+|---|---|---|
+| *paba* | *pada* | b follows the labial p and becomes d |
+| *mapa* | *mata* | p follows m and becomes t |
+| *pata* | *pata* | t is not bilabial |
 
-**Variations.** As a restriction on new words rather than a change, see [chapter 15](cb-phonotactics#repairing-illegal-sound-sequences).
+**Limitations.** The sound changer applies changes; it does not enforce static constraints. A restriction such as the OCP is represented by the change that repairs its violations. Constraining the shape of newly created words is the task of the [word generator](word-generator).

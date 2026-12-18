@@ -12,7 +12,7 @@ Terms used in Glossopoeia and in these docs, linguistic and otherwise.
 | Custom field | A field you add to every entry of a language. See [Language settings](language-settings#custom-fields). |
 | Daughter language | A language descended from another (its parent or source) by sound changes. |
 | Deprecated | An entry status for words no longer in use or replaced; left out of quizzes and the public dictionary. |
-| Derive | Apply sound changes to entries and save the results as entries of a daughter language. See [Sound changes](sound-changes#deriving-the-dictionary). |
+| Derive | Apply sound changes to entries and save the results as entries of a daughter language. See [Sound changes](sound-changes#deriving-a-dictionary). |
 | Diacritic | A mark added to a letter or IPA symbol, such as ´ or ̃. |
 | Editor | A project member who can change its languages. |
 | Entry | One word, affix or phrase in the dictionary, with all its information. |

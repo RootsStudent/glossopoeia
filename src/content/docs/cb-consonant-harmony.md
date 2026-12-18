@@ -1,114 +1,117 @@
 # 11. Consonant harmony
 
-In **consonant harmony**, consonants agree in some feature across intervening vowels and consonants: all sibilants in a word are alveolar or all are postalveolar; all stops are aspirated or none are. It works like vowel harmony, with consonants as triggers and targets, and is written the same way: the target, `…` or a class to reach across the word, and α-variables to copy the harmonic feature.
+In **consonant harmony**, consonants of a particular type must agree in some feature across intervening vowels and consonants: every sibilant in a word is alveolar, or every one is postalveolar; every stop is ejective, or none is. Consonant harmony is less common than vowel harmony, and it is usually restricted to consonants that already share most of their features, such as the class of sibilants.
 
-Consonant harmony is usually **regressive**: the last relevant consonant of the word (often in a suffix) decides the others.
+Consonant harmony is expressed like vowel harmony: a target, a trigger reached across the word by `…` or by a class with `*`, and α-variables to copy the harmonic feature ([chapter 10](cb-vowel-harmony#how-harmony-is-expressed)). It is typically **regressive**: the rightmost relevant consonant, often in the stem or a suffix, determines the others.
 
 ## Sibilant harmony
 
-**Goal.** Every sibilant in a word takes the place of the last sibilant.
+**Overview.** All sibilants in a word agree in place of articulation with the last sibilant.
 
-**Background.** Navajo, Chumash and many other languages of the Americas have sibilant harmony: s and ʃ can’t both occur in a word, and the rightmost sibilant wins. Navajo *si-ʒéé’* > *ʃi-ʒéé’* ‘my gall’.
+**Linguistic explanation.** Sibilant harmony is the best-documented type of consonant harmony. It distinguishes alveolar sibilants (s z t͡s) from postalveolar ones (ʃ ʒ t͡ʃ), which differ only in the position of the tongue blade. The harmony is usually anticipatory: a sibilant takes the place of the next sibilant in the word.
 
-**Rule.**
+**Example.** In Navajo, the sibilants of a word agree in place with the last sibilant of the stem, so that prefixes containing *s* appear with *ʃ* before a stem containing *ʃ* or *ʒ*. Chumash shows the same pattern.
+
+**Implementation.** Alveolar and postalveolar sibilants differ in two features: s is [+anterior, −distributed], ʃ is [−anterior, +distributed]. Two independent variables copy both values. `@rtl` applies the rule from right to left, so that each sibilant takes the value of the following one, which has already been harmonized:
 
 ```
 [+sibilant] > [αanterior, βdistributed] / _…[+sibilant, αanterior, βdistributed] @rtl
 ```
 
-| Input | Output |
-|---|---|
-| sakaʃ | ʃakaʃ |
-| ʃakas | sakas |
-| sizaʃ | ʃiʒaʃ |
-| ʃasis | sasis |
+**Worked example.**
 
-**How it works.** Alveolar and postalveolar sibilants differ in two features, [anterior] and [distributed] (s is [+anterior, −distributed], ʃ [−anterior, +distributed]), so two Greek letters copy both. `_…[+sibilant]` finds a sibilant later in the word. `@rtl` applies the rule from right to left: the second-to-last sibilant takes the value of the last, then the one before takes the (new) value of that one, and so on. The last sibilant decides everything.
+| Input | Output | |
+|---|---|---|
+| *sakaʃ* | *ʃakaʃ* | s takes the place of the final ʃ |
+| *ʃakas* | *sakas* | ʃ takes the place of the final s |
+| *sizaʃ* | *ʃiʒaʃ* | z becomes ʒ before ʃ, then s becomes ʃ before the new ʒ |
+| *sakat* | *sakat* | there is only one sibilant |
 
-**Mistakes.** Without `@rtl`, each sibilant takes its value from the next sibilant in the original word, and *sizaʃ* becomes *siʒaʃ*: s copies z, which was still alveolar. With one Greek letter for both features (`[αanterior, αdistributed]`), nothing matches, because the two features have different values in each sibilant.
+Without `@rtl`, each sibilant would be compared with the next sibilant in the original word: in *sizaʃ*, s would agree with the still-alveolar z, giving *siʒaʃ*. A single variable for both features (`[αanterior, αdistributed]`) matches no sibilant, since each sibilant has opposite values for the two features.
 
-**Variations.** Only alveolar > postalveolar (an asymmetric system): `[+sibilant, +alveolar] > [+postalveolar] / _…[+sibilant, +postalveolar]`.
+**Variations.** An asymmetric system, in which only alveolars assimilate to postalveolars: `[+sibilant, +alveolar] > [+postalveolar] / _…[+sibilant, +postalveolar]`.
 
-## Place harmony
+## Laryngeal harmony
 
-**Goal.** Velars and uvulars agree within a word.
+**Overview.** Stops within a root agree in their laryngeal features: all ejective, or all plain.
 
-**Background.** Some languages (Tlingit, some Quechua varieties) don’t allow velars and uvulars in the same root; a velar becomes uvular in a word with a uvular.
+**Linguistic explanation.** In languages with ejectives or aspirates, roots containing two stops frequently require them to agree laryngeally. Such restrictions are reported in several Mayan languages and in languages of the Andes.
 
-**Rule.**
+**Implementation.** `[spread]` is aspiration and `[constricted]` glottalization (ejectives). The first stop takes both values from a later stop:
+
+```
+[+plosive] > [αspread, βconstricted] / _…[+plosive, αspread, βconstricted]
+```
+
+**Worked example.**
+
+| Input | Output | |
+|---|---|---|
+| *tapʼa* | *tʼapʼa* | t becomes ejective before the ejective pʼ |
+| *tʰapa* | *tapa* | tʰ loses its aspiration before plain p |
+| *tama* | *tama* | there is only one stop |
+
+## Dorsal place harmony
+
+**Overview.** Velar and uvular consonants agree within a word.
+
+**Linguistic explanation.** In languages that contrast velars and uvulars, the two series sometimes cannot co-occur within a root; historically, one assimilates to the other. The rule below is a constructed example of this pattern.
+
+**Implementation.** Two rules make a velar uvular whether the uvular follows or precedes it:
 
 ```
 [+velar] > [+uvular] / _…[+uvular]
 [+velar] > [+uvular] / [+uvular]…_
 ```
 
-| Input | Output |
-|---|---|
-| kaqa | qaqa |
-| qaka | qaqa |
-| kaka | kaka |
+**Worked example.**
 
-**How it works.** The first rule handles a velar before a uvular, the second a velar after one. `[+uvular]` moves the sound to the uvular place and keeps its manner: k > q, x > χ.
+| Input | Output | |
+|---|---|---|
+| *kaqa* | *qaqa* | k precedes the uvular q |
+| *qaka* | *qaqa* | k follows q |
+| *kaka* | *kaka* | no uvular is present |
 
-## Laryngeal harmony
-
-**Goal.** Stops agree in aspiration and glottalization.
-
-**Background.** Several Mayan and Bantu languages require the stops of a root to agree in their laryngeal features: two ejectives, or none.
-
-**Rule.**
-
-```
-[+plosive] > [αspread, βconstricted] / _…[+plosive, αspread, βconstricted]
-```
-
-| Input | Output |
-|---|---|
-| tapʼa | tʼapʼa |
-| tʰapa | tapa |
-
-**How it works.** `[spread]` is aspiration and `[constricted]` glottalization (ejectives); the earlier stop copies both from the later one.
+`[+uvular]` moves the consonant to the uvular place and keeps its manner: k > q, x > χ, ŋ > ɴ.
 
 ## Nasal harmony
 
-**Goal.** Nasality spreads from a nasal through vowels and glides.
+**Overview.** Nasality spreads from a nasal consonant through following vowels and glides until an obstruent is reached.
 
-**Background.** In nasal harmony (Guaraní, Malay, many Amazonian languages), nasality spreads from a nasal consonant to following vowels and glides, and is stopped by obstruents: Malay *mãjãn* ‘stalk’, but *mãkan* ‘eat’.
+**Linguistic explanation.** In **nasal harmony**, also called nasal spreading, the velum stays lowered after a nasal consonant, nasalizing the following sonorants. Obstruents, which require a raised velum for their oral pressure, stop the spread. Nasal harmony is found in Malay, in Guaraní and widely in the Amazon.
 
-**Rule.**
+**Example.** Malay *mãjãn* ‘stalk’ (nasality spreads through j to the following a) and *mãkan* ‘eat’ (k stops it).
+
+**Implementation.** Vowels and glides are [+sonorant, −consonantal]. Each one immediately after a nasal sound becomes nasal; with `@ltr`, a newly nasalized sound passes nasality to the next:
 
 ```
 [+sonorant, -consonantal] > [+nasal] / [+nasal] _ @ltr
 ```
 
-| Input | Output |
-|---|---|
-| maja | mãj̃ã |
-| mawa | mãw̃ã |
-| mata | mãta |
+**Worked example.**
 
-**How it works.** Vowels and glides are `[+sonorant, -consonantal]`. Each one right after a nasal sound becomes nasal, and with `@ltr` the newly nasal sound passes nasality to the next. An obstruent (t in *mata*) isn’t a target and isn’t nasal, so the spread stops there.
+| Input | Output | |
+|---|---|---|
+| *majan* | *mãj̃ãn* | nasality spreads through a, j and a |
+| *makan* | *mãkan* | k is an obstruent and stops the spread |
+| *pata* | *pata* | no nasal is present |
 
-**Variations.** Let liquids carry nasality too: `[+sonorant] > [+nasal]`. Regressive nasal spread: `/ _[+nasal] @rtl`.
+**Variations.** Spreading through liquids as well: `[+sonorant] > [+nasal] / [+nasal] _ @ltr`. Regressive spreading: `[+sonorant, -consonantal] > [+nasal] / _[+nasal] @rtl`.
 
-## Consonant harmony across syllables
+## Restricting the reach of harmony
 
-All the rules above reach across vowels and other consonants: `…` covers anything in between, and `@ltr`/`@rtl` carry the value along. To limit harmony to a smaller span, replace `…` with a pattern: `_V C* V[+sibilant]` reaches only one syllable.
-
-To let harmony pass some consonants but be stopped by others, use a class instead of `…`, as for vowel harmony ([Blocking harmony](cb-vowel-harmony#blocking-harmony)):
+`…` reaches across the whole word. To make harmony pass only certain consonants, replace it with a class followed by `*`, as for vowel harmony ([Blocking](cb-vowel-harmony#blocking)):
 
 ```
 class PASS = {V, p, t, k, m, n, l, r}
 [+sibilant] > [αanterior, βdistributed] / _PASS*[+sibilant, αanterior, βdistributed] @rtl
 ```
 
-| Input | Output |
-|---|---|
-| sapaʃ | ʃapaʃ |
-| sajaʃ | sajaʃ |
+| Input | Output | |
+|---|---|---|
+| *sapaʃ* | *ʃapaʃ* | only members of PASS intervene |
+| *sajaʃ* | *sajaʃ* | j is not in PASS and blocks the spread |
 
-Here j isn’t in `PASS`, so it blocks the spread.
+## Co-occurrence restrictions
 
-## Creating restrictions on consonant combinations
-
-Harmony rules repair words that break a restriction (“no s and ʃ in the same word”). The sound changer applies changes, not constraints: there is no rule type that forbids a combination. A restriction is expressed by its repair, which is how it arises historically anyway. For the choice of repairs (change one sound, delete it, insert something), see [Repairing illegal sound sequences](cb-phonotactics#repairing-illegal-sound-sequences) and [Dissimilation](cb-dissimilation).
+A harmony requirement is a constraint on possible words (“no word contains both s and ʃ”). The sound changer applies changes rather than enforcing constraints, so a constraint is represented by the change that eliminates its violations, which is also how such constraints arise historically. Other repairs, such as dissimilation or deletion, are covered in [chapter 9](cb-dissimilation) and [Repairing illegal sequences](cb-phonotactics#repairing-illegal-sequences).

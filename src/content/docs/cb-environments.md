@@ -1,201 +1,161 @@
-# 4. Understanding rule environments
+# 4. Rule environments
 
-Most sound changes are **conditioned**: they happen only next to certain sounds or in certain positions. The environment, after `/`, says where. `_` stands for the target; what is written to its left must come right before the target, and what is written to its right right after it.
+Most sound changes are **conditioned**: they affect a sound only in a particular phonological context. Intervocalic voicing affects consonants between vowels; palatalization affects consonants before front vowels; final devoicing affects consonants at the end of a word. The **environment** of a rule states this context.
 
-## Changing sounds everywhere
+An environment is written after `/`. The underscore `_` stands for the target; what is written to its left must immediately precede the target, and what is written to its right must immediately follow it.
 
-**Goal.** Change a sound in every word, wherever it occurs.
+## Conditioning by a following sound
 
-```
-ʍ > w
-```
-
-| Input | Output |
-|---|---|
-| ʍat | wat |
-| aʍa | awa |
-
-**How it works.** With no environment, the change is **unconditioned**: it applies everywhere. English lost ʍ this way in most accents (*which* sounds like *witch*).
-
-**Mistakes.** An unconditioned change applies to sounds created by earlier rules too. If an earlier rule produced ʍ, this one changes it as well.
-
-## Changing sounds before another sound
-
-**Goal.** Change k to t͡ʃ before i.
+Most conditioned changes are triggered by the following sound, because speakers anticipate the articulation of the next segment. Such changes are **anticipatory** (or **regressive**: the influence runs backwards, from right to left). Palatalization of velars before front vowels is the classic example: Latin *centum* [k] > Italian *cento* [t͡ʃ].
 
 ```
 k > t͡ʃ / _i
 ```
 
-| Input | Output |
-|---|---|
-| kiki | t͡ʃit͡ʃi |
-| kaki | kat͡ʃi |
-| ik | ik |
+| Input | Output | |
+|---|---|---|
+| *kiki* | *t͡ʃit͡ʃi* | both k’s precede i |
+| *kaki* | *kat͡ʃi* | only the second k precedes i |
+| *ik* | *ik* | k is final; nothing follows it |
 
-**How it works.** `_i`: the target, then i. The k of *ik* has nothing after it, so it doesn’t change. A change conditioned by what follows is called **regressive** or **anticipatory**: the speaker anticipates the next sound.
+## Conditioning by a preceding sound
 
-**Variations.** Use a class or features for the following sound: `k > t͡ʃ / _[+front]` before every front vowel.
-
-## Changing sounds after another sound
-
-**Goal.** Change a to e after j.
+A change triggered by the preceding sound is **perseverative** (or **progressive**: the influence runs forwards). In several Slavic languages, *a* was fronted after palatal consonants; the constructed rule below shows the pattern.
 
 ```
 a > e / j_
 ```
 
-| Input | Output |
-|---|---|
-| jat | jet |
-| tja | tje |
-| aja | aje |
+| Input | Output | |
+|---|---|---|
+| *jat* | *jet* | a follows j |
+| *aja* | *aje* | only the second a follows j |
 
-**How it works.** `j_`: j, then the target. The first a of *aja* comes before j, not after it, so it stays. A change conditioned by what precedes is **progressive** or **perseverative**.
+## Conditioning on both sides
 
-## Changing sounds between two sounds
-
-**Goal.** Voice s between vowels.
+An environment can specify both neighbours. Both must be present:
 
 ```
 s > z / V_V
 ```
 
-| Input | Output |
-|---|---|
-| asa | aza |
-| sas | sas |
-| asta | asta |
+| Input | Output | |
+|---|---|---|
+| *asa* | *aza* | s has a vowel on each side |
+| *asta* | *asta* | s is followed by t |
+| *sa* | *sa* | s is word-initial |
 
-**How it works.** Both sides must match: a vowel right before, a vowel right after. In *asta* the s is followed by t, so it stays.
+## Word boundaries
 
-## Word-initial and word-final positions
-
-**Goal.** Change sounds at the edges of words.
+`#` represents a word boundary: `#_` is word-initial position, `_#` word-final position. Word edges are prominent conditioning environments. Initial position favours strengthening and preservation; final position favours weakening, devoicing and loss.
 
 ```
 h > 0 / #_
 [+obstruent] > [-voice] / _#
 ```
 
-| Input | Output |
-|---|---|
-| hund | unt |
-| aha | aha |
+| Input | Output | |
+|---|---|---|
+| *hund* | *unt* | initial h is lost; final d is devoiced |
+| *aha* | *aha* | h is medial, so it remains |
 
-**How it works.** `#` is the edge of the word: `#_` is word-initial, `_#` word-final. The h of *aha* is inside the word, so it stays.
+The first rule describes the loss of initial /h/ found in many Romance varieties; the second, final devoicing as in German (*Hund* ‘dog’ [hʊnt]).
 
-**Variations.** `#_V` is “at the start of the word, before a vowel”; `_C#` is “before a final consonant”.
+## Syllable positions
 
-## Syllable-initial and syllable-final positions
+Many changes depend on a sound’s position in the syllable rather than its neighbours. Consonants at the end of a syllable (the **coda**) are weaker than those at its start (the **onset**), and undergo devoicing, lenition and loss more readily.
 
-**Goal.** Change consonants depending on their place in the syllable.
+Every consonant carries the feature [coda]: + in a coda, − in an onset. The classes `CODA` and `ONSET` name them, and a matrix on the target restricts a rule to one position:
 
 ```
 [+obstruent, +coda] > [-voice]
 ```
 
-| Input | Output |
-|---|---|
-| badga | batga |
-| bad | bat |
-| abra | abra |
-
-**Background.** Many languages devoice obstruents at the end of a syllable, not just the end of a word (German *Bad* [baːt], *Erdgeschoss* with [t]).
-
-**How it works.** Every consonant has the feature **[coda]**: `+` when it ends a syllable, `-` when it begins one. The built-in classes `CODA` and `ONSET` name them. Syllables are worked out from the vowels: between two vowels, the last consonant (or an obstruent followed by a liquid or glide) begins the next syllable, and the rest end the syllable before. So *badga* is *bad.ga*, and *abra* is *a.bra*, where b begins a syllable and keeps its voice.
-
-| Word | Syllables | Coda consonants |
+| Input | Output | |
 |---|---|---|
-| badga | bad.ga | d |
-| abra | a.bra | none |
-| pasta | pas.ta | s |
-| patra | pa.tra | none |
+| *badga* | *batga* | d closes the first syllable (*bad.ga*) |
+| *bad* | *bat* | d closes the only syllable |
+| *abra* | *abra* | b begins the syllable *bra*: obstruent and liquid form an onset |
 
-Vowels have the matching features **[closed]** (in a syllable ending in a consonant) and **[heavy]** (a two-mora syllable); see [chapter 15](cb-phonotactics).
+Syllable boundaries are determined from the vowels: between two vowels, the last consonant, or an obstruent followed by a liquid or glide, begins the next syllable, and any consonants before it close the preceding one. Vowels carry the corresponding features [closed] (their syllable has a coda) and [heavy] (it has two moras). [Chapter 7](cb-syllables#syllable-structure) describes the division in detail.
 
-**Limits.** The syllable division follows this one rule. Languages differ in where they divide clusters (is *akta* *ak.ta* or *a.kta*?); the sound changer always gives one consonant (or an obstruent and a liquid or glide) to the following syllable. Syllable breaks written in a word (*a.kta*) are kept, but don’t change the division the features use.
+## Natural classes in environments
 
-## Using natural classes in environments
-
-**Goal.** Condition a change on a group of sounds.
+An environment may contain any class or feature matrix, which matches any one sound of that class:
 
 ```
 a > ə / _N#
 e > i / _[+palatal]
 ```
 
-| Input | Output |
-|---|---|
-| kan | kən |
-| kaj | kaj |
-| kej | kij |
+| Input | Output | |
+|---|---|---|
+| *kan* | *kən* | a precedes a final nasal |
+| *kej* | *kij* | e precedes the palatal glide j |
+| *kaj* | *kaj* | a precedes j, but the first rule requires a nasal |
 
-**How it works.** Any class or feature matrix can stand in an environment, and matches any one sound in it. `N` is the built-in class of nasal consonants; `[+palatal]` is every palatal consonant (j among them).
+## Optional elements, repetition, distance and negation
 
-## Optional parts, repetition and distance
+Four further devices describe longer or less fixed contexts.
 
-Four more tools describe longer contexts:
+**Optional elements** are written in parentheses. `_(C)#` is “before the end of the word, with or without one consonant in between”:
 
 ```
 a > e / _(C)#
 ```
 
-| Input | Output |
-|---|---|
-| ta | te |
-| tak | tek |
-| takt | takt |
+| Input | Output | |
+|---|---|---|
+| *ta* | *te* | a is final |
+| *tak* | *tek* | one consonant follows |
+| *takt* | *takt* | two consonants follow |
 
-`(C)` is optional: the rule applies with or without a consonant there.
+**Repetition**: an element followed by `*` matches any number of occurrences, including none. `_C*#` is “followed only by consonants up to the end of the word”, which identifies the last vowel:
 
 ```
 V > [+long] / _C*#
 ```
 
-| Input | Output |
-|---|---|
-| ta | taː |
-| takt | taːkt |
+| Input | Output | |
+|---|---|---|
+| *ta* | *taː* | a is the last vowel |
+| *takt* | *taːkt* | only consonants follow a |
 
-`C*` is any number of consonants, including none: “the last vowel of the word”.
+**Distance**: `…` (or `...`) matches any material within the word. `r…_` is “with an r anywhere earlier in the word”, the typical context of dissimilation ([chapter 9](cb-dissimilation)):
 
 ```
 r > l / r…_
 ```
 
-| Input | Output |
-|---|---|
-| rara | rala |
-| rata | rata |
+| Input | Output | |
+|---|---|---|
+| *rara* | *rala* | the second r has an r earlier in the word |
+| *rata* | *rata* | there is only one r |
 
-`…` (or `...`) is anything in between: “after an r anywhere earlier in the word”.
+**Negation**: `!` followed by a sound, class or matrix matches any single sound that is not a member of it. `_!V` is “before a sound that is not a vowel”. Since it requires a sound, it does not match at the end of a word:
 
 ```
 a > e / _!V
 ```
 
-| Input | Output |
-|---|---|
-| kak | kek |
-| kai | kai |
+| Input | Output | |
+|---|---|---|
+| *kak* | *kek* | a precedes a consonant |
+| *kai* | *kai* | a precedes a vowel |
+| *ka* | *ka* | nothing follows a; add `_#` as a second environment to include this case |
 
-`!V` is any one sound that is not a vowel. It needs a sound to be there, so it doesn’t match at the end of a word; add `_#` as a second environment to include it.
+## Alternative environments and exceptions
 
-## Several environments and exceptions
+Environments separated by commas are alternatives: the rule applies if any of them is satisfied. `unless` introduces **exceptions**, contexts in which the rule does not apply even if an environment is satisfied:
 
 ```
 s > h / #_, V_V unless _i
 ```
 
-| Input | Output |
-|---|---|
-| sasa | haha |
-| asi | asi |
-| sis | sis |
+| Input | Output | |
+|---|---|---|
+| *sasa* | *haha* | initial and intervocalic s both change |
+| *asi* | *asi* | intervocalic, but excepted before i |
+| *sis* | *sis* | initial, but excepted before i; the final s matches neither environment |
 
-Commas separate environments: the rule applies if **any** of them matches. `unless` adds **exceptions**: the rule doesn’t apply where any of them matches. Here s becomes h at the start of a word or between vowels, but never before i.
-
-## Next
-
-You now know the whole basic notation. [Part II](cb-consonants) is the cookbook proper, starting with consonant changes. For the formal details of environments, see [Environments](sc-environments) in the reference.
+The formal definition of every environment element is in the [notation reference](cb-syntax#environments). [Part II](cb-consonants) begins the cookbook proper.

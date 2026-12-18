@@ -1,29 +1,36 @@
-# 22. Creating realistic sound change chains
+# 22. Chain shifts and consonant shifts
 
-A **chain shift** is a set of changes in which sounds move along a scale, each taking the place of the next, so that the contrasts survive although every sound has changed. This chapter shows how to write chain shifts, works through the Great Vowel Shift and the Germanic consonant shifts, and ends with advice on building a naturalistic history.
+In a **chain shift**, a series of sounds moves along a phonetic scale, each occupying the position vacated by another, so that every sound changes but the contrasts between them are preserved. This chapter shows how to express chain shifts, works through the Great Vowel Shift of English and the Germanic consonant shifts, and closes with principles for constructing a plausible history.
 
-## Building a chain shift
+## Push chains and drag chains
 
-**Goal.** Shift four long vowels up one step each, keeping them distinct.
+Two mechanisms are traditionally distinguished:
 
-**Background.** In a **drag chain**, one sound moves away, and the next moves into the space it left. In a **push chain**, a sound moves into the space of the next, which moves on to avoid merging. In a sound changer the difference is only in how you write the rules: the result is the same if no merger happens.
+- In a **drag chain**, one sound moves away from its position, and a neighbouring sound moves into the vacated space.
+- In a **push chain**, one sound encroaches on the position of its neighbour, which moves on to avoid merger.
 
-**Rule (all at once).**
+The two differ in which change is thought to initiate the shift. In the sound changer, the distinction appears only in the order in which separate rules are written; if no merger occurs, the result is the same.
+
+## Expressing a chain shift
+
+**Overview.** A series of long front vowels each rises one step, and the highest diphthongizes.
+
+**Implementation as a single rule.** A list applies every step simultaneously. No vowel can move twice, because the rule identifies all its targets before changing any:
 
 ```
 {iː eː ɛː aː} > {əi iː eː ɛː}
 ```
 
-| Input | Output |
-|---|---|
-| tiːm | təim |
-| feːt | fiːt |
-| mɛːt | meːt |
-| naːm | nɛːm |
+**Worked example (constructed forms).**
 
-**How it works.** A list changes every vowel in one step, so no vowel moves twice: eː becomes iː, and that new iː isn’t then diphthongized, because the rule has already run.
+| Input | Output | |
+|---|---|---|
+| *tiːm* | *təim* | iː diphthongizes |
+| *feːt* | *fiːt* | eː rises to iː and is not then diphthongized |
+| *mɛːt* | *meːt* | ɛː rises to eː |
+| *naːm* | *nɛːm* | aː rises to ɛː |
 
-**Rule (one change at a time).** As separate rules, the chain must be written **from the end that moves first**, the top of a drag chain:
+**Implementation as ordered rules.** Written as separate rules, a chain shift must begin at the end of the chain that moves first, the top of a drag chain:
 
 ```
 iː > əi
@@ -32,24 +39,24 @@ eː > iː
 aː > ɛː
 ```
 
-| Input | Output |
-|---|---|
-| tiːm | təim |
-| feːt | fiːt |
-| mɛːt | meːt |
-| naːm | nɛːm |
+| Input | Output | |
+|---|---|---|
+| *tiːm* | *təim* | iː moves first |
+| *feːt* | *fiːt* | the new iː arrives after iː > əi has applied |
+| *mɛːt* | *meːt* | |
+| *naːm* | *nɛːm* | |
 
-**Mistakes.** Written from the bottom (`aː > ɛː` first), each vowel would move into the next slot and then on again: every vowel would end as əi. That is a **feeding** order, and it merges everything (see [chapter 18](cb-rule-ordering#feeding-relationships)).
+Each rule follows the rule that would feed it, so no vowel moves more than one step: the order is **counterfeeding** ([chapter 18](cb-rule-ordering#counterfeeding)). Written in the reverse order, starting with `aː > ɛː`, each vowel would continue up the chain and every vowel would end as *əi*: a feeding order that merges the whole series.
 
-**Which to use.** The list is the safest way to state a chain shift. Separate rules let you place other changes between the steps, and put the steps in different sections if they happened at different times.
+The single list rule is the clearest statement of a chain shift. Separate rules allow other changes to intervene between the steps, or the steps to be assigned to different periods.
 
-## The Great Vowel Shift: a case study
+## The Great Vowel Shift
 
-Between about 1400 and 1700, English long vowels rose one step, and the high vowels became diphthongs. It explains why English spelling (fixed before the shift) gives vowels values unlike any other European language: *time*, *house*, *feet*, *goose*, *meat*, *name*, *boat*.
+Between roughly 1400 and 1700, the long vowels of English rose by one degree of height, and the two high vowels became diphthongs. English spelling, largely fixed before the shift, records the earlier values, which is why the vowel letters of *time*, *house*, *feet*, *goose*, *meat*, *name* and *boat* have values unlike those of other European languages.
 
 ```
 == Middle English ==
-// high vowels diphthongize first, making room
+// the high vowels diphthongize, and each lower vowel rises
 {iː uː} > {əi əu}
 {eː oː} > {iː uː}
 {ɛː ɔː} > {eː oː}
@@ -60,27 +67,29 @@ aː > ɛː
 ɛː > eː
 ```
 
-| Input | Output |
-|---|---|
-| tiːm | taim |
-| huːs | haus |
-| feːt | fiːt |
-| goːs | guːs |
-| mɛːt | meːt |
-| naːm | neːm |
-| bɔːt | boːt |
+| Input | Output | |
+|---|---|---|
+| *tiːm* | *taim* | *time*: iː > əi > ai |
+| *huːs* | *haus* | *house*: uː > əu > au |
+| *feːt* | *fiːt* | *feet*: eː > iː |
+| *goːs* | *guːs* | *goose*: oː > uː |
+| *mɛːt* | *meːt* | *meat*: ɛː > eː |
+| *naːm* | *neːm* | *name*: aː > ɛː > eː |
+| *bɔːt* | *boːt* | *boat*: ɔː > oː |
 
-**How it works.** The first section is the shift itself, written as a drag chain from the top: the high vowels leave first, then each lower vowel rises into the space above it. Front and back vowels move together in each list. The second section is the later development: the diphthongs lower their first element (əi > ai, əu > au), and the ɛː of *name* rises to eː. At this point *meat* and *name* have the same vowel, eː.
+The first section states the shift as a drag chain from the top: front and back vowels move in parallel at each height. The second section contains two later developments: the first element of the new diphthongs is lowered, and the ɛː of *name* rises to eː.
 
-**Variations.** The story continues after 1700: the eː of *meat* rose to iː, merging with *meet*, while the eː of *name* became the diphthong [eɪ]. Because both words now have eː, a third section must tell them apart, and it can’t: once two vowels have merged, a rule can’t separate them. To model Modern English, raise *meat*’s vowel before *name*’s catches up with it: in the first section, write `ɛː > eː` for *meat* and make `aː > æː` (not ɛː) for *name*, then continue each separately. Finding the right intermediate steps is exactly what the sound changer helps with.
+At the end of these rules, *meat* and *name* share the vowel eː. In the subsequent history of standard English, *meat* rose to [iː] (merging with *meet*) and *name* became [eɪ]; in a minority of dialects, *meat* and *name* remained together. Once two vowels have merged, no regular change can separate them again, so modelling the standard outcome requires the *meat* vowel to rise before the *name* vowel reaches it. This is the kind of chronological problem that working through intermediate stages makes visible.
 
-## Developing a series of consonant shifts
+## Consonant shifts: Grimm’s law
 
-**Goal.** Grimm’s law: three series of Proto-Indo-European stops shift together.
+**Overview.** Three series of Proto-Indo-European stops shift together in Proto-Germanic.
 
-**Background.** In Proto-Germanic, voiceless stops became fricatives (*pater* > *father*), voiced stops became voiceless (*decem* > *ten*), and breathy-voiced stops became voiced fricatives (*bʰrā́tēr* > *brother*). The three shifts form a chain: each series takes the place of the one before.
+**Linguistic explanation.** Voiceless stops became fricatives, voiced stops became voiceless, and breathy-voiced stops became voiced fricatives (later stops in most positions). Each series took the place of the one before, preserving three distinct series.
 
-**Rule.**
+**Example.** Latin *pater*, *decem*, Sanskrit *bhrātar-* beside English *father*, *ten*, *brother*.
+
+**Implementation.**
 
 ```
 {p t k} > {f θ x} unless s_
@@ -88,54 +97,52 @@ aː > ɛː
 {bʰ dʰ gʰ} > {β ð ɣ}
 ```
 
-| Input | Output |
-|---|---|
-| pater | faθer |
-| dekm̩ | texm̩ |
-| bʰrater | βraθer |
-| stoja | stoja |
+The order is that of a drag chain: the voiceless stops move first, so that the new voiceless stops produced from *b d g* are not themselves spirantized. The exception preserves stops after *s* (*stand*, *fisk* ‘fish’).
 
-**How it works.** The order is a drag chain again: voiceless stops leave first, so the new voiceless stops from b d g don’t become fricatives. `unless s_` protects stops after s, as in Germanic (*stand*, *fish* < *\*pisk-*).
+**Worked example (simplified reconstructions).**
 
-**Order check.** Reverse the first two rules and the result changes:
+| Input | Output | |
+|---|---|---|
+| *pater* | *faθer* | p and t become fricatives |
+| *dekm̩* | *texm̩* | d becomes t (not spirantized further); k becomes x |
+| *bʰrater* | *βraθer* | bʰ becomes β; t becomes θ |
+| *stoja* | *stoja* | t follows s and is excepted |
+
+In the reverse order, the two series would merge:
 
 ```
 {b d g} > {p t k}
 {p t k} > {f θ x}
 ```
 
-| Input | Output |
-|---|---|
-| bat | faθ |
-
-With the voicing loss first, b becomes p and then f: the two series merge. Grimm’s law kept them apart, so the order above is the historical one.
+| Input | Output | |
+|---|---|---|
+| *bat* | *faθ* | b becomes p, which is then spirantized together with original t |
 
 ### Verner’s law
 
-Grimm’s fricatives later voiced after an unstressed syllable, in the original Indo-European stress position: *pəter* with stress on the second syllable gave Germanic *faðēr* (English *father* has a later reshaping), while *bʰrā́tēr*, stressed on the first, kept θ (*brother* < *brōþar*).
+The fricatives produced by Grimm’s law were voiced when the immediately preceding syllable was unstressed in the Proto-Indo-European accent, which was still in place: *\*pəˈtēr* > Proto-Germanic *\*faˈðēr*, whereas *\*ˈbʰrātēr* retained θ (Gothic *brōþar*). The Germanic shift of stress to the first syllable came afterwards, obscuring the conditioning.
 
 ```
 {p t k} > {f θ x}
 [+fricative, -voice] > [+voice] / UNSTRESSED_
 ```
 
-| Input | Output |
-|---|---|
-| paˈter | faˈðer |
-| ˈbroːθer | ˈbroːθer |
+| Input | Output | |
+|---|---|---|
+| *paˈter* | *faˈðer* | θ follows the unstressed a and is voiced |
+| *ˈbroːθer* | *ˈbroːθer* | θ follows the stressed oː |
 
-**How it works.** The second rule voices a voiceless fricative right after an unstressed vowel. The stress is written in the input words, as it was in Proto-Indo-European; a later section can then move it with `stress first`, the Germanic stress shift, after Verner’s law has applied.
+A subsequent `stress first` statement, placed after Verner’s law, models the Germanic stress shift. Placed before it, it would remove the conditioning and the law would not apply as attested.
 
-## Creating a naturalistic history of a language
+## Constructing a plausible history
 
-Real histories are not random sets of changes. Some guidelines:
+1. **Prefer common changes.** Intervocalic lenition, palatalization before front vowels, final devoicing, nasal place assimilation, unstressed vowel reduction, cluster simplification and monophthongization are frequent across languages. Intervocalic devoicing or fortition are rare.
+2. **Let changes interact.** Realistic histories contain feeding, bleeding and opacity: a vowel loss that creates a cluster, a cluster that undergoes assimilation, an assimilation whose trigger is later lost.
+3. **Assign stress early.** Most vowel changes depend on it.
+4. **Respect the irreversibility of merger.** Later regular changes cannot restore a lost contrast.
+5. **Introduce limited irregularity.** Analogy, borrowing and sporadic dissimilation or metathesis make a language plausible. Represent them as exceptions or word-specific environments ([Changing a single word](cb-complex-environments#changing-a-single-word)), not as broad rules.
+6. **Examine the inventory at each stage.** Gaps and asymmetries are the starting points of further change.
+7. **Divide the history into periods**, so that each stage is a coherent language in its own right ([chapter 21](cb-stages)).
 
-1. **Prefer common changes.** Lenition between vowels, palatalization before front vowels, final devoicing, nasal assimilation, vowel reduction in unstressed syllables, cluster simplification and monophthongization are frequent across the world. Fortition between vowels or devoicing between vowels are rare.
-2. **Let changes interact.** A history becomes interesting when changes feed and bleed each other: a vowel loss that leaves a cluster, a cluster that triggers assimilation, an assimilation whose cause later disappears. Chapter 18 shows how.
-3. **Let stress drive vowels.** Place stress early; most vowel changes depend on it.
-4. **Mergers are permanent.** Once two sounds have merged, no later change can separate them again (except by a new conditioned split). Check that your later rules don’t try.
-5. **Keep some irregularity of the right kind.** Analogy, borrowings and sporadic changes (dissimilation, metathesis) make a language feel lived-in. Model them as exceptions in environments (see [Change only one word](cb-complex-environments#change-only-one-word)) rather than as broad rules.
-6. **Check the inventory at each stage.** After each section, look at which sounds exist: has a series become asymmetric? Is a vowel system lopsided? Those gaps are where the next changes come from.
-7. **Write the history in periods**, with sections, so the result at each stage is a plausible language in its own right (chapter 21).
-
-The [complete walkthrough](cb-walkthrough) puts all of this together in one language’s history.
+[Chapter 26](cb-walkthrough) applies these principles to the complete history of a constructed language.

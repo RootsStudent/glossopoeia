@@ -1,14 +1,14 @@
-# 21. Creating multiple historical stages
+# 21. Historical stages
 
-A long history passes through stages: Latin, Vulgar Latin, Old Spanish, Modern Spanish. This chapter shows how to organize changes by period, see the form of each word at each stage, and manage several daughter languages that share part of their history.
+A language’s history passes through recognizable stages: Latin, Vulgar Latin, Old Spanish, Modern Spanish. Dividing sound changes into periods makes a long history intelligible and allows the form of each word to be inspected at each stage. This chapter describes sections, the comparison of stages, and the modelling of language families with several daughters.
 
-## Proto-language to intermediate language
+## Sections
 
-A line `== Name ==` starts a **section**. Everything below it, up to the next section, belongs to that period, and the form of each word at the end of the section is kept:
+A line `== Name ==` begins a **section**, which extends to the next section line. The form of each word at the end of every section is recorded as an intermediate stage:
 
 ```
 == Early Kesh ==
-{ai au} > {eː oː}
+{aj aw} > {eː oː}
 stress penult
 
 == Middle Kesh ==
@@ -16,29 +16,31 @@ stress penult
 UNSTRESSED > ə / _#
 ```
 
-| Input | Output |
-|---|---|
-| taupaka | toːˈbagə |
-| kaiti | ˈkeːdə |
-| patana | paˈdanə |
+The examples in this chapter use a constructed language, Kesh.
 
-For each word, the results list the form at the end of every section:
-
-| Word | Early Kesh | Middle Kesh |
+| Input | Output | |
 |---|---|---|
-| taupaka | toːˈpaka | toːˈbagə |
-| kaiti | ˈkeːti | ˈkeːdə |
-| patana | paˈtana | paˈdanə |
+| *tawpaka* | *toːˈbagə* | aw > oː; stress; voicing; final reduction |
+| *kajti* | *ˈkeːdə* | aj > eː; stress on the first of two syllables; voicing; reduction |
+| *patana* | *paˈdanə* | stress; voicing of the second t; reduction |
 
-*kaiti* becomes *keːti*, a word of two syllables, so the penult is the first syllable. When words are derived into a dictionary, these intermediate forms are recorded in each entry’s etymology.
+The results for each word list every stage:
 
-## Intermediate language to modern language
+| Proto-Kesh | Early Kesh | Middle Kesh |
+|---|---|---|
+| *tawpaka* | *toːˈpaka* | *toːˈbagə* |
+| *kajti* | *ˈkeːti* | *ˈkeːdə* |
+| *patana* | *paˈtana* | *paˈdanə* |
 
-Add a section for each later period. Each one starts from the result of the one before:
+When words are derived into a dictionary, these intermediate forms are recorded in each entry’s etymology.
+
+## Successive periods
+
+Each further section applies to the output of the one before:
 
 ```
 == Early Kesh ==
-{ai au} > {eː oː}
+{aj aw} > {eː oː}
 stress penult
 
 == Middle Kesh ==
@@ -50,63 +52,63 @@ UNSTRESSED > ə / _#
 [+obstruent] > [-voice] / _#
 ```
 
-| Input | Output |
-|---|---|
-| taupaka | toːˈbak |
-| kaiti | ˈkeːt |
-| patana | paˈdan |
+| Input | Output | |
+|---|---|---|
+| *tawpaka* | *toːˈbak* | final ə is lost; final g devoices |
+| *kajti* | *ˈkeːt* | final ə is lost; final d devoices |
+| *patana* | *paˈdan* | final ə is lost |
 
-| Word | Early Kesh | Middle Kesh | Modern Kesh |
+| Proto-Kesh | Early Kesh | Middle Kesh | Modern Kesh |
 |---|---|---|---|
-| taupaka | toːˈpaka | toːˈbagə | toːˈbak |
-| kaiti | ˈkeːti | ˈkeːdə | ˈkeːt |
-| patana | paˈtana | paˈdanə | paˈdan |
+| *tawpaka* | *toːˈpaka* | *toːˈbagə* | *toːˈbak* |
+| *kajti* | *ˈkeːti* | *ˈkeːdə* | *ˈkeːt* |
+| *patana* | *paˈtana* | *paˈdanə* | *paˈdan* |
 
-Notice *taupaka*: k voiced to g in Middle Kesh, and devoiced again in Modern Kesh once it became final. The modern form looks as if nothing happened to the k, but the history shows two changes. That is why the intermediate stages are worth keeping.
+The history of *tawpaka* illustrates why intermediate stages matter. Its second k was voiced to g in Middle Kesh, and devoiced again in Modern Kesh once the loss of the final vowel had made it word-final. Comparing Proto-Kesh *-ka* with Modern Kesh *-k*, the stop appears never to have changed; the stages reveal two changes.
 
-## Organizing chronological sound changes
+## Organizing a long history
 
-Some habits that keep a long history manageable:
+| Practice | Purpose |
+|---|---|
+| one section per period, named after the stage it produces | the results then show the language at each named stage |
+| a comment on each change (`// rhotacism`) | the rules read as a history |
+| stress assignment at the start of the period whose changes depend on it, and again after changes that move it | stress-conditioned rules see the intended stress |
+| functions for processes that recur across periods | a harmony rule, for instance, can be reapplied after later changes ([Variables and functions](sc-functions)) |
+| expected results for each period | errors are detected where they arise |
 
-- **One section per period**, named after the stage it produces (*Old Keshi*, not *Changes 2*).
-- **A comment on each change** saying what it is (`// rhotacism`), so the file reads as a history.
-- **Stress at the right moment**: place it at the start of the period whose changes depend on it, and again after any change that moves it.
-- **Functions for processes that recur** (a harmony rule that must apply after several later changes): define once, call in each section that needs it (see [chapter 10](cb-vowel-harmony#a-complete-system-finnish)).
-- **Expected results for every period.** In Test words, a line `== Middle Kesh ==` runs the words below it with that section only, so you can check each period on its own:
+In Test words, a line `== Middle Kesh ==` applies only that section to the words that follow it, so that each period can be tested independently:
 
 ```
 == Middle Kesh ==
 toːpaka = toːbagə
 ```
 
-## Comparing historical stages
-
-Four ways to compare stages:
+## Comparing stages
 
 | Where | What it shows |
 |---|---|
 | the results for each test word | the form at the end of every section |
-| **Trace** for a word | every change, in order, with the form before and after |
-| the **Outline** ▶ for a section | that section alone, run on every test word |
-| a derived entry’s **Etymology** | the source word, every intermediate form, and every change |
+| **Trace** | every change applied to one word, with the form before and after |
+| the **Outline**, running one section | the effect of a single period on every test word |
+| a derived entry’s **Etymology** | the source word, each intermediate form, and each change |
 
-To compare stages across the whole lexicon, make each important stage a language of its own (below), derive it, and use [Compare languages](statistics-and-analysis).
+To compare stages across the whole lexicon, each significant stage can be made a language of its own, derived from the previous one, and compared with [Compare languages](statistics-and-analysis).
 
-## Maintaining multiple daughter languages
+## Language families
 
-Real families split: Latin gave Spanish, French and Italian, which share some changes and not others. There are two ways to model a family.
+Real families branch: Latin gave rise to Spanish, French and Italian, which share some changes and differ in others. A family can be modelled in two ways.
 
-**Each daughter derives from the proto-language.** Give every daughter the proto-language as its parent, and write each daughter’s full history in its own Sound changes. Shared early changes are repeated in each daughter’s rules. This is simplest when the daughters share little.
+**Direct derivation.** Each daughter has the proto-language as its parent, and its sound changes contain its complete history, including any changes it shares with its sisters. This is simplest when the daughters share little.
 
-**A shared intermediate language.** When daughters share a long common period, make that period a language of its own:
+**A shared intermediate language.** When daughters share a substantial common history, the common stage becomes a language in its own right:
 
-| Language | Parent | Its sound changes |
+| Language | Parent | Sound changes |
 |---|---|---|
-| Proto-Kesh | none | none: the starting point |
+| Proto-Kesh | none | none |
 | Common Keshic | Proto-Kesh | the shared changes |
-| West Keshic | Common Keshic | West Keshic’s own changes |
-| East Keshic | Common Keshic | East Keshic’s own changes |
+| West Keshic | Common Keshic | West Keshic innovations |
+| East Keshic | Common Keshic | East Keshic innovations |
 
-Derive Common Keshic from Proto-Kesh first, then each daughter from Common Keshic. A change to the shared period is then made once, in Common Keshic: derive it again (**Update changed**), and then update each daughter.
+Common Keshic is derived from Proto-Kesh, and each daughter from Common Keshic. A revision to a shared change is then made once, in Common Keshic; deriving again updates Common Keshic, after which each daughter is updated in turn.
 
-**Keep the daughters comparable.** Use the same test words in every daughter’s sound changes, so you can see how each one treats the same proto-word.
+Using the same test words in every daughter makes the treatment of each proto-form directly comparable across the family.

@@ -1,104 +1,110 @@
-# Sound changes: overview
+# The workspace and derivation
 
-The **Sound changes** page is a workspace for historical phonology. You write ordered sound changes in a phonological notation (IPA, distinctive features, natural classes, environments, variables and functions), test them on any words, and derive a whole daughter dictionary from its parent.
+This page describes the Sound changes workspace and its connection to the dictionary: the editor, the test words and their results, partial runs, saving, and the derivation of a daughter dictionary. For the notation itself, begin with the [cookbook](cb-introduction); the complete grammar is in the [notation reference](cb-syntax).
 
-This page gives a tour of the workspace and how it connects to the dictionary. The pages after it describe the notation in detail:
+## Layout
 
-- [Rules and rule order](sc-rules): what a rule is, every kind of change, sections and ordering.
-- [IPA, diacritics and Unicode](sc-ipa): how sounds are written and read.
-- [Features and natural classes](sc-features): feature matrices, α-agreement, classes, and features of your own.
-- [Environments](sc-environments): where a change applies.
-- [Variables and functions](sc-functions): reusable values and parameterized rules.
-- [Testing, errors and warnings](sc-testing): running rules, reading the results, and common mistakes.
-- [Example sets](sc-examples): Basic, Intermediate and Advanced examples you can load and run.
-- [Notation reference](sc-reference): every feature, symbol, diacritic and class.
+On a wide screen, the workspace has three areas: the editor, the references below it, and the test words and results on the right. On a narrow screen they are stacked in the order editor, results, references, and long lines in the editor wrap.
 
-New here? The [sound change cookbook](cb-introduction) starts from a first rule and walks through every kind of change, from apocope to vowel harmony, with 26 chapters of recipes and projects.
+## The editor
 
-## A first rule
+The editor holds the rules, one statement per line.
+
+- **Highlighting** distinguishes sounds, features, classes, functions, parameters, comments and section headings.
+- **Problems are marked where they occur**: errors are underlined in red at the characters concerned, warnings in amber. The message for the current line appears below the editor, and every message is listed in **Problems**.
+- **The gutter** shows each line’s status: a faint green dot for a rule that compiled, a blue dot for a rule that changed at least one test word, red or amber for an error or warning.
+- **Completion** suggests feature names inside `[ ]`, classes and variables after a capital letter, parameters after `%`, and functions and statements at the start of a line. <kbd>Ctrl</kbd> <kbd>Space</kbd> opens suggestions; <kbd>↑</kbd> <kbd>↓</kbd> select; <kbd>Enter</kbd> or <kbd>Tab</kbd> accepts.
+- **Editing**: <kbd>Tab</kbd> and <kbd>Shift</kbd> <kbd>Tab</kbd> indent and outdent (the selected lines, if any); <kbd>Enter</kbd> preserves indentation and indents after a `func` line; <kbd>Ctrl</kbd> <kbd>/</kbd> comments or uncomments the selected lines; <kbd>Ctrl</kbd> <kbd>Enter</kbd> runs the selected lines.
+
+The bar above the editor reports whether the rules are ready, selects what to run, and provides **Open** and **Download** for rule files (plain UTF-8 text).
+
+## References
+
+| Tab | Contents |
+|---|---|
+| **Outline** | sections, functions with their parameters, classes and variables, built-in classes, and declared features, symbols and diacritics; any section or function can be run alone (▶) |
+| **Features** | every feature, with its definition, abbreviations and the symbols that have each value |
+| **IPA** | consonants by manner, vowels by height, and prosodic marks, each with its description, code points and features |
+| **Diacritics** | every diacritic and modifier letter, with its feature effect and a preview on a chosen sound |
+| **Examples** | three sets of worked examples, Basic, Intermediate and Advanced ([Example sets](sc-examples)) |
+
+## Test words
+
+Test words are entered one per line and run through the rules as they are typed.
 
 ```
-p > b / V_V
+pater
+lakus = lagus
+== Palatalization ==
+kena = t͡ʃena
+gelu
 ```
 
-reads “p becomes b between vowels”. In phonological terms: the **target** `p` is rewritten as the **change** `b` in the **environment** `V_V`, where `V` is the class of vowels and `_` marks the target’s position. The same rule written with features applies to every voiceless obstruent at once:
+| Line | Effect |
+|---|---|
+| a word | the word is run and its result shown |
+| `word = expected` | the result is also checked against the expected form, with ✓ or ✗; the expected form may be the IPA result or, with `write` rules, the spelled form |
+| `== Section ==` | the words below it are run through that section only, until the next such line |
+| `// comment` | ignored |
 
-```
-[-voice, -sonorant] > [+voice] / V_V
-```
+A line may contain several words separated by spaces; each is processed separately, and a space is always a word boundary.
 
-Here `[-voice, -sonorant]` is a natural class described by its features, and `[+voice]` changes only that feature: p becomes b, t becomes d, s becomes z, and each keeps its place and manner.
+The results list each word with its output, its spelled form (when `write` rules alter it), the outcome of any check, a mark for words with warnings, and the number of rules that changed it. Selecting a word opens its trace. Test words are saved with the rules.
 
-## The workspace
+## Results panels
 
-On a wide screen the workspace has three areas: the editor, the references below it, and the test words and results on the right. On a phone they stack: the editor, then the results, then the references.
+**Trace** lists, for the selected word, every rule that changed it in order, with the form before and after, the form at the end of each section, and any warnings. Rules applied through a function are labelled with the function’s name: `lenite › voice › …`. Selecting a line number moves the editor to that rule.
 
-**The editor** takes most of the space. One statement per line:
+**Rules** lists every rule as it is applied (with function calls expanded), its section, and the number of test words it changed. A rule that changed no word is marked, which usually indicates that no test word contains its target or that an earlier rule has removed it.
 
-- **Highlighting**: sounds, features, classes, functions, parameters, comments and section headings each have their own colour.
-- **Problems in place**: an error is underlined in red at the exact characters it concerns, a warning in amber. The line number turns red, and the message for the line you are on appears under the editor. Hover over a line number to read its messages.
-- **Status in the gutter**: a dot beside each line shows its state: red for an error, amber for a warning, faint green for a rule that compiled, and blue for a rule that changed at least one of your test words.
-- **Completion**: inside `[ ]` the editor suggests feature names; after a capital letter, your classes and variables; after `%`, the parameters of the function you are in; at the start of a line, functions and keywords. Press <kbd>Ctrl</kbd> <kbd>Space</kbd> to ask for suggestions, <kbd>↑</kbd> <kbd>↓</kbd> to choose, <kbd>Enter</kbd> or <kbd>Tab</kbd> to accept.
-- **Editing keys**: <kbd>Tab</kbd> indents (or indents every selected line), <kbd>Shift</kbd> <kbd>Tab</kbd> outdents, <kbd>Enter</kbd> keeps the indentation (and indents after a `func` line), <kbd>Ctrl</kbd> <kbd>/</kbd> comments or uncomments the selected lines, <kbd>Ctrl</kbd> <kbd>Enter</kbd> runs the selected lines.
+**Problems** lists every error and warning with its position. See [Troubleshooting](cb-debugging) for every message.
 
-**The references**, below the editor, hold what you need while writing:
+## Running part of the rules
 
-- **Outline**: sections (click to jump, ▶ to run one alone), functions with their parameters, your variables and classes, the built-in classes, and your own features, symbols and diacritics.
-- **Features**: every feature, searchable, with its meaning and abbreviations. Open one to see which IPA symbols have it, and insert `[+name]` or `[-name]` with one click.
-- **IPA**: consonants by manner, vowels by height, and stress and boundary marks. Click a symbol to see its description, Unicode code points and features; double-click to insert it.
-- **Diacritics**: every IPA diacritic and modifier letter, searchable by name, effect or code point, with its feature effect and a live preview on a sound of your choice (type it in the **on** box).
-- **Examples**: three example sets to read or load.
+The **Run** selector determines which rules the test words pass through:
 
-**The results panel**, on the right, shows what the rules do:
+| Choice | Rules applied |
+|---|---|
+| all rules | every rule, in order |
+| a section | the rules of that section |
+| a function | the function’s rules (for a function with parameters, the rules of all its calls) |
+| lines *a*–*b* | the rules on the selected lines, including calls on those lines |
 
-- **Test words**: words on the left, results on the right. See [Testing](sc-testing).
-- **Problems**: every error and warning, with its line and column; click one to jump to it.
-- **Trace**: for the chosen word, every rule that changed it, with the form before and after.
-- **Rules**: each rule, its section, and how many of the test words it changed. A rule that changed none is marked, which helps find rules that never apply.
+<kbd>Ctrl</kbd> <kbd>Enter</kbd> runs the lines selected in the editor, or the line containing the cursor. While only part of the rules applies, a note above the results says so. Declarations (classes, variables, features, symbols, diacritics and functions) always apply, wherever they appear.
 
-The bar above the editor shows whether the rules are ready (or how many errors there are), chooses what to run (everything, a section, a function, or the selected lines), and has **Open** and **Download** for rule files (plain text, UTF-8).
+## A sound changer without a language
 
-## Without a language
-
-Outside a language, **Sound changes** in the sidebar opens a sound changer of your own: the same editor, references, examples and test words, with no language attached. Its rules and test words are saved with your account (**Save**, or <kbd>Ctrl</kbd> <kbd>S</kbd>), so they are there on any device. It can’t derive words, since there is no dictionary to derive from; to apply rules to a dictionary, open the language and use its Sound changes page, where you can paste rules from here.
+Outside a language, **Sound changes** in the sidebar opens a standalone sound changer with the same editor, references, examples and test words. Its rules and test words are saved with your account (**Save**, or <kbd>Ctrl</kbd> <kbd>S</kbd>) and are available on any device. Because no dictionary is attached, it cannot derive words; to apply rules to a dictionary, open the language’s own Sound changes page.
 
 ## Saving
 
-Rules and test words are saved together with **Save** (or <kbd>Ctrl</kbd> <kbd>S</kbd>). Until then, reloading the page brings back the saved version. Everyone who can edit the language can change the rules; viewers can read them, run them on their own test words and see every result, but not save.
+**Save** (or <kbd>Ctrl</kbd> <kbd>S</kbd>) stores the rules and test words together. Anyone who can edit the language can change them; viewers can read them and run them on their own test words, but cannot save.
 
-## Deriving the dictionary
+## Deriving a dictionary
 
-Choose a **Source language** above the workspace (usually the parent). Below the workspace, **Derive** runs the saved rules on every headword of the source and lists the results:
+The **source language**, chosen above the workspace, is usually the parent. It may be any language in the same project or, for the language’s owner, any other language they own.
 
-- **Not derived yet**: source words with no entry here. **Create new entries** makes them.
-- **Would change**: entries derived earlier whose result is now different. **Update changed** brings them up to date.
-- **Up to date**: entries that already match.
+**Derive**, below the workspace, applies the saved rules to every headword of the source and groups the results:
 
-New entries copy the source word’s meanings and part of speech, start as drafts, are linked “Inherited from” the source word, and record their development in Etymology: the source form, the form at the end of each section, and every change. The rules’ output becomes the entry’s IPA; its headword is the output after your `write` spelling rules (see [IPA, diacritics and Unicode](sc-ipa#spelling-in-and-out)). Updating replaces only the headword, the first IPA and the etymology, and every change is in the entry’s history, so it can be undone.
+| Group | Meaning | Action |
+|---|---|---|
+| **Not derived yet** | source words with no corresponding entry | **Create new entries** |
+| **Would change** | entries derived earlier whose result now differs | **Update changed** |
+| **Up to date** | entries that match the current rules | none |
 
-Derivation is only available when the rules have no errors, and the preview warns when it is using unsaved rules.
+New entries take the source word’s meanings and part of speech, begin as drafts, are linked to their source as *inherited from* it, and record their development in their etymology: the source form, the form at the end of each section, and every change. The output of the rules becomes the entry’s pronunciation; its headword is the output after any `write` spelling rules ([Spelling and sound](cb-notation#spelling-and-sound)). An update replaces only the headword, the first pronunciation and the etymology, and is recorded in the entry’s history.
 
-## How rules are applied
+Derivation requires rules without errors, and the preview indicates when it is based on unsaved rules. Large dictionaries are discussed in [Large lexicons](cb-large-lexicons).
 
-Rules run **in order, from top to bottom**, each on the result of the one before it. Within one rule, every place it applies is found first and all of them change at once; options change that for harmony and other spreading processes. Function calls run their rules where the call is written. See [Rules and rule order](sc-rules#rule-order).
+## Rules from earlier versions
 
-The same rules serve two purposes:
+Sound changes written in an earlier version of Glossopoeia remain stored with their language. When such a language’s Sound changes page is opened, a banner offers to **carry them over**: they are written into the editor in the current notation, with anything requiring revision marked `// earlier:`. Nothing is saved until **Save** is used, and the earlier rules remain stored in either case.
 
-- **Testing words by hand**: type any words under Test words.
-- **Applying to the lexicon**: deriving runs the same rules over every headword of the source language.
+## Scope and limitations
 
-## Rules written before this notation
-
-Languages that had sound changes before this notation keep them, stored with the language. When you open the Sound changes page of such a language, a banner offers to **carry them over**: they are written into the editor in this notation, with anything that needs rewriting by hand marked `// earlier:`. Nothing is saved until you press Save, and the earlier rules stay stored either way.
-
-## Limitations
-
-What the current version does not do, so you can plan around it:
-
-- **Syllables follow a simple onset rule.** Between two vowels, the last consonant (or an obstruent and a liquid or glide) starts the next syllable and the rest close the one before. Stress, weight (`[+heavy]`) and closed syllables (`[+closed]`) are worked out this way; syllable breaks you write in a word (`.`) are kept, but they don’t change where the rule divides syllables.
-- **Tone has five features.** High, mid, low, rising and falling tone (á ā à ǎ â) are features; other tone marks and tone letters are kept and matched as written.
-- **No morpheme boundaries.** Rules see sounds and word edges only; there is no symbol for the boundary between a root and a suffix.
-- **Some feature combinations have no IPA letter.** When a change produces one, the closest symbol is built with diacritics, and if none fits exactly the closest one is used with a warning.
-- **Functions are per document.** A function is available in the rules where it is defined; there is no library of functions shared between languages yet.
-- **Digraphs need declaring.** `ts` is two sounds unless written `t͡s` or declared with `symbol ts = t͡s`.
-- **Words are processed one at a time.** A test line can hold several words separated by spaces; each space counts as a word edge (`#`), and no rule reaches from one word or entry into another.
+- **Syllabification** follows a single onset principle ([Syllable structure](cb-syllables#syllable-structure)); written syllable boundaries are preserved but do not alter it.
+- **Tone** has five features (high, mid, low, rising, falling); other tone marks are preserved and matched as written.
+- **Morphology**: rules recognize morpheme boundaries (`+`) but not grammatical categories.
+- **Feature combinations without an IPA symbol** are realized with the closest symbol plus diacritics, with a warning if no exact match exists.
+- **Functions** belong to the rules in which they are defined; there is no library shared between languages.
+- **Words are processed separately**: a rule never applies across a word boundary.

@@ -1,164 +1,175 @@
-# 27. Complete syntax reference
+# 27. Notation reference
 
-Everything the sound changer accepts, in one place. The [Notation reference](sc-reference) has the full tables of every IPA symbol, diacritic and feature with its values; this chapter is the grammar.
+This chapter defines the complete notation: the structure of a rule, every element and statement, the application of rules to words, and the characters with special meaning. It is a reference; the cookbook chapters explain how the notation is used. Tables of every IPA symbol, diacritic and feature value are in the [symbol and feature tables](sc-reference).
 
-## Rule syntax and grammar
+## Rule structure
 
-A document is a list of lines. Each line is one statement, a comment, or empty. Lines indented under a `func` line belong to that function.
+A rule has the form
 
 ```
-document    = { line }
-line        = statement [ comment ] | comment | empty
-statement   = rule | declaration | section | call | stress-line | weight-line
-rule        = target ">" change [ "/" environments ] [ "unless" environments ] { option }
-target      = sequence | "0"
-change      = sequence | "0"
-environments = environment { "," environment }
-environment = { element } "_" { element }
-option      = "@ltr" | "@rtl" | "@repeat"
-sequence    = element { element }
-element     = sound | name | matrix | list | reference | index | parameter
-            | optional | repeated | negated | "…" | "#" | boundary-mark
+target > change / environment unless exception option
 ```
 
-In words:
+of which only the target and the change are required.
 
-- A **rule** is `target > change`, optionally followed by `/` and environments, `unless` and exceptions, and options.
-- A **target** is one element or a sequence, or `0` (insertion).
-- A **change** is one element or a sequence, or `0` (deletion).
-- An **environment** contains exactly one `_`. Elements to its left must come immediately before the target, elements to its right immediately after.
+| Component | Content |
+|---|---|
+| **target** | one element or a sequence of elements; or `0` (insertion) |
+| **change** | one element or a sequence; or `0` (deletion) |
+| **environments** | after `/`; one or more, separated by commas; each contains exactly one `_` |
+| **exceptions** | after `unless`; one or more environments, separated by commas |
+| **options** | `@ltr`, `@rtl`, `@repeat` |
 
-## Every supported operator
+```
+document     = { line }
+line         = [ statement ] [ comment ]
+statement    = rule | declaration | section | call | stress-statement | weight-statement
+rule         = target ">" change [ "/" envs ] [ "unless" envs ] { option }
+target       = sequence | "0"
+change       = sequence | "0"
+envs         = env { "," env }
+env          = { element } "_" { element }
+sequence     = element { element }
+```
 
-| Operator | Meaning | Allowed in |
-|---|---|---|
-| `>` | becomes (the only arrow) | rules |
-| `/` | introduces the environments | rules |
-| `unless` | introduces the exceptions | rules |
-| `,` | separates environments, exceptions, list items, arguments | rules, lists, calls |
-| `_` | the target’s position | environments |
-| `@ltr` | apply left to right, each change visible to the next | end of a rule |
-| `@rtl` | apply right to left | end of a rule |
-| `@repeat` | apply until nothing changes (at most 100 times) | end of a rule, with or without `@ltr`/`@rtl` |
-| `=` | defines a class, variable, symbol or diacritic | declarations |
+Lines indented under a `func` line belong to that function.
 
-`->`, `=>` and `→` are errors: the arrow is always `>`.
+## Kinds of change
 
-## Every supported element
+| Kind | Form | Example | Effect |
+|---|---|---|---|
+| substitution | sound or sequence > sound or sequence | `θ > f`, `s k > ʃ` | the target is replaced as a whole |
+| feature change | target > matrix | `[+plosive, -voice] > [+voice]` | only the stated features change; every other property is preserved |
+| deletion | target > `0` | `V > 0 / C_#` | the target is removed |
+| insertion | `0` > change | `0 > e / #_sC` | the change is inserted at the position of `_`; an environment is required |
+| list | list > list | `{p t k} > {b d g}` | items are paired by position; both lists have the same number of items |
+| part-by-part | sequence > sequence of equal length | `V C > [+long] 0 / _#` | each part of the target becomes the corresponding part of the change |
+| reference | sequence > references | `s k > 2 1`, `V s > 1[+long]` | numerals refer to target parts, which may be reordered, repeated, modified or omitted |
+
+**Feature changes** determine the resulting sound from its features: p with [+voice] is b; pʰ with [+voice] is bʰ; ã with [+long] is ãː. If no IPA letter has the resulting features, diacritics are added (t with [+high, +front] is tʲ); if no combination is exact, the closest is used and a warning is given.
+
+**Lists** may contain `0`: `{h ʔ} > {0 0}` deletes both. Items are separated by spaces, or by commas where an item is a sequence: `{a, ei, ou}`. A list rule applies all its pairings simultaneously, so `{a e i} > {e i aj}` turns *tapeti* into *tepitaj*. A class defined as a list pairs in the same way; a class defined by features has no order and cannot be paired.
+
+**References.** When the change has a different number of parts from the target, it is written out in full with numerals, sounds and modified numerals (`1[+long]`). A bare feature matrix then has no part to apply to, and is an error.
+
+## Elements
 
 | Element | Example | Meaning | Allowed in |
 |---|---|---|---|
-| sound | `p` `t͡s` `aː` `kʷ` | one IPA sound with its diacritics | anywhere |
-| sequence | `s k` `sk` | sounds in a row | anywhere |
-| name | `V` `STOP` `FRONT` | a class or variable (capital first letter) | anywhere |
-| matrix | `[+voice, -sonorant]` | before the arrow: sounds with all these values; after: a feature change | anywhere |
-| narrowed name | `V[+high]` | a class narrowed by features | anywhere |
-| list | `{p t k}` `{a, e i}` | any one item; lists before and after the arrow pair up | anywhere |
-| nothing | `0` `∅` | insertion (before the arrow) or deletion (after) | target, change |
-| reference | `1` `2[+long]` | the first, second… part of the target | change |
-| index | `V1` `C2` `[+syllabic]1` | the same sound wherever the number appears | anywhere |
-| parameter | `%x` | a function’s argument | function bodies |
-| optional | `(C)` `(s t)` | may or may not be present | environments |
-| repeated | `C*` `CLASS*` | any number, including none | environments |
-| negated | `!V` `![+nasal]` | one sound that is not this | environments |
-| gap | `…` `...` | anything in between, within the word | environments |
-| word edge | `#` | the start or end of the word | outer ends of environments |
-| stress mark | `ˈ` `ˌ` | a primary or secondary stress mark in the word | environments |
-| syllable break | `.` | a syllable break written in the word | environments |
-| morpheme boundary | `+` | a morpheme boundary written in the word | environments |
+| sound | `p` `t͡s` `aː` `kʷ` | one IPA symbol with its diacritics | anywhere |
+| class or variable | `V` `STOP` `FRONT` | a named set or value; names begin with a capital letter | anywhere |
+| feature matrix | `[+voice, -sonorant]` | before the arrow, every sound with these values; after it, a change of these values | anywhere |
+| narrowed element | `V[+high]` `s[+coda]` | an element restricted by a matrix written directly after it | anywhere |
+| list | `{p t k}` `{a, e i}` | any one item | anywhere |
+| null | `0` `∅` | nothing | target, change |
+| reference | `1` `2[+long]` | a part of the target, as matched | change |
+| index | `V1` `C2` `[+syllabic]1` | every element with the same index is the same sound | anywhere |
+| parameter | `%x` | a function argument | function bodies |
+| optional | `(C)` `(s t)` | present or absent | environments |
+| repetition | `C*` `CLASS*` | any number of occurrences, including none | environments |
+| negation | `!V` `![+nasal]` | one sound not belonging to the element | environments |
+| gap | `…` `...` | any material within the word | environments |
+| word boundary | `#` | the beginning or end of the word | the outer edge of an environment |
+| morpheme boundary | `+` | a boundary written in the word | environments |
+| syllable boundary | `.` | a boundary written in the word | environments |
+| stress mark | `ˈ` `ˌ` | a stress mark written in the word | environments |
 
-**Spacing.** Spaces separate parts but are otherwise ignored, with one important exception: a matrix written directly after a sound or name **narrows** it (`V[+high]`, `ɪ[-voice]`), while a matrix after a space is a separate sound (`ɪ [-voice]`).
+**Adjacency of matrices.** A matrix written directly after an element narrows that element: `ɪ[-voice]` is a voiceless ɪ. A matrix separated by a space is a separate element: `ɪ [-voice]` is ɪ followed by a voiceless sound. Two matrices written together, `[…][…]`, are combined into one.
 
-## Every supported declaration
+**Indices.** An index is a numeral written directly after a class or matrix. Every element with the same index must match the same sound, and after the arrow the indexed element stands for that sound (`V1[+long]` is that sound, lengthened). An index used after the arrow must appear in the target or an environment. A class or variable whose own name ends in a numeral (`class V1 = …`) is referred to by its name and is not an index.
 
-| Declaration | Example | Meaning |
+## Agreement variables
+
+A Greek letter (α β γ δ ε ζ η θ) in place of + or − stands for a value taken from the matched sound:
+
+| Notation | Meaning |
+|---|---|
+| `[αvoice]` | the same value of [voice] as elsewhere in the rule |
+| `[-αvoice]` | the opposite value |
+| `[αplace]` | agreement in every place feature |
+| `[αmanner]` | agreement in every manner feature |
+| `[αlaryngeal]` | agreement in voice, spread glottis and constricted glottis |
+
+A letter takes its value from the first sound it is matched against, in the target or an environment, and must agree wherever else it appears, including twice within one matrix. A value may be “unspecified”: a nasal assimilating to p acquires no value for [anterior], as p has none. Every letter used after the arrow must occur before it. Place and manner names (`[+velar]`) cannot be used with Greek letters.
+
+## Environments
+
+| Notation | Position of the target |
+|---|---|
+| no environment | everywhere |
+| `/ _X` | before X |
+| `/ X_` | after X |
+| `/ X_Y` | between X and Y |
+| `/ #_`, `/ _#` | word-initial, word-final |
+| `/ #X_Y#` | in the word *XtargetY* only |
+| `/ X…_`, `/ _…X` | anywhere after or before X within the word |
+| `/ X C*_` | after X, with only consonants between |
+| `/ _(C)#` | before the end of the word, with or without one consonant |
+| `/ _!X` | before a sound that is not X (not at a word boundary) |
+| `/ _+`, `/ +_` | before or after a morpheme boundary |
+| `/ ˈC*_` | in a syllable with primary stress |
+| `/ A, B` | in A or in B |
+| `/ A unless B` | in A, but not in B |
+
+An exception is checked against the same occurrence of the target as the environment. Exceptions may be given without an environment: `s > h unless _#`.
+
+The following are errors: an environment without `_`, or with more than one; a second `/` (environments are separated by commas); optional parts, gaps, repetition, negation or `#` in the target or change; and `#` other than at the outer edge of an environment.
+
+**Syllable positions** are features of the target rather than environments: `s[+coda]`, `CODA`, `ONSET`, `CLOSED`, `OPEN`, `HEAVY`, `LIGHT`.
+
+## Statements
+
+| Statement | Example | Meaning |
 |---|---|---|
-| `class` | `class FRONT = {i e y}` | a named set of sounds |
-| `let` | `let VOICELESS = [-voice]` | a named value of any kind |
-| `func` | `func lenite(%x):` | a function; its rules are indented below (see [ways to use functions](sc-functions#patterns-ways-to-use-functions)) |
-| call | `lenite({p, t, k})` | runs a function; a list argument runs it once per item |
-| `feature` | `feature glottalic` | a binary feature of your own (every sound starts `-`) |
-| `symbol` | `symbol ts = t͡s` | a sound of your own, or a digraph as one sound |
-| `diacritic` | `diacritic ◌̄ = [+long]` | what a mark means |
-| `read` | `read ch > t͡ʃ` | spelling to IPA, before the rules |
-| `write` | `write t͡ʃ > ch` | IPA to spelling, after the rules |
-| section | `== Old Kesh ==` or `section Old Kesh` | a historical stage |
-| `stress` | `stress penult if heavy else antepenult` | places primary stress (see [chapter 14](cb-stress)) |
-| `stress secondary` | `stress secondary alternate` | places secondary stress |
-| `weight` | `weight coda` | which syllables are heavy |
+| `class` | `class FRONT = {i e y}` | a named set of sounds: a list, a matrix, or other classes |
+| `let` | `let VOICELESS = [-voice]` | a named value of any kind: a sound, sequence, matrix or list |
+| `func` | `func lenite(%x):` | a function; its rules are indented on the following lines ([Variables and functions](sc-functions)) |
+| call | `lenite({p, t, k})` | applies a function; a list argument applies it once per item |
+| `feature` | `feature glottalic` | a binary feature of your own; every sound is initially [−] |
+| `symbol` | `symbol ts = t͡s` | a sound of your own, or a sequence of letters treated as one sound |
+| `diacritic` | `diacritic ◌̄ = [+long]` | the feature effect of a diacritic |
+| `read` | `read ch > t͡ʃ` | spelling to IPA, applied to input before the rules |
+| `write` | `write t͡ʃ > ch` | IPA to spelling, applied to output after the rules |
+| section | `== Old Kesh ==` or `section Old Kesh` | begins a historical stage |
+| `stress` | `stress penult if heavy else antepenult` | assigns primary stress ([chapter 14](cb-stress)) |
+| `stress secondary` | `stress secondary alternate` | assigns secondary stress |
+| `weight` | `weight coda` | sets which syllables are heavy |
+| comment | `// …`; `# …` at the start of a line | ignored |
 
-## Every supported environment
+Classes, variables and functions may be defined anywhere in the rules, before or after their use. Defining a name twice is a warning; the later definition applies. A class named like a built-in class replaces it.
 
-| Position | Write |
+`read` and `write` mappings are applied in a single pass from left to right, preferring the longest matching spelling; the output of one mapping is not subject to another.
+
+## Application of rules
+
+Rules apply **in order**, each to the output of the previous rule. Sections and function calls do not alter this: a function’s rules apply at the position of the call.
+
+Within one rule, application is **simultaneous** by default: every match is identified in the word as it stands before the rule, matches do not overlap and are found from left to right, and all are then changed together. Thus `e > i / i_` turns *ieee* into *iiee*. Options modify this:
+
+| Option | Application |
 |---|---|
-| everywhere | no environment |
-| before X | `/ _X` |
-| after X | `/ X_` |
-| between X and Y | `/ X_Y` |
-| word-initial, word-final | `/ #_`, `/ _#` |
-| the whole word | `/ #X_Y#` |
-| syllable-final (target) | `CODA`, `[+coda]`, `s[+coda]` |
-| syllable-initial (target) | `ONSET`, `[-coda]` |
-| in a closed or open syllable (vowel) | `CLOSED`, `OPEN` |
-| in a stressed syllable | `STRESSED`, `[+stress]`, or `/ ˈC*_` |
-| before or after a morpheme boundary | `/ _+`, `/ +_` |
-| anywhere before or after | `/ X…_`, `/ _…X` |
-| with optional material | `/ _(C)#` |
-| across a run of sounds | `/ X C*_` |
-| not before X | `/ _!X`, or `unless _X` |
-| one of several | `/ #_, V_V` |
+| `@ltr` | left to right, one match at a time, each change visible to subsequent matches: `e > i / i_ @ltr` turns *ieee* into *iiii* |
+| `@rtl` | the same, from right to left |
+| `@repeat` | the rule is reapplied until the word no longer changes, at most 100 times; it may be combined with `@ltr` or `@rtl` |
 
-## Every supported feature class
-
-The built-in classes, which can be redefined by declaring a class with the same name:
-
-| Class | Definition |
-|---|---|
-| `V` | `[+syllabic]` |
-| `C` | `[-syllabic]` |
-| `N` | `[+nasal, +consonantal]` |
-| `O` | `[-sonorant]` |
-| `S` | `[+sonorant, -syllabic]` |
-| `F` | `[+continuant, -sonorant]` |
-| `STOP` | `[-continuant, -sonorant, -delayed]` |
-| `AFF` | `[+delayed]` |
-| `L` | `[+consonantal, +sonorant, +approximant]` |
-| `G` | `[-syllabic, -consonantal, +sonorant]` |
-| `STRESSED` `SECONDARY` `UNSTRESSED` | vowels by stress |
-| `HEAVY` `LIGHT` | vowels by syllable weight |
-| `CLOSED` `OPEN` | vowels by syllable type |
-| `CODA` `ONSET` | consonants by syllable position |
-
-Every feature and every place and manner name is listed, with the symbols that have it, in the **Features** tab and in the [Notation reference](sc-reference#features).
-
-## Every supported boundary
-
-| Boundary | Written in words | In rules | Transparent? |
-|---|---|---|---|
-| word edge | a space between words, or the ends of the input | `#` | no: rules never cross it |
-| morpheme boundary | `+` | `+` | yes, unless the rule mentions it |
-| syllable break | `.` | `.` | yes, unless the rule mentions it |
-| stress marks | `ˈ` `ˌ` | `ˈ` `ˌ` | yes, unless the rule mentions it |
-| linking, group marks | `‿` `\|` `‖` | as written | yes |
+After every rule, stress features, syllable weight and syllable positions are recalculated from the word as it then stands.
 
 ## Reserved characters
-
-These characters have a meaning in rules and are never read as sounds:
 
 | Character | Meaning |
 |---|---|
 | `>` `/` `_` `,` | rule structure |
 | `[` `]` `{` `}` `(` `)` | matrices, lists, optional parts |
-| `#` | word edge (comment at the very start of a line) |
+| `#` | word boundary; a comment at the very start of a line |
 | `*` `!` `…` | repetition, negation, gap |
-| `0` `∅` | nothing |
-| `1`–`9` | target references and indices |
+| `0` `∅` | null |
+| `1`–`9` | references and indices |
 | `%` | parameters |
 | `@` | options |
-| `+` `-` `−` | feature values inside `[ ]`; `+` is a morpheme boundary outside |
-| `α β γ δ ε ζ η θ` | agreement variables inside `[ ]` |
-| `A`–`Z` | names (classes, variables) |
+| `+` `-` `−` | feature values inside `[ ]`; `+` is a morpheme boundary elsewhere |
+| `α` … `θ` | agreement variables inside `[ ]` before a feature name |
+| `A`–`Z` | names of classes and variables |
 | `=` | definitions |
 | `//` | comment |
 
-There is no escape character. Every IPA letter stands for itself, and none of the reserved characters is an IPA letter, except that the Greek letters β and θ are both IPA sounds and α-variables: they are read as variables only inside square brackets before a feature name (`[βround]`), and as sounds everywhere else (`β > v`).
+Every IPA letter denotes itself, and no reserved character is an IPA letter, so no escape mechanism is needed. The exceptions are β and θ, which are both IPA letters and agreement variables: they are variables only inside square brackets directly before a feature name (`[βround]`), and sounds everywhere else (`β > v`). Capital letters always denote names, never sounds.

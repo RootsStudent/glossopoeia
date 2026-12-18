@@ -1,103 +1,96 @@
 # 1. Introduction to the sound changer
 
-A sound changer applies sound changes, written as rules, to words. This cookbook teaches you how to write those rules for every kind of change a language can undergo, from a single substitution to a complete vowel harmony system or a thousand-year history.
+Glossopoeia’s sound changer applies phonological rules to words. You describe a sound change in the notation of generative phonology (*p becomes b between vowels*), and the sound changer applies it, in order with your other rules, to as many words as you give it. This cookbook explains how to describe every common kind of sound change, from a single substitution to a vowel harmony system or the history of a language family.
 
-## What a sound changer is
+## What a sound change is
 
-Languages change their pronunciation over time, and the changes are **regular**: when Latin *t* became *d* between vowels on its way to Spanish, it did so in every word where it stood between vowels (*vita* > *vida*, *rota* > *rueda*). Historical linguists describe such changes as rules:
+Pronunciation changes over time, and it changes **regularly**. When Latin intervocalic *t* became *d* on its way to Spanish, it did so in every word in which it stood between vowels: *vita* > *vida* ‘life’, *rota* > *rueda* ‘wheel’, *mutare* > *mudar* ‘to change’. A *t* elsewhere, as in *tres* > *tres* ‘three’, was unaffected. This regularity is what allows historical linguists to reconstruct unattested languages, and it is what makes a constructed language family convincing.
+
+A regular change can be stated as a rule:
 
 ```
 t > d / V_V
 ```
 
-| Input | Output |
-|---|---|
-| vita | vida |
-| rota | roda |
-| tres | tres |
+The rule reads “*t* becomes *d* between vowels”. Applied to three Latin words, it produces the change in two of them:
 
-read as “t becomes d between vowels”. A sound changer applies rules like this one to any number of words, in order, and shows you the result. That lets you:
-
-- **derive a daughter language** from a proto-language: write the changes once, and every word of the parent gets its descendant;
-- **test a hypothesis** about a real language’s history: do these changes, in this order, turn Latin into Spanish?
-- **experiment**: see what a vowel shift, a stress rule or a harmony system does to a whole vocabulary before committing to it;
-- **keep a record** of a language’s history that stays consistent as you add words.
-
-## How a sound change is applied
-
-Every rule has the same parts:
-
-| Part | Example | Meaning |
+| Input | Output | |
 |---|---|---|
-| target | `t` | what changes |
-| arrow | `>` | “becomes” |
-| change | `d` | what it becomes |
-| environment | `/ V_V` | where: `_` is the target’s place, `V` is any vowel |
+| *vita* | *vida* | t stands between i and a |
+| *rota* | *roda* | t stands between o and a (Spanish *rueda* also shows a later diphthongization) |
+| *tres* | *tres* | t is word-initial, not between vowels |
 
-The environment is optional: without one, the change happens everywhere.
+The same notation also describes **synchronic** phonological processes, the alternations that hold within a language at one point in time: the rule that turns English /t/ into a flap in *water*, or the vowel harmony that selects Turkish *-ler* or *-lar*. The sound changer treats both alike. Whether a rule describes a historical change or a synchronic process is a matter of interpretation: a historical rule turns the words of an earlier stage into those of a later one; a synchronic rule turns underlying forms into surface forms.
 
-Rules run **in order, from the top**, and each rule works on the result of the one before. A word passes through every rule; rules that don’t match it leave it unchanged. Within one rule, all the places where it matches are found first and then changed together.
+## What the sound changer is for
 
-## Input and output
+| Task | How the sound changer helps |
+|---|---|
+| deriving a daughter language | write the daughter’s changes once; every word of the parent receives its descendant, with its intermediate forms recorded |
+| testing a historical hypothesis | check whether a proposed set of changes, in a proposed order, turns the attested earlier forms into the attested later ones |
+| exploring a phonological process | see what a stress rule, a chain shift or a harmony system does to a vocabulary |
+| documenting a language’s history | keep the changes, in order and divided into periods, as part of the language |
 
-The sound changer works on **IPA**, the International Phonetic Alphabet. Write words as they are pronounced, one sound per IPA symbol: *ʃip*, not *ship*; *t͡ʃaːs*, not *chās*. The output is IPA too. If your language has its own spelling, `read` and `write` lines convert between the spelling and IPA (see [Spelling](cb-notation#spelling-and-ipa)).
+## How rules apply
 
-Each sound is matched with its diacritics: *a* and *aː* are different sounds, as are *t* and *tʰ*. Rules can also describe sounds by their **features** (voiced, nasal, front, high…), so one rule can apply to a whole class of sounds at once. Chapter 3 explains the notation.
+A rule has up to four parts:
+
+| Part | In `t > d / V_V` | Role |
+|---|---|---|
+| **target** | `t` | the sound or sequence affected |
+| **change** | `d` | what the target becomes |
+| **environment** | `V_V` | the context the target must occur in; `_` marks the target’s position |
+| **exceptions** | (none here) | contexts in which the rule does not apply |
+
+A rule without an environment is **unconditioned** and applies wherever its target occurs. A rule with one is **conditioned**.
+
+Rules apply **in sequence**: each operates on the output of the one before it. The order of rules is therefore part of a language’s history, and the same set of changes in a different order can produce a different language ([chapter 18](cb-rule-ordering)).
 
 ## The workspace
 
-Open **Sound changes** in the sidebar. Inside a language, it is that language’s sound changes, and can derive its dictionary from its parent’s; outside a language, it is a sound changer of your own, saved with your account.
+**Sound changes** in the sidebar opens the workspace. Inside a language it holds that language’s changes and can derive its dictionary from a parent language; outside a language it is a standalone sound changer saved with your account.
 
-| Area | What it is for |
+| Area | Contents |
 |---|---|
-| **Editor** | your rules, one per line, with highlighting, errors underlined where they are, and suggestions as you type |
-| **Test words** (right) | words to try the rules on, each with its result; write `word = expected` to check a result |
-| **Trace** (right) | every rule that changed one word, with the form before and after |
-| **Rules** (right) | each rule and how many test words it changed |
-| **Problems** (right) | every error and warning |
-| **Outline** (below) | your sections, functions, classes and variables; run any section or function alone |
-| **Features**, **IPA**, **Diacritics** (below) | every feature, symbol and mark, with what it means; click to insert |
-| **Examples** (below) | three sets of worked examples to load |
+| **Editor** | the rules, one per line, with errors marked where they occur |
+| **Test words** | words to run the rules on, each with its result; `word = expected` checks a result |
+| **Trace** | every rule that changed a selected word, with the form before and after |
+| **Rules** | each rule and the number of test words it changed |
+| **Problems** | every error and warning |
+| **Outline** | sections, functions, classes and variables; any section or function can be run alone |
+| **Features**, **IPA**, **Diacritics** | the feature system, every IPA symbol and every diacritic, with their properties |
+| **Examples** | three sets of worked examples |
 
-On a phone, the areas stack: the editor, then the results, then the references.
+The [workspace reference](sound-changes) describes each area and the derivation of a dictionary in detail.
 
-## How to use a recipe
+## Using this cookbook
 
-Every recipe in this cookbook works the same way:
+Chapters 2 to 4 introduce the notation and should be read in order. The rest of the cookbook is organized by linguistic task, and each recipe can be read on its own. Recipes follow a common sequence:
 
-1. **Copy the rule** into the editor (or type it; the editor suggests feature and class names as you go).
-2. **Add the test words** under Test words, each with its expected result: `vita = vida`. The table under each rule lists them.
-3. **Check the results.** Each word shows a ✓ when it matches, ✗ when it doesn’t. If a result surprises you, open **Trace** for that word.
-4. **Adapt it**: change the sounds, the classes and the environment to fit your language.
-
-Every example in this cookbook is run by Glossopoeia’s own tests, so the results shown are exactly what the sound changer produces. A recipe only gives its own steps when there is something more to do: an order to keep, stress to place first, or a section to use.
-
-Recipes follow one format:
-
-| Part | What it tells you |
+| Section | Content |
 |---|---|
-| **Goal** | what the recipe achieves |
-| **Background** | the linguistic process and why it happens |
-| **Sounds** | the sounds involved |
-| **Rule** | what to write, with test words and their results |
-| **How it works** | every part of the rule explained |
-| **Mistakes** | what commonly goes wrong |
-| **Variations** | other ways to get the same or a related result |
-| **Limits** | what the sound changer can’t express, where that matters |
-| **See also** | related recipes |
+| **Overview** | the process in one or two sentences |
+| **Linguistic explanation** | how and why the process occurs |
+| **Example** | attested data from a real language |
+| **Implementation** | the rule, with each part explained |
+| **Worked example** | words before and after, and why each one did or did not change |
+| **Variations** | related forms of the process and how to express them |
+| **Limitations** | what the sound changer cannot express, where relevant |
 
-## How this cookbook is organized
+Short recipes combine some of these sections. Every rule and every worked example in this cookbook is run by Glossopoeia’s automated tests, so the outputs shown are exactly what the sound changer produces. Words in worked examples are **constructed** to illustrate a rule unless a language is named; attested forms are always attributed.
+
+To try a recipe, copy its rule into the editor and its input words into Test words, each with its expected output (`vita = vida`). A ✓ beside each word confirms the result.
+
+## Contents
 
 | Part | Chapters |
 |---|---|
-| I. Getting started | 1. this introduction · [2. Your first sound change](cb-first-change) · [3. The notation](cb-notation) · [4. Environments](cb-environments) |
-| II. Basic cookbook | [5. Consonants](cb-consonants) · [6. Vowels](cb-vowels) · [7. Syllable structure](cb-syllables) |
+| I. Getting started | 1. Introduction · [2. A first sound change](cb-first-change) · [3. The notation](cb-notation) · [4. Environments](cb-environments) |
+| II. Basic changes | [5. Consonants](cb-consonants) · [6. Vowels](cb-vowels) · [7. Syllable structure](cb-syllables) |
 | III. Phonological processes | [8. Assimilation](cb-assimilation) · [9. Dissimilation](cb-dissimilation) · [10. Vowel harmony](cb-vowel-harmony) · [11. Consonant harmony](cb-consonant-harmony) · [12. Metathesis](cb-metathesis) · [13. Other processes](cb-other-processes) |
-| IV. Advanced | [14. Stress and prosody](cb-stress) · [15. Syllables and phonotactics](cb-phonotactics) · [16. Morphophonology](cb-morphophonology) · [17. Complex environments](cb-complex-environments) · [18. Rule ordering](cb-rule-ordering) |
-| V. Building histories | [19. A proto-language](cb-proto-language) · [20. A daughter language](cb-daughter) · [21. Several stages](cb-stages) · [22. Chain shifts](cb-chains) |
+| IV. Prosody, structure and interaction | [14. Stress and tone](cb-stress) · [15. Syllables and phonotactics](cb-phonotactics) · [16. Morphophonology](cb-morphophonology) · [17. Complex environments](cb-complex-environments) · [18. Rule ordering](cb-rule-ordering) |
+| V. Language histories | [19. A proto-language](cb-proto-language) · [20. A daughter language](cb-daughter) · [21. Historical stages](cb-stages) · [22. Chain shifts and consonant shifts](cb-chains) |
 | VI. Projects | [23. Beginner](cb-beginner) · [24. Intermediate](cb-intermediate) · [25. Advanced](cb-advanced) · [26. A complete history](cb-walkthrough) |
-| VII. Reference | [27. Syntax](cb-syntax) · [28. Debugging](cb-debugging) · [29. Large lexicons](cb-large-lexicons) · [30. Glossary](cb-glossary) |
+| VII. Reference | [27. Notation reference](cb-syntax) · [28. Troubleshooting](cb-debugging) · [29. Large lexicons](cb-large-lexicons) · [30. Glossary](cb-glossary) |
 
-For variables and functions (writing a rule once and running it on a list of sounds, passing places and changes as arguments, building processes from smaller ones), see [Patterns: ways to use functions](sc-functions#patterns-ways-to-use-functions).
-
-If you know what you want to do, the [glossary](cb-glossary) lists every named process with a link to its recipe. If you are new to the notation, read chapters 2 to 4 in order.
+The [glossary](cb-glossary) lists every named process with a link to its recipe. Variables and functions, which let one rule be applied to many sounds or reused across a history, are covered in [Variables and functions](sc-functions).

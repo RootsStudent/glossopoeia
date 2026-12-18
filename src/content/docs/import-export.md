@@ -84,5 +84,5 @@ JSON is the format to keep as a **backup**. Importing a JSON export into another
 
 - **Spreadsheets**: export as CSV (UTF-8) or `.xlsx`, then import and match the columns.
 - **Other conlanging tools**: export the lexicon to a spreadsheet, then import it here. Recreate declensions as [inflection tables](inflection-tables) and pronunciation rules as [spelling rules](pronunciation#from-spelling-to-pronunciation).
-- **Sound change rules**: open a plain text file of rules with **Open** on the Sound changes page, then adjust it to the [notation](sc-rules).
+- **Sound change rules**: open a plain text file of rules with **Open** on the Sound changes page, then adjust it to the [notation](cb-syntax).
 - **The studio**: studio languages are copied into the dictionary when their project is opened; see [The studio](studio).

@@ -1,258 +1,272 @@
 # 5. Consonant changes
 
-Recipes for changing consonants: replacing, deleting and inserting them, and changing their voicing, place and manner.
+This chapter covers changes to individual consonants: substitution, loss and insertion, and changes of voicing, place and manner of articulation. Processes in which a consonant changes under the influence of a neighbour are introduced here and developed in [chapter 8](cb-assimilation).
 
-## Consonant substitution
+## Substitution
 
-**Goal.** Replace one consonant, or several, with others.
+**Overview.** One consonant, or a series of consonants, is replaced by another.
 
-**Background.** Unconditioned substitutions are rarer than conditioned ones, but they happen: Proto-Indo-European *p, t, k* became Germanic *f, θ, x* in every position not protected by a preceding s.
+**Linguistic explanation.** Unconditioned substitutions typically affect a whole series of sounds that share a feature, so that the system of contrasts is preserved while its phonetic realization shifts.
 
-**Sounds.** p t k > f θ x.
+**Example.** In Proto-Germanic, the Proto-Indo-European voiceless stops *\*p \*t \*k* became the fricatives *f θ x* (written *h*): compare Latin *pater*, *tres*, *cornu* with English *father*, *three*, *horn*. Stops preceded by *s* were not affected (*stand*, *fisk*).
 
-**Rule.**
+**Implementation.** A list before the arrow is paired item by item with the list after it, and the exception excludes stops after *s*:
 
 ```
-{p t k} > {f θ x}
+{p t k} > {f θ x} unless s_
 ```
 
-| Input | Output |
-|---|---|
-| pater | faθer |
-| tekna | θexna |
+**Worked example.**
 
-**How it works.** A list before the arrow pairs with a list after it, item by item. All three changes happen in one step.
+| Input | Output | |
+|---|---|---|
+| *pater* | *faθer* | both stops become fricatives |
+| *spata* | *spaθa* | p follows s and is excepted; t does not |
 
-**Mistakes.** Writing the substitutions as three rules (`p > f`, `t > θ`, `k > x`) gives the same result here, but not when one change feeds another: `t > s` followed by `s > h` turns every t into h. A list never does, because it changes everything at once.
+**Variations.** The same change stated with features, without listing the sounds: `[+plosive, -voice] > [+fricative] unless s_`. A list is preferable when the correspondences are irregular (for instance *k > h*), features when they follow a single phonetic dimension.
 
-**Variations.** With features, one rule says the same without listing sounds: `[+plosive, -voice] > [+fricative]`. Add an exception for the s-protected stops: `{p t k} > {f θ x} unless s_`.
+## Loss
 
-**See also.** [Lenition](#lenition), [Chain shifts](cb-chains).
+**Overview.** A consonant disappears.
 
-## Consonant deletion
+**Linguistic explanation.** Consonants are lost most often in weak positions: word-finally, in syllable codas, and between vowels. Laryngeals (/h/, /ʔ/) are lost readily in any position because they have no oral articulation.
 
-**Goal.** Delete a consonant in some position.
+**Example.** Latin lost final *-m* early (*rosam* > *rosa*) and *h* in all positions (*habere* > Italian *avere*).
 
-**Background.** Consonants are lost most often at the end of a word or syllable, where they are articulated weakly. Latin lost final *-m* early (*rosam* > *rosa*).
-
-**Rule.**
+**Implementation.** `0` after the arrow denotes deletion.
 
 ```
 m > 0 / _#
 h > 0
 ```
 
-| Input | Output |
-|---|---|
-| rosam | rosa |
-| habere | abere |
+**Worked example.**
 
-**How it works.** `0` after the arrow deletes the target. The first rule is conditioned (only final m); the second is not (every h).
+| Input | Output | |
+|---|---|---|
+| *rosam* | *rosa* | final m is lost |
+| *habere* | *abere* | h is lost in every position |
+| *amare* | *amare* | m is not final |
 
-**Mistakes.** `0` must stand alone after the arrow. `m > 0 a` is an error: write a deletion and an insertion as two rules.
+**Variations.** Loss of every syllable-final consonant: `CODA > 0` ([Coda deletion](cb-syllables#coda-deletion)). Loss between vowels: `[+fricative, +voice] > 0 / V_V`.
 
-**Variations.** `CODA > 0` deletes every syllable-final consonant (see [Coda deletion](cb-syllables#coda-deletion)).
+## Insertion
 
-## Consonant insertion
+**Overview.** A consonant appears where there was none.
 
-**Goal.** Insert a consonant between two sounds.
+**Linguistic explanation.** The commonest inserted consonants are **excrescent stops**, which arise between a nasal and a following consonant when the velum closes before the oral articulators move: the transition is heard as a stop at the nasal’s place of articulation.
 
-**Background.** An **excrescent** stop often appears between a nasal and a following consonant, as the velum rises early: Latin *camera* > French *chambre*, English *thunder* from Old English *þunor*.
+**Example.** Latin *camera* > French *chambre*; Old English *þunor* > *thunder*; Greek *anr-* > *andr-* ‘man’.
 
-**Rule.**
+**Implementation.** `0` before the arrow denotes insertion. The environment states where the new sound appears, so an insertion always has one.
 
 ```
 0 > b / m_r
 0 > d / n_r
 ```
 
-| Input | Output |
-|---|---|
-| kamra | kambra |
-| honra | hondra |
+**Worked example.**
 
-**How it works.** `0` before the arrow means insertion; the environment says where. An insertion always needs an environment.
+| Input | Output | |
+|---|---|---|
+| *kamra* | *kambra* | b is inserted between m and r |
+| *honra* | *hondra* | d is inserted between n and r |
+| *kanra* | *kandra* | n is followed by r |
+| *kara* | *kara* | no nasal precedes r |
 
-**Variations.** One rule for every nasal, with the inserted stop agreeing in place: see [Insertion with agreement](cb-assimilation#insert-a-sound-that-agrees-with-its-neighbour).
+**Variations.** A single rule that inserts a stop agreeing with the nasal: [Inserting an agreeing consonant](cb-assimilation#inserting-an-agreeing-consonant).
 
-## Consonant voicing
+## Voicing
 
-**Goal.** Voice voiceless obstruents between vowels.
+**Overview.** Voiceless obstruents become voiced between vowels.
 
-**Background.** Intervocalic voicing is one of the commonest changes: the vocal folds keep vibrating from one vowel to the next. Latin *lacum*, *vitam* > Spanish *lago*, *vida*.
+**Linguistic explanation.** Vowels are voiced, and maintaining vocal fold vibration through a short consonant between them is easier than interrupting it. Intervocalic voicing is often the first step of lenition (see [Lenition](#lenition)).
 
-**Sounds.** p t k s f > b d g z v.
+**Example.** Western Romance: Latin *lacum*, *vitam*, *sapere* > Spanish *lago*, *vida*, *saber*.
 
-**Rule.**
+**Implementation.** A feature matrix selects every voiceless obstruent, and `[+voice]` changes only voicing:
 
 ```
 [+obstruent, -voice] > [+voice] / V_V
 ```
 
-| Input | Output |
-|---|---|
-| lakum | lagum |
-| vita | vida |
-| asa | aza |
-| akta | akta |
+**Worked example.**
 
-**How it works.** `[+obstruent, -voice]` matches every voiceless plosive, fricative and affricate. `[+voice]` changes only the voicing: each sound keeps its place and manner. In *akta*, neither k nor t is between vowels.
+| Input | Output | |
+|---|---|---|
+| *lakum* | *lagum* | k is intervocalic |
+| *vita* | *vida* | t is intervocalic |
+| *asa* | *aza* | s, a fricative, is also an obstruent |
+| *akta* | *akta* | neither k nor t is between vowels |
 
-**Mistakes.** `[-voice] > [+voice] / V_V` would also voice voiceless sonorants (rare, but present in some languages). Say `+obstruent` when you mean obstruents.
+**Variations.** Plosives only: `[+plosive, -voice]`. Western Romance also voiced stops before liquids (*petra* > *piedra*): add an optional liquid, `/ V_(L)V`.
 
-**Variations.** Only stops: `[+plosive, -voice]`. Also before a liquid (Latin *petra* > Spanish *piedra*): `/ V_(L)V`.
+## Devoicing
 
-## Consonant devoicing
+**Overview.** Voiced obstruents become voiceless, typically word-finally.
 
-**Goal.** Devoice obstruents at the end of a word.
+**Linguistic explanation.** Voicing an obstruent requires air to flow through the glottis while the oral tract is closed or narrowed. At the end of an utterance airflow diminishes, and voicing is lost. **Final devoicing** neutralizes the voicing contrast in final position.
 
-**Background.** **Final devoicing** happened in German, Dutch, Russian, Turkish and many other languages: German *Rad* and *Rat* are both [ʁaːt].
+**Example.** German *Rad* ‘wheel’ and *Rat* ‘advice’ are both [ʁaːt]; compare the plural *Räder* with [d]. The same process occurred in Dutch, Russian, Polish, Turkish and Catalan.
 
-**Rule.**
+**Implementation.**
 
 ```
 [+obstruent] > [-voice] / _#
 ```
 
-| Input | Output |
-|---|---|
-| rad | rat |
-| tag | tak |
-| raz | ras |
-| arm | arm |
+**Worked example.**
 
-**How it works.** Every obstruent at the end of the word becomes voiceless; m is a sonorant, so it stays.
+| Input | Output | |
+|---|---|---|
+| *rad* | *rat* | final d devoices |
+| *raz* | *ras* | final z devoices |
+| *arm* | *arm* | m is a sonorant |
+| *rada* | *rada* | d is not final |
 
-**Variations.** At the end of every syllable: `[+obstruent, +coda] > [-voice]` (see [chapter 4](cb-environments#syllable-initial-and-syllable-final-positions)). Before any voiceless consonant: see [Voicing assimilation](cb-assimilation#voicing-assimilation).
+**Variations.** Devoicing at the end of every syllable, as in German: `[+obstruent, +coda] > [-voice]`. Devoicing before any voiceless consonant is assimilation: see [Voicing assimilation](cb-assimilation#voicing-assimilation).
 
-## Place of articulation changes
+## Change of place of articulation
 
-**Goal.** Move consonants to a new place of articulation.
+**Overview.** A consonant moves to a different place of articulation, keeping its manner and voicing.
 
-**Background.** Place changes are usually conditioned by neighbouring sounds (velars move forward before front vowels), but can also be unconditioned: Proto-Slavic *x* and Sanskrit *ś* arose from place shifts.
+**Linguistic explanation.** Changes of place are usually conditioned by a neighbouring sound: velars are fronted before front vowels, coronals are retracted next to back vowels or retroflex sounds. Unconditioned shifts of place also occur, such as the change of dental fricatives to alveolar ones.
 
-**Rule.**
+**Implementation.** Every place of articulation is available as a feature. Before the arrow, `[+velar]` selects all velar consonants; after it, `[+palatal]` moves the target to the palatal place:
 
 ```
 [+velar] > [+palatal] / _[+front]
-[+dental] > [+alveolar]
 ```
 
-| Input | Output |
-|---|---|
-| kiga | ciga |
-| ŋe | ɲe |
-| θa | θ̺a |
+**Worked example.**
 
-**How it works.** Each place of articulation has a name that works as a feature. Before the arrow, `[+velar]` matches every velar consonant; after the arrow, `[+palatal]` moves the sound to the palatal place and keeps its manner and voicing, so k becomes c and ŋ becomes ɲ.
+| Input | Output | |
+|---|---|---|
+| *kiga* | *ciga* | k precedes the front vowel i |
+| *ŋe* | *ɲe* | the velar nasal becomes palatal |
+| *kaga* | *kaga* | neither velar precedes a front vowel |
 
-θ is a dental fricative. Moved to the alveolar place it becomes θ̺, an alveolar fricative that is still **not a sibilant**: the change keeps everything it doesn’t mention, and θ isn’t strident. To get s, say so:
+The available places are `bilabial`, `labiodental`, `dental`, `alveolar`, `postalveolar`, `retroflex`, `alveolopalatal`, `palatal`, `velar`, `uvular`, `labiovelar`, `pharyngeal` and `glottal`. A negative value (`[-velar]`) can select sounds but cannot be used as a change, since it does not specify a new place.
+
+**Variations.** A change of place leaves every other property intact. The dental fricative θ moved to the alveolar place becomes a non-sibilant alveolar fricative (written θ̺). The change θ > s, common in contact varieties of English, also makes the sound a sibilant, and both features must be stated:
 
 ```
 θ > [+alveolar, +sibilant]
 ```
 
-| Input | Output |
-|---|---|
-| θa | sa |
+| Input | Output | |
+|---|---|---|
+| *θa* | *sa* | θ becomes an alveolar sibilant |
 
-The place names are `bilabial`, `labiodental`, `dental`, `alveolar`, `postalveolar`, `retroflex`, `alveolopalatal`, `palatal`, `velar`, `uvular`, `labiovelar`, `pharyngeal` and `glottal`.
+## Change of manner of articulation
 
-**Mistakes.** `[-velar]` after the arrow is an error: it doesn’t say where the sound goes.
+**Overview.** A consonant changes its manner of articulation (stop, fricative, affricate, approximant), keeping its place and voicing.
 
-**Variations.** The binary features underneath (`[+coronal]`, `[+dorsal]`, `[+high]`…) can be changed one at a time for finer control.
+**Linguistic explanation.** **Spirantization**, the change of a stop to a fricative, is common between vowels, where the closure of a stop is easily weakened into a narrowing. The reverse, **occlusivization** (fricative to stop), occurs mainly after nasals.
 
-## Manner of articulation changes
+**Example.** Spanish /b d g/ are realized as [β ð ɣ] between vowels: *haba* [ˈaβa], *lado* [ˈlaðo], *lago* [ˈlaɣo].
 
-**Goal.** Change how consonants are articulated: stops to fricatives, fricatives to stops, and so on.
-
-**Rule.**
+**Implementation.**
 
 ```
 [+plosive, +voice] > [+fricative] / V_V
 ```
 
-| Input | Output |
-|---|---|
-| aba | aβa |
-| ada | aða |
-| aga | aɣa |
+**Worked example.**
 
-**How it works.** `[+fricative]` changes the manner and keeps place and voicing: b becomes β, d becomes ð, g becomes ɣ. The manner names are `plosive` (or `stop`), `fricative`, `affricate`, `sibilant`, `liquid` and `glide`, together with the binary features `nasal`, `lateral`, `trill`, `tap` and `approximant`.
+| Input | Output | |
+|---|---|---|
+| *aba* | *aβa* | b becomes the bilabial fricative |
+| *lado* | *laðo* | d becomes the dental fricative |
+| *laɡo* | *laɣo* | ɡ becomes the velar fricative |
+| *ama* | *ama* | m is a nasal, not a plosive |
 
-**Variations.** Stops to affricates: `t > [+affricate] / _i` gives *t͡si*. Fricatives to stops: `[+fricative] > [+plosive] / N_`.
+**Variations.** The manners `plosive`, `fricative`, `affricate`, `sibilant`, `liquid` and `glide` can be used as changes; `nasal`, `lateral`, `trill`, `tap` and `approximant` are binary features. Occlusivization after nasals: `[+fricative] > [+plosive] / N_`.
 
-## Nasalization
+## Nasalization of stops
 
-**Goal.** Turn a stop into a nasal before a nasal.
+**Overview.** A stop becomes a nasal before a nasal consonant.
 
-**Background.** **Nasal assimilation** of stops is common across a morpheme or syllable boundary: Korean *pap-mək-ta* > *pammək-ta*.
+**Linguistic explanation.** When a stop precedes a nasal, the velum may lower early, during the stop. The stop becomes a nasal at its own place of articulation.
 
-**Rule.**
+**Example.** Korean *pap* ‘rice’ + *mək-* ‘eat’ > [pammək-]; Korean *kuk-mul* ‘soup’ > [kuŋmul].
+
+**Implementation.** `[+nasal]` makes the stop nasal; `[+voice]` is required because nasals are voiced, and a feature change preserves every value it does not mention:
 
 ```
 [+plosive] > [+nasal, +voice] / _N
 ```
 
-| Input | Output |
-|---|---|
-| apma | amma |
-| akna | aŋna |
+**Worked example.**
 
-**How it works.** `[+nasal]` makes the stop nasal at the same place; `+voice` is needed because a nasal is normally voiced, and the feature change keeps everything you don’t mention. Without it, p would become a voiceless m̥.
+| Input | Output | |
+|---|---|---|
+| *apma* | *amma* | p before m becomes m |
+| *akna* | *aŋna* | k before n becomes ŋ, keeping its velar place |
+| *akta* | *akta* | t is not a nasal |
 
-**See also.** Nasal vowels: [chapter 6](cb-vowels#nasalization-of-vowels).
+Without `+voice`, the result would be a voiceless nasal (*am̥ma*).
 
 ## Palatalization
 
-**Goal.** Turn velars into palatal affricates before front vowels.
+**Overview.** A consonant moves towards the hard palate before a front vowel or palatal glide.
 
-**Background.** Palatalization is the shift of a consonant toward the hard palate under the influence of a following front vowel or j. Latin *centum* [k] > Italian *cento* [t͡ʃ]; Old English *cirice* > *church*.
+**Linguistic explanation.** Front vowels and /j/ are articulated with the tongue body raised towards the palate. A preceding consonant anticipates this position. Velars are fronted to palatals and often develop further into postalveolar affricates; coronals may acquire **secondary palatalization** (a palatal off-glide, written ʲ) or become affricates themselves.
 
-**Rule.**
+**Example.** Latin *centum*, *gentem* [k], [g] > Italian *cento* [t͡ʃ], *gente* [d͡ʒ]; Old English *cirice* > *church*.
+
+**Implementation.** Historically, palatalization of velars proceeds in two steps, which can be written as two rules:
 
 ```
-[+velar] > [+palatal] / _[+front]
+[+velar] > [+palatal] / _[+syllabic, +front]
 [+palatal, +plosive] > [+affricate, +postalveolar]
 ```
 
-| Input | Output |
-|---|---|
-| kirika | t͡ʃirika |
-| gentum | d͡ʒentum |
-| kasa | kasa |
+**Worked example.**
 
-**How it works.** Two steps, as in history: velars move to the palatal place before a front vowel (k > c), then palatal stops become postalveolar affricates (c > t͡ʃ). An affricate made at a coronal place is a sibilant automatically, so the result is t͡ʃ, not a non-sibilant affricate.
+| Input | Output | |
+|---|---|---|
+| *kentum* | *t͡ʃentum* | k > c before e (rule 1), then c > t͡ʃ (rule 2) |
+| *gente* | *d͡ʒente* | g > ɟ > d͡ʒ |
+| *kasa* | *kasa* | k precedes a back vowel |
 
-**Variations.** In one step with a list: `{k g} > {t͡ʃ d͡ʒ} / _{i e}`. For **secondary** palatalization, where the consonant keeps its place and adds a palatal glide-like quality: `C > [+high, +front] / _i` turns t into *tʲ*.
+An affricate at a coronal place is a sibilant, so rule 2 yields t͡ʃ rather than a non-sibilant affricate.
 
-**Limits.** The second rule applies to every palatal plosive, including old ones. If your language had c before the change, restrict it with an environment or run it right after the first rule.
+**Variations.** In one step: `{k g} > {t͡ʃ d͡ʒ} / _{i e}`. Secondary palatalization of any consonant: `C > [+high, +front] / _i` turns *ti* into *tʲi*. A multi-stage history with intermediate forms is developed in [Advanced recipes](cb-advanced#a-historical-palatalization).
+
+**Limitations.** Rule 2 applies to every palatal plosive, including any that existed before rule 1. In a language with original /c/, restrict rule 2 with an environment, or replace both rules with the list version.
 
 ## Labialization
 
-**Goal.** Add lip rounding to consonants next to rounded vowels.
+**Overview.** A consonant acquires lip rounding next to a rounded vowel.
+
+**Linguistic explanation.** Rounding of the lips for a following vowel begins during the preceding consonant. When this anticipatory rounding becomes a stable property of the consonant, a labialized consonant (kʷ, gʷ) arises.
+
+**Implementation.** `[+round]` on a consonant adds the modifier ʷ:
 
 ```
-[+velar] > [+round] / _[+round, +syllabic]
+[+velar] > [+round] / _[+syllabic, +round]
 ```
 
-| Input | Output |
-|---|---|
-| ku | kʷu |
-| ko | kʷo |
-| ka | ka |
+**Worked example.**
 
-**How it works.** `[+round]` on a consonant adds the modifier letter ʷ. Labialized velars are common in languages with rounded back vowels (Proto-Indo-European *kʷ*).
+| Input | Output | |
+|---|---|---|
+| *ku* | *kʷu* | k precedes rounded u |
+| *ko* | *kʷo* | k precedes rounded o |
+| *ka* | *ka* | a is unrounded |
 
-**Variations.** The reverse, **delabialization**: `[+round, -syllabic] > [-round]`, or `kʷ > k / _u` before u only (the Latin *quom* > *cum* type).
+**Variations.** **Delabialization**, the loss of rounding, removes ʷ: `[+round, -syllabic] > [-round]` turns *kʷa* into *ka*. Latin delabialized *kʷ* before *u* (*quom* > *cum*): `kʷ > k / _u`.
 
 ## Lenition
 
-**Goal.** Weaken consonants between vowels, in steps.
+**Overview.** Consonants weaken, typically between vowels, often in several historical steps.
 
-**Background.** **Lenition** is weakening: a consonant becomes more open or more vowel-like. The usual path is voiceless stop > voiced stop > voiced fricative > approximant > zero. Each step is a separate change, and a language can take any number of them: Spanish *vita* > *vida* [βiða].
+**Linguistic explanation.** **Lenition** reduces the degree of constriction or the articulatory effort of a consonant. A common trajectory is: voiceless stop > voiced stop > voiced fricative > approximant > zero. Each step is a distinct change, and a language may stop at any point along the path. Lenition is the opposite of **fortition**.
 
-**Rule.**
+**Example.** Latin *vita* > Spanish *vida* [ˈbiða]: t was voiced, and the resulting d is realized as a fricative between vowels. Celtic and Tuscan show similar chains.
+
+**Implementation.** Each step is a separate rule. To move every consonant exactly one step, the rules are written from the weakest step to the strongest:
 
 ```
 [+fricative, +voice] > 0 / V_V
@@ -260,52 +274,39 @@ The place names are `bilabial`, `labiodental`, `dental`, `alveolar`, `postalveol
 [+plosive, -voice] > [+voice] / V_V
 ```
 
-| Input | Output |
-|---|---|
-| apa | aba |
-| aba | aβa |
-| aβa | aa |
+**Worked example.**
 
-**How it works.** The rules are written weakest first, so each sound moves exactly one step: p only becomes b, because the rule that would turn b into β has already run. This is a **counterfeeding** order (chapter 18).
+| Input | Output | |
+|---|---|---|
+| *apa* | *aba* | p voices (rule 3); the earlier rules have already run |
+| *aba* | *aβa* | b spirantizes (rule 2) |
+| *aβa* | *aa* | β is lost (rule 1) |
 
-**Mistakes.** In the opposite order, p would become b, then β, then disappear in one history. That is a real pattern too (a **feeding** order), but usually not the one intended.
+Because each rule precedes the rule that would feed it, no consonant moves more than one step: this is a **counterfeeding** order ([chapter 18](cb-rule-ordering#counterfeeding)). In the opposite order, p would pass through every stage within the same history and disappear.
 
-**Variations.** The whole chain as one function call, with the steps as list arguments:
-
-```
-func weaken(%sounds, %change):
-    %sounds > %change / V_V
-
-weaken({[+fricative, +voice], [+plosive, +voice], [+plosive, -voice]}, {0, [+fricative], [+voice]})
-```
-
-| Input | Output |
-|---|---|
-| apa | aba |
-| aba | aβa |
-| aβa | aa |
-
-**See also.** [Spirantization in harmony with stress](cb-stress), [A system of intervocalic lenition](cb-intermediate#create-a-system-of-intervocalic-lenition).
+**Variations.** The chain can be written once as a function applied to a list of steps; see [A system of intervocalic lenition](cb-intermediate#a-system-of-intervocalic-lenition).
 
 ## Fortition
 
-**Goal.** Strengthen consonants, usually at the start of a word.
+**Overview.** A consonant strengthens: a glide becomes an obstruent, or a fricative a stop.
 
-**Background.** **Fortition** is the reverse of lenition: glides become fricatives or affricates, fricatives become stops. It is most common word-initially, where articulation is strongest: Latin *iam* [j] > Italian *già* [d͡ʒ]; Proto-Germanic *w* > *gw* in Romance borrowings (*werra* > *guerra*).
+**Linguistic explanation.** **Fortition** increases the degree of constriction. It occurs mainly in strong positions, especially word-initially, where articulation is most forceful.
 
-**Rule.**
+**Example.** Latin *iam* [j] > Italian *già* [d͡ʒ]; Germanic *\*werra* [w] borrowed into Romance as *guerra* [ɡw].
+
+**Implementation.**
 
 ```
 j > d͡ʒ / #_
 w > ɡʷ / #_
 ```
 
-| Input | Output |
-|---|---|
-| jam | d͡ʒam |
-| werra | ɡʷerra |
-| aja | aja |
+**Worked example.**
 
-**How it works.** Direct substitutions, limited to the start of the word.
+| Input | Output | |
+|---|---|---|
+| *jam* | *d͡ʒam* | initial j becomes an affricate |
+| *werra* | *ɡʷerra* | initial w becomes a labialized stop |
+| *aja* | *aja* | j is medial |
 
-**Variations.** Fricatives to stops after nasals: `[+fricative] > [+plosive] / N_` turns *anθa* into *anta*.
+**Variations.** Occlusivization after nasals: `[+fricative] > [+plosive] / N_` turns *anθa* into *anta*.

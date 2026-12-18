@@ -1,138 +1,128 @@
-# 23. Beginner recipes
+# 23. Beginner projects
 
-Five complete projects to follow step by step. Each uses only what chapters 2 to 4 introduce: sounds, lists, classes, features and simple environments.
+Five complete projects, each implementing one change and testing it thoroughly. They use only the notation introduced in chapters 2 to 4. Each project follows the same procedure:
 
-## Turn voiced stops into voiceless stops
+1. Enter the rule in the editor.
+2. Enter the test words under **Test words**, each with its expected output: `bada = pata`.
+3. Confirm that every word shows ✓, and open **Trace** for any that does not.
+4. Add a word of your own on which the rule should *not* apply, and confirm that it is unchanged.
 
-**Goal.** Every voiced plosive becomes voiceless, everywhere.
+## Unconditioned devoicing of stops
 
-**Background.** An unconditioned devoicing merges two series of stops. Proto-Germanic *b d g* became *p t k* as part of Grimm’s law (Latin *decem*, English *ten*).
+**Overview.** Every voiced plosive becomes voiceless, in all positions.
 
-**Sounds.** b d g > p t k.
+**Linguistic explanation.** An unconditioned devoicing merges the voiced plosives with the voiceless ones. It occurred in Proto-Germanic as part of Grimm’s law (Latin *decem*, English *ten*), where it formed one step of a chain shift that prevented the merger ([chapter 22](cb-chains#consonant-shifts-grimm-s-law)).
 
-**Steps.**
-
-1. Open **Sound changes** and clear the editor.
-2. Type the rule below.
-3. Under **Test words**, type each word with its expected result: `bada = pata`.
-4. Check that every word has a ✓.
-
-**Rule.**
+**Implementation.**
 
 ```
 [+plosive, +voice] > [-voice]
 ```
 
-| Input | Output |
-|---|---|
-| bada | pata |
-| gaba | kapa |
-| mana | mana |
+`[+plosive, +voice]` selects the voiced plosives; `[-voice]` changes only their voicing.
 
-**How it works.** `[+plosive, +voice]` matches every voiced plosive. `[-voice]` changes only the voicing, so b becomes p, d becomes t, g becomes k. m and n are nasals, not plosives, so they stay.
+**Worked example.**
 
-**Mistakes.** `[+voice] > [-voice]` would devoice every voiced sound, vowels included (*bada* would become *pḁtḁ*). Always describe the target precisely.
+| Input | Output | |
+|---|---|---|
+| *bada* | *pata* | b and d become p and t |
+| *gaba* | *kapa* | g and b become k and p |
+| *mana* | *mana* | m and n are nasals, not plosives |
 
-**Variations.** With a list: `{b d g} > {p t k}`. Only at the start of the word: add `/ #_`.
+**Variations.** The same change as a list: `{b d g} > {p t k}`. Restricted to initial position: `/ #_`.
 
-**See also.** [Consonant devoicing](cb-consonants#consonant-devoicing).
+A target of `[+voice]` alone would also devoice vowels and sonorants (*bada* > *pḁtḁ*); the class affected must always be stated precisely.
 
-## Delete all final vowels
+## Loss of final vowels
 
-**Goal.** Every word loses its final vowel.
+**Overview.** Every word-final vowel is lost.
 
-**Background.** **Apocope** is common in the history of French, Catalan, Romanian and English (Old English *sunu* > *son*).
+**Linguistic explanation.** **Apocope** affects final vowels, which are typically unstressed and weakly articulated. It occurred in the history of French, Catalan and English (Old English *sunu* > *son*).
 
-**Rule.**
+**Implementation.**
 
 ```
 V > 0 / _#
 ```
 
-| Input | Output |
-|---|---|
-| kasa | kas |
-| mur | mur |
-| tawro | tawr |
+**Worked example.**
 
-**How it works.** `V` is any vowel, `0` deletes, and `_#` is the end of the word. *mur* ends in a consonant. *tawro* is written with the glide w, so its diphthong is one syllable; only the final o is lost.
+| Input | Output | |
+|---|---|---|
+| *kasa* | *kas* | final a is lost |
+| *tawro* | *tawr* | final o is lost; the diphthong aw is one syllable |
+| *mur* | *mur* | the word ends in a consonant |
 
-**Mistakes.** A word that is a single vowel disappears entirely. If your language has such words, protect them: `V > 0 / C_#`. Stress is usually involved too; see the variation.
+**Variations.** Only after a consonant, protecting words consisting of a single vowel: `V > 0 / C_#`. Only unstressed vowels: `stress penult` followed by `UNSTRESSED > 0 / _#` ([Apocope](cb-syllables#apocope)).
 
-**Variations.** Only unstressed final vowels: put `stress penult` first and write `UNSTRESSED > 0 / _#`. Only after a single consonant: `V > 0 / VC_#`.
+## Palatalization of s before front vowels
 
-**See also.** [Apocope](cb-syllables#apocope-deleting-final-vowels).
+**Overview.** /s/ becomes /ʃ/ before front vowels.
 
-## Change /s/ into /ʃ/ before front vowels
+**Linguistic explanation.** Before a front vowel, the tongue body is raised and fronted in anticipation, retracting the place of a preceding sibilant from alveolar to postalveolar. Japanese [ɕi] for historical *si* is a comparable development.
 
-**Goal.** s becomes ʃ before i and e.
-
-**Background.** Palatalization of s before front vowels happened in many languages (Japanese *si* > *ʃi*, Korean *si* [ɕi]).
-
-**Rule.**
+**Implementation.**
 
 ```
 s > ʃ / _[+syllabic, +front]
 ```
 
-| Input | Output |
-|---|---|
-| si | ʃi |
-| sela | ʃela |
-| sa | sa |
-| asi | aʃi |
+`[+syllabic, +front]` is every front vowel. Without `+syllabic`, the environment would include the palatal glide j as well.
 
-**How it works.** `[+syllabic, +front]` is every front vowel: i, e, y, ø, æ. The rule applies wherever s comes right before one.
+**Worked example.**
 
-**Mistakes.** `_[+front]` alone would also match front consonants such as j (the palatal glide): *sja* would become *ʃja*. That may be what you want; add `+syllabic` if not.
+| Input | Output | |
+|---|---|---|
+| *si* | *ʃi* | s precedes front i |
+| *sela* | *ʃela* | s precedes front e |
+| *asi* | *aʃi* | the position in the word does not matter |
+| *sa* | *sa* | a is not front |
 
-**Variations.** Voiced z too, keeping voicing: `[+sibilant, +alveolar] > [+postalveolar] / _[+syllabic, +front]` (z > ʒ).
+**Variations.** Voiced z as well, preserving voicing: `[+sibilant, +alveolar] > [+postalveolar] / _[+syllabic, +front]` (z > ʒ).
 
-## Turn /p t k/ into /b d g/ between vowels
+## Intervocalic voicing
 
-**Goal.** Intervocalic voicing of voiceless stops.
+**Overview.** /p t k/ become /b d g/ between vowels.
 
-**Background.** Latin *lacum*, *vitam*, *sapere* > Spanish *lago*, *vida*, *saber*.
+**Linguistic explanation.** See [chapter 2](cb-first-change#the-process-intervocalic-voicing). Latin *sapere*, *vitam*, *lacum* > Spanish *saber*, *vida*, *lago*.
 
-**Rule.**
+**Implementation.**
 
 ```
 {p t k} > {b d g} / V_V
 ```
 
-| Input | Output |
-|---|---|
-| apa | aba |
-| atak | adak |
-| kapta | kapta |
+**Worked example.**
 
-**How it works.** The list pairs each voiceless stop with its voiced partner. `V_V` requires a vowel on both sides. In *atak*, the final k has no vowel after it; in *kapta*, neither p nor t is between vowels.
+| Input | Output | |
+|---|---|---|
+| *apa* | *aba* | p is between vowels |
+| *atak* | *adak* | t is between vowels; final k is not |
+| *kapta* | *kapta* | p and t are adjacent to each other, not to vowels on both sides |
 
-**Variations.** The same with features, covering every voiceless obstruent: `[+obstruent, -voice] > [+voice] / V_V`.
+**Variations.** Every voiceless obstruent, including fricatives: `[+obstruent, -voice] > [+voice] / V_V`.
 
-**See also.** [Consonant voicing](cb-consonants#consonant-voicing), [Lenition](cb-consonants#lenition).
+## Epenthesis in clusters
 
-## Insert vowels into illegal consonant clusters
+**Overview.** The language permits no word-final clusters and no clusters of three consonants; schwa is inserted to break them.
 
-**Goal.** The language allows no word-final clusters and no clusters of three: insert ə to break them.
+**Linguistic explanation.** **Epenthesis** inserts a vowel to bring words into conformity with a language’s phonotactics ([Epenthesis](cb-syllables#epenthesis)).
 
-**Background.** **Epenthesis** repairs clusters: Hindi *iskūl* < English *school*; Old English *ofn* > *oven*.
-
-**Rule.**
+**Implementation.** Two rules, one for each restriction:
 
 ```
 0 > ə / C_C#
 0 > ə / C_CC
 ```
 
-| Input | Output |
-|---|---|
-| kast | kasət |
-| ankta | anəkta |
-| pata | pata |
+**Worked example.**
 
-**How it works.** `0` before the arrow inserts. The first rule puts ə between two final consonants; the second between the first and second of three consonants. Insertion always needs an environment.
+| Input | Output | |
+|---|---|---|
+| *kast* | *kasət* | the final cluster *st* is broken |
+| *ankta* | *anəkta* | the cluster *nkt* is broken after its first member |
+| *pata* | *pata* | no cluster |
 
-**Mistakes.** Order matters when both rules could apply: in *kampst*, the first rule breaks *st*, and the second then finds *mps*. Test words with many consonants.
+The two rules interact. In *kampst*, the first rule breaks *st*, producing *kampsət*; the second then breaks *mps*, giving *kaməpsət*. Test words with long clusters reveal such interactions.
 
-**Variations.** Insert at the start instead (prothesis): `0 > e / #_sC`. Delete instead of insert: [Cluster simplification](cb-syllables#cluster-simplification).
+**Variations.** Prothesis instead of epenthesis: `0 > e / #_sC`. Deletion instead of insertion: [Cluster simplification](cb-syllables#cluster-simplification).

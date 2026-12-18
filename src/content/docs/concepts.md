@@ -23,7 +23,7 @@ A language can stand alone or belong to a project.
 
 ## The workspace
 
-The sidebar holds the tools. Inside a language, the tools under **Lexicon**, **Linguistics**, **Analysis** and **Resources** work on that language. Outside a language (on the Overview, a project page and so on) those tools are not shown, because they need a language; the sidebar offers what works on its own instead: the [sound changer](sound-changes#without-a-language) and Compare languages. To work in a language, choose it on the **Overview**: the project, then the language.
+The sidebar holds the tools. Inside a language, the tools under **Lexicon**, **Linguistics**, **Analysis** and **Resources** work on that language. Outside a language (on the Overview, a project page and so on) those tools are not shown, because they need a language; the sidebar offers what works on its own instead: the [sound changer](sound-changes#a-sound-changer-without-a-language) and Compare languages. To work in a language, choose it on the **Overview**: the project, then the language.
 
 | Sidebar group | Tools |
 |---|---|

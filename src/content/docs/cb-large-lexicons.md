@@ -1,50 +1,50 @@
-# 29. Performance and large lexicons
+# 29. Large lexicons
 
-Sound changes are written and tested on a handful of words, then applied to a whole dictionary. This chapter covers working at that scale: how derivation runs, what makes rules slow, and how to keep a long set of changes manageable.
+Sound changes are developed on a sample of test words and then applied to an entire dictionary. This chapter describes derivation at that scale, the cost of different rule types, and the organization of long rule sets.
 
-## Applying changes to large word lists
+## Derivation
 
-Rules run in your browser, one word at a time. As a guide, a set of about a dozen rules runs at several thousand words per second on an ordinary computer (in our tests, 10,000 words through the 14 rules of the [walkthrough](cb-walkthrough) took about a second and a half). A phone is slower, but a dictionary of a few thousand words still derives in seconds.
+Rules are applied in the browser, one word at a time. A set of about a dozen rules processes several thousand words per second on an ordinary computer; in Glossopoeia’s tests, 10,000 words passed through the fourteen rules of the [walkthrough](cb-walkthrough) in about one and a half seconds. Mobile devices are slower, but a dictionary of a few thousand words still derives within seconds.
 
-**Deriving a dictionary**:
+To derive a dictionary:
 
-1. **Save** the rules (the preview warns when it is using unsaved ones).
-2. Open **Derive** below the workspace. It runs the rules on every headword of the source language and sorts the results into **Not derived yet**, **Would change** and **Up to date**.
+1. Save the rules. The preview indicates when it is based on unsaved rules.
+2. Open **Derive**, below the workspace. It applies the rules to every headword of the source language and groups the results as **Not derived yet**, **Would change** and **Up to date**.
 3. **Create new entries** or **Update changed**. Entries are written in batches of 200, with a progress count.
 
-Derivation only runs when the rules have no errors.
+Derivation is unavailable while the rules contain errors.
 
-## Optimizing complex rules
+## The cost of rules
 
-Most rules cost almost nothing. A few patterns are more expensive, because they look across the whole word for every sound:
+Most rules cost little. A few constructions examine many positions for every sound and become noticeable with long words and large dictionaries:
 
-| Pattern | Cost | Cheaper alternative, if it fits |
+| Construction | Reason for its cost | Alternative, where appropriate |
 |---|---|---|
-| `…` (anything in between) | looks at every position before or after | `C*`, `V C*`, or a fixed context |
-| `@repeat` | re-runs the rule until nothing changes (at most 100 times) | a list rule, or `@ltr` |
-| `@ltr` / `@rtl` with long-distance environments | re-checks after each change | only where the change must be seen by the next match |
-| many functions called with long lists | one run of the function per item | one list rule, if the items don’t need to apply in order |
+| `…` | considers every position before or after the target | `C*`, `V C*`, or an explicit context |
+| `@repeat` | applies the rule repeatedly, up to 100 times | a list rule, or `@ltr` |
+| `@ltr`, `@rtl` with distant conditions | re-examines the word after each change | apply directionally only where a change must feed the next match |
+| functions called with long lists | one application per item | a single list rule, if the items need not apply in sequence |
 
-These only matter with long words and large lexicons; in our tests, three long-distance rules over 10,000 long words took about three seconds. Write the rule that states the change most clearly first, and optimize only if deriving feels slow.
+In the same tests, three long-distance rules applied to 10,000 long words took about three seconds. Clarity should take precedence: write the rule that states the change most directly, and simplify only if derivation is perceptibly slow.
 
-## Testing rules before applying them
+## Testing before deriving
 
-The sound changer is built for testing before committing:
+| Tool | Use |
+|---|---|
+| expected results (`word = expected`) | every result is rechecked after each edit |
+| **Would change** | lists exactly which entries a revision affects, before anything is written |
+| the **Run** menu | applies one section, one function or a selection of lines |
+| entry history | every update to a derived entry is recorded and can be reverted |
 
-- **Test words with expected results** (`word = expected`) check every result each time you edit.
-- **Would change** in Derive shows exactly which dictionary entries a rule change affects, before anything is written. Look through it after every significant change.
-- **Run part of the rules** with the **Run** selector (a section, a function, or selected lines) to check one stage at a time.
-- Every update to a derived entry is recorded in its **history** and can be undone.
+A representative test set of twenty to fifty words, covering every sound in every position and each interaction of interest, catches most errors before a derivation.
 
-A good routine: keep twenty to fifty test words that cover every sound in every position, plus words for each tricky interaction. Only derive the dictionary once those all have a ✓.
+## Organizing long rule sets
 
-## Managing long sequences of changes
+A history of a hundred or more rules remains manageable with consistent structure:
 
-A history of a hundred rules or more stays readable with structure:
-
-- **Sections** for periods, each with a short comment saying what happened in that period.
-- **Classes and variables** at the top, so every rule uses the same names for the same sets of sounds.
-- **Functions** for processes that apply more than once, or that you want to test alone.
-- **Comments** on every rule that isn’t self-explanatory: `// rhotacism`, `// Verner's law`.
-- **Download** the rules (plain text) to keep versions, or to share them; **Open** loads a file back.
-- **Intermediate languages** for long shared histories ([chapter 21](cb-stages#maintaining-multiple-daughter-languages)): deriving in two steps keeps each language’s rules shorter.
+- **Sections** for historical periods, each with a brief comment summarizing the period.
+- **Classes and variables** declared at the top, so that the same sets of sounds have the same names throughout.
+- **Functions** for processes that recur or that should be testable in isolation ([Variables and functions](sc-functions)).
+- **Comments** identifying each change (`// rhotacism`, `// Verner’s law`).
+- **Download** to keep versions of the rules as text files, and **Open** to restore them.
+- **Intermediate languages** for long shared histories ([Language families](cb-stages#language-families)), which keep each language’s rules shorter.

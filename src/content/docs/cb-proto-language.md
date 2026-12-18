@@ -1,65 +1,62 @@
 # 19. Creating a proto-language
 
-A **proto-language** is the ancestor whose words your sound changes start from. This chapter covers how to set one up so that sound changes work well on it: its sound inventory, its first words, its phonotactics, and how to write its words for the sound changer.
+A **proto-language** is the common ancestor of a group of related languages. In historical linguistics it is reconstructed by comparing its descendants; in language construction it is usually designed first, and its descendants are derived from it by sound change. This chapter describes how to prepare a proto-language so that sound changes apply to it cleanly.
 
-## Establishing a phoneme inventory
+## The phoneme inventory
 
-Decide which sounds the language has before writing words. In Glossopoeia, a language’s inventory lives in **Pronunciation**: its consonants and vowels on IPA charts, with spelling, allophones and syllable structure (see [Sounds, spelling and IPA](pronunciation)).
+A proto-language’s inventory determines which changes are plausible. Asymmetries drive change: a voiced series lacking one member (/b d/ without /g/), crowded vowel space, or a rare sound in an unstable position all invite later development.
 
-A few choices make later sound changes easier:
+In Glossopoeia, the inventory belongs to the language’s **Pronunciation** page, which arranges the consonants and vowels on IPA charts with their spellings and allophones ([Sounds, spelling and IPA](pronunciation)). For sound changes, four decisions affect how rules apply:
 
-- **Use IPA consistently.** Pick one symbol per phoneme and keep to it: if the language has a single open vowel, write it a everywhere, not sometimes ɑ.
-- **Decide on length.** Long vowels as *aː*, never as *aa* (which is two vowels, two syllables).
-- **Decide on affricates.** *t͡s*, *t͡ʃ* with the tie bar. If you prefer to type *ts*, declare `symbol ts = t͡s` in your rules.
-- **Leave room.** Asymmetric systems drive change: a gap in a series (a /p/ with no /b/) or crowded vowels make later shifts natural.
+| Decision | Recommendation |
+|---|---|
+| one symbol per phoneme | choose a single symbol and use it consistently, for instance *a* or *ɑ*, not both |
+| length | write long vowels with ː (*aː*), not as double vowels, which are two syllables |
+| affricates | write them with a tie bar (*t͡s*), or declare a digraph with `symbol ts = t͡s` |
+| diphthongs | write a vowel and a glide (*aj*, *aw*) or a non-syllabic vowel (*ai̯*), so that each counts as one syllable |
 
-In the sound changer you can name the inventory’s natural classes once and use them in every rule:
+Natural classes of the inventory used by many rules can be declared once:
 
 ```
 class STOP-VL = {p t k}
 class STOP-VD = {b d g}
-class FRONT = {i e}
 STOP-VL > [+voice] / V_V
 ```
 
-| Input | Output |
+| Input | Output | |
+|---|---|---|
+| *apata* | *abada* | both voiceless stops are intervocalic |
+
+## The lexicon
+
+The proto-language’s words are entries in its **dictionary**, created by hand, imported from a word list ([Import and export](import-export)), or generated in conformity with its phonotactics by the [word generator](word-generator).
+
+For testing sound changes, a representative sample matters more than size. It should contain:
+
+- every phoneme in every position: initial, intervocalic, final, and in each permitted cluster;
+- words of every length, so that stress and syncope can be observed;
+- **minimal pairs**, words differing in a single sound, whose fate under later changes shows which contrasts survive.
+
+## Phonotactics
+
+The proto-language’s **phonotactics** (permitted syllable shapes, clusters and word-final sounds) determine which environments later rules will encounter. They belong in the Pronunciation page and in the word generator’s syllable patterns.
+
+| Parameter | Typical specification |
 |---|---|
-| apata | abada |
+| syllable template | (C)V(C) |
+| permitted codas | nasals and /s/ |
+| word-final segments | vowels and sonorants |
+| stress | fixed, or weight-sensitive |
+| vowel sequences | none (no hiatus) |
 
-## Creating a starting lexicon
+## Preparing words for derivation
 
-The proto-language’s words are its **dictionary**: create entries in it by hand, import a list (see [Import and export](import-export)), or generate words that fit its phonotactics with the [word generator](word-generator).
+Derivation applies the daughter’s rules to each **headword** of the proto-language. Before deriving:
 
-How many words you need depends on what you want to see. For sound changes, include:
-
-- every phoneme in every position (initial, between vowels, final, in clusters);
-- words of different lengths, for stress and syncope;
-- **minimal pairs** you want to track: words that differ in one sound, to see whether later changes merge them.
-
-## Establishing phonotactics
-
-The proto-language’s **phonotactics** (allowed syllables, clusters, word shapes) decide which environments your rules will meet. Record them in **Pronunciation** (syllable structure) and in the word generator’s patterns, so generated words follow them.
-
-Typical choices to make:
-
-| Question | Example answer |
-|---|---|
-| syllable shape | (C)V(C), no clusters at the start |
-| allowed codas | nasals and s only |
-| word-final sounds | vowels and sonorants |
-| stress | fixed on the first syllable, or weight-sensitive |
-| vowel sequences | none (hiatus not allowed) |
-
-Then write test words that respect them, and check your sound changes on every shape.
-
-## Preparing a language for sound changes
-
-Before writing the daughter’s changes, make sure the parent’s words will be read correctly:
-
-1. **Headwords.** Derivation reads each source entry’s **headword**. If the proto-language’s headwords are written in IPA, nothing more is needed. If they are in a spelling, write `read` lines at the top of the rules that turn the spelling into IPA, so every rule sees sounds.
-2. **Stress.** If stress matters to your changes, either mark it in the words (ˈ) or place it with a `stress` line as the first rule.
-3. **Morpheme boundaries.** Dictionary headwords have no `+`. Changes that depend on morphology apply only to forms you write with boundaries (see [chapter 16](cb-morphophonology)).
-4. **Test words.** Copy a representative set of the proto-language’s words into Test words, each with the result you expect once you know it.
+1. **Transcription.** If headwords are written in IPA, nothing further is needed. If they use a practical orthography, place `read` lines at the top of the daughter’s rules to convert spelling to IPA, so that every rule operates on sounds.
+2. **Stress.** Where later changes depend on stress, either mark it in the headwords (ˈ) or assign it with a `stress` statement before those changes.
+3. **Morpheme boundaries.** Headwords do not contain `+`. Changes that depend on morphological structure apply only to forms written with boundaries ([chapter 16](cb-morphophonology)).
+4. **Test words.** Copy a representative set of headwords into Test words, with expected outputs once they are known.
 
 ```
 read c > k
@@ -68,11 +65,9 @@ stress first
 k > t͡ʃ / _i
 ```
 
-| Input | Output |
-|---|---|
-| cira | ˈt͡ʃira |
-| yaca | ˈjaka |
+| Input | Output | |
+|---|---|---|
+| *cira* | *ˈt͡ʃira* | *c* is read as k, stress is assigned, and k palatalizes before i |
+| *yaca* | *ˈjaka* | *y* is read as j; k precedes a and is unchanged |
 
-Here the proto-language is spelled with *c* and *y*; the `read` lines turn them into IPA, and stress is placed before any rule that needs it.
-
-**Next.** [Chapter 20](cb-daughter) derives a daughter language from the proto-language.
+[Chapter 20](cb-daughter) derives a daughter language from the proto-language.

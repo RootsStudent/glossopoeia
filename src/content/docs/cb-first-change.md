@@ -1,110 +1,95 @@
-# 2. Your first sound change
+# 2. A first sound change
 
-This chapter takes you from an empty editor to three working sound changes, and explains what the sound changer does with each.
+This chapter introduces the notation through one of the most common sound changes in the world’s languages, intervocalic voicing, and then builds a short history of three changes.
 
-## Changing one sound into another
+## The process: intervocalic voicing
 
-Type this into the editor:
+A consonant is **voiced** when the vocal folds vibrate during its articulation: [b], [d], [ɡ] are voiced; [p], [t], [k] are **voiceless**. Vowels are normally voiced. A consonant is **intervocalic** when it stands between two vowels.
+
+In **intervocalic voicing**, a voiceless consonant becomes voiced between vowels. The vocal folds vibrate through the vowel on either side, and keeping them vibrating through a short consonant takes less effort than stopping and restarting them. The consonant keeps its place and manner of articulation; only its voicing changes. Latin *sapere* ‘to know’ and *lacum* ‘lake’ became Spanish *saber* and *lago* this way.
+
+## Writing the rule
+
+The change of *p* to *b* between vowels is written:
+
+```
+p > b / V_V
+```
+
+| Part | Meaning |
+|---|---|
+| `p` | the **target**: the sound that changes |
+| `>` | “becomes”: the direction of the change |
+| `b` | the **change**: the sound that replaces the target |
+| `/` | introduces the **environment**, the context in which the change applies |
+| `V_V` | the environment: `_` is the position of the target, and `V` stands for any vowel, so the target must have a vowel immediately before and immediately after it |
+
+`V` is a **class**: a name for a set of sounds. It is built in, along with `C` (any consonant) and several others introduced in [chapter 3](cb-notation#classes).
+
+## Applying it to words
+
+Type the rule into the editor and the following words under **Test words**, one per line:
+
+| Input | Output | |
+|---|---|---|
+| *sapere* | *sabere* | p is between a and e |
+| *kapa* | *kaba* | p is between two a’s |
+| *pala* | *pala* | p is word-initial: no vowel precedes it |
+| *apta* | *apta* | p is followed by t, not a vowel |
+
+The two words in which the rule does not apply matter as much as the two in which it does: they show that the environment is doing its work. When you design a rule, always test it on words where it should not apply.
+
+To check results automatically, write each test word with the form you expect: `kapa = kaba`. A ✓ marks a match and ✗ a mismatch, so that a later rule which disturbs an earlier result is noticed at once.
+
+## Conditioned and unconditioned changes
+
+Without an environment, a rule applies to every occurrence of its target. In Proto-Germanic, Proto-Indo-European *\*p* became *f* in nearly every position (Latin *pater*, *piscis*, English *father*, *fish*):
 
 ```
 p > f
 ```
 
-and these words under **Test words**, one per line:
+| Input | Output | |
+|---|---|---|
+| *pater* | *fater* | the only p becomes f |
+| *papa* | *fafa* | every p becomes f |
+
+An unconditioned change is rarer than a conditioned one, and it applies to every instance of the target present when the rule runs, including those produced by earlier rules.
+
+## Several sounds at once
+
+Intervocalic voicing usually affects a whole series of consonants, not one. A **list** in curly braces pairs its items with those of a list after the arrow, in order:
 
 ```
-pater
-kapa
-tika
+{p t k} > {b d g} / V_V
 ```
 
-The results appear next to each word as you type:
+| Input | Output | |
+|---|---|---|
+| *lakum* | *lagum* | k is between a and u (compare Spanish *lago*) |
+| *vita* | *vida* | t is between i and a |
+| *kapta* | *kapta* | neither p nor t is between vowels |
 
-| Input | Output |
-|---|---|
-| pater | fater |
-| kapa | kafa |
-| tika | tika |
+The three changes happen together, as one rule. The same process can be stated through phonetic features instead of a list of sounds, which is the subject of [chapter 3](cb-notation#features).
 
-This is the change Proto-Indo-European *p* underwent in Germanic, which is why Latin has *pater* and English *father*. *tika* has no p, so the rule leaves it alone.
+## A history of three changes
 
-## The structure of a rule
-
-```
-p > f
-```
-
-| Input | Output |
-|---|---|
-| pip | fif |
-
-- `p` is the **target**: the sound that changes.
-- `>` is the **arrow**. It is always written `>`; other arrows (`->`, `=>`, `→`) are errors, so there is one way to write every rule.
-- `f` is the **change**: what the target becomes.
-
-Spaces around the parts don’t matter: `p>f` is the same rule. A line that starts with `//` is a comment, and so is anything after `//` on a line.
-
-## A rule applies to the whole word
-
-A rule changes every place in the word where it matches, as you saw with *pip*. To limit it, add an **environment** after a `/`:
+A language’s history is a sequence of rules, each applying to the output of the one before. The following three changes are constructed but typical: spirantization of voiceless stops (as in Germanic), spirantization of voiced stops between vowels (as in Spanish), and loss of final vowels (as in French). `0` after the arrow denotes deletion.
 
 ```
-p > f / #_
-```
-
-| Input | Output |
-|---|---|
-| pip | fip |
-
-`#` is the edge of the word and `_` stands for the target, so `#_` means “at the start of the word”. Chapter 4 covers environments in full.
-
-## Applying a rule to a word list
-
-Every line under Test words is a word, and each is run through all the rules separately. Two things help with longer lists:
-
-- **Expected results.** Write `word = expected` to check a result: `pater = fater`. The word gets ✓ when the result matches and ✗ when it doesn’t, so when you add a rule later you see at once if it broke an earlier result.
-- **Several words on a line.** A line can hold a short phrase; each space is a word boundary, and rules never reach from one word into the next.
-
-To apply your rules to a whole dictionary, use them inside a language and **Derive** its words from the parent language; see [Developing a daughter language](cb-daughter).
-
-## Understanding the output
-
-For each word the results show:
-
-- the **output** in IPA;
-- the **spelling**, if you have `write` lines (see [Spelling](cb-notation#spelling-and-ipa));
-- the form at the end of each **section**, if your rules have sections (chapter 21);
-- a ✓ or ✗ if you gave an expected result.
-
-Click a word to see its **Trace**: every rule that changed it, in order, with the form before and after. When a result surprises you, the trace tells you which rule did it.
-
-## Your first three sound changes
-
-Now write a short history of three changes, one after another:
-
-```
-// 1. Grimm's law, first step: voiceless stops become fricatives
 {p t k} > {f θ x}
-// 2. voiced stops between vowels become fricatives
 {b d g} > {β ð ɣ} / V_V
-// 3. a final vowel is lost
 V > 0 / _#
 ```
 
-| Input | Output |
-|---|---|
-| pater | faθer |
-| kaba | xaβ |
-| dogu | doɣ |
+| Input | Output | |
+|---|---|---|
+| *pater* | *faθer* | rule 1 changes p and t |
+| *kaba* | *xaβ* | rule 1: k > x; rule 2: b > β between vowels; rule 3: the final a is lost |
+| *dogu* | *doɣ* | rule 2: g > ɣ; rule 3: final u is lost; d is initial, so rule 2 leaves it |
 
-Three new pieces of notation appear here:
+The order of the rules matters. In *kaba*, rule 2 applies while b is still between two vowels. If the loss of final vowels came first, *kaba* would become *kab*, b would no longer be intervocalic, and the result would be *xab*. The relation between rules that interact this way is the subject of [chapter 18](cb-rule-ordering).
 
-- **Lists.** `{p t k} > {f θ x}` pairs the lists item by item: p becomes f, t becomes θ, k becomes x, all in one rule.
-- **Classes.** `V` is the built-in class of all vowels, so `V_V` is “between any two vowels”.
-- **Deletion.** `0` after the arrow means nothing: `V > 0 / _#` deletes a final vowel.
+Selecting a word in the results opens its **Trace**, which lists every rule that changed it and the form after each one. It is the quickest way to understand an unexpected result.
 
-Follow *kaba* through the rules: k becomes x (*xaba*), b becomes β between vowels (*xaβa*), and the final a is lost (*xaβ*). The order matters: rule 3 removes the vowel after β, but by then rule 2 has already applied. If rule 3 came first, *kaba* would become *kab*, and the b would no longer be between vowels. [Chapter 18](cb-rule-ordering) is about exactly this.
-
-## Next
-
-[Chapter 3](cb-notation) explains the notation: IPA, classes, features, and the special symbols.
+[Chapter 3](cb-notation) introduces the rest of the notation: IPA, classes, features and the special symbols.

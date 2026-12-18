@@ -1,54 +1,66 @@
-# 16. Morphophonological changes
+# 16. Morphophonology
 
-**Morphophonology** is where sound and word structure meet: changes that happen at the boundary between a stem and an affix, and the alternations they leave behind (*knife*/*knives*, German *Rad* [raːt] / *Rades* [raːdəs]).
+**Morphophonology** studies the interaction of phonology with word structure: how the form of a morpheme varies with its phonological and morphological context. A **morpheme** may have several forms, its **allomorphs** (English plural /-s/, /-z/, /-əz/), and a stem may **alternate** between forms in its paradigm (*knife*, *knives*).
 
-The sound changer works on sounds. It knows nothing of grammatical categories (plural, past, noun), but it does know **morpheme boundaries**, written `+` inside words. With boundaries you can condition changes on morphological structure, and see how regular sound changes create alternations.
+Two kinds of variation must be distinguished:
 
-## Writing morpheme boundaries
+| | Phonologically conditioned | Morphologically conditioned |
+|---|---|---|
+| determined by | the surrounding sounds | particular morphemes or grammatical categories |
+| example | English plural *-s* after voiceless sounds, *-z* after voiced ones | English *-en* in *oxen*, only with certain nouns |
+| expressed by | an ordinary phonological rule | a rule restricted to named morphemes, or a lexical listing |
 
-Write `+` between morphemes in your test words: *kat+i*, *in+possibilis*, *ev+ler+de*.
+Most alternations originate as regular sound changes. A sound change applies to words in all their forms; when it affects some forms of a paradigm and not others, the result is an alternation. German final devoicing applied to every word-final obstruent, and thereby created the alternation of [t] in *Rad* with [d] in *Rades*.
 
-- **Rules look through boundaries** (`+`) unless they mention them: `t > d / V_V` changes *kat+a* to *kad+a*, as if the boundary weren’t there. Historical sound change mostly ignores morphology, so this is the right default.
-- **Mentioning a boundary requires it**: `t > d / _+V` changes t only right before a boundary.
-- **The boundary stays in the output**, so you can see the morphemes in the result. Add `write + > 0` to drop it from the spelling.
+## Morpheme boundaries
+
+The sound changer has no knowledge of morphological categories, but it recognizes **morpheme boundaries**, written `+` inside a word: *kat+i*, *in+possibilis*, *ev+ler+de*.
+
+- Rules apply across `+` as if it were absent, unless they mention it. Historical sound change is largely blind to morphological structure, and this behaviour reflects that.
+- A rule that mentions `+` requires a boundary at that position, which restricts it to morpheme junctions.
+- The boundary is preserved in the output. `write + > 0` omits it from the spelled form.
 
 ```
 t > d / _+V
 ```
 
-| Input | Output |
-|---|---|
-| kat+a | kad+a |
-| kata | kata |
+| Input | Output | |
+|---|---|---|
+| *kat+a* | *kad+a* | t is followed by a boundary and a vowel |
+| *kata* | *kata* | there is no boundary after t |
+
+Writing words with boundaries corresponds to working with **underlying forms**: the stem and affixes in a constant shape, from which the rules derive the surface form.
 
 ## Changes at morpheme boundaries
 
-**Goal.** Resolve hiatus between a stem and a suffix.
+**Overview.** Vowel hiatus at a stem–suffix junction is resolved by elision of the stem-final vowel.
 
-**Background.** Vowel sequences arise mostly at boundaries (*casa* + *-ito*), and languages repair them there: elision of the stem vowel (Spanish *casa* + *-ita* > *casita*), or an inserted glide.
+**Linguistic explanation.** Vowel sequences arise chiefly when a vowel-final stem is followed by a vowel-initial suffix, and repairs are often confined to that position.
 
-**Rule.**
+**Example.** Spanish *casa* + *-ita* > *casita* ‘little house’.
+
+**Implementation.**
 
 ```
 V > 0 / _+V
 ```
 
-| Input | Output |
-|---|---|
-| kasa+ita | kas+ita |
-| kasa+s | kasa+s |
+**Worked example.**
 
-**How it works.** A vowel right before a boundary and another vowel is deleted. Inside a morpheme (*kaita*), the rule doesn’t apply, because it mentions `+`.
+| Input | Output | |
+|---|---|---|
+| *kasa+ita* | *kas+ita* | the stem-final a precedes a vowel-initial suffix |
+| *kasa+s* | *kasa+s* | the suffix begins with a consonant |
 
-**Variations.** Insert a glide instead: `0 > j / V+_V` gives *kasa+jita*.
+**Variations.** Insertion of a glide instead: `0 > j / V+_V` gives *kasa+jita*.
 
 ## Prefix-conditioned changes
 
-**Goal.** A prefix nasal assimilates to the stem.
+**Overview.** The final consonant of a prefix assimilates to the initial consonant of the stem.
 
-**Background.** Latin *in-* ‘not’ takes the place of the following consonant (*impossibilis*, *incapabilis* [iŋ-]), and assimilates completely to l and r (*illegalis*, *irregularis*).
+**Example.** The Latin negative prefix *in-* appears as *im-* before labials (*impossibilis*), as [iŋ-] before velars, and with complete assimilation before liquids (*illegalis*, *irregularis*).
 
-**Rule.**
+**Implementation.** One rule for place assimilation across the boundary, and one each for complete assimilation before l and r:
 
 ```
 [+nasal, -syllabic] > [αplace] / _+[-syllabic, αplace]
@@ -56,120 +68,126 @@ n > l / _+l
 n > r / _+r
 ```
 
-| Input | Output |
-|---|---|
-| in+possibilis | im+possibilis |
-| in+kapabilis | iŋ+kapabilis |
-| in+legalis | il+legalis |
-| in+regularis | ir+regularis |
-| in+ers | in+ers |
+**Worked example.**
 
-**How it works.** The first rule copies the place of the next consonant across the boundary. The next two turn n into l or r before those sounds. Before a vowel, n stays.
+| Input | Output | |
+|---|---|---|
+| *in+possibilis* | *im+possibilis* | n becomes bilabial before p |
+| *in+kapabilis* | *iŋ+kapabilis* | n becomes velar before k |
+| *in+legalis* | *il+legalis* | n becomes l before l |
+| *in+regularis* | *ir+regularis* | n becomes r before r |
+| *in+ers* | *in+ers* | the stem begins with a vowel |
 
-**Variations.** Prefix nasals that voice the stem’s first consonant (common in Bantu):
+**Variations.** Voicing of a stem-initial obstruent after a nasal prefix, as in many Bantu languages:
 
 ```
 [+obstruent] > [+voice] / N+_
 ```
 
-| Input | Output |
-|---|---|
-| n+tala | n+dala |
-| m+pasa | m+basa |
+| Input | Output | |
+|---|---|---|
+| *n+tala* | *n+dala* | t follows the nasal prefix |
+| *m+pasa* | *m+basa* | p follows the nasal prefix |
 
 ## Suffix-conditioned changes
 
-**Goal.** Palatalize a stem-final velar before a suffix with a front vowel.
+**Overview.** A stem-final consonant changes before a particular suffix.
 
-**Background.** Slavic **first palatalization** before front-vowel suffixes produced alternations like Russian *ruka* ‘hand’ / *ručka* ‘little hand’; Italian *amico*/*amici* [k]/[t͡ʃ].
+**Example.** Italian *amico* ‘friend’, plural *amici* [aˈmit͡ʃi]: the velar is palatalized before the plural suffix *-i*. The Slavic first palatalization produced similar alternations (Russian *ruka* ‘hand’, *ručka* ‘little hand’).
 
-**Rule.**
+**Implementation.** Requiring the boundary restricts palatalization to the stem–suffix junction:
 
 ```
 k > t͡ʃ / _+i
 ```
 
-| Input | Output |
-|---|---|
-| amik+i | amit͡ʃ+i |
-| amik+o | amik+o |
-| kiko | kiko |
+**Worked example.**
 
-**How it works.** k changes only at the end of a morpheme before *-i*. Inside a morpheme (*kiko*), k before i is untouched, because the rule requires the boundary. As a historical change, you would normally drop the `+` from the environment and let it apply everywhere; the boundary is how you make it **morphologically conditioned**.
+| Input | Output | |
+|---|---|---|
+| *amik+i* | *amit͡ʃ+i* | k is followed by the boundary and the suffix *-i* |
+| *amik+o* | *amik+o* | the suffix vowel is o |
+| *kiko* | *kiko* | k before i, but within a morpheme |
+
+As a historical change, palatalization would apply within morphemes as well; requiring `+` models a later stage at which the alternation has become **morphologized**, active only at morpheme boundaries.
 
 ## Stem alternations
 
-**Goal.** See how a regular change creates an alternation in a paradigm.
+**Overview.** A regular sound change affects a stem in some forms of its paradigm and not in others, creating an alternation.
 
-**Background.** German final devoicing applies to the end of the word. A stem ending in d keeps d when a suffix follows, and becomes t when it is final: *Rad* [raːt], *Rades* [ˈraːdəs]. The alternation t ~ d is not a rule about the stem; it is the visible trace of a sound change.
+**Example.** German *Rad* [ʁaːt] ‘wheel’, genitive *Rades* [ˈʁaːdəs]: final devoicing affects the stem-final consonant only when it is word-final. The stem /ʁaːd/ alternates between [ʁaːt] and [ʁaːd-].
 
-**Rule.**
+**Implementation.** The rule is purely phonological; the alternation appears when the same stem is tested in different forms:
 
 ```
 [+obstruent] > [-voice] / _#
 ```
 
-| Input | Output |
-|---|---|
-| raːd | raːt |
-| raːd+es | raːd+es |
-| raːt+es | raːt+es |
+**Worked example.**
 
-**How it works.** Run the same stem in each form of the paradigm as separate test words. The rule doesn’t see morphology at all; it devoices whatever is final. *raːd* and *raːt* merge in the bare form but stay apart with a suffix: a **neutralization**.
+| Input | Output | |
+|---|---|---|
+| *raːd* | *raːt* | the stem-final d is word-final |
+| *raːd+es* | *raːd+es* | d is followed by a suffix |
+| *raːt+es* | *raːt+es* | a stem with original t keeps it |
 
-**Variations.** English *knife*/*knives* comes from voicing between vowels, which applied in the plural (*knīfas* > *knīvas*) but not in the singular. Test both: `f > v / V_V` with *knif* and *knif+as*.
+*raːd* and *raːt* are identical in the uninflected form and distinct in the inflected one: final devoicing has **neutralized** the voicing contrast in final position.
+
+**Variations.** English *knife* : *knives* reflects Old English voicing of fricatives between voiced sounds, which applied in the plural (*cnīfas*) but not in the singular (*cnīf*). The rule `f > v / V_V`, applied to *knif* and *knif+as*, reproduces the alternation.
 
 ## Allomorphy
 
-**Goal.** Derive the three forms of the English plural from one.
+**Overview.** The allomorphs of an affix are derived from a single underlying form.
 
-**Background.** The English plural is /-z/ after voiced sounds (*dogs*), /-s/ after voiceless ones (*cats*), and /-əz/ after sibilants (*buses*). These **allomorphs** follow from two rules applied to one underlying form, /-z/.
+**Example.** The English plural suffix is [z] after voiced sounds (*dogs*), [s] after voiceless sounds (*cats*), and [əz] after sibilants (*buses*, *churches*). All three can be derived from underlying /-z/.
 
-**Rule.**
+**Implementation.** Two rules, in this order: insertion of schwa between a sibilant and the suffix, then devoicing of the suffix after a voiceless sound:
 
 ```
 0 > ə / [+sibilant]+_z
 z > s / [-voice]+_
 ```
 
-| Input | Output |
-|---|---|
-| kæt+z | kæt+s |
-| dɔg+z | dɔg+z |
-| bʌs+z | bʌs+əz |
-| t͡ʃɝt͡ʃ+z | t͡ʃɝt͡ʃ+əz |
+**Worked example.**
 
-**How it works.** First, a schwa is inserted between a sibilant and the suffix. Then z devoices after a voiceless sound. The order matters: in *bʌs+əz*, z now follows ə (voiced), so it stays voiced. Reverse the rules and *bʌs+z* gives *bʌs+s*: devoicing applies first, and the insertion rule, which looks for z, no longer finds one.
+| Input | Output | |
+|---|---|---|
+| *kæt+z* | *kæt+s* | z follows voiceless t and devoices |
+| *dɔg+z* | *dɔg+z* | z follows voiced g |
+| *bʌs+z* | *bʌs+əz* | ə is inserted after the sibilant s; z now follows a vowel and stays voiced |
+| *t͡ʃɝt͡ʃ+z* | *t͡ʃɝt͡ʃ+əz* | t͡ʃ is a sibilant |
 
-**See also.** Harmony is another source of allomorphy: Turkish *-ler*/*-lar*, *-i*/*-ɯ*/*-y*/*-u* in [chapter 10](cb-vowel-harmony#a-complete-system-turkish).
+The order is essential. With devoicing first, *bʌs+z* would become *bʌs+s*, and the insertion rule, which requires z, would no longer apply: the insertion **bleeds** the devoicing, and must precede it ([chapter 18](cb-rule-ordering)).
 
-## Morphologically conditioned sound changes
+**See also.** Vowel harmony is a major source of allomorphy: Turkish *-ler*/*-lar*, *-i*/*-ɯ*/*-y*/*-u* ([chapter 10](cb-vowel-harmony#a-complete-system-turkish)).
 
-**Goal.** A change that applies only to some morphemes.
+## Morphologically conditioned rules
 
-The boundary lets you limit a change to a position (before a suffix, after a prefix). To limit it to a particular **affix**, name the affix in the environment:
+**Overview.** A change applies only in the presence of a particular affix.
+
+**Implementation.** The affix is named in the environment. Here e is raised in the syllable before the suffix *-n*:
 
 ```
 e > i / _C*+n#
 ```
 
-| Input | Output |
-|---|---|
-| ber+n | bir+n |
-| ber+s | ber+s |
+**Worked example.**
 
-Here e raises only in the syllable before the suffix *-n*: `C*` covers the rest of the stem, and `+n#` names the suffix.
+| Input | Output | |
+|---|---|---|
+| *ber+n* | *bir+n* | the suffix is *-n* |
+| *ber+s* | *ber+s* | the suffix is *-s* |
 
-**Limits.** Rules can’t refer to grammatical categories (plural, past tense, verbs). Two affixes with the same sounds can’t be told apart. To keep morphology and sound change separate in a dictionary, use [inflection tables](inflection-tables) for paradigms, and let sound changes derive the stems.
+**Limitations.** Rules cannot refer to grammatical categories (plural, past tense, noun) or distinguish two affixes with identical form. For paradigms in a dictionary, [inflection tables](inflection-tables) describe the morphology; sound changes derive the stems.
 
-## Sound changes that affect some forms but not others
+## Analogy and exceptions
 
-Real languages are full of changes that applied to some grammatical forms and not others, often through **analogy**: a form is rebuilt on the model of related forms, undoing a sound change. English *roofs* (not *\*rooves*) is analogical; *hooves* kept the regular result.
+Paradigms are often regularized after a sound change by **analogy**: a form is rebuilt on the model of related forms, undoing the effect of the change. English *roofs* (rather than *\*rooves*) is analogical, while *hooves* preserves the regular outcome of fricative voicing.
 
-The sound changer applies changes regularly; analogy is not a sound change. Three ways to represent it:
+Analogy is not a sound change and does not apply regularly. It can be represented in three ways:
 
-1. **Spell out the exceptional word** in an exception: `f > v / V_V unless #ruː_` keeps the f of *ruːf+as* while *huːf+as* becomes *huːv+as* (see [Change only one word](cb-complex-environments#change-only-one-word)).
-2. **Use different test words for different forms**, as in the paradigm examples above, and compare the results.
-3. **Edit the derived entry** in the dictionary afterwards: derived entries record their history, and your edit is kept as a change.
+1. An exception naming the word: `f > v / V_V unless #ruː_` prevents voicing in *ruːf+as* while *huːf+as* becomes *huːv+as* ([Changing a single word](cb-complex-environments#changing-a-single-word)).
+2. Separate test words for different forms, compared directly.
+3. Editing the derived dictionary entry; the edit is recorded in the entry’s history.
 
-**Limits.** Dictionary headwords contain no `+`, so boundary-conditioned rules affect only words that you write with boundaries: test words, paradigms in test words, and any entries you choose to write that way.
+**Limitations.** Dictionary headwords do not contain morpheme boundaries, so rules that require `+` apply only to forms written with boundaries, such as paradigms entered as test words.

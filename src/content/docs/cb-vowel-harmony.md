@@ -1,41 +1,63 @@
 # 10. Vowel harmony
 
-In a language with **vowel harmony**, the vowels of a word agree in some property: all front or all back, all rounded or all unrounded, all ATR or all non-ATR. Turkish *ev-ler-de* ‘in the houses’ and *okul-lar-da* ‘in the schools’ use the same suffixes, *-ler/-lar* and *-de/-da*, with vowels that match the root.
+In a language with **vowel harmony**, the vowels within a word (or within a stem and its affixes) must agree in one or more features. Turkish *ev-ler-de* ‘in the houses’ and *okul-lar-da* ‘in the schools’ contain the same two suffixes, the plural and the locative, each appearing with a front vowel after a front-vowel root and with a back vowel after a back-vowel root.
 
-Harmony is not one rule but a **system**: which vowels take part, which property spreads, in which direction, from where, and which vowels stay out of it. This chapter builds such systems step by step, starting from the mechanism and ending with complete Turkish and Finnish systems.
+Vowel harmony is a **system**, not a single rule. Describing one requires decisions about which feature spreads, over what domain, in which direction, from which vowels, and how vowels that have no partner behave. This chapter introduces those decisions one by one and ends with complete implementations of Turkish and Finnish harmony.
 
-## Understanding vowel harmony
+## Harmony and assimilation
 
-The vocabulary used throughout this chapter:
+Harmony is a form of distant assimilation, but it differs from ordinary assimilation in three respects:
 
-| Term | Meaning | Example |
+- **Domain.** Harmony holds over a defined domain, usually the phonological word, across any number of syllables.
+- **Iteration.** It applies through the whole domain: each vowel agrees with its neighbour, so that a value introduced at one end reaches the other.
+- **Morphological role.** In most harmony languages, affixes have no fixed vowel; harmony determines which of their forms (**allomorphs**) appears. Synchronically, harmony is therefore a morphophonological process as well as a phonological one.
+
+Historically, harmony arises when vowel-to-vowel coarticulation across intervening consonants becomes categorical and is extended through the word.
+
+## The components of a harmony system
+
+| Component | Definition | Examples |
 |---|---|---|
-| **harmonic feature** | the property vowels agree in | backness in Turkish, rounding in Turkish high vowels, ATR in Akan |
-| **trigger** | the vowel whose value spreads | the root vowel in *okul-* |
-| **target** | a vowel that takes the value | the suffix vowel in *-lar* |
-| **domain** | where vowels must agree | usually the word: root plus suffixes |
-| **direction** | progressive (left to right) or regressive (right to left) | Turkish is progressive: suffixes follow the root |
-| **root control** | the root decides, suffixes follow | Turkish, Finnish |
-| **dominance** | a vowel with one value spreads to the whole word, wherever it is | many ATR systems |
-| **neutral vowel** | a vowel that has no harmonic partner, so it doesn’t change | Finnish i, e |
-| **transparent** | a neutral vowel that harmony passes through | Finnish *koti-ssa*: back o spreads past i |
-| **opaque** | a neutral vowel that stops harmony and starts its own value | |
-| **blocking** | a sound (often a consonant) that stops the spread | |
+| **harmonic feature** | the property in which vowels agree | backness (Turkish, Finnish, Hungarian); rounding (Turkish high vowels, Kyrgyz); height (Bantu); ATR (Akan, Igbo) |
+| **domain** | the stretch within which vowels must agree | the word; a root and its suffixes |
+| **trigger** | the vowel whose value spreads | the last root vowel in Turkish |
+| **target** | a vowel whose value is determined by harmony | suffix vowels |
+| **direction** | **progressive** (left to right) or **regressive** (right to left) | Turkish: progressive; dominant ATR systems: often regressive |
+| **control** | **root-controlled**: the root determines the value and affixes follow; **dominant**: one value, wherever it occurs, spreads to the whole word | Turkish (root-controlled); Kalenjin (dominant) |
+| **neutral vowel** | a vowel without a harmonic counterpart, which does not alternate | Finnish i, e |
+| **transparent** | a neutral vowel through which harmony passes unaffected | Finnish *koti-ssa*: back o spreads across i |
+| **opaque** | a neutral vowel that stops harmony and imposes its own value on what follows | |
+| **blocker** | a non-vowel (usually a consonant) that interrupts harmony | |
 
-Harmony is **phonological**: suffixes have one underlying form, and harmony chooses the surface form. As a historical change, harmony arises when vowels assimilate across consonants (vowel-to-vowel coarticulation) and the assimilation becomes regular.
+### Two vowel systems
 
-## How harmony is written
+Turkish has eight vowels, arranged by backness and rounding:
 
-A harmony rule is a vowel assimilating to the nearest vowel before it, across any consonants:
+| | front unrounded | front rounded | back unrounded | back rounded |
+|---|---|---|---|---|
+| high | i | y | ɯ | u |
+| non-high | e | ø | a | o |
+
+Suffix vowels alternate in backness (two-way: *-ler*/*-lar*) and, if high, in rounding as well (four-way: *-i*/*-y*/*-ɯ*/*-u*).
+
+Finnish has three harmonic pairs and two neutral vowels:
+
+| | back | front |
+|---|---|---|
+| harmonic | a o u | æ ø y |
+| neutral | | i e |
+
+## How harmony is expressed
+
+A harmony rule makes a target vowel agree with the nearest vowel before it, across any consonants:
 
 ```
 target > change / TRIGGER C* _ @ltr
 ```
 
-- `C*` is any number of consonants (including none): the trigger is the **nearest** vowel before the target.
-- `@ltr` applies the rule **left to right**, and each change is seen by the next match. That makes harmony **iterate**: the first suffix vowel takes the root’s value, the second takes the (new) value of the first, and so on through the word.
+`C*` matches any number of consonants, including none, so the trigger is the nearest preceding vowel. `@ltr` applies the rule from left to right, with each change visible to the next match: the first suffix vowel takes the value of the root, the second takes the new value of the first, and so on. This is what makes harmony **iterate** through the word.
 
-Without `@ltr`, every match is found in the word as it was before the rule, so a vowel two syllables away from the root sees an unchanged vowel before it:
+Without `@ltr`, every match is identified in the word as it was before the rule, and a vowel two syllables from the root still sees an unharmonized vowel before it:
 
 ```
 class FRONT = {i e y ø}
@@ -43,9 +65,9 @@ class BACK = {ɯ a u o}
 FRONT > BACK / BACK C* _
 ```
 
-| Input | Output |
-|---|---|
-| okul+ler+de | okul+lar+de |
+| Input | Output | |
+|---|---|---|
+| *okul+ler+de* | *okul+lar+de* | the first suffix follows back u; the second follows e, which was still front when the rule applied |
 
 ```
 class FRONT = {i e y ø}
@@ -53,51 +75,27 @@ class BACK = {ɯ a u o}
 FRONT > BACK / BACK C* _ @ltr
 ```
 
-| Input | Output |
-|---|---|
-| okul+ler+de | okul+lar+da |
+| Input | Output | |
+|---|---|---|
+| *okul+ler+de* | *okul+lar+da* | the newly back a of *-lar* triggers the next suffix |
 
-The `+` marks morpheme boundaries. They are optional, and rules look through them, but they make the words readable and allow root control (below).
+The `+` signs in these examples mark morpheme boundaries. Rules apply across them as if they were absent; they are written here for readability and become essential for root control.
 
-## Features or lists: choosing how vowels pair
+## Pairing vowels: features or lists
 
-There are two ways to say what a vowel becomes.
+There are two ways to state what a target vowel becomes.
 
-**With features**, the change copies the trigger’s value: `[αback, -αfront]` makes the target back if the trigger is back, front if it is front. This gives the **phonetic** counterpart of each vowel: e and its back counterpart ɤ, i and ɯ, y and u.
+**With features**, the change copies the trigger’s value: `[αback, -αfront]` makes the target back if the trigger is back and front if it is front. The result is the **phonetic** counterpart of each vowel: i ↔ ɯ, e ↔ ɤ, y ↔ u, ø ↔ o.
 
 ```
 V > [αback, -αfront] / [+syllabic, αback] C* _ @ltr
 ```
 
-| Input | Output |
-|---|---|
-| okul+ler | okul+lɤr |
+| Input | Output | |
+|---|---|---|
+| *okul+ler* | *okul+lɤr* | e becomes its phonetic back counterpart, ɤ |
 
-**With lists**, you pair vowels yourself. Real systems often pair vowels that aren’t phonetic counterparts: Turkish e alternates with a, not with ɤ. Two classes written as lists pair item by item, in order:
-
-```
-class FRONT = {i e y ø}
-class BACK = {ɯ a u o}
-FRONT > BACK / BACK C* _ @ltr
-```
-
-| Input | Output |
-|---|---|
-| okul+ler | okul+lar |
-
-Use features when the harmonic pairs are phonetic counterparts (rounding, ATR, height); use list classes when the language pairs vowels its own way.
-
-> **About a.** In this feature system, a is the **central** open vowel [−front, −back], as in most transcriptions of real languages. It is not [+back], so a feature rule that spreads [αback] treats a as non-back. For backness harmony with a, use list classes, as above, or write the back vowel ɑ.
-
-## Front-back vowel harmony
-
-**Goal.** Suffix vowels agree in backness with the root.
-
-**Background.** Turkish, Hungarian, Finnish and most Uralic and Turkic languages have backness harmony. Turkish suffixes with e/a: *ev-ler* ‘houses’, *kitap-lar* ‘books’; and with two suffixes, *ev-ler-de*, *kitap-lar-da*.
-
-**Sounds.** Front: i e y ø. Back: ɯ a u o. Suffixes are written with front vowels (*-ler*, *-de*), and harmony backs them after a back vowel.
-
-**Rule.**
+**With lists**, the pairs are stated explicitly. Two classes defined as lists of the same length pair their members in order. Real harmony systems often pair vowels that are not phonetic counterparts: Turkish *e* alternates with *a*, not with *ɤ*.
 
 ```
 class FRONT = {i e y ø}
@@ -105,115 +103,142 @@ class BACK = {ɯ a u o}
 FRONT > BACK / BACK C* _ @ltr
 ```
 
-| Input | Output |
-|---|---|
-| ev+ler | ev+ler |
-| kitap+ler | kitap+lar |
-| kɯz+ler+de | kɯz+lar+da |
-| okul+ler+de | okul+lar+da |
+| Input | Output | |
+|---|---|---|
+| *okul+ler* | *okul+lar* | e is paired with a in the class lists |
 
-**How it works.** A front vowel after a back vowel (with any consonants between) becomes the back vowel in the same list position: i > ɯ, e > a, y > u, ø > o. `@ltr` carries the value through every suffix.
+Features are appropriate when the harmonic pairs are phonetic counterparts (rounding, ATR, and often height); lists, when the language’s own pairing departs from the phonetics, as in most backness systems.
 
-**Mistakes.** This version changes root vowels too: in a disharmonic root (common in loanwords: Turkish *otel*), a front vowel after a back one becomes back, giving *otal*. Use root control (below) to leave roots alone.
+In this feature system *a* is the open **central** vowel [−front, −back], as in most transcriptions of real languages, so a rule that spreads [αback] treats it as non-back. For backness harmony involving *a*, use lists.
 
-**Variations.** If suffixes can be written in either form (whichever you write, harmony should fix it), add the reverse rule; see [Turkish two-way and four-way harmony](#a-complete-system-turkish).
+## Backness harmony
+
+**Overview.** Vowels within a word agree in backness.
+
+**Linguistic explanation.** Backness harmony is the most widespread type, found throughout Uralic (Finnish, Hungarian) and Turkic (Turkish, Kazakh, Uyghur). Suffix vowels are typically underspecified for backness and receive it from the root.
+
+**Example.** Turkish *ev-ler* ‘houses’, *kitap-lar* ‘books’, *ev-ler-de* ‘in the houses’, *kız-lar-da* ‘in the girls’.
+
+**Implementation.** Suffixes are written in one form, with front vowels; the rule backs them after a back vowel:
+
+```
+class FRONT = {i e y ø}
+class BACK = {ɯ a u o}
+FRONT > BACK / BACK C* _ @ltr
+```
+
+**Worked example.**
+
+| Input | Output | |
+|---|---|---|
+| *ev+ler* | *ev+ler* | the root vowel is front; the suffix keeps its front vowel |
+| *kitap+ler* | *kitap+lar* | the last root vowel, a, is back |
+| *kɯz+ler+de* | *kɯz+lar+da* | ɯ is back; both suffixes follow |
+
+**Limitations.** This rule also applies within roots. In a disharmonic root (*otel*, a loanword with o followed by e), the front vowel would be backed to *otal*. Turkish roots are not subject to harmony; see [Root-controlled harmony](#root-controlled-harmony).
 
 ## Rounding harmony
 
-**Goal.** High vowels agree in rounding with the vowel before them.
+**Overview.** Vowels agree in lip rounding.
 
-**Background.** In Turkish, high suffix vowels agree in rounding as well as backness: accusative *ev-i*, *kız-ı*, *göz-ü*, *okul-u*. Mid and low suffix vowels don’t round.
+**Linguistic explanation.** Rounding harmony is usually restricted: in Turkish only high suffix vowels alternate in rounding, so that a non-high suffix such as *-ler*/*-lar* is never rounded. Rounding pairs (i/y, ɯ/u) are phonetic counterparts, so features express them directly.
 
-**Rule.**
+**Example.** Turkish accusative: *ev-i*, *kız-ı*, *göz-ü*, *okul-u*.
+
+**Implementation.**
 
 ```
 [+syllabic, +high] > [αround] / [+syllabic, αround] C* _ @ltr
 ```
 
-| Input | Output |
-|---|---|
-| gøz+i | gøz+y |
-| kol+ɯ | kol+u |
-| kol+i | kol+y |
-| kɯz+ɯ | kɯz+ɯ |
+**Worked example.**
 
-**How it works.** Rounding pairs are phonetic counterparts (i/y, ɯ/u), so features work: the target is a high vowel, and `[αround]` copies the rounding of the vowel before it. Only rounding changes: *kol+i* gives *kol+y*, a front rounded vowel, because backness is a separate harmony. The complete Turkish system below runs backness first, so the suffix is already *-ɯ* when rounding applies.
+| Input | Output | |
+|---|---|---|
+| *gøz+i* | *gøz+y* | ø is rounded; i becomes y |
+| *kol+ɯ* | *kol+u* | o is rounded; ɯ becomes u |
+| *kɯz+ɯ* | *kɯz+ɯ* | ɯ is unrounded |
+| *kol+i* | *kol+y* | rounding alone gives a front rounded vowel |
 
-**Variations.** Rounding harmony for every vowel: remove `+high` (Kyrgyz-type systems). Combine with backness: see the complete Turkish system below.
+The last line shows why rounding harmony is usually combined with backness harmony: rounding changes only rounding, and *kol+i* requires backness as well. The [complete Turkish system](#a-complete-system-turkish) applies both.
 
 ## Height harmony
 
-**Goal.** High suffix vowels lower after a mid root vowel.
+**Overview.** Vowels agree in height.
 
-**Background.** Many Bantu languages lower the high vowel of verbal extensions after a mid vowel in the root: Chichewa *pet-ek-a* ‘be bendable’ but *pit-ik-a*; *kol-ol-a* but *put-ul-a*.
+**Linguistic explanation.** Many Bantu languages lower the high vowel of verbal extensions after a mid vowel in the root. The pattern is often asymmetric: front *i* lowers after both *e* and *o*, back *u* only after *o*.
 
-**Rule.**
+**Example.** In Chichewa, the applicative suffix appears as *-ir-* after roots with *i*, *a* or *u* and as *-er-* after roots with *e* or *o*; similar alternations are found across Bantu.
+
+**Implementation.** The trigger is a mid vowel [−high, −low] in the root; targets are high vowels following a morpheme boundary:
 
 ```
 {i u} > {e o} / [+syllabic, -high, -low] C* + C* _ @ltr
 ```
 
-| Input | Output |
-|---|---|
-| pet+il+a | pet+el+a |
-| pit+il+a | pit+il+a |
-| kol+ul+a | kol+ol+a |
+**Worked example.**
 
-**How it works.** The trigger is a mid vowel, `[-high, -low]`; the targets are high vowels after a morpheme boundary. a is low, so it neither triggers nor undergoes the change.
+| Input | Output | |
+|---|---|---|
+| *pet+ir+a* | *pet+er+a* | the root vowel e is mid |
+| *kol+ul+a* | *kol+ol+a* | the root vowel o is mid |
+| *pit+ir+a* | *pit+ir+a* | the root vowel i is high |
 
-**Variations.** Asymmetric systems where only some roots trigger lowering (Chichewa: *u* lowers only after *o*): write one rule per pair, `i > e / {e o} C* + C* _` and `u > o / o C* + C* _`.
+The final *-a* is low and neither triggers nor undergoes the change.
+
+**Variations.** The asymmetric Chichewa pattern requires two rules: `i > e / {e o} C* + C* _` and `u > o / o C* + C* _`.
 
 ## ATR harmony
 
-**Goal.** Vowels agree in tongue-root position.
+**Overview.** Vowels agree in tongue root position.
 
-**Background.** West African languages (Akan, Igbo, Yoruba) divide vowels into two sets by **ATR** (advanced tongue root): +ATR i e o u, −ATR ɪ ɛ ɔ ʊ. Every vowel in a word comes from one set.
+**Linguistic explanation.** In many languages of West and East Africa, vowels form two sets distinguished by **advanced tongue root** (ATR): +ATR i e o u and −ATR ɪ ɛ ɔ ʊ. The open vowel *a* often lacks a counterpart and is neutral.
 
-**Rule.** ATR is the feature `[tense]`:
+**Example.** In Akan, the vowels of prefixes and suffixes take the ATR value of the root, so each affix has a +ATR and a −ATR form.
+
+**Implementation.** ATR is expressed by the feature `[tense]`. The class `T` contains the material harmony passes through: consonants and the neutral vowel *a*:
 
 ```
 class T = {C, a}
 [+syllabic, -low] > [αtense] / [+syllabic, -low, αtense] T* _ @ltr
 ```
 
-| Input | Output |
-|---|---|
-| ekɛtɪ | eketi |
-| ɛkate | ɛkatɛ |
+**Worked example.**
 
-**How it works.** `[αtense]` copies ATR from the nearest non-low vowel before the target. a has no ATR partner in these languages, so it is excluded from both target and trigger, and the class T lets harmony pass through it (consonants or a, any number of times). In *ɛkate*, −ATR ɛ spreads past a to e.
+| Input | Output | |
+|---|---|---|
+| *ekɛtɪ* | *eketi* | +ATR e spreads to both following vowels |
+| *ɛkate* | *ɛkatɛ* | −ATR ɛ spreads across neutral a to e |
 
-## Progressive vowel harmony
+## Progressive and regressive harmony
 
-Progressive harmony spreads **left to right**: from the start of the word toward the end, from roots to suffixes. It is written with the trigger to the left of the target and `@ltr`, as every rule so far in this chapter.
+All the rules so far are **progressive**: the trigger precedes the target and `@ltr` carries the value rightward. **Regressive** harmony is written with the trigger after the target and `@rtl`.
 
-## Regressive vowel harmony
+Regressive harmony is characteristic of **dominant** systems, in which one value (typically +ATR) spreads from any position, including a suffix, to every vowel of the word.
 
-**Goal.** A vowel spreads its value to the vowels before it.
+**Example.** In Kalenjin, a +ATR suffix makes the root vowels +ATR as well.
 
-**Background.** In **dominant** ATR systems (Kalenjin, many Nilotic languages), a +ATR vowel anywhere in the word, often in a suffix, makes every vowel +ATR, including the root vowels before it.
-
-**Rule.**
+**Implementation.** Only the dominant value spreads, so the change is `[+tense]`, not `[αtense]`:
 
 ```
 class T = {C}
 V > [+tense] / _T* [+syllabic, +tense] @rtl
 ```
 
-| Input | Output |
-|---|---|
-| ɛkɔ+i | eko+i |
-| ɛkɔ | ɛkɔ |
+**Worked example.**
 
-**How it works.** The trigger is to the **right** of the target (`_T* [+tense]`), and `@rtl` applies the rule right to left, so the value travels toward the start of the word: ɔ becomes o next to i, then ɛ becomes e next to the new o. Only the +ATR value spreads, which is what makes it dominant.
+| Input | Output | |
+|---|---|---|
+| *ɛkɔ+i* | *eko+i* | +ATR i makes ɔ > o, which then makes ɛ > e |
+| *ɛkɔ* | *ɛkɔ* | no +ATR vowel is present |
 
 ## Root-controlled harmony
 
-**Goal.** Only suffix vowels harmonize; root vowels never change.
+**Overview.** Affix vowels harmonize with the root; root vowels never change.
 
-**Background.** In Turkish and Finnish the root decides, and roots themselves can be disharmonic (loanwords such as Turkish *otel*, *telefon*). A plain harmony rule would “correct” them; root control leaves them alone.
+**Linguistic explanation.** In root-controlled systems, roots are lexically specified and may be **disharmonic**, especially in loanwords (Turkish *otel*, *telefon*, *kitap*). Only affixes alternate. A rule that applies throughout the word would wrongly regularize such roots.
 
-**Rule.** Use `+` between morphemes, and require it in the environment:
+**Implementation.** Morpheme boundaries (`+`) are written in the input, and the rule requires a boundary before the target:
 
 ```
 class FRONT = {i e y ø}
@@ -221,77 +246,68 @@ class BACK = {ɯ a u o}
 FRONT > BACK / BACK C* + C* _, +…BACK C* _ @ltr
 ```
 
-| Input | Output |
-|---|---|
-| kitap+ler | kitap+lar |
-| otel+ler | otel+ler |
-| telefon+ler+de | telefon+lar+da |
+The two environments cover the two positions a target can occupy. `BACK C* + C* _` is the first suffix vowel, preceded by the root’s last vowel and the boundary. `+…BACK C* _` is any later vowel, which has a boundary somewhere before it and a back vowel immediately before it. A root vowel has no boundary before it and satisfies neither environment.
 
-**How it works.** Two environments:
+**Worked example.**
 
-1. `BACK C* + C* _`: the first suffix vowel, after the root’s last vowel and a boundary;
-2. `+…BACK C* _`: any later vowel that comes after some boundary, following a back vowel.
+| Input | Output | |
+|---|---|---|
+| *kitap+ler* | *kitap+lar* | the root ends in back a |
+| *otel+ler* | *otel+ler* | the root is not altered; its last vowel e is front, so the suffix stays front |
+| *telefon+ler+de* | *telefon+lar+da* | the root ends in back o; both suffixes are backed |
 
-A root vowel has no `+` before it, so neither environment matches it. *otel* keeps its root, and its last vowel e is front, so the suffix stays front. *telefon* ends in back o, so the suffixes are back.
+**Limitations.** Words written without `+` are not affected, by design. Dictionary headwords do not contain boundaries, so root-controlled rules apply to forms written with them, such as paradigms in test words ([chapter 16](cb-morphophonology)).
 
-**Mistakes.** Words without `+` don’t harmonize at all with this rule. That is intended: write suffixes with `+`. Inside a dictionary, headwords don’t contain boundaries, so root-controlled harmony is for test words and paradigms (see [chapter 16](cb-morphophonology)).
+## Affix-controlled harmony
 
-## Suffix-controlled harmony
+When an affix determines the harmony of the root, the trigger follows the target and the rule applies right to left, as in the dominant system above. To restrict the effect to a particular affix, name it in the environment: `V > [+tense] / _T*+i @rtl` spreads +ATR only from a suffix *-i*.
 
-**Goal.** A suffix decides the harmony of the root.
+## Neutral vowels: transparency and opacity
 
-This is the regressive, dominant case above: write the trigger after the target and use `@rtl`. To limit it to roots before a particular suffix, mention the suffix in the environment: `V > [+tense] / _T*+i @rtl` spreads only from a suffix *-i*.
+A **neutral vowel** has no harmonic counterpart and does not alternate. Neutral vowels behave in one of two ways.
 
-## Transparent and opaque vowels
+A **transparent** vowel is skipped: harmony passes through it as if it were a consonant. Finnish *i* and *e* are transparent: *koti-ssa* ‘at home’ has a back suffix vowel because of *o*, although *i* intervenes. A word containing only neutral vowels takes front suffixes (*veri-ssä* ‘in the blood’).
 
-**Goal.** Let harmony pass through some vowels, or stop at them.
+An **opaque** vowel interrupts harmony: what follows it agrees with the opaque vowel, not with the vowels before it.
 
-**Background.** In Finnish, i and e have no back partners: they are **neutral**. They are also **transparent**: harmony passes through them, so *koti-ssa* ‘at home’ has a back suffix because of o, even though i comes in between. In other languages a neutral vowel is **opaque**: it blocks the spread and imposes its own value on what follows.
-
-**Rule (transparent).** Put the neutral vowels in the class of things harmony can pass:
+**Implementation (transparent).** The neutral vowels are included, with the consonants, in the class of material harmony may cross:
 
 ```
 class SKIP = {C, i, e}
 {æ ø y} > {a o u} / {a o u} SKIP* _ @ltr
 ```
 
-| Input | Output |
-|---|---|
-| talo+ssæ | talo+ssa |
-| koti+ssæ | koti+ssa |
-| kylæ+ssæ | kylæ+ssæ |
-| veri+ssæ | veri+ssæ |
+**Worked example.**
 
-**How it works.** `SKIP*` is any number of consonants, i’s and e’s. In *koti+ssæ* the nearest harmonic vowel before æ is o, so æ becomes a. *veri* has only neutral vowels; with no back trigger, the suffix stays front (as in Finnish).
+| Input | Output | |
+|---|---|---|
+| *talo+ssæ* | *talo+ssa* | the nearest harmonic vowel, o, is back |
+| *koti+ssæ* | *koti+ssa* | i is skipped; o determines the suffix |
+| *kylæ+ssæ* | *kylæ+ssæ* | æ is front |
+| *veri+ssæ* | *veri+ssæ* | only neutral vowels: the suffix keeps its front vowel |
 
-**Rule (opaque).** Leave the neutral vowel out of the class, so it interrupts the spread:
+**Implementation (opaque).** The neutral vowel is left out of the class, so it interrupts the environment:
 
 ```
 class SKIP = {C, e}
 {æ ø y} > {a o u} / {a o u} SKIP* _ @ltr
 ```
 
-| Input | Output |
-|---|---|
-| koti+ssæ | koti+ssæ |
+| Input | Output | |
+|---|---|---|
+| *koti+ssæ* | *koti+ssæ* | i is not skippable, so o does not reach the suffix |
 
-Here i stops the back value of o, and the suffix keeps its front vowel. An opaque vowel that should also impose its own value can be made a trigger of that value with a second rule.
+An opaque vowel that also imposes its own value can be made a trigger of that value with a second rule.
 
-## Neutral vowels
+With list classes, neutral vowels never undergo harmony, because they appear in neither list. With feature rules, they must be excluded explicitly, as *a* is excluded by `-low` in the ATR rule above; otherwise a rule such as `V > [αback, -αfront]` would turn neutral *i* into *ɯ*.
 
-**Goal.** Make sure neutral vowels never change.
+## Blocking
 
-A neutral vowel has no partner, so it must not be a target. With list classes this is automatic: a vowel that isn’t in the target list never changes (i and e above are in neither list). With features, exclude it explicitly, as a was excluded with `-low` in the ATR rule.
+**Overview.** A consonant interrupts the spread of harmony.
 
-**Mistakes.** A feature rule such as `V > [αback, -αfront]` would turn neutral i into ɯ. Always check what happens to the neutral vowels in your test words.
+**Linguistic explanation.** Some consonants with a strong tongue-body articulation block harmony or impose their own value. In rounding harmony, labial consonants frequently interact with the spreading feature.
 
-## Blocking harmony
-
-**Goal.** A particular consonant stops harmony.
-
-**Background.** In some languages certain consonants block spreading (in Turkish, some palatal consonants interact with backness; in rounding harmony, labials often block or trigger).
-
-**Rule.** Replace `C*` with a class that leaves out the blocker:
+**Implementation.** `C*` is replaced by a class that excludes the blocking consonant. The example below makes postalveolar consonants block backness harmony (a constructed pattern):
 
 ```
 class PASS = [-syllabic, -postalveolar]
@@ -300,61 +316,46 @@ class BACK = {ɯ a u o}
 FRONT > BACK / BACK PASS* _ @ltr
 ```
 
-| Input | Output |
-|---|---|
-| okul+ler | okul+lar |
-| okuʃ+ler | okuʃ+ler |
+**Worked example.**
 
-**How it works.** `PASS` is every consonant that is not postalveolar. In *okuʃ+ler*, ʃ is not in PASS, so the environment can’t reach u across it, and the suffix stays front.
-
-## Harmony across multiple syllables
-
-`@ltr` is what makes harmony reach every syllable: each vowel passes its new value to the next. With `@rtl` and the trigger on the right, the same happens toward the start of the word. Without either, a rule only changes vowels next to an original trigger (see [How harmony is written](#how-harmony-is-written)).
-
-For a word with many suffixes, check one with three or four in your test words: *okul+ler+de+ki+ler*.
+| Input | Output | |
+|---|---|---|
+| *okul+ler* | *okul+lar* | only l intervenes |
+| *okuʃ+ler* | *okuʃ+ler* | ʃ is not in PASS, so the trigger u is out of reach |
 
 ## A complete system: Turkish
 
-Turkish has two-way harmony (e/a) for non-high suffix vowels and four-way harmony (i/ɯ/y/u) for high ones: backness spreads to all suffix vowels, rounding to high ones only. Roots are left alone.
+Turkish combines two-way backness harmony for all suffix vowels with rounding harmony for high suffix vowels, under root control.
 
 ```
 class FRONT = {i e y ø}
 class BACK = {ɯ a u o}
 // 1. backness: every suffix vowel takes the backness of the vowel before it
 FRONT > BACK / BACK C* + C* _, +…BACK C* _ @ltr
-// 2. rounding: suffix high vowels take the rounding of the vowel before them
+// 2. rounding: high suffix vowels take the rounding of the vowel before them
 [+syllabic, +high] > [αround] / [+syllabic, αround] C* + C* _, +…[+syllabic, αround] C* _ @ltr
 ```
 
-| Input | Output |
-|---|---|
-| ev+i | ev+i |
-| kɯz+i | kɯz+ɯ |
-| gøz+i | gøz+y |
-| okul+i | okul+u |
-| kitap+i | kitap+ɯ |
-| ev+ler+i | ev+ler+i |
-| okul+ler+i | okul+lar+ɯ |
-| gøz+ler+i | gøz+ler+i |
-| kol+lik+ler | kol+luk+lar |
-| gyl+lik | gyl+lyk |
+Suffixes are written in a single underlying form with front unrounded vowels (*-ler*, *-de*, *-i*, *-lik*). Rule 1 backs them; rule 2 then rounds high vowels after rounded ones. The order matters: rounding must see each vowel’s final backness.
 
-**How it works.** Suffixes are written in one underlying form, with front unrounded vowels (*-ler*, *-i*, *-lik*). Rule 1 backs them after a back vowel. Rule 2 then rounds high suffix vowels after a rounded vowel: in *okul+lar+ɯ*, the a of *-lar* is unrounded, so *-ɯ* stays unrounded; in *kol+luk+lar*, o rounds the high vowel of *-luk*, but *-lar* is not high and stays unrounded. These are the attested Turkish forms (*okulları*, *kolluklar*, *güllük*).
+| Input | Output | |
+|---|---|---|
+| *ev+i* | *ev+i* | front unrounded root: no change (Turkish *evi*) |
+| *kɯz+i* | *kɯz+ɯ* | backed by rule 1 (*kızı*) |
+| *gøz+i* | *gøz+y* | rounded by rule 2 (*gözü*) |
+| *okul+i* | *okul+u* | backed, then rounded (*okulu*) |
+| *kitap+i* | *kitap+ɯ* | backed; a is unrounded (*kitabı*, with a further change of p > b) |
+| *ev+ler+i* | *ev+ler+i* | all front (*evleri*) |
+| *okul+ler+i* | *okul+lar+ɯ* | *-lar* is backed but, being non-high, not rounded; *-ɯ* follows unrounded a (*okulları*) |
+| *gøz+ler+i* | *gøz+ler+i* | *-ler* is not rounded, so *-i* follows unrounded e (*gözleri*) |
+| *kol+lik+ler* | *kol+luk+lar* | *-lik* is backed and rounded; *-ler* is backed only (*kolluklar*) |
+| *gyl+lik* | *gyl+lyk* | front rounded root: *-lik* is rounded (*güllük*) |
 
-**Order.** Backness first, then rounding, so that rounding sees the final backness of each vowel. Both use root control.
-
-**Limits.** Turkish also has suffixes that don’t harmonize (*-yor*, *-ken*) and roots that impose irregular harmony (*saat-ler*). Leave such suffixes out of the target class, or write them after the harmony rules.
+**Limitations.** A small number of Turkish suffixes do not harmonize (*-yor*, *-ken*), and some roots take irregular harmony (*saat-ler* ‘hours’). Non-harmonizing suffixes can be written with vowels outside the target lists, and irregular roots handled by an exception naming the root.
 
 ## A complete system: Finnish
 
-Finnish has front/back harmony with transparent neutral vowels:
-
-| | Back | Front |
-|---|---|---|
-| harmonic | a o u | æ ø y |
-| neutral | | i e |
-
-Suffixes are written with front vowels; they become back if the nearest harmonic vowel before them is back, and stay front otherwise, including after roots with only neutral vowels.
+Finnish combines backness harmony with transparent neutral vowels, under root control. Suffixes are written with front vowels and become back if the nearest harmonic vowel before them is back.
 
 ```
 class SKIP = {C, i, e}
@@ -364,19 +365,20 @@ func harmonize():
 harmonize()
 ```
 
-| Input | Output |
-|---|---|
-| talo+ssæ | talo+ssa |
-| kylæ+ssæ | kylæ+ssæ |
-| koti+ssæ | koti+ssa |
-| veri+ssæ | veri+ssæ |
-| koti+ssæ+kø | koti+ssa+ko |
-| tuoli+llæ | tuoli+lla |
+| Input | Output | |
+|---|---|---|
+| *talo+ssæ* | *talo+ssa* | ‘in the house’ |
+| *kylæ+ssæ* | *kylæ+ssæ* | ‘in the village’ |
+| *koti+ssæ* | *koti+ssa* | ‘at home’: back across transparent i |
+| *veri+ssæ* | *veri+ssæ* | ‘in the blood’: neutral vowels only |
+| *koti+ssæ+kø* | *koti+ssa+ko* | the back value passes through every suffix |
+| *tuoli+llæ* | *tuoli+lla* | ‘on the chair’ |
 
-**How it works.** The function gathers the harmony rule under a name, so it can be called again later in the history (for example after a change creates new suffix vowels), or run alone from the Outline. The class `SKIP` makes i and e transparent, and `+` gives root control.
+The rule is placed in a **function** so that it can be applied again later in a history, after other changes have created new suffix vowels, and run on its own from the Outline ([Variables and functions](sc-functions)).
 
-## Limits
+## Limitations
 
-- **Domains** are the word, or the part after a `+`. There is no way to mark other domains (a clitic group, a compound with two harmony domains) except by writing separate words.
-- **Exceptional words** (roots that trigger the “wrong” value) can only be singled out by spelling them out in an environment, as in [Change only one word](cb-complex-environments#change-only-one-word).
-- **Dictionary words** have no `+`. Root-controlled rules need the boundaries, so they apply to test words and paradigms you write with boundaries; for stems in the dictionary, use the plain (not root-controlled) rule, or accept that harmony applies to the whole stem.
+- The harmony domain is the word, or the portion after a `+`. Compounds with separate harmony domains (Finnish *kylä-koulu*) must be written as separate words.
+- Lexical exceptions can only be identified by spelling out the word in an exception ([Changing a single word](cb-complex-environments#changing-a-single-word)).
+- Root-controlled rules require morpheme boundaries, which dictionary headwords do not contain.
+- There is no autosegmental representation: harmony is expressed through sequential rules over segments, which is sufficient for the patterns above but does not model floating features.

@@ -12,7 +12,7 @@ Every sound has a value for each feature: `+`, `-`, or (for features that don’
 | Manner | `continuant` `nasal` `lateral` `strident` `delayed` (delayed release) `tap` `trill` `click` |
 | Laryngeal | `voice` `spread` (spread glottis) `constricted` (constricted glottis) |
 | Place | `labial` `round` `labiodental` `coronal` `anterior` `distributed` `dorsal` `high` `low` `front` `back` `tense` `pharyngeal` |
-| Length and stress | `long` `stress` `secondary` `heavy` `closed` (see [Stress](sc-rules#stress)) |
+| Length and stress | `long` `stress` `secondary` `heavy` `closed` (see [Stress](cb-stress)) |
 | Tone | `hightone` `midtone` `lowtone` `rising` `falling` (á ā à ǎ â) |
 
 Some points of interpretation:
@@ -85,7 +85,7 @@ After the arrow, a matrix changes only the features it names. Everything else ab
 | pʰ | bʰ | aspiration ([+spread]) is kept |
 | kʲ | gʲ | palatalization is kept |
 
-The new sound is built from its features: the engine looks for the IPA letter with exactly these features, adding diacritics when no letter has them. It prefers to keep the diacritics the sound already had, and to use as few new ones as possible:
+The new sound is built from its features: the sound changer selects the IPA letter with exactly these features, adding diacritics when no letter has them. It prefers to keep the diacritics the sound already had, and to use as few new ones as possible:
 
 | Rule | Result |
 |---|---|

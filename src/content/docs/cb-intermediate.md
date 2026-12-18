@@ -1,81 +1,72 @@
-# 24. Intermediate recipes
+# 24. Intermediate projects
 
-Six projects that combine several rules into a system. They use features, α-variables, functions and rule order.
+Six projects that combine several rules into a coherent system. They use feature matrices, α-variables, functions and rule ordering, and assume familiarity with Parts II and III.
 
-## Create a five-vowel system from a larger inventory
+## Reducing a vowel system to five vowels
 
-**Goal.** Reduce a twelve-vowel system with length (i ɪ e ɛ a ɑ o ɔ u ʊ y ø, short and long) to five short vowels: i e a o u.
+**Overview.** A twelve-vowel system with a length contrast is reduced to five short vowels, /i e a o u/.
 
-**Background.** Vowel systems shrink through mergers: Greek went from a rich system to five vowels; Spanish has five vowels from Latin’s ten. The result depends on which vowels merge with which.
+**Linguistic explanation.** Vowel systems contract through mergers. Each merger removes a contrast; the resulting system depends on which vowels merge with which. Spanish derives its five vowels from the ten of Classical Latin through the loss of length and the merger of qualities.
 
-**Sounds.**
-
-| Before | After |
+| Original vowels | Result |
 |---|---|
 | i ɪ y | i |
 | e ɛ ø | e |
 | a ɑ | a |
 | o ɔ | o |
 | u ʊ | u |
-| any long vowel | short |
+| any long vowel | its short counterpart |
 
-**Steps.** Write the length rule first: the list in the second rule names short vowels, so long ones must be shortened before it runs.
-
-**Rule.**
+**Implementation.** Length is removed first; the second rule maps every vowel outside the target system onto its replacement. Vowels already in the target system are not listed and remain unchanged.
 
 ```
 [+syllabic, +long] > [-long]
 {ɪ ɛ ɑ ɔ ʊ y ø} > {i e a o u i e}
 ```
 
-| Input | Output |
-|---|---|
-| pɪt | pit |
-| mɛːra | mera |
-| bɔt | bot |
-| kyːn | kin |
-| sø | se |
-| ɑla | ala |
-| tʊk | tuk |
+**Worked example (constructed forms).**
 
-**How it works.** Rule 1 removes length from every vowel. Rule 2 maps each vowel that has to go onto its target: ɪ > i, ɛ > e, ɑ > a, ɔ > o, ʊ > u, y > i, ø > e. Vowels already in the five-vowel set (i e a o u) aren’t in the list, so they don’t change.
+| Input | Output | |
+|---|---|---|
+| *pɪt* | *pit* | ɪ merges with i |
+| *mɛːra* | *mera* | ɛː is shortened, then merges with e |
+| *bɔt* | *bot* | ɔ merges with o |
+| *kyːn* | *kin* | yː is shortened, then merges with i |
+| *sø* | *se* | ø merges with e |
+| *ɑla* | *ala* | ɑ merges with a |
+| *tʊk* | *tuk* | ʊ merges with u |
 
-**Mistakes.** In the other order, *mɛːra* keeps ɛ: the list says ɛ, and ɛː is a different sound. A list matches sounds exactly as written, diacritics included.
+The order matters. The list names short vowels, and a list matches sounds exactly as written; in the opposite order, *mɛːra* would keep its vowel quality and become only *mɛra*.
 
-**Variations.** Keep length as a contrast: leave out rule 1 and add the long vowels to the list. Merge front rounded vowels into back ones instead (y > u, ø > o), as happened in some Germanic dialects.
+**Variations.** To preserve length as a contrast, omit the first rule and add the long vowels to the list. To merge front rounded vowels with back rounded ones instead (y > u, ø > o), change their partners in the second list.
 
-## Develop nasal assimilation
+## Nasal place assimilation
 
-**Goal.** Every nasal takes the place of the consonant after it.
+**Overview.** Every nasal consonant agrees in place with a following consonant.
 
-**Rule.**
+**Implementation.**
 
 ```
 [+nasal, -syllabic] > [αplace] / _[-syllabic, αplace]
 ```
 
-| Input | Output |
-|---|---|
-| anba | amba |
-| imka | iŋka |
-| unfa | uɱfa |
-| amdo | ando |
+**Worked example.**
 
-**How it works.** `[αplace]` copies every place feature from the following consonant. Before b, a nasal is bilabial (m); before k, velar (ŋ); before f, labiodental (ɱ); before d, alveolar (n).
+| Input | Output | |
+|---|---|---|
+| *anba* | *amba* | bilabial before b |
+| *imka* | *iŋka* | velar before k |
+| *unfa* | *uɱfa* | labiodental before f |
+| *amdo* | *ando* | alveolar before d |
+| *ana* | *ana* | n precedes a vowel |
 
-**Steps.** Include a test word for every place of articulation in your language, and one with a nasal before a vowel (*ana*) to check nothing happens there.
+The test words should include one consonant at every place of articulation in the language, and one nasal before a vowel. See [Nasal assimilation](cb-assimilation#nasal-assimilation) for the linguistic background.
 
-**Variations.** Only before stops: `_[+plosive, αplace]`. Across morpheme boundaries: [Prefix-conditioned changes](cb-morphophonology#prefix-conditioned-changes).
+## Progressive backness harmony
 
-**See also.** [Nasal assimilation](cb-assimilation#nasal-assimilation).
+**Overview.** Suffix vowels agree in backness with the root, which is never altered.
 
-## Create progressive front-vowel harmony
-
-**Goal.** Suffix vowels agree in backness with the root, Turkish-style, without changing roots.
-
-**Sounds.** Front i e y ø, back ɯ a u o. Suffixes are written with front vowels.
-
-**Rule.**
+**Implementation.** The Turkish-type system of [chapter 10](cb-vowel-harmony#root-controlled-harmony): suffixes are written with front vowels, morpheme boundaries with `+`.
 
 ```
 class FRONT = {i e y ø}
@@ -83,36 +74,30 @@ class BACK = {ɯ a u o}
 FRONT > BACK / BACK C* + C* _, +…BACK C* _ @ltr
 ```
 
-| Input | Output |
+**Worked example.**
+
+| Input | Output | |
+|---|---|---|
+| *kul+lerin+de* | *kul+larɯn+da* | every suffix vowel follows a back vowel |
+| *sel+lerin+de* | *sel+lerin+de* | the root vowel is front |
+| *tapa+ki+ler* | *tapa+kɯ+lar* | the root ends in back a |
+
+The test words should include roots of both classes and several suffixes in sequence. Omitting `@ltr` would harmonize only the first suffix; omitting `+` from a test word would prevent harmony in that word.
+
+## A system of intervocalic lenition
+
+**Overview.** Four series weaken between vowels, each by exactly one step.
+
+**Linguistic explanation.** In a lenition chain, every series weakens simultaneously: voiceless stops voice, voiced stops spirantize, voiced fricatives are lost and voiceless fricatives are debuccalized. Comparable systems occurred in Western Romance and Celtic.
+
+| Series | Result |
 |---|---|
-| kul+lerin+de | kul+larɯn+da |
-| sel+lerin+de | sel+lerin+de |
-| tapa+ki+ler | tapa+kɯ+lar |
+| voiceless stops | voiced stops |
+| voiced stops | voiced fricatives |
+| voiced fricatives | ∅ |
+| voiceless fricatives | h |
 
-**How it works.** Each front vowel after a back vowel becomes the back vowel in the same list position, but only after a `+` (root control). `@ltr` passes the value from suffix to suffix.
-
-**Steps.** Write every test word with `+` between the root and each suffix. Check a root with front vowels (*sel*) and one with back vowels (*kul*), and several suffixes in a row.
-
-**Mistakes.** Forgetting `@ltr`: only the first suffix harmonizes. Forgetting `+` in a word: nothing harmonizes.
-
-**See also.** [Vowel harmony](cb-vowel-harmony), which builds complete Turkish and Finnish systems.
-
-## Create a system of intervocalic lenition
-
-**Goal.** Four steps of weakening between vowels, each sound moving exactly one step.
-
-**Background.** In lenition chains, every series weakens at once: voiceless stops voice, voiced stops spirantize, voiced fricatives are lost, voiceless fricatives debuccalize. Western Romance and Celtic show such chains.
-
-**Sounds.**
-
-| Before | After |
-|---|---|
-| p t k | b d g |
-| b d g | β ð ɣ |
-| v z ɣ (voiced fricatives) | ∅ |
-| f s x (voiceless fricatives) | h |
-
-**Rule.**
+**Implementation.** A function states the rule once; called with two lists, it is applied once for each pair, in order:
 
 ```
 func lenite(%from, %to):
@@ -121,48 +106,50 @@ func lenite(%from, %to):
 lenite({[+fricative, +voice], [+plosive, +voice], [+plosive, -voice], [+fricative, -voice]}, {0, [+fricative], [+voice], h})
 ```
 
-| Input | Output |
-|---|---|
-| apaka | abaga |
-| abada | aβaða |
-| asa | aha |
-| aza | aa |
+The steps are listed from the weakest series to the strongest, so that each call precedes the call that would feed it. A sound changed by one call is therefore not changed again by a later call: the order is counterfeeding ([chapter 18](cb-rule-ordering#counterfeeding)).
 
-**How it works.** The function holds the rule once. Called with two lists, it runs once for each pair, in order: voiced fricatives are deleted, then voiced stops become fricatives, then voiceless stops voice, then voiceless fricatives become h. Because the weakest step runs first, a sound that moves one step isn’t moved again by a later call (a counterfeeding order).
+**Worked example.**
 
-**Mistakes.** Ordering the steps from the strongest: p would become b, then β, then ∅, in one history.
+| Input | Output | |
+|---|---|---|
+| *apaka* | *abaga* | p and k voice |
+| *abada* | *aβaða* | b and d spirantize |
+| *asa* | *aha* | s debuccalizes |
+| *aza* | *aa* | z is lost |
 
-**Variations.** A language that took only the first two steps: `lenite({[+plosive, +voice], [+plosive, -voice]}, {[+fricative], [+voice]})`.
+**Variations.** A language that underwent only the first two steps: `lenite({[+plosive, +voice], [+plosive, -voice]}, {[+fricative], [+voice]})`.
 
-## Develop word-final devoicing
+## Final devoicing with regressive voicing assimilation
 
-**Goal.** Final obstruents devoice, and clusters agree in voicing.
+**Overview.** Final obstruents devoice, and obstruent clusters agree in voicing with their last member.
 
-**Rule.**
+**Example.** German and Dutch: Dutch *hand* [ɦɑnt], *zakdoek* ‘handkerchief’ [ˈzɑɡduk].
+
+**Implementation.**
 
 ```
 [+obstruent] > [-voice] / _#
 [+obstruent] > [αvoice] / _[+obstruent, αvoice]
 ```
 
-| Input | Output |
-|---|---|
-| bad | bat |
-| gazd | gast |
-| bad+a | bad+a |
-| abtak | aptak |
+**Worked example.**
 
-**How it works.** Rule 1 devoices the final consonant. Rule 2 makes each obstruent agree in voicing with the obstruent after it, so in *gazd*, z agrees with the now voiceless t. With a suffix (*bad+a*), d isn’t final, and the stem alternates: *bat* ~ *bad+a*.
+| Input | Output | |
+|---|---|---|
+| *bad* | *bat* | final d devoices |
+| *gazd* | *gast* | final d devoices; z then agrees with the voiceless t |
+| *bad+a* | *bad+a* | d is not final |
+| *abtak* | *aptak* | b agrees with the voiceless t |
 
-**Steps.** Order matters: devoicing first, then assimilation, so the new voiceless final consonant spreads its voicelessness leftward.
+The order is significant: devoicing first, then assimilation, so that the newly voiceless final consonant determines the voicing of the cluster. The stem of *bad*, *bad+a* now alternates between [t] and [d] ([Stem alternations](cb-morphophonology#stem-alternations)).
 
-**Variations.** Syllable-final instead of word-final: `[+obstruent, +coda] > [-voice]`.
+**Variations.** Devoicing in every coda: `[+obstruent, +coda] > [-voice]`.
 
-## Create a consonant cluster simplification system
+## Cluster simplification
 
-**Goal.** Allow at most two consonants anywhere, and no final cluster ending in a stop after a stop.
+**Overview.** At most two consonants may occur together, and two adjacent plosives must be identical.
 
-**Rule.**
+**Implementation.** Three repairs, in order:
 
 ```
 C > 0 / C_C#
@@ -170,15 +157,15 @@ C > 0 / C_C#
 0 > ə / C_CC
 ```
 
-| Input | Output |
-|---|---|
-| kanst | kant |
-| akpa | appa |
-| ankla | anəkla |
-| astra | asətra |
+**Worked example.**
 
-**How it works.** Three repairs, in order. A final three-consonant cluster loses its middle member. Two adjacent plosives become identical (a geminate). Any remaining three-consonant cluster is broken by ə.
+| Input | Output | |
+|---|---|---|
+| *kanst* | *kant* | the middle consonant of the final cluster is lost |
+| *akpa* | *appa* | k assimilates in place to p |
+| *ankla* | *anəkla* | the three-consonant cluster is broken |
+| *astra* | *asətra* | the same, although *tr* would be a permissible onset |
 
-**Mistakes.** *astra* gets a vowel too, because *str* is three consonants. If your language allows obstruent + liquid onsets, exempt them: `0 > ə / C_CC unless C_[+obstruent]L`.
+The last line shows that the epenthesis rule ignores syllable structure. In a language that permits obstruent–liquid onsets, those clusters can be exempted: `0 > ə / C_CC unless C_[+obstruent]L`.
 
-**Variations.** Replace the epenthesis with deletion (`C > 0 / C_C`) for a language that loses consonants rather than gaining vowels.
+**Variations.** Deletion instead of epenthesis: `C > 0 / C_C`.

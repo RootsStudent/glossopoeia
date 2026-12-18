@@ -1,6 +1,6 @@
 # IPA, diacritics and Unicode
 
-Rules and words are written in the International Phonetic Alphabet. The engine reads them as **segments**: one base symbol together with its diacritics and modifier letters. Every built-in symbol has a full set of distinctive features, so rules can match and change sounds by their features as well as by their symbols. The complete list is in the [Notation reference](sc-reference).
+Rules and words are written in the International Phonetic Alphabet. The sound changer reads them as **segments**: one base symbol together with its diacritics and modifier letters. Every built-in symbol has a full set of distinctive features, so rules can match and change sounds by their features as well as by their symbols. The complete list is in the [Notation reference](sc-reference).
 
 ## Sounds
 
@@ -75,9 +75,9 @@ Write the mark alone or on a dotted circle (◌) so it’s easy to see. A declar
 ## Length, stress and tone
 
 - **Length** is the feature [long], written ː: `V > [+long] / _#`. Geminates can be written as two consonants (`tt`) or as a long one (`tː`); they are different spellings, so choose one.
-- **Stress** is written with ˈ before the stressed syllable, and has a full section of its own on [Rules and rule order](sc-rules#stress): `stress penult` places it, `[+stress]` and `STRESSED` match it, and `V > [+stress]` moves it.
+- **Stress** is written with ˈ before the stressed syllable, and has a full section of its own on [Rules and rule order](cb-stress): `stress penult` places it, `[+stress]` and `STRESSED` match it, and `V > [+stress]` moves it.
 - **Stress marks** ˈ ˌ, the syllable break `.`, the linking mark ‿ and the group marks | ‖ are **transparent**: rules skip over them, so `p > b / V_V` changes *aˈpa* to *aˈba*, and the mark stays where it was.
-- **Tone** marks are features of the vowel: á `[+hightone]`, ā `[+midtone]`, à `[+lowtone]`, ǎ `[+rising]`, â `[+falling]`. A vowel has one tone, and giving it a new one replaces the old: `V > [+lowtone] / [+voice, -sonorant]_` turns *bá* into *bà*. Other tone marks (ő ȁ, and the contours ᷄ ᷅ ᷈) and tone letters (˥ ˦ ˧ ˨ ˩) belong to their sound and are kept through every change; match them as written. See [Tone](cb-stress#pitch-and-tone-related-changes) in the cookbook.
+- **Tone** marks are features of the vowel: á `[+hightone]`, ā `[+midtone]`, à `[+lowtone]`, ǎ `[+rising]`, â `[+falling]`. A vowel has one tone, and giving it a new one replaces the old: `V > [+lowtone] / [+voice, -sonorant]_` turns *bá* into *bà*. Other tone marks (ő ȁ, and the contours ᷄ ᷅ ᷈) and tone letters (˥ ˦ ˧ ˨ ˩) belong to their sound and are kept through every change; match them as written. See [Tone](cb-stress#tone) in the cookbook.
 - **Closed and open syllables**: `[+closed]` is a vowel in a syllable that ends in a consonant, `[-closed]` one in an open syllable (built-in classes `CLOSED` and `OPEN`). Like stress, it follows from the word.
 
 ## Spelling in and out
@@ -102,4 +102,4 @@ IPA can be typed in more than one way: *ã* is one character (U+00E3) or *a* fol
 - Tie bars below and above are the same; ligature affricates are read as tie-bar affricates.
 - Spacing modifier letters (ʰ ʷ ʲ ː and tone letters) are put in a consistent order when a sound is built: secondary articulation, then laryngeal marks, then length, then tone.
 
-A character the engine doesn’t know as an IPA symbol still works in rules, matched exactly as written, but it has no features: a rule written with features skips it, and the editor warns you about it in rules (and the results warn about it in words). Give it features with `symbol x = …` (see [Features](sc-features#symbols-of-your-own)).
+A character the sound changer does not recognize as an IPA symbol still works in rules, matched exactly as written, but it has no features: a rule written with features skips it, and the editor warns you about it in rules (and the results warn about it in words). Give it features with `symbol x = …` (see [Features](sc-features#symbols-of-your-own)).

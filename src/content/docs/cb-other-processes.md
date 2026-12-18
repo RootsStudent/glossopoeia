@@ -1,181 +1,184 @@
 # 13. Other phonological processes
 
-Recipes for processes that don’t fit neatly under assimilation or harmony: glides, hiatus, coalescence, compensatory lengthening, breaking and debuccalization.
+This chapter covers processes that involve glides, vowel sequences and the redistribution of length: glide formation and loss, hiatus resolution, coalescence, compensatory lengthening, breaking and debuccalization.
 
 ## Glide formation
 
-**Goal.** A high vowel before another vowel becomes a glide.
+**Overview.** A high vowel before another vowel becomes the corresponding glide.
 
-**Background.** **Glide formation** avoids **hiatus** (two vowels in a row) by turning the first into a consonant: Latin *pietatem* > Spanish *piedad* [pje-]; French *lier* [lje].
+**Linguistic explanation.** Two adjacent vowels in separate syllables (**hiatus**) are commonly avoided. A high vowel before another vowel is easily reduced to a glide, which joins the following syllable: i becomes j, u becomes w, and the number of syllables decreases by one.
 
-**Rule.**
+**Example.** Latin *pietātem* > Spanish *piedad* [pjeˈðað]; French *lier* [lje] ‘to tie’.
+
+**Implementation.**
 
 ```
 {i u} > {j w} / _V
 ```
 
-| Input | Output |
-|---|---|
-| pia | pja |
-| kuat | kwat |
-| iu | ju |
+**Worked example.**
 
-**How it works.** The list pairs i with j and u with w; the environment is “before a vowel”. In *iu*, i is before u and becomes j; u is final and stays.
+| Input | Output | |
+|---|---|---|
+| *pia* | *pja* | i precedes a vowel |
+| *kuat* | *kwat* | u precedes a vowel |
+| *iu* | *ju* | i precedes u; final u is unaffected |
+| *pita* | *pita* | i precedes a consonant |
 
-**Variations.** Keep the vowel’s quality and only make it non-syllabic, written with the non-syllabic mark: `[+syllabic, +high] > [-syllabic] / _V` gives *pi̯a*, *ku̯at*. Glide formation is the source of many palatalizations: once j is there, `t > t͡ʃ / _j` can follow.
+**Variations.** A non-syllabic vowel instead of a glide, preserving the vowel’s exact quality: `[+syllabic, +high] > [-syllabic] / _V` gives *pi̯a*. Glide formation frequently feeds palatalization (`t > t͡ʃ / _j`).
 
-## Glide deletion
+## Glide loss
 
-**Goal.** Delete a glide before a vowel of the same quality, or between vowels.
+**Overview.** A glide is lost next to a vowel articulated at the same place.
 
-**Background.** A glide next to a vowel made at the same place is hard to hear and easily lost: *wu* > *u* and *ji* > *i* are among the commonest simplifications (English *woman* < Old English *wīfmann*, where the w before a rounded vowel has disappeared in many dialects, [ˈʊmən]). Glides are also lost between vowels.
+**Linguistic explanation.** A glide adjacent to a vowel with the same tongue position (j next to i, w next to u) contributes little perceptible transition and is readily lost. Glides are also lost between vowels.
 
-**Rule.**
+**Implementation.**
 
 ```
 G > 0 / _[+syllabic, +high]
 ```
 
-| Input | Output |
-|---|---|
-| kwu | ku |
-| ji | i |
-| wa | wa |
+**Worked example.**
 
-**How it works.** `G` is the built-in class of glides. Before a high vowel, the glide is deleted. A full “same place” rule (w before u only, j before i only) is a list: `{w j} > 0 / _{u i}` deletes either glide before either vowel; to pair them, write two rules: `w > 0 / _u` and `j > 0 / _i`.
+| Input | Output | |
+|---|---|---|
+| *kwu* | *ku* | w precedes the high vowel u |
+| *ji* | *i* | j precedes i |
+| *wa* | *wa* | a is not high |
 
-**Variations.** Between vowels: `j > 0 / V_V` (*maja* > *maa*), often followed by hiatus resolution.
+`G` is the built-in class of glides. This rule also deletes w before i and j before u; to limit loss to homorganic pairs, write `w > 0 / _u` and `j > 0 / _i`.
+
+**Variations.** Intervocalic glide loss: `j > 0 / V_V` turns *maja* into *maa*, often followed by hiatus resolution.
 
 ## Hiatus resolution
 
-**Goal.** Repair two adjacent vowels.
+**Overview.** A sequence of two vowels is eliminated.
 
-**Background.** Languages resolve hiatus in four ways: delete one vowel (**elision**), insert a consonant (**epenthesis**), turn one into a glide (see above), or merge the two (**coalescence**, below). Which vowel is deleted varies: Greek and Romance usually lose the first.
+**Linguistic explanation.** Languages resolve hiatus in four principal ways: **elision** (deletion of one vowel), **consonant epenthesis** (insertion of a consonant between them), **glide formation** (above) and **coalescence** (below). Which vowel elision removes varies: Greek and Romance usually delete the first.
 
-**Rule (elision).**
+**Implementation.** Elision of the first vowel:
 
 ```
 V > 0 / _V
 ```
 
-| Input | Output |
-|---|---|
-| mea | ma |
-| kae | ke |
+| Input | Output | |
+|---|---|---|
+| *mea* | *ma* | e precedes a vowel and is lost |
+| *kae* | *ke* | a is lost |
 
-**Rule (consonant epenthesis).**
+Epenthesis of a glottal stop:
 
 ```
 0 > ʔ / V_V
 ```
 
-| Input | Output |
-|---|---|
-| kaa | kaʔa |
-| mea | meʔa |
+| Input | Output | |
+|---|---|---|
+| *kaa* | *kaʔa* | ʔ separates the vowels |
+| *mea* | *meʔa* | the same |
 
-**How it works.** Elision deletes a vowel before another vowel, keeping the second. Epenthesis inserts a glottal stop between them. The second vowel can be kept instead with `V > 0 / V_`.
-
-**Mistakes.** In a sequence of three vowels, both of the first two match `_V` and both are deleted at once: *kaoa* > *ka*. If that’s too much, limit the target (`[+high] > 0 / _V`) or use `@ltr`.
+**Variations.** Elision of the second vowel: `V > 0 / V_`. In a sequence of three vowels, both of the first two satisfy `_V` and both are deleted (*kaoa* > *ka*); restrict the target, or apply the rule with `@ltr`, if that is not intended.
 
 ## Coalescence
 
-**Goal.** Two adjacent vowels merge into one with features of both.
+**Overview.** Two adjacent vowels merge into one vowel combining features of both.
 
-**Background.** a + i > e, a + u > o: the result is mid like a mixture of low and high, front or back like the second vowel. Latin *ae*, *au* > Romance *e*, *o*; Sanskrit sandhi *a + i* > *e*.
+**Linguistic explanation.** In **coalescence**, a low vowel followed by a high one yields a mid vowel, which shares the height of neither but the backness and rounding of the second: a + i > e, a + u > o. The result often retains both moras and is long.
 
-**Rule.**
+**Example.** Sanskrit sandhi *a* + *i* > *e*, *a* + *u* > *o* (*na* + *iti* > *neti*); Latin *ae*, *au* > Romance *e*, *o*.
+
+**Implementation.** A two-part target is replaced by a single vowel:
 
 ```
 a i > e
 a u > oː
 ```
 
-| Input | Output |
-|---|---|
-| kait | ket |
-| kaut | koːt |
+**Worked example.**
 
-**How it works.** A two-part target (a, then i) is replaced by one sound. The second rule shows a long result, which keeps the two moras of the original sequence.
+| Input | Output | |
+|---|---|---|
+| *kait* | *ket* | a and i coalesce to e |
+| *kaut* | *koːt* | a and u coalesce to long oː |
+| *kat* | *kat* | no vowel sequence |
 
-**See also.** Consonant coalescence (t + j > t͡ʃ): [Reciprocal assimilation and coalescence](cb-assimilation#reciprocal-assimilation-and-coalescence).
+**Variations.** Coalescence of a consonant and a glide: [Reciprocal assimilation](cb-assimilation#reciprocal-assimilation-and-coalescence).
 
 ## Compensatory lengthening
 
-**Goal.** A vowel lengthens when the consonant after it is lost.
+**Overview.** A vowel lengthens when a following consonant is lost.
 
-**Background.** When a coda consonant disappears, the vowel before it often lengthens, keeping the syllable heavy: Proto-Indo-European *\*nisdos* > Latin *nīdus*; Old English *gōs* ‘goose’ from Proto-Germanic *\*gans*.
+**Linguistic explanation.** A coda consonant contributes a mora to its syllable. When it is lost, its mora may be transferred to the preceding vowel, which lengthens: the syllable keeps its weight. This is **compensatory lengthening**.
 
-**Rule.**
+**Example.** Proto-Indo-European *\*nisdos* > Latin *nīdus* ‘nest’; Proto-Germanic *\*gans* > Old English *gōs* ‘goose’ (through *\*gãːs*).
+
+**Implementation.** The target is a vowel and an obstruent in the coda before another consonant. The change writes only the vowel (part 1), lengthened; the consonant is omitted:
 
 ```
 V [+coda, -sonorant] > 1[+long] / _C
 ```
 
-| Input | Output |
-|---|---|
-| nisdos | niːdos |
-| akta | aːta |
-| asa | asa |
+**Worked example.**
 
-**How it works.** The target is a vowel and an obstruent at the end of its syllable (`+coda`), before another consonant. The change writes only part 1, the vowel, lengthened: the consonant is gone and its mora moves to the vowel. In *asa*, s begins the second syllable, so nothing happens.
+| Input | Output | |
+|---|---|---|
+| *nisdos* | *niːdos* | s closes the first syllable and is lost; i lengthens |
+| *akta* | *aːta* | k is lost; a lengthens |
+| *asa* | *asa* | s begins the second syllable and is not a coda |
 
-**Variations.** Only s: `V s > 1[+long] / _C`. The Germanic nasal loss: `V n > 1[+long] / _[+fricative]` turns *gans* into *gaːs*.
+**Variations.** Loss of a nasal before a fricative, as in Germanic: `V n > 1[+long] / _[+fricative]` turns *gans* into *gaːs*.
 
-## Vowel breaking
+## Breaking
 
-**Goal.** A front vowel becomes a diphthong before certain consonants.
+**Overview.** A front vowel develops into a diphthong before certain consonants.
 
-**Background.** **Breaking** inserts a glide or vowel between a front vowel and a following “dark” consonant, anticipating its back articulation. Old English *æ* > *ea* before *r* or *l* + consonant and before *h*: *ærm* > *earm* ‘arm’, *ald* > *eald*.
+**Linguistic explanation.** **Breaking** inserts a transitional back or central element between a front vowel and a following consonant with a retracted tongue body, such as a velarized liquid or [x]. The transition becomes the second element of a diphthong.
 
-**Rule.**
+**Example.** Old English *æ* became *ea* before *r* or *l* followed by a consonant, and before *h*: *\*ærm* > *earm* ‘arm’, *\*ald* > *eald* ‘old’.
+
+**Implementation.** The environment is a list of three sequences, separated by commas:
 
 ```
 æ > æɑ / _{r C, l C, h}
 ```
 
-| Input | Output |
-|---|---|
-| ærm | æɑrm |
-| tæh | tæɑh |
-| kæra | kæra |
+**Worked example.**
 
-**How it works.** The environment list has three items, separated by commas: r and a consonant, l and a consonant, or h. Items can be sequences, so `r C` is r followed by any consonant. In *kæra*, r is followed by a vowel.
+| Input | Output | |
+|---|---|---|
+| *ærm* | *æɑrm* | æ precedes r and a consonant |
+| *tæh* | *tæɑh* | æ precedes h |
+| *kæra* | *kæra* | r is followed by a vowel |
 
-**Variations.** Breaking of several vowels at once: `{æ e i} > {æɑ eo io} / _{r C, l C, h}`.
+**Variations.** Breaking of several front vowels: `{æ e i} > {æɑ eo io} / _{r C, l C, h}`.
 
 ## Debuccalization
 
-**Goal.** A consonant loses its oral place and becomes h or ʔ.
+**Overview.** A consonant loses its oral articulation and becomes [h] or [ʔ].
 
-**Background.** **Debuccalization** (from Latin *bucca* ‘mouth’) is the loss of oral articulation: Spanish dialects *s* > *h* before a consonant (*mismo* [ˈmihmo]); Proto-Greek *\*s-* > *h-* (*\*septm̥* > *hepta*); final stops > ʔ in English *cat* [kʰæʔ].
+**Linguistic explanation.** **Debuccalization** (from Latin *bucca* ‘mouth’) removes the oral constriction of a consonant while keeping its laryngeal component: a fricative becomes [h], a stop [ʔ]. It is typical of weak positions such as codas and word-final position.
 
-**Rule.**
+**Example.** Andalusian and Caribbean Spanish *mismo* [ˈmihmo]; Proto-Greek *\*septm̥* > *heptá* ‘seven’; English *cat* [kʰæʔ] in many varieties.
+
+**Implementation.**
 
 ```
 s > h / _C, #_V
 [+plosive, -voice] > [+glottal] / _#
 ```
 
-| Input | Output |
-|---|---|
-| mismo | mihmo |
-| septa | hepta |
-| kat | kaʔ |
+**Worked example.**
 
-**How it works.** The first rule debuccalizes s before a consonant or at the start of the word before a vowel. The second moves final voiceless plosives to the glottal place: `[+glottal]` keeps the manner, so a plosive becomes the glottal stop ʔ.
+| Input | Output | |
+|---|---|---|
+| *mismo* | *mihmo* | s precedes a consonant |
+| *septa* | *hepta* | s is word-initial before a vowel |
+| *kat* | *kaʔ* | final t becomes ʔ: `[+glottal]` preserves its manner |
 
-**Variations.** Lose the h afterwards: `h > 0 / _C`. Glottal replacement of fricatives: `[+fricative, -voice] > [+glottal]` (f, s, x > h).
+**Variations.** Debuccalization of all voiceless fricatives: `[+fricative, -voice] > [+glottal]`. Subsequent loss of h: `h > 0 / _C`.
 
-## Deletion and insertion conditioned by stress
+## Stress-conditioned processes
 
-Stress protects vowels and makes unstressed ones vulnerable. Syncope, apocope and aphaeresis of unstressed vowels are in [chapter 7](cb-syllables); placing stress and the full set of stress-conditioned changes are in [chapter 14](cb-stress). The pattern is always the same: place stress first with a `stress` line, then refer to `UNSTRESSED` or `[+stress]`:
-
-```
-stress penult
-UNSTRESSED > 0 / #_C
-```
-
-| Input | Output |
-|---|---|
-| amenda | ˈmenda |
+Many of the processes above are conditioned by stress: unstressed vowels undergo syncope, apocope and reduction; stressed vowels lengthen and diphthongize. These are covered in [chapter 7](cb-syllables) and [chapter 14](cb-stress).

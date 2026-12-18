@@ -1,143 +1,132 @@
 # 15. Syllabification and phonotactics
 
-**Phonotactics** are the rules about which sounds can combine: which clusters a language allows, which consonants can end a word, how many consonants a syllable can have. Sound changes create and repair phonotactic patterns. This chapter shows how to refer to syllable positions and how to write the repairs that keep a language’s words well-formed.
+**Phonotactics** are the restrictions a language places on combinations of sounds: which clusters are permitted, which consonants may end a word, how complex a syllable may be. Sound changes both create phonotactic patterns and repair violations of them. This chapter shows how to refer to positions within the syllable and how to express repairs.
 
-## Working with syllable boundaries
+## Referring to syllable positions
 
-The sound changer divides every word into syllables after each rule (the method is described in [chapter 7](cb-syllables#how-the-sound-changer-sees-syllables)) and gives every sound its position:
+The sound changer divides every word into syllables after each rule, as described in [chapter 7](cb-syllables#syllable-structure), and assigns each sound its position:
 
-| You want | Write |
-|---|---|
-| a consonant at the end of a syllable | `CODA` or `[+coda]` |
-| a consonant at the start of a syllable | `ONSET` or `[-coda]` |
-| a vowel in a closed syllable | `CLOSED` or `[+closed]` |
-| a vowel in an open syllable | `OPEN` or `[-closed]` |
-| a vowel in a heavy syllable | `HEAVY` or `[+heavy]` |
-| the start or end of a word | `#_`, `_#` |
-| a syllable break written in a word | `.` in the environment |
+| Position | Class | Feature |
+|---|---|---|
+| consonant in a coda | `CODA` | `[+coda]` |
+| consonant in an onset | `ONSET` | `[-coda]` |
+| vowel in a closed syllable | `CLOSED` | `[+closed]` |
+| vowel in an open syllable | `OPEN` | `[-closed]` |
+| vowel in a heavy syllable | `HEAVY` | `[+heavy]` |
+| word-initial, word-final | | `#_`, `_#` in an environment |
 
-Positions follow from the word: they are matched, never changed directly. To change a syllable’s shape, add, delete or move sounds; the positions update by themselves.
+These features are determined by the word’s structure: rules can test them but cannot assign them. A syllable’s shape changes when sounds are inserted or deleted, and the features are updated accordingly.
+
+Position is a property of the target, so it is written on the target, not in the environment:
 
 ```
 CODA > [+long] / V_
 ```
 
-| Input | Output |
-|---|---|
-| pasta | pasːta |
-| pata | pata |
+| Input | Output | |
+|---|---|---|
+| *pasta* | *pasːta* | s closes the first syllable (*pas.ta*) |
+| *pata* | *pata* | t begins the second syllable (*pa.ta*) |
 
-*pas.ta* has s in the coda, so it lengthens; in *pa.ta* t is an onset.
+## Position-dependent changes
 
-**Written breaks.** If your words have syllable breaks written in them (*a.kta*), rules can require one: `k > g / _.` changes k only before a written break. Written breaks don’t change the positions the features report, which always follow the onset rule.
+**Overview.** Consonants change in the coda but not in the onset.
 
-## Changing sounds based on syllable position
+**Linguistic explanation.** Codas are prosodically weak: consonants there are shorter, less forcefully articulated and less perceptually salient. Lenition, debuccalization, devoicing and velarization of laterals all apply preferentially in the coda.
 
-**Goal.** Weaken consonants in codas, keep them in onsets.
+**Example.** Andalusian Spanish aspirates /s/ in the coda (*pasta* [ˈpahta]) but not in the onset (*casa* [ˈkasa]). English /l/ is velarized in the coda (*feel* [fiːɫ]) and clear in the onset (*leaf* [liːf]).
 
-**Background.** Codas are weak positions: Spanish *s* aspirates in the coda (*pasta* [ˈpahta]) but not in the onset (*casa*); English *l* is velarized in the coda (*feel* [fiːɫ]) and clear in the onset (*leaf*).
-
-**Rule.**
+**Implementation.** A matrix written directly after a sound restricts it: `s[+coda]` is s in a coda.
 
 ```
 s[+coda] > h
 [+lateral, +coda] > ɫ
 ```
 
-| Input | Output |
-|---|---|
-| pasta | pahta |
-| kasa | kasa |
-| fiːl | fiːɫ |
-| liːf | liːf |
+**Worked example.**
 
-**How it works.** The position goes on the target itself. `s[+coda]` is s narrowed to s at the end of a syllable; `[+lateral, +coda]` is any lateral in a coda. In *kasa* and *liːf* the s and l begin syllables, so they stay.
+| Input | Output | |
+|---|---|---|
+| *pasta* | *pahta* | s is in the coda |
+| *kasa* | *kasa* | s is in the onset |
+| *fiːl* | *fiːɫ* | l is in the coda |
+| *liːf* | *liːf* | l is in the onset |
 
-**Mistakes.** Writing the position as an environment (`s > h / [+coda]`) is an error: an environment always needs `_`, and describes the target’s neighbours, not the target.
+## Sonority and legal clusters
 
-## Creating legal consonant clusters
+**Overview.** Clusters that violate the sonority sequencing principle are repaired.
 
-**Goal.** Make clusters obey the sonority hierarchy.
+**Linguistic explanation.** Speech sounds can be ranked by **sonority**: obstruents < nasals < liquids < glides < vowels. Syllables typically rise in sonority from the onset to the nucleus and fall toward the coda (the **sonority sequencing principle**). Onsets such as *pl* and *tr* rise; *lp* and *rt* fall and are avoided at the beginning of a word. Languages repair such sequences by inserting a vowel or deleting a consonant.
 
-**Background.** Syllables tend to rise in **sonority** toward the vowel and fall after it (the **sonority sequencing principle**): obstruents < nasals < liquids < glides < vowels. Onsets like *pl*, *tr* rise; *lp*, *rt* fall, and are avoided at the start of a word. Languages repair bad onsets by inserting a vowel or deleting a consonant.
-
-**Rule.**
+**Implementation.** A schwa is inserted between an initial sonorant consonant and a following obstruent:
 
 ```
 0 > ə / #[+sonorant, -syllabic]_[+obstruent]
 ```
 
-| Input | Output |
-|---|---|
-| rta | rəta |
-| lpa | ləpa |
-| tra | tra |
+**Worked example.**
 
-**How it works.** At the start of the word, a sonorant consonant followed by an obstruent is a falling-sonority onset; a schwa is inserted between them. *tra* rises in sonority and is left alone.
+| Input | Output | |
+|---|---|---|
+| *rta* | *rəta* | the onset *rt* falls in sonority |
+| *lpa* | *ləpa* | the onset *lp* falls in sonority |
+| *tra* | *tra* | the onset *tr* rises in sonority |
 
-**Variations.** Delete the sonorant instead: `[+sonorant, -syllabic] > 0 / #_[+obstruent]`. Prothesis instead: `0 > ə / #_[+sonorant, -syllabic] [+obstruent]` gives *ərta* (note the space: two matrices written together, `[…][…]`, merge into one).
+**Variations.** Deletion of the sonorant: `[+sonorant, -syllabic] > 0 / #_[+obstruent]` gives *ta*. Prothesis: `0 > ə / #_[+sonorant, -syllabic] [+obstruent]` gives *ərta*. Two matrices that refer to consecutive sounds are separated by a space; written together, they would be combined into one matrix.
 
-## Restricting word-final consonants
+## Restrictions on word-final consonants
 
-**Goal.** Allow only nasals and liquids at the end of a word.
+**Overview.** Only certain consonants may end a word; others are lost or followed by an epenthetic vowel.
 
-**Background.** Many languages restrict final consonants: Japanese allows only the nasal (*n*), Italian only sonorants in native words, Mandarin only *n* and *ŋ*. Historically, other final consonants are lost or followed by a vowel.
+**Example.** Japanese permits only a nasal word-finally; Italian native words end in vowels or sonorants; Mandarin permits only *n* and *ŋ*.
 
-**Rule.**
+**Implementation.** Loss of every final obstruent:
 
 ```
 [+obstruent] > 0 / _#
 ```
 
-| Input | Output |
-|---|---|
-| patak | pata |
-| kamp | kam |
-| kan | kan |
+**Worked example.**
 
-**How it works.** Every final obstruent is deleted. In *kamp*, p goes and m is final.
+| Input | Output | |
+|---|---|---|
+| *patak* | *pata* | final k is an obstruent |
+| *kamp* | *kam* | final p is lost; m remains |
+| *kan* | *kan* | n is a sonorant |
 
-**Variations.** Keep the consonant and add a vowel (Japanese loanword adaptation): `0 > u / [+obstruent]_#` gives *pataku*. Merge every final nasal into one: `[+nasal, -syllabic] > ŋ / _#`.
-
-**Mistakes.** The rule applies once: in *kamps*, only s is final when the rule looks, so p remains (*kamp*). To strip every final obstruent, add `@repeat` (apply until nothing changes): `[+obstruent] > 0 / _# @repeat` turns *kamps* into *kam*.
+The rule applies once: in a word ending in two obstruents, only the last is final when the rule applies, so *kamps* becomes *kamp*. To remove every final obstruent, the rule is repeated until the word no longer changes:
 
 ```
 [+obstruent] > 0 / _# @repeat
 ```
 
-| Input | Output |
-|---|---|
-| kamps | kam |
+| Input | Output | |
+|---|---|---|
+| *kamps* | *kam* | s is lost, then p, which has become final |
 
-## Repairing illegal sound sequences
+**Variations.** Retention with an epenthetic vowel (as in Japanese loanword adaptation): `0 > u / [+obstruent]_#` gives *pataku*. Neutralization of final nasals: `[+nasal, -syllabic] > ŋ / _#`.
 
-A sequence that the language doesn’t allow can be repaired in several ways. Choose the one your language used: each is a different history.
+## Repairing illegal sequences
+
+A sequence that a language does not permit can be repaired in several ways, and the choice is a fact about the language’s history. For a cluster of two stops:
 
 | Repair | Rule | *akta* becomes |
 |---|---|---|
-| **Epenthesis**: insert a vowel | `0 > ə / C_C` | *akəta* |
-| **Deletion** of the first consonant | `C > 0 / _C` | *ata* |
-| **Assimilation**: make them identical | `[+plosive] [+plosive] > 2 2` | *atta* |
-| **Debuccalization** of the first | `[+plosive] > [+glottal] / _C` | *aʔta* |
-| **Spirantization** of the first | `[+plosive] > [+fricative] / _C` | *axta* |
+| epenthesis | `0 > ə / C_C` | *akəta* |
+| deletion of the first consonant | `C > 0 / _C` | *ata* |
+| complete assimilation | `[+plosive] [+plosive] > 2 2` | *atta* |
+| debuccalization of the first | `[+plosive] > [+glottal] / _C` | *aʔta* |
+| spirantization of the first | `[+plosive] > [+fricative] / _[+plosive]` | *axta* |
 
-```
-0 > ə / C_C
-```
-
-| Input | Output |
-|---|---|
-| akta | akəta |
+Each of these is attested. Latin *-ct-* became *-tt-* in Italian (*octo* > *otto*), passed through a fricative or glide stage in Western Romance (*nocte* > Portuguese *noite*, Spanish *noche*), and was broken up by epenthesis in many loanword adaptations.
 
 ```
 [+plosive] > [+fricative] / _[+plosive]
 ```
 
-| Input | Output |
-|---|---|
-| akta | axta |
-| apta | aɸta |
+| Input | Output | |
+|---|---|---|
+| *akta* | *axta* | k becomes a fricative before t |
+| *apta* | *aɸta* | p becomes a fricative before t |
 
-The second is the history of Latin *-ct-*, *-pt-* in some Romance varieties (*nocte* > Portuguese *noite* passes through a fricative stage).
-
-**Limits.** The sound changer applies changes, not constraints. There is no statement that says “no word may contain *kt*” and finds the repair by itself: you write the repair, which is how phonotactic restrictions arise in history anyway. For generating new words that already obey your phonotactics, use the [word generator](word-generator).
+**Limitations.** The sound changer applies changes; it does not state constraints and search for repairs. Each phonotactic restriction is expressed by the rule that repairs its violations. To generate new words that already conform to a language’s phonotactics, use the [word generator](word-generator).

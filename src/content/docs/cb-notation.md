@@ -1,188 +1,157 @@
-# 3. Understanding the notation
+# 3. The notation
 
-The sound changer’s notation is the one phonologists use in articles and textbooks: IPA for sounds, square brackets for features, `/` and `_` for environments. This chapter introduces each part; the [syntax reference](cb-syntax) lists every symbol in one place.
+The sound changer uses the notation of phonology textbooks: IPA for sounds, square brackets for features, and `/` and `_` for environments. This chapter introduces each element and the conventions used throughout the cookbook. The [notation reference](cb-syntax) lists every symbol formally.
 
-## Phonemes, phones and graphemes
+## Conventions in this documentation
 
-Three different things are easily confused:
+| Notation | Meaning | Example |
+|---|---|---|
+| *italics* | a word form as the sound changer reads and writes it, in IPA | *kaba* |
+| /slashes/ | a phoneme, or a phonemic transcription | /t/ |
+| [brackets] | a phone, or a phonetic transcription | [tʰ] |
+| *\*asterisk* | a reconstructed form, not directly attested | *\*pəter* |
+| ‘quotes’ | a gloss (meaning) | ‘father’ |
+| `code` | something to type into the editor | `p > b / V_V` |
 
-- A **phone** is a sound as pronounced: [tʰ] in English *top*, [t] in *stop*.
-- A **phoneme** is a contrastive unit of a language: English /t/ covers both [tʰ] and [t], because swapping them never changes a word.
-- A **grapheme** is a unit of spelling: English *th* is one grapheme for /θ/ or /ð/.
+Attested forms are always attributed to a language (Latin *vita*); all other forms in worked examples are constructed.
 
-The sound changer works on **IPA strings**. It does not know which sounds are phonemes in your language: a rule `t > tʰ / #_` changes the string whether you think of aspiration as phonetic detail or as a new phoneme. Whether a change is **phonetic** (a new allophone, no new contrast) or **phonemic** (a new contrast, or a lost one) depends on the whole system, and chapter 20 shows how mergers and splits create and remove phonemes.
+## Phonemes, allophones and transcription
 
-Spelling is kept apart from the rules. Write words in IPA, or declare how your spelling maps to IPA (see [Spelling and IPA](#spelling-and-ipa) below).
+A **phone** is a speech sound as produced; a **phoneme** is a unit that distinguishes words in a particular language. English [tʰ] (in *top*) and [t] (in *stop*) are two phones but one phoneme, /t/: they never distinguish two words, and which one occurs is predictable from the context. Such predictable variants are **allophones** of the phoneme.
 
-## Consonants and vowels
+A **phonemic transcription** records only phonemes (/stɒp/); a **phonetic transcription** records the phones actually produced, including allophonic detail ([stɒp], [tʰɒp]).
 
-Every IPA symbol is a sound with a full set of **features**: b is a voiced bilabial plosive, `[+voice, +bilabial, +plosive]`; i is a close front unrounded vowel, `[+syllabic, +high, +front, -round]`. The **IPA** tab below the editor lists every symbol with its description and features; click one to see them.
+The sound changer operates on strings of IPA symbols and has no knowledge of which sounds are phonemes in your language. A rule such as `t > tʰ / #_` changes the string whether aspiration is an allophonic detail or a contrast. Whether a change is **phonetic** (it creates a new allophone) or **phonemic** (it creates or removes a contrast) depends on the system as a whole; [chapter 20](cb-daughter) shows how mergers and splits change the phoneme inventory. In practice, words are usually written in a broad phonemic transcription, with allophonic detail added by rules only where it matters.
 
-Vowels are the sounds that are **[+syllabic]**: they form the peak of a syllable. Everything else, including glides like j and w, is a consonant. A syllabic consonant (n̩, l̩) is [+syllabic] too, and counts as a vowel for every rule.
+## Writing sounds in IPA
 
-## IPA notation
+Each sound is written as one IPA symbol, with any diacritics:
 
-Write each sound as one IPA symbol with its diacritics:
+| Sound | Written | Notes |
+|---|---|---|
+| long vowel | *aː* | the length mark ː follows the vowel; *aa* is two vowels |
+| aspirated, labialized, palatalized consonant | *tʰ*, *kʷ*, *tʲ* | modifier letters follow the consonant |
+| nasal vowel, syllabic consonant, non-syllabic vowel | *ã*, *n̩*, *i̯* | combining diacritics |
+| affricate | *t͡s*, *d͡ʒ* | two letters joined by a tie bar; *ts* is a sequence of two sounds |
+| tone | *á*, *à*, *ǎ* | diacritics on the vowel |
+| stress | *ˈ*, *ˌ* | before the stressed syllable |
+| diphthong | *aj*, *ai̯* | a vowel and a glide (or non-syllabic vowel) form one syllable; *ai* is two syllables |
 
-| Write | For |
-|---|---|
-| `aː` | a long vowel: ː is a separate character after the vowel |
-| `tʰ` `kʷ` `tʲ` | aspiration, labialization, palatalization: modifier letters after the sound |
-| `ã` `n̩` `i̯` | nasal vowel, syllabic consonant, non-syllabic vowel: combining marks |
-| `t͡s` `d͡ʒ` | affricates: two letters joined by a tie bar (͡) |
-| `á` `à` `ǎ` | tone marks on the vowel |
-| `ˈ` `ˌ` | primary and secondary stress, before the syllable |
-
-A sound is matched **with** its marks: the rule `a > e` doesn’t change *aː* or *ã*, because those are different sounds. To change all of them, use features (`[+syllabic, +low]`) or a class. The [IPA chapter of the reference](sc-ipa) explains every symbol, diacritic and Unicode detail.
-
-> **Affricates need the tie bar.** `ts` is two sounds, t followed by s. Write `t͡s`, or declare `symbol ts = t͡s` to treat the two letters as one sound.
+A sound is identified together with its diacritics: *a*, *aː* and *ã* are three different sounds, and a rule whose target is *a* applies to none but the first. To refer to all of them at once, describe them by their features. The [IPA reference](sc-ipa) covers every symbol and diacritic.
 
 ## Classes
 
-A **class** is a named set of sounds. Names start with a capital letter (capital letters are never IPA, so they can’t be confused with sounds). These are built in:
+A **class** is a named set of sounds. Class names begin with a capital letter, which keeps them distinct from IPA symbols. The following are built in:
 
 | Class | Contains |
 |---|---|
-| `V` | vowels (and syllabic consonants) |
-| `C` | consonants, glides included |
+| `V` | vowels and syllabic consonants |
+| `C` | consonants, including glides |
 | `N` | nasal consonants |
-| `O` | obstruents: plosives, fricatives, affricates |
+| `O` | obstruents: plosives, fricatives and affricates |
 | `S` | sonorant consonants |
 | `F` | fricatives |
 | `STOP` | plosives |
 | `AFF` | affricates |
 | `L` | liquids |
 | `G` | glides |
-| `STRESSED` `SECONDARY` `UNSTRESSED` | vowels by stress |
-| `HEAVY` `LIGHT` | vowels by syllable weight |
-| `CLOSED` `OPEN` | vowels of closed and open syllables |
-| `CODA` `ONSET` | consonants at the end or start of a syllable |
+| `STRESSED`, `SECONDARY`, `UNSTRESSED` | vowels by degree of stress |
+| `HEAVY`, `LIGHT` | vowels by syllable weight |
+| `CLOSED`, `OPEN` | vowels by syllable type |
+| `CODA`, `ONSET` | consonants by position in the syllable |
 
-Define your own with `class` (or `let`, which works the same way):
+Your own classes are declared with `class`:
 
 ```
 class SIBILANT = {s z ʃ ʒ}
 SIBILANT > h / #_
 ```
 
-| Input | Output |
-|---|---|
-| saʃa | haʃa |
-| zama | hama |
+| Input | Output | |
+|---|---|---|
+| *saʃa* | *haʃa* | s is word-initial; ʃ is medial |
+| *zama* | *hama* | z is a sibilant in initial position |
+| *lasa* | *lasa* | no sibilant is word-initial |
 
 ## Features
 
-A **feature matrix** in square brackets describes a set of sounds by what they have in common:
+Sounds that undergo the same changes usually share phonetic properties. The voiceless plosives /p t k/ voice together; the front vowels /i e/ trigger palatalization together. Phonology captures this with **distinctive features**: binary properties such as [±voice], [±nasal] or [±high], each with the value + or −. A set of sounds that can be picked out by a combination of features is a **natural class**, and most sound changes affect natural classes.
+
+A **feature matrix**, in square brackets, describes such a class. Before the arrow, it selects every sound with all the listed values; after the arrow, it changes only those values and leaves every other property of the sound intact.
 
 ```
 [+plosive, -voice] > [+voice] / V_V
 ```
 
-| Input | Output |
-|---|---|
-| apa | aba |
-| aka | aga |
-| asa | asa |
+| Input | Output | |
+|---|---|---|
+| *apa* | *aba* | p is a voiceless plosive; with [+voice] it becomes b |
+| *aka* | *aga* | k becomes g: place and manner are unchanged |
+| *asa* | *asa* | s is a fricative, not a plosive |
 
-Before the arrow, `[+plosive, -voice]` is every voiceless plosive. After the arrow, `[+voice]` changes only voicing: every other feature of the sound stays, so p becomes b and k becomes g.
-
-Features come in groups:
+The features used by the sound changer follow the standard system of generative phonology:
 
 | Group | Features |
 |---|---|
-| Major class | `syllabic` `consonantal` `sonorant` `approximant` |
-| Manner | `continuant` `nasal` `lateral` `strident` `delayed` `tap` `trill` `click` |
-| Laryngeal | `voice` `spread` (aspiration) `constricted` (glottalization) |
-| Place | `labial` `round` `labiodental` `coronal` `anterior` `distributed` `dorsal` `high` `low` `front` `back` `tense` `pharyngeal` |
-| Prosody | `long` `stress` `secondary` `heavy` `closed` `coda` |
-| Tone | `hightone` `midtone` `lowtone` `rising` `falling` |
-| Places by name | `bilabial` `labiodental` `dental` `alveolar` `postalveolar` `retroflex` `alveolopalatal` `palatal` `velar` `uvular` `labiovelar` `glottal` |
-| Manners by name | `plosive` `fricative` `affricate` `sibilant` `liquid` `glide` |
-| Opposites | `obstruent` (= −sonorant) `voiceless` `unrounded` `short` `oral` `unstressed` `light` |
+| major class | `syllabic` `consonantal` `sonorant` `approximant` |
+| manner | `continuant` `nasal` `lateral` `strident` `delayed` (delayed release) `tap` `trill` `click` |
+| laryngeal | `voice` `spread` (spread glottis: aspiration) `constricted` (constricted glottis: glottalization) |
+| place | `labial` `round` `labiodental` `coronal` `anterior` `distributed` `dorsal` `high` `low` `front` `back` `tense` `pharyngeal` |
+| prosody | `long` `stress` `secondary` `heavy` `closed` `coda` |
+| tone | `hightone` `midtone` `lowtone` `rising` `falling` |
 
-`[αvoice]`, with a Greek letter, means “the same value as elsewhere in the rule”, and is how assimilation is written (chapter 8). The **Features** tab lists every feature with its meaning and the sounds that have it; [Features and natural classes](sc-features) explains the system in depth.
+Places and manners of articulation can also be named directly: `[+bilabial]`, `[+velar]`, `[+plosive]`, `[+fricative]`, `[+sibilant]` and so on. Opposites such as `[+obstruent]` (= [−sonorant]) and `[+voiceless]` (= [−voice]) are available for readability. [Features and natural classes](sc-features) describes the system in full.
 
-A matrix right after a class narrows it: `V[+high]` is the high vowels, `C[-voice]` the voiceless consonants. Leave a space to mean two separate sounds: `C [-voice]` is a consonant followed by a voiceless sound.
+A matrix written immediately after a class narrows it: `V[+high]` is the high vowels, `C[-voice]` the voiceless consonants.
 
-## Environments
+## Agreement: α-variables
 
-After `/`, the environment says where the change happens, with `_` for the target:
+Assimilation, in which a sound takes on a property of its neighbour, is written with a Greek letter in place of + or −. The letter stands for “the same value”: `[αvoice]` in the change copies the voicing of the sound marked `[αvoice]` in the environment.
 
-| Environment | Means |
-|---|---|
-| `/ V_V` | between vowels |
-| `/ _i` | before i |
-| `/ s_` | after s |
-| `/ #_` | at the start of the word |
-| `/ _#` | at the end of the word |
-| `/ #_, V_V` | at the start of the word, or between vowels |
-| `/ V_V unless _i` | between vowels, but not before i |
+```
+[+obstruent] > [αvoice] / _[+obstruent, αvoice]
+```
+
+| Input | Output | |
+|---|---|---|
+| *akda* | *agda* | k takes the voicing of the voiced d |
+| *abta* | *apta* | b takes the voicelessness of t |
+| *anta* | *anta* | n is a sonorant, not an obstruent |
+
+[Chapter 8](cb-assimilation) develops this in detail.
+
+## Environments and boundaries
+
+After `/`, the environment states where the target must occur, with `_` marking its position. `#` marks a word boundary. Several environments may be separated by commas, and `unless` introduces exceptions:
+
+```
+s > h / #_, V_V unless _i
+```
+
+| Input | Output | |
+|---|---|---|
+| *sasa* | *haha* | the first s is initial, the second intervocalic |
+| *asi* | *asi* | intervocalic, but before i: an exception |
 
 [Chapter 4](cb-environments) covers environments in full.
 
-## Boundaries and word positions
+Three other boundaries can be written inside words: `+` for a morpheme boundary (*kat+i*), `.` for a syllable boundary, and the stress marks ˈ and ˌ. Rules apply across them as if they were absent, unless a rule mentions one explicitly, in which case it is required at that position.
 
-| Symbol | Meaning |
-|---|---|
-| `#` | the edge of a word, in an environment |
-| `+` | a morpheme boundary, written in words (*kat+i*) and matched in environments |
-| `.` | a syllable break, written in words |
-| `ˈ` `ˌ` | stress marks |
+## Spelling and sound
 
-Stress marks, syllable breaks and morpheme boundaries are **transparent**: a rule looks through them unless it mentions them. `t > d / V_V` changes *kaˈta* to *kaˈda* and *kat+a* to *kad+a*. Write the mark in an environment to require it: `t > d / _+V` changes t only before a morpheme boundary.
-
-## Special symbols and operators
-
-| Symbol | Meaning | Example |
-|---|---|---|
-| `>` | becomes | `p > f` |
-| `/` | in the environment | `p > f / #_` |
-| `_` | the target’s place | `V_V` |
-| `,` | or (between environments, or list items) | `/ #_, V_V` |
-| `unless` | except in | `/ V_V unless _i` |
-| `0` or `∅` | nothing: deletes, or inserts | `V > 0 / _#`, `0 > e / #_sC` |
-| `{ }` | a list: any one of the items | `{p t k}` |
-| `[ ]` | a feature matrix | `[+voice]` |
-| `( )` | optional | `/ _(C)#` |
-| `…` or `...` | anything in between | `/ r…_` |
-| `*` | any number, including none | `/ _C*#` |
-| `!` | any one sound but | `/ _!V` |
-| `1` `2` … | the first, second… part of the target | `s k > 2 1` |
-| `V1` `C1` | the same sound wherever the number appears | `C1 C1 > 1` |
-| `%x` | a function parameter | `%x > [+voice]` |
-| `@ltr` `@rtl` `@repeat` | apply left to right, right to left, or repeatedly | `e > i / i_ @ltr` |
-| `//` | a comment | `p > f   // Grimm` |
-| `== Name ==` | a section (a historical stage) | `== Old Keshi ==` |
-
-## Escaping and literal characters
-
-There is no escape character, because none is needed: the special characters above are not IPA letters, and every IPA letter means itself. A few things follow from that:
-
-- **Capital letters** are always names (classes, variables). To write a sound, use its IPA letter: q, ɢ, ʀ, never Q or R.
-- **Digits** after the arrow refer to parts of the target, and after a class they are indices. A sound can’t be a digit.
-- **The hash sign**, `#`, inside a rule is a word edge. A comment starts with `//` anywhere, or with `#` only at the very start of a line.
-- **Plus and minus**, `+` and `-`, inside square brackets are feature values; outside them, `+` is a morpheme boundary.
-- A sound the sound changer doesn’t know (a private-use character, say) is matched exactly as written, with a warning; give it features with `symbol`.
-
-## Spelling and IPA
-
-If your words are spelled rather than written in IPA, `read` lines convert spelling to IPA before the rules run, and `write` lines convert the result back:
+Sound changes apply to sounds, not to letters. A language whose words are written in a practical orthography needs a mapping between spelling and IPA, declared with `read` (spelling to IPA, before the rules) and `write` (IPA to spelling, after them):
 
 ```
 read sh > ʃ
-read y > j
 write ʃ > sh
-write j > y
 s > ʃ / _i
 ```
 
-| Input | Output |
-|---|---|
-| sima | ʃima |
-| yasa | jasa |
+| Input | Output | |
+|---|---|---|
+| *sima* | *ʃima* | s becomes ʃ before i; the spelled result is *shima* |
+| *shasa* | *ʃasa* | *sh* is read as ʃ; the s before a is unchanged |
 
-The output column is IPA; the results also show the spelling (*shima*, *yasa*). All `read` lines apply together in one pass, longest spelling first, so `read sh > ʃ` wins over a `read s > …` line whatever their order. Inside a language, derived entries get the IPA as their pronunciation and the spelled form as their headword.
+These are **orthographic** conventions, not sound changes: a `write` line changes how a result is spelled, not how it is pronounced. A spelling reform in a language’s history (Old English *sc* written *sh* in Middle English) belongs in `write` lines; a change in pronunciation belongs in the rules. Spelling mappings are applied longest-first, so *sh* takes precedence over *s*.
 
-## Next
-
-[Chapter 4](cb-environments) shows every way to say where a change happens.
+The next chapter, [Environments](cb-environments), shows every way of stating where a change applies.

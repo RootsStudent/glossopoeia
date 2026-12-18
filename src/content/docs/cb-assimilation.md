@@ -1,196 +1,237 @@
 # 8. Assimilation
 
-**Assimilation** is a sound becoming more like a neighbouring sound. It is the most frequent kind of sound change, because it makes articulation easier: the articulators don’t have to move as far between sounds.
+**Assimilation** is a change by which a sound becomes more similar to a nearby sound. It is the most frequent type of sound change, because it reduces the articulatory distance between adjacent segments: the articulators do not need to move as far, or as quickly, from one sound to the next.
 
-Assimilation is classified along three dimensions:
+## Types of assimilation
 
-| Dimension | Types |
-|---|---|
-| Direction | **regressive** (anticipatory): a sound becomes like the one after it · **progressive** (perseverative): like the one before it · **reciprocal**: two sounds affect each other |
-| Degree | **partial**: some features are copied · **complete** (total): the sound becomes identical to its neighbour |
-| Distance | **contact**: adjacent sounds · **distant**: across other sounds (see harmony, chapters 10 and 11) |
+Assimilation is classified along three independent dimensions.
 
-In the notation, direction is where the trigger stands in the environment (`_X` for regressive, `X_` for progressive), and copying a feature from the trigger uses a Greek letter: `[αvoice]` means “the same value of [voice] as the sound marked α”.
+| Dimension | Types | Example |
+|---|---|---|
+| **direction** | **regressive** (anticipatory): a sound becomes like the one that follows it | Latin *in-* + *possibilis* > *impossibilis* |
+| | **progressive** (perseverative): a sound becomes like the one that precedes it | English *cat-s* [s] but *dog-s* [z] |
+| | **reciprocal**: two sounds influence each other, often fusing | English *don’t you* [ˈdoʊnt͡ʃu] |
+| **degree** | **partial**: some features are copied | n > m before p (place only) |
+| | **complete** (total): the sound becomes identical to its neighbour | Latin *octo* > Italian *otto* |
+| **distance** | **contact**: the sounds are adjacent | all examples in this chapter |
+| | **distant**: other sounds intervene | vowel and consonant harmony |
 
-## Regressive assimilation
+**Assimilation and harmony.** Distant assimilation that has become a systematic property of a language, requiring all vowels (or certain consonants) within a word to agree, is called **harmony**. Harmony differs from contact assimilation in its domain (typically the whole word or a stem with its affixes), in its iterative application through every syllable, and in its frequent morphological role in selecting affix forms. It is treated separately in [chapters 10](cb-vowel-harmony) and [11](cb-consonant-harmony).
 
-**Goal.** Make a sound take a feature from the sound after it.
+## Expressing assimilation: α-variables
 
-**Background.** Regressive assimilation is far more common than progressive: speakers anticipate the next sound. Latin *octo* > Italian *otto*; English *in-* > *im-* before labials (*impossible*).
-
-**Rule.**
+Assimilation copies a feature value from a trigger to a target. Phonological notation expresses this with a **variable**: a Greek letter in place of + or −, standing for whatever value the trigger has.
 
 ```
 [+obstruent] > [αvoice] / _[+obstruent, αvoice]
 ```
 
-| Input | Output |
+reads: an obstruent takes the value of [voice] (α) of a following obstruent. If the following obstruent is [+voice], α is + and the target becomes voiced; if it is [−voice], the target becomes voiceless. `[-αvoice]` would assign the opposite value, as in dissimilation. Several letters (α, β, γ…) may be used in one rule for independent features.
+
+Three variables cover groups of features at once:
+
+| Variable | Features copied |
 |---|---|
-| akda | agda |
-| abta | apta |
-| asta | asta |
+| `[αplace]` | every place feature: labial, round, labiodental, coronal, anterior, distributed, dorsal, high, low, front, back, pharyngeal |
+| `[αmanner]` | sonorant, approximant, continuant, nasal, lateral, strident, delayed release, tap, trill |
+| `[αlaryngeal]` | voice, spread glottis (aspiration), constricted glottis (glottalization) |
 
-**How it works.** The target is an obstruent; the environment is “before an obstruent whose voicing is α”. In the change, `[αvoice]` gives the target that same value. In *akda*, d is voiced, so α is +, and k becomes g. In *asta* both are already voiceless.
+## Regressive assimilation
 
-**Mistakes.** The Greek letter must appear in the environment (or the target) as well as in the change; otherwise it has no value, and the rule is an error.
+**Overview.** A sound takes on a feature of the following sound.
+
+**Linguistic explanation.** Regressive assimilation is by far the more common direction, because speech planning anticipates upcoming articulations. The features most often assimilated are voicing (in obstruent clusters) and place (in nasal-plus-consonant clusters).
+
+**Example.** Latin *ad* + *ferō* > *afferō*; Russian *lodka* ‘boat’ [ˈlotkə], with d devoiced before k.
+
+**Implementation.**
+
+```
+[+obstruent] > [αvoice] / _[+obstruent, αvoice]
+```
+
+**Worked example.**
+
+| Input | Output | |
+|---|---|---|
+| *lodka* | *lotka* | d takes the voicelessness of k |
+| *akda* | *agda* | k takes the voicing of d |
+| *asta* | *asta* | s and t already agree |
+| *anta* | *anta* | n is a sonorant, so it is not a target |
 
 ## Progressive assimilation
 
-**Goal.** Make a sound take a feature from the sound before it.
+**Overview.** A sound takes on a feature of the preceding sound.
 
-**Background.** Progressive assimilation is rarer but well attested: English plural and past *-s*, *-d* are voiceless after voiceless sounds (*cats* [s], *walked* [t]); Latin *-ln-* > *-ll-*.
+**Example.** The English plural suffix is voiceless after voiceless sounds and voiced after voiced ones: *cats* [kæts], *dogs* [dɒɡz].
 
-**Rule.**
+**Implementation.** The trigger is written before `_`:
 
 ```
 [+obstruent] > [αvoice] / [+obstruent, αvoice]_
 ```
 
-| Input | Output |
-|---|---|
-| katz | kats |
-| dogs | dogz |
-| atda | atta |
+**Worked example.**
 
-**How it works.** The same rule with the trigger moved to the left of `_`. In *katz*, z follows voiceless t, so it devoices.
+| Input | Output | |
+|---|---|---|
+| *katz* | *kats* | z follows voiceless t |
+| *dogz* | *dogz* | z follows voiced g and is unchanged |
+| *atda* | *atta* | d follows voiceless t |
 
 ## Reciprocal assimilation and coalescence
 
-**Goal.** Two adjacent sounds merge into one with features of both.
+**Overview.** Two adjacent sounds merge into a single sound that combines properties of both.
 
-**Background.** In **coalescence**, two sounds fuse: t + j > t͡ʃ (English *nature*, *don’t you* [ˈdoʊnt͡ʃu]), a + i > e (Latin *ae* > *e*). The result is postalveolar like j’s influence and an affricate like t’s.
+**Linguistic explanation.** In **coalescence**, the gestures of two segments overlap completely. A coronal stop followed by *j* yields a postalveolar affricate, which retains the stop closure of the first segment and the palatal tongue position of the second.
 
-**Rule.**
+**Example.** English *nature* [ˈneɪt͡ʃə] (from earlier [-tjuːr]); *don’t you* [ˈdoʊnt͡ʃu].
+
+**Implementation.** The target has two parts, a coronal plosive and j. In the change, `1` refers to the first part of the target; `1[+postalveolar, +affricate]` is that sound with the new features. The second part is not mentioned in the change, and is therefore removed:
 
 ```
 [+coronal, +plosive] j > 1[+postalveolar, +affricate]
 ```
 
-| Input | Output |
-|---|---|
-| natja | nat͡ʃa |
-| adja | ad͡ʒa |
+**Worked example.**
 
-**How it works.** The target has two parts: a coronal plosive, then j. `1` in the change refers to the first part; `1[+postalveolar, +affricate]` is that sound with the new features. Part 2 (j) isn’t mentioned in the change, so it is gone. Each consonant keeps its voicing: t gives t͡ʃ, d gives d͡ʒ.
+| Input | Output | |
+|---|---|---|
+| *natja* | *nat͡ʃa* | t and j fuse into voiceless t͡ʃ |
+| *adja* | *ad͡ʒa* | d and j fuse into voiced d͡ʒ |
+| *naja* | *naja* | no coronal plosive precedes j |
 
-**Variations.** Vowel coalescence with a fixed result: `a i > e`. One rule per pair with a list: `{ai au} > {e o}`.
+**Variations.** Vowel coalescence with a fixed result: `a i > e`, or `{aj aw} > {eː oː}` for diphthongs (see [Monophthongization](cb-vowels#monophthongization)).
 
 ## Voicing assimilation
 
-**Goal.** Make every obstruent cluster agree in voicing with its last member.
+**Overview.** Obstruent clusters agree in voicing, the last member determining the voicing of the cluster.
 
-**Rule.**
+**Example.** Russian, Polish and Catalan obstruent clusters agree in voicing with their final member: Russian *vokzal* ‘station’ [vɐɡˈzal].
+
+**Implementation.** `[αlaryngeal]` copies voicing together with aspiration and glottalization; use `[αvoice]` to copy voicing alone.
 
 ```
 [+obstruent] > [αlaryngeal] / _[+obstruent, αlaryngeal]
 ```
 
-| Input | Output |
-|---|---|
-| akda | agda |
-| atba | adba |
-| abta | apta |
+**Worked example.**
 
-**How it works.** `[αlaryngeal]` copies voicing, aspiration and glottalization together. It is shorthand for `[αvoice, βspread, γconstricted]`, so an obstruent before an aspirated stop becomes aspirated too. Use `[αvoice]` to copy voicing alone.
+| Input | Output | |
+|---|---|---|
+| *vokzal* | *vogzal* | k takes the voicing of z |
+| *abta* | *apta* | b takes the voicelessness of t |
+| *akpʰa* | *akʰpʰa* | k takes the aspiration of pʰ |
 
-**Mistakes.** `C > [αvoice] / _C[αvoice]` would also devoice a nasal before t (*anta* > *an̥ta*). Restrict the target and the trigger to obstruents.
+**Variations.** Restricting the rule to obstruents is essential: with `C` as the target, a nasal before a voiceless stop would also devoice.
 
 ## Place assimilation
 
-**Goal.** Make a consonant take the place of articulation of the next consonant.
+**Overview.** A consonant takes the place of articulation of the following consonant.
 
-**Rule.**
+**Implementation.** `[αplace]` copies all place features:
 
 ```
 [+plosive] > [αplace] / _[+plosive, αplace]
 ```
 
-| Input | Output |
-|---|---|
-| akta | atta |
-| apka | akka |
+**Worked example.**
 
-**How it works.** `[αplace]` copies every place feature (labial, coronal, dorsal, and the finer distinctions) from the trigger. Copying place between two plosives makes them identical: a geminate. This is **complete assimilation** reached through place.
+| Input | Output | |
+|---|---|---|
+| *akta* | *atta* | k becomes alveolar before t |
+| *apka* | *akka* | p becomes velar before k |
+
+Between two plosives, assimilation of place makes them identical: the result is a geminate, so this rule also achieves complete assimilation (see below).
 
 ## Nasal assimilation
 
-**Goal.** Make nasals agree in place with the following consonant.
+**Overview.** A nasal takes the place of articulation of the following consonant.
 
-**Background.** Nasal place assimilation is close to universal: a nasal before a stop takes the stop’s place. English *input* is often [ˈɪmpʊt]; Latin *in-* + *possibilis* > *impossibilis*.
+**Linguistic explanation.** Nasal place assimilation is close to universal. A nasal before a stop shares the stop’s oral closure; the velum simply opens for the nasal and closes for the stop, while the oral articulators stay in one position.
 
-**Rule.**
+**Example.** Latin *in-* + *possibilis* > *impossibilis*; Spanish *un beso* [um ˈbeso]; English *input* [ˈɪmpʊt] in casual speech.
+
+**Implementation.**
 
 ```
 [+nasal, -syllabic] > [αplace] / _[-syllabic, αplace]
 ```
 
-| Input | Output |
-|---|---|
-| anpa | ampa |
-| amta | anta |
-| anka | aŋka |
-| anfa | aɱfa |
-| anca | aɲca |
+**Worked example.**
 
-**How it works.** Every nasal consonant before another consonant takes all its place features: before velar k it becomes velar ŋ, before labiodental f labiodental ɱ.
+| Input | Output | |
+|---|---|---|
+| *anpa* | *ampa* | n becomes bilabial m before p |
+| *amta* | *anta* | m becomes alveolar n before t |
+| *anka* | *aŋka* | n becomes velar ŋ before k |
+| *anfa* | *aɱfa* | n becomes labiodental ɱ before f |
+| *anca* | *aɲca* | n becomes palatal ɲ before c |
+| *ana* | *ana* | n precedes a vowel |
 
-**Variations.** Only before stops: `_[+plosive, αplace]`. The same across a morpheme boundary: `_+[-syllabic, αplace]` with words written *in+possibilis* (see [chapter 16](cb-morphophonology)).
+**Variations.** Before stops only: `_[+plosive, αplace]`. Across a morpheme boundary: [Prefix-conditioned changes](cb-morphophonology#prefix-conditioned-changes).
 
-## Insert a sound that agrees with its neighbour
+## Inserting an agreeing consonant
 
-**Goal.** Insert a stop between a nasal and r, at the nasal’s place.
+**Overview.** A stop is inserted between a nasal and a following consonant, at the nasal’s place of articulation.
 
-**Background.** An **excrescent** stop appears as the velum closes before the tongue moves: Latin *camera* > French *chambre*, Greek *anr-* > *andr-* (*andros* ‘of a man’).
+**Linguistic explanation.** In a sequence such as /mr/, the velum closes before the lips open; during that interval the vocal tract is closed at the lips and sealed at the velum, producing a brief [b]. This **excrescent** stop is always homorganic with the nasal.
 
-**Rule.**
+**Example.** Latin *camera* > French *chambre*; Greek *anēr*, genitive *andros* ‘man’.
+
+**Implementation.** The target is a nasal followed by r. The change writes the nasal (part 1), then the nasal again without nasality, which is the voiced stop at the same place, then r (part 2):
 
 ```
 N r > 1 1[-nasal] 2
 ```
 
-| Input | Output |
-|---|---|
-| kamra | kambra |
-| honra | hondra |
+**Worked example.**
 
-**How it works.** The target is a nasal followed by r. The change writes part 1 (the nasal), then part 1 again without nasality (a voiced stop at the same place), then part 2 (r). One rule covers every nasal.
+| Input | Output | |
+|---|---|---|
+| *kamra* | *kambra* | a bilabial stop appears after m |
+| *honra* | *hondra* | an alveolar stop appears after n |
+| *hora* | *hora* | no nasal precedes r |
 
-## Complete and partial assimilation
+## Complete assimilation
 
-**Goal.** Choose how much of the neighbour a sound copies.
+**Overview.** A sound becomes identical to its neighbour.
 
-**Partial assimilation** copies some features: the voicing rule above copies only laryngeal features, and k stays velar. **Complete assimilation** makes the sound identical to its neighbour. To copy everything, repeat the neighbour:
+**Example.** Latin *octo*, *septem* > Italian *otto*, *sette*; Latin *in-* + *legalis* > *illegalis*.
+
+**Implementation.** The target names both sounds; the change writes the second one twice:
 
 ```
 [+plosive] [+plosive] > 2 2
 ```
 
-| Input | Output |
-|---|---|
-| okto | otto |
-| apta | atta |
+**Worked example.**
 
-**How it works.** The target is two plosives; the change writes the second one twice. Latin *octo* > Italian *otto*, *septem* > *sette*.
+| Input | Output | |
+|---|---|---|
+| *okto* | *otto* | k becomes identical to t |
+| *septe* | *sette* | p becomes identical to t |
+| *opa* | *opa* | p is not followed by a plosive |
 
-**Variations.** Complete assimilation of a nasal to a following liquid: `n l > 2 2` (Latin *in-legalis* > *illegalis*). Progressive complete assimilation: `l n > 1 1` (Latin *-ln-* > *-ll-*).
+**Variations.** A nasal before a liquid: `n l > 2 2` (*inlegalis* > *illegalis*). Progressive complete assimilation: `l n > 1 1` (Latin *-ln-* > *-ll-*).
 
 ## Assimilation across word boundaries
 
-**Goal.** Let a sound at the end of one word assimilate to the start of the next.
+**Overview.** A sound at the end of one word assimilates to the beginning of the next. Assimilation and other changes at word junctures are known as **external sandhi**.
 
-**Background.** **External sandhi**: French liaison, Sanskrit *tat* + *ca* > *tac ca*, English *ten pounds* [tem paʊndz].
+**Example.** Sanskrit *tat* + *ca* > *tac ca*; English *ten pounds* [tem paʊndz].
 
-**Limits.** The sound changer processes one word at a time. A test line can contain several words, but a space is a word edge and no rule sees across it.
+**Limitations.** The sound changer applies rules to each word separately, and a word boundary is never crossed.
 
-**Workaround.** Write the phrase as one word, with `+` where the word boundary is. Rules look through `+` unless they mention it, so the sandhi rule can apply:
+**Implementation.** A phrase can be treated as a single domain by writing it as one string, with `+` at the word junction. Rules apply across `+` as if it were absent unless they mention it:
 
 ```
 [+nasal, -syllabic] > [αplace] / _+[-syllabic, αplace]
 ```
 
-| Input | Output |
-|---|---|
-| ten+paundz | tem+paundz |
-| ten+aŋz | ten+aŋz |
+**Worked example.**
 
-Here the rule mentions `+`, so it applies only at the boundary. See [chapter 16](cb-morphophonology) for more about boundaries.
+| Input | Output | |
+|---|---|---|
+| *ten+paundz* | *tem+paundz* | n assimilates to p across the boundary |
+| *ten+aŋz* | *ten+aŋz* | the next word begins with a vowel |

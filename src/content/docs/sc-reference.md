@@ -6,7 +6,7 @@ Every feature, symbol, diacritic and built-in class the sound change engine know
 
 | Statement | Meaning |
 |---|---|
-| `target > change / environment` | A rule. The arrow is always `>`; the environment is optional. |
+| `target > change / environment` | A rule: the target becomes the change in the given environment. The environment is optional. |
 | `… unless environment` | An exception: the rule does not apply there. |
 | `… @ltr` `@rtl` `@repeat` | Application options, at the end of a rule. |
 | `== Name ==` or `section Name` | A section. Its result is kept as an earlier form. |

@@ -1,27 +1,21 @@
-# 25. Advanced recipes
+# 25. Advanced projects
 
-Six projects that build complete systems: harmony with neutral vowels, interacting assimilations, a chain shift, a multi-stage palatalization, morphologically conditioned alternations, and opaque ordering.
+Six projects that build complete systems: harmony with neutral vowels, interacting assimilations, a chain shift, a staged palatalization, morphologically conditioned alternation, and opaque rule ordering.
 
-## Build a complete vowel harmony system with neutral vowels
+## Backness harmony with neutral vowels
 
-**Goal.** Finnish-type backness harmony: back a o u and front æ ø y alternate in suffixes; i and e are neutral and transparent; roots are never changed; any number of suffixes harmonize.
+**Overview.** A complete Finnish-type harmony system: back *a o u* alternate with front *æ ø y* in suffixes; *i* and *e* are neutral and transparent; roots never change; any number of suffixes harmonize.
 
-**Background.** In Finnish, a suffix vowel is back if the nearest **harmonic** vowel before it is back, otherwise front: *talo-ssa* ‘in the house’, *kylä-ssä* ‘in the village’, *koti-ssa* ‘at home’ (back, because of o, although i comes between), *veri-ssä* ‘in the blood’ (front: only neutral vowels).
+**Linguistic explanation.** A suffix vowel is back if the nearest **harmonic** vowel before it is back, and front otherwise. Neutral vowels are skipped when the nearest harmonic vowel is sought. A word containing only neutral vowels therefore takes front suffixes.
 
-**Sounds.**
+**Example.** Finnish *talo-ssa* ‘in the house’, *kylä-ssä* ‘in the village’, *koti-ssa* ‘at home’, *veri-ssä* ‘in the blood’.
 
 | | Back | Front |
 |---|---|---|
 | harmonic | a o u | æ ø y |
-| neutral (transparent) | | i e |
+| neutral | | i e |
 
-**Steps.**
-
-1. Define the classes: the two harmonic sets and the material harmony passes through.
-2. Put the harmony rule in a function, so it can be called again if a later change creates new suffix vowels.
-3. Write test words with `+` before each suffix; include a root with only neutral vowels, one with a neutral vowel between a back vowel and the suffix, and words with two or three suffixes.
-
-**Rule.**
+**Implementation.**
 
 ```
 class SKIP = {C, i, e}
@@ -33,96 +27,92 @@ func harmonize():
 harmonize()
 ```
 
-| Input | Output |
+| Element | Function |
 |---|---|
-| talo+ssæ | talo+ssa |
-| kylæ+ssæ | kylæ+ssæ |
-| koti+ssæ | koti+ssa |
-| veri+ssæ | veri+ssæ |
-| talo+i+ssæ | talo+i+ssa |
-| tuoli+llæ+ni | tuoli+lla+ni |
-| pøytæ+llæ | pøytæ+llæ |
-| osa+kin+pæ | osa+kin+pa |
+| `FRONT > BACK` | the two list classes pair æ > a, ø > o, y > u; i and e appear in neither list and never change |
+| `BACK SKIP*` | the trigger is a back vowel followed by any number of consonants and neutral vowels: neutral vowels are **transparent** |
+| `+ SKIP* _`, `+…` | the target must follow a morpheme boundary, so roots are not altered (**root control**) |
+| `@ltr` | the value is carried from suffix to suffix |
+| `func harmonize()` | the rule can be reapplied later in a history and run on its own from the Outline |
 
-**How it works.**
+**Worked example.**
 
-- `FRONT > BACK`: the two list classes pair æ > a, ø > o, y > u. Neutral i and e are in neither list, so they never change.
-- `BACK SKIP*`: the trigger is a back vowel, followed by any number of consonants and neutral vowels. This makes i and e **transparent**: *koti+ssæ* finds o across t and i.
-- `+ SKIP* _` and `+…`: the target must come after a morpheme boundary, so roots are left alone (**root control**). The first environment covers the first suffix vowel; the second, later ones.
-- `@ltr` carries the back value from suffix to suffix: in *osa+kin+pæ*, the suffix *-kin* has only a neutral vowel, and the back value of *osa* passes through it to *-pæ*.
-- *pøytæ* has only front harmonic vowels, so its suffix stays front.
+| Input | Output | |
+|---|---|---|
+| *talo+ssæ* | *talo+ssa* | the nearest harmonic vowel, o, is back |
+| *kylæ+ssæ* | *kylæ+ssæ* | æ is front |
+| *koti+ssæ* | *koti+ssa* | i is skipped; o is the nearest harmonic vowel |
+| *veri+ssæ* | *veri+ssæ* | no harmonic vowel precedes the suffix |
+| *talo+i+ssæ* | *talo+i+ssa* | the plural *-i-* is neutral and transparent |
+| *tuoli+llæ+ni* | *tuoli+lla+ni* | back o reaches *-llæ* across i |
+| *pøytæ+llæ* | *pøytæ+llæ* | front root |
+| *osa+kin+pæ* | *osa+kin+pa* | the back value passes through *-kin*, which contains only a neutral vowel |
 
-**Mistakes.**
+**Variations.** **Opaque** neutral vowels: remove *i* from `SKIP`, so that it interrupts the search. **Rounding harmony** in addition: a second function applied after `harmonize()`, as in the [Turkish system](cb-vowel-harmony#a-complete-system-turkish).
 
-- A feature rule (`[αback, -αfront]`) would make neutral i and e harmonize too, and pair æ with ɑ rather than a. Use list classes for harmony systems whose pairs aren’t phonetic counterparts.
-- Without `+` in a test word, nothing happens; that is root control working as intended.
+**Limitations.** Compounds, which in Finnish have a separate harmony domain for each member, must be written as separate words. Root control requires morpheme boundaries, which dictionary headwords do not contain.
 
-**Variations.**
+## A system of regressive assimilation
 
-- **Opaque neutral vowels**: remove i from `SKIP`. Harmony then stops at i, and the suffix after it keeps its front vowel.
-- **Rounding harmony as well**: add a second function for rounding and call it after `harmonize()`, as in the [Turkish system](cb-vowel-harmony#a-complete-system-turkish).
+**Overview.** Consonant clusters assimilate leftward in voicing, place, nasality and, before *l*, completely.
 
-**Limits.** Finnish compounds have a separate harmony domain for each member; write each member as a separate word. Words in a dictionary don’t contain `+`, so this root-controlled system applies to test words and paradigms written with boundaries.
+**Example.** Latin *ad* + *capiō* > *accipiō*, *in* + *legalis* > *illegalis*; Korean nasalization of stops before nasals (*pap* + *mək-* > [pammək-]).
 
-## Create a complex system of regressive assimilation
-
-**Goal.** Clusters assimilate leftward in voicing, place, nasality, and completely before l.
-
-**Background.** Several assimilations usually operate together: in Latin *ad-* + *capiō* > *accipiō*, *in-* + *legalis* > *illegalis*; Korean nasalizes stops before nasals (*pap-mək-* > *pammək-*).
-
-**Rule.**
+**Implementation.** Four rules, each copying a different property from the following sound:
 
 ```
-// 1. voicing: an obstruent takes the voicing of the next obstruent
+// 1. voicing: an obstruent takes the voicing of a following obstruent
 [+obstruent] > [αlaryngeal] / _[+obstruent, αlaryngeal]
-// 2. place: a nasal takes the place of the next consonant
+// 2. place: a nasal takes the place of a following consonant
 [+nasal, -syllabic] > [αplace] / _[-syllabic, αplace]
 // 3. nasality: a stop before a nasal becomes nasal
 [+plosive] > [+nasal, +voice] / _N
-// 4. total assimilation of n to l
+// 4. complete assimilation of n before l
 n l > 2 2
 ```
 
-| Input | Output |
-|---|---|
-| akda | agda |
-| anba | amba |
-| apma | amma |
-| inla | illa |
-| akma | aŋma |
+**Worked example.**
 
-**How it works.** Each rule copies a different part of the following sound. Rule 3 turns p into m before m in *apma*: `[+nasal]` makes the stop nasal at the same place, and `+voice` because nasals are voiced. *akma* shows rules 3 and 2 interacting: k becomes ŋ, which is already velar.
+| Input | Output | |
+|---|---|---|
+| *akda* | *agda* | rule 1: k becomes voiced |
+| *anba* | *amba* | rule 2: n becomes bilabial |
+| *apma* | *amma* | rule 3: p becomes nasal |
+| *inla* | *illa* | rule 4: n becomes l |
+| *akma* | *aŋma* | rule 3: k becomes the velar nasal |
 
-**Steps.** Test every pair of consonant types your language allows: obstruent + obstruent, nasal + obstruent, obstruent + nasal, nasal + liquid.
+**Rule interaction.** In *akma*, rule 3 creates a nasal after rule 2 has applied. Here the new nasal already has the place of the stop it replaced, so the order of rules 2 and 3 does not affect the result. With other inventories it may; test every combination of consonant types the language permits.
 
-**Mistakes.** Rule 2 must come before rule 3 if you want new nasals from rule 3 to adjust their place; here they already have the right place, so the order doesn’t matter. When you add rules, check their interactions with Trace.
+## A chain shift
 
-## Develop a chain shift
+**Overview.** Long front vowels rise one step each, and the highest diphthongizes, without merger.
 
-**Goal.** A front vowel chain shift that keeps all contrasts: each long front vowel rises one step, and the highest diphthongizes.
-
-**Rule.**
+**Implementation.**
 
 ```
 {iː eː ɛː aː} > {əi iː eː ɛː}
 ```
 
-| Input | Output |
-|---|---|
-| tiːm | təim |
-| feːt | fiːt |
-| mɛːt | meːt |
-| naːm | nɛːm |
+**Worked example.**
 
-**How it works.** A list applies every step at once, so no vowel moves twice. See [chapter 22](cb-chains) for the same shift as separate ordered rules (a drag chain), and the complete Great Vowel Shift.
+| Input | Output | |
+|---|---|---|
+| *tiːm* | *təim* | iː diphthongizes |
+| *feːt* | *fiːt* | eː rises and is not diphthongized |
+| *mɛːt* | *meːt* | ɛː rises |
+| *naːm* | *nɛːm* | aː rises |
 
-## Create a historical palatalization process
+[Chapter 22](cb-chains) gives the same shift as ordered rules and develops the complete Great Vowel Shift.
 
-**Goal.** Velars before front vowels pass through three stages: palatalized velar, postalveolar affricate, and (between vowels) fricative.
+## A historical palatalization
 
-**Background.** Romance palatalization went through such stages: Latin *centum* [k] > *[kʲ] > Italian *cento* [t͡ʃ]; in Tuscan, t͡ʃ between vowels became ʃ (*la cena* [la ˈʃeːna]).
+**Overview.** Velars before front vowels pass through three historical stages: palatalized velar, postalveolar affricate and, between vowels, fricative.
 
-**Rule.**
+**Linguistic explanation.** Palatalization of velars proceeds gradually. The velar is first fronted (*k* > *kʲ*), then **assibilated** to an affricate (*kʲ* > *t͡ʃ*), and may later be **deaffricated** in weak positions (*t͡ʃ* > *ʃ*).
+
+**Example.** Latin *centum* [k] > Italian *cento* [t͡ʃ]; in Tuscan, intervocalic /t͡ʃ/ is realized as [ʃ] (*la cena* [la ˈʃeːna]).
+
+**Implementation.** Each stage is a section, so that every intermediate form is recorded:
 
 ```
 == Palatalization ==
@@ -135,80 +125,82 @@ n l > 2 2
 t͡ʃ > ʃ / V_V
 ```
 
-| Input | Output |
-|---|---|
-| kentum | t͡ʃentum |
-| kiwitate | t͡ʃiwitate |
-| gente | d͡ʒente |
-| dekem | deʃem |
-| pake | paʃe |
-| kasa | kasa |
+The second stage needs no environment, since only front-vowel contexts produced kʲ and gʲ.
 
-**How it works.** Each stage is a section, so the results show the intermediate forms: *dekem* is *dekʲem*, then *det͡ʃem*, then *deʃem*. The second stage doesn’t need an environment: by then every kʲ is before a front vowel, because only that context created it.
+**Worked example.**
 
-**Steps.** Check the stages one by one: in Test words, a line `== Assibilation ==` runs the words below it through that section only.
+| Input | Output | |
+|---|---|---|
+| *kentum* | *t͡ʃentum* | kʲentum, then t͡ʃentum; t͡ʃ is initial and not deaffricated |
+| *kiwitate* | *t͡ʃiwitate* | the same development |
+| *gente* | *d͡ʒente* | gʲente, then d͡ʒente |
+| *dekem* | *deʃem* | dekʲem, det͡ʃem, then deʃem between vowels |
+| *pake* | *paʃe* | pakʲe, pat͡ʃe, paʃe |
+| *kasa* | *kasa* | k precedes a back vowel |
 
-**Mistakes.** Writing the whole process as `k > ʃ / V_[+front]` loses the stages and gets word-initial k wrong (it should stop at t͡ʃ).
+Each stage can be tested on its own by placing a line such as `== Assibilation ==` above the relevant test words.
 
-**Variations.** French-style: continue with `t͡ʃ > ʃ` everywhere (Old French *[t͡ʃ]* > Modern French [ʃ], *chanter*).
+**Variations.** French-type deaffrication in all positions: `t͡ʃ > ʃ` (Old French *[t͡ʃ]ánter* > Modern French *chanter* [ʃɑ̃te]).
 
-## Develop morphologically conditioned alternations
+## A morphologically conditioned alternation
 
-**Goal.** Stem-final velars palatalize before the plural *-i*, and the plural suffix is later lost, leaving the consonant change as the mark of the plural.
+**Overview.** Stem-final velars palatalize before the plural suffix *-i*; the suffix is later lost, leaving the consonant alternation as the sole mark of the plural.
 
-**Background.** Italian *amico*/*amici* [k]/[t͡ʃ]; Slavic stem alternations before front-vowel endings.
+**Example.** Italian *amico* : *amici* [k] : [t͡ʃ]. Slavic stem alternations before front-vowel endings have the same origin.
 
-**Rule.**
+**Implementation.**
 
 ```
 k > t͡ʃ / _+i
 i > 0 / +_#
 ```
 
-| Input | Output |
-|---|---|
-| amik+i | amit͡ʃ+ |
-| amik+o | amik+o |
-| kiko | kiko |
+**Worked example.**
 
-**How it works.** The first rule applies only at a boundary before *-i*; inside a morpheme (*kiko*), k before i is untouched. The second rule deletes the plural *-i*, leaving the boundary marker and the palatalized stem: the plural is now marked only by t͡ʃ. Add `write + > 0` to hide the boundary in the spelled form.
+| Input | Output | |
+|---|---|---|
+| *amik+i* | *amit͡ʃ+* | k palatalizes before the suffix; the suffix is then lost |
+| *amik+o* | *amik+o* | the singular suffix does not trigger palatalization |
+| *kiko* | *kiko* | k before i within a morpheme is unaffected |
 
-**Limits.** The sound changer can’t tell two suffixes with the same sounds apart; to restrict a change to one affix, name its sounds in the environment, as here.
+The boundary marker remains in the output; `write + > 0` removes it from the spelled form.
 
-## Create interacting sound changes with opaque rule ordering
+**Limitations.** The sound changer cannot distinguish two affixes of identical form. A change restricted to a particular affix must name its segments in the environment.
 
-**Goal.** Vowels raise before voiceless consonants; then intervocalic consonants voice. The raised vowels remain, although their cause is gone.
+## Opaque rule ordering
 
-**Background.** **Opacity** (see [chapter 18](cb-rule-ordering#opaque-rules)) makes a language’s alternations hard to state on the surface, and it is evidence for the order of changes. Canadian raising is the classic case.
+**Overview.** Vowels are raised before voiceless consonants; intervocalic consonants are then voiced. The raised vowels remain although their conditioning has disappeared.
 
-**Rule.**
+**Linguistic explanation.** This is a constructed analogue of Canadian raising ([chapter 18](cb-rule-ordering#canadian-raising)), a case of **counterbleeding**: the later rule would have prevented the earlier one, had it applied first.
+
+**Implementation.**
 
 ```
 a > e / _[-voice, -syllabic]
 [+plosive, -voice] > [+voice] / V_V
 ```
 
-| Input | Output |
-|---|---|
-| pata | peda |
-| pada | pada |
-| sakar | segar |
-| sagar | sagar |
+**Worked example.**
 
-**How it works.** Raising applies first, while t and k are still voiceless; voicing then removes the voiceless context. *peda* and *pada* now differ only in their vowels, and the reason (a voiceless consonant) is no longer visible: raising has **overapplied** from the point of view of the surface form.
+| Input | Output | |
+|---|---|---|
+| *pata* | *peda* | a is raised before voiceless t; t is then voiced |
+| *pada* | *pada* | d is voiced; no raising |
+| *sakar* | *segar* | a is raised before k; k is then voiced |
+| *sagar* | *sagar* | g is voiced; no raising |
 
-**Steps.** Reverse the two rules and compare:
+*peda* and *pada* now differ only in their vowels, and the reason for the difference, a voiceless consonant, is no longer present: raising has **overapplied**.
+
+In the opposite order, voicing **bleeds** raising and the pairs merge:
 
 ```
 [+plosive, -voice] > [+voice] / V_V
 a > e / _[-voice, -syllabic]
 ```
 
-| Input | Output |
-|---|---|
-| pata | pada |
-| pada | pada |
+| Input | Output | |
+|---|---|---|
+| *pata* | *pada* | t is voiced before raising applies |
+| *pada* | *pada* | identical |
 
-Voicing now bleeds raising: *pata* and *pada* merge.
-
-**Variations.** Add a later rule that depends on the raised vowel (`[+plosive] > [+affricate] / e_`) to see how opacity can cascade.
+**Variations.** A third rule conditioned by the raised vowel (`[+plosive] > [+affricate] / e_`) shows how opacity accumulates as a history grows.

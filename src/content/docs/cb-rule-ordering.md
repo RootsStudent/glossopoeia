@@ -1,158 +1,169 @@
 # 18. Rule ordering and interaction
 
-The same changes in a different order give a different language. This chapter explains how rules interact, names the four classic relations, and shows how to choose and check an order.
+Sound changes interact. One change can create the conditions for another, or destroy them, and the outcome depends on which applies first. The order of changes is therefore part of a language’s history, and the same set of changes in different orders yields different languages. This chapter defines the four classic ordering relations, explains opacity, and gives a method for deciding the order of interacting changes.
 
-## Why rule ordering matters
+## Sequential application
 
-Rules apply **in sequence**: the first rule to the input word, the second to the result of the first, and so on to the end. Each rule sees only the word as it stands when its turn comes. Nothing goes back to an earlier rule.
+Rules apply in the order in which they are written. Each rule operates on the output of the rule before it, and has no access to earlier forms. A single rule, by contrast, identifies all the places where it applies before making any change, so its own changes do not trigger it again (unless it is marked `@ltr`, `@rtl` or `@repeat`).
+
+The following two changes illustrate the consequences of order. Rhotacism is the change of intervocalic *s* to *r*, which in Latin proceeded through an intermediate *z*.
 
 ```
 s > z / V_V
 z > r / V_V
 ```
 
-| Input | Output |
-|---|---|
-| asa | ara |
-| aza | ara |
+| Input | Output | |
+|---|---|---|
+| *asa* | *ara* | s becomes z, which then becomes r |
+| *aza* | *ara* | original z becomes r |
 
 ```
 z > r / V_V
 s > z / V_V
 ```
 
-| Input | Output |
-|---|---|
-| asa | aza |
-| aza | ara |
+| Input | Output | |
+|---|---|---|
+| *asa* | *aza* | z > r has already applied when s becomes z |
+| *aza* | *ara* | original z becomes r |
 
-In the first order, s becomes z and then r: original s and z **merge** as r (Latin rhotacism). In the second, old z becomes r first, and then s becomes z: the two sounds **stay apart**, each shifted one step (a chain shift, chapter 22). The rules are identical; only the order differs.
+In the first order, original *s* and *z* **merge** as *r*. In the second, they remain distinct, each having moved one step: a **chain shift** ([chapter 22](cb-chains)). The rules are identical; only their order differs.
 
-## Applying rules sequentially
+## The four ordering relations
 
-Within one rule, all matches are found first and changed together. Between rules, the order is strictly top to bottom. Three tools show what happened:
+For two rules A and B, where A applies first:
 
-- **Trace** (right panel): for one word, every rule that changed it, with the form before and after.
-- **Rules** (right panel): each rule and how many test words it changed. A rule that changed nothing is marked.
-- **Sections**: `== Name ==` lines keep the form at the end of each stage (chapter 21).
+| Relation | A’s effect on B | Consequence |
+|---|---|---|
+| **feeding** | A creates contexts in which B applies | B applies more widely |
+| **bleeding** | A destroys contexts in which B would apply | B applies less widely |
+| **counterfeeding** | B would create contexts for A, but applies after it | A fails to apply where its context is now present |
+| **counterbleeding** | B would destroy A’s context, but applies after it | A applies, although its context is no longer visible |
 
-## Feeding relationships
+Feeding and bleeding describe what the earlier rule does to the later one. Counterfeeding and counterbleeding describe what the later rule would have done to the earlier one, had it applied first.
 
-Rule A **feeds** rule B when A creates the context in which B applies.
+### Feeding
+
+Raising of final *e* creates new instances of *i*; palatalization before *i* then applies to them.
 
 ```
 e > i / _#
 k > t͡ʃ / _i
 ```
 
-| Input | Output |
-|---|---|
-| ke | t͡ʃi |
+| Input | Output | |
+|---|---|---|
+| *ke* | *t͡ʃi* | e > i; then k precedes i |
+| *ki* | *t͡ʃi* | original i |
 
-Raising creates a new i, and palatalization applies to the k before it. If A feeds B and A comes first, B has more inputs.
+### Bleeding
 
-## Bleeding relationships
-
-Rule A **bleeds** rule B when A destroys the context in which B would apply.
+Loss of final vowels removes the *i* that palatalization requires.
 
 ```
 V > 0 / _#
 k > t͡ʃ / _i
 ```
 
-| Input | Output |
-|---|---|
-| aki | ak |
+| Input | Output | |
+|---|---|---|
+| *aki* | *ak* | the i that would have caused palatalization is lost first |
+| *akia* | *at͡ʃi* | apocope removes final a; the i survives, and palatalization applies |
 
-Apocope removes the i before palatalization can see it. If A bleeds B and A comes first, B has fewer inputs.
+Bleeding is a relation between rules in particular words: apocope bleeds palatalization only where the conditioning vowel is itself final.
 
-## Counterfeeding relationships
+### Counterfeeding
 
-A **counterfeeds** B when A would feed B, but comes after it: B has already applied when A creates new inputs.
+With palatalization first, the *i* produced by raising arrives too late:
 
 ```
 k > t͡ʃ / _i
 e > i / _#
 ```
 
-| Input | Output |
-|---|---|
-| ke | ki |
-| ki | t͡ʃi |
+| Input | Output | |
+|---|---|---|
+| *ke* | *ki* | palatalization has applied before e > i |
+| *ki* | *t͡ʃi* | original i |
 
-The new i of *ki* (from *ke*) came too late for palatalization. The result is a k before i, which the palatalization rule seems to have “missed”.
+The result contains *ki*, a sequence that palatalization would have changed: the rule appears not to have applied.
 
-## Counterbleeding relationships
+### Counterbleeding
 
-A **counterbleeds** B when A would bleed B, but comes after it: B applies first, and then A removes its context.
+With palatalization first, apocope removes the vowel that caused it:
 
 ```
 k > t͡ʃ / _i
 V > 0 / _#
 ```
 
-| Input | Output |
-|---|---|
-| aki | at͡ʃ |
+| Input | Output | |
+|---|---|---|
+| *aki* | *at͡ʃ* | palatalization applies; then i is lost |
 
-Palatalization applies, then the i that caused it is lost. The t͡ʃ remains as the only trace of the vowel.
+The result contains *t͡ʃ* with no following *i*: the effect of palatalization remains, but its cause has disappeared.
 
-## Opaque rules
+## Opacity
 
-A rule is **opaque** when its effect can’t be seen from the surface form alone:
+A rule is **opaque** when its operation cannot be read off the surface forms alone:
 
-- **Underapplication** (from counterfeeding): the rule’s context is on the surface, but it didn’t apply (*ki* with k before i).
-- **Overapplication** (from counterbleeding): the rule applied, but its context is gone (*at͡ʃ* with t͡ʃ and no i).
+- **Underapplication** results from counterfeeding: the context of a rule is present on the surface, but the rule did not apply (*ki*, above).
+- **Overapplication** results from counterbleeding: the rule applied, but its context is absent from the surface (*at͡ʃ*, above).
 
-Opacity is how historical linguists detect the order of changes, and it is one of the main sources of irregular-looking alternations.
+Opacity is the principal evidence for the relative chronology of changes. If a language shows overapplied palatalization, palatalization must have preceded the change that removed its context.
 
-**A classic case: Canadian raising and flapping.** In Canadian and many American Englishes, the diphthong aɪ raises to ʌɪ before voiceless consonants (*write* [ɹʌɪt], *ride* [ɹaɪd]), and t and d between vowels both become the flap ɾ. In *writer* the flap is voiced, yet the vowel is raised:
+### Canadian raising
+
+Canadian raising is the standard example of counterbleeding. In Canadian and many American varieties of English, the diphthong /aɪ/ is raised to [ʌɪ] before voiceless consonants (*write* [ɹʌɪt], *ride* [ɹaɪd]). Intervocalic /t/ and /d/ are both realized as the voiced flap [ɾ]. In *writer*, the vowel is raised although the following flap is voiced:
 
 ```
 a > ʌ / _ɪ [-voice]
 [+alveolar, +plosive] > ɾ / V_V
 ```
 
-| Input | Output |
-|---|---|
-| ɹaɪtəɹ | ɹʌɪɾəɹ |
-| ɹaɪdəɹ | ɹaɪɾəɹ |
+| Input | Output | |
+|---|---|---|
+| *ɹaɪtəɹ* | *ɹʌɪɾəɹ* | raising applies before t is flapped |
+| *ɹaɪdəɹ* | *ɹaɪɾəɹ* | d is voiced; no raising |
 
-Raising applies first, while the t is still voiceless; flapping then removes the voiceless context. That is counterbleeding, and the raising is opaque: *writer* and *rider* differ only in their vowel. In the other order, flapping bleeds raising, and the two words merge:
+Raising precedes flapping, which would otherwise have removed its context. *writer* and *rider* now differ only in their vowels. In the opposite order, flapping bleeds raising and the two words merge, a pattern also attested in some dialects:
 
 ```
 [+alveolar, +plosive] > ɾ / V_V
 a > ʌ / _ɪ [-voice]
 ```
 
-| Input | Output |
-|---|---|
-| ɹaɪtəɹ | ɹaɪɾəɹ |
-| ɹaɪdəɹ | ɹaɪɾəɹ |
+| Input | Output | |
+|---|---|---|
+| *ɹaɪtəɹ* | *ɹaɪɾəɹ* | t is already a voiced flap when raising applies |
+| *ɹaɪdəɹ* | *ɹaɪɾəɹ* | identical |
 
-Both orders are found in real dialects.
+The space in `_ɪ [-voice]` is significant: written `ɪ[-voice]`, the matrix would restrict the ɪ itself, describing a voiceless vowel.
 
-**Mistakes.** `_ɪ[-voice]` without a space means “before an ɪ that is voiceless”: the matrix narrows the sound written before it. Write `_ɪ [-voice]` for “before ɪ, then a voiceless sound”.
+## Simultaneous changes
 
-## Ordering interacting sound changes
-
-How to decide the order of your changes:
-
-1. **Follow the chronology.** If you are modelling a real history, the order is the order in which the changes happened. When it is unknown, the relations above are how you find it: an opaque result tells you one change came after another.
-2. **For a new language, decide what you want to keep apart.** Write two test words that should end up different (or the same), and try both orders.
-3. **Put stress first** if later changes depend on it, and after any change that moves it.
-4. **Group by period** with sections, so the order within each period is easy to see.
-5. **Check every word you care about** with an expected result (`word = expected`). When a later rule breaks an earlier result, the ✗ shows it at once.
-
-**Lists avoid ordering problems** within one step. `{s z} > {z r} / V_V` is a single rule: both changes happen at once, so neither feeds the other, and the result is the chain shift (s > z, z > r, no merger):
+A list rule makes several changes in a single step. Since none of them can feed or bleed another, a list expresses a set of changes that are not ordered with respect to one another:
 
 ```
 {s z} > {z r} / V_V
 ```
 
-| Input | Output |
-|---|---|
-| asa | aza |
-| aza | ara |
+| Input | Output | |
+|---|---|---|
+| *asa* | *aza* | s moves one step |
+| *aza* | *ara* | z moves one step; neither change affects the other |
 
-**See also.** [Lenition](cb-consonants#lenition) for a counterfeeding order used deliberately; [chain shifts](cb-chains) for the drag-chain order.
+The result is the chain shift obtained above by the counterfeeding order.
+
+## Determining the order
+
+When modelling an attested history, the order of changes is the chronological order, and opaque outcomes are the evidence for it. When designing a constructed language, the order is a design decision. In both cases:
+
+1. Identify pairs of changes that interact: those where one rule’s output can match the other rule’s target or environment.
+2. Write test words that distinguish the possible orders, with their expected outputs.
+3. Use **Trace** to inspect each word’s derivation, and the **Rules** tab to find rules that apply to fewer words than expected.
+4. Place stress assignment before the changes that depend on it, and again after any change that should move it.
+5. Divide long histories into sections, so that the order within each period is easy to read ([chapter 21](cb-stages)).
+
+**See also.** A deliberate counterfeeding order in [Lenition](cb-consonants#lenition); the drag-chain order of a chain shift in [chapter 22](cb-chains#expressing-a-chain-shift); bleeding in morphophonology in [Allomorphy](cb-morphophonology#allomorphy).

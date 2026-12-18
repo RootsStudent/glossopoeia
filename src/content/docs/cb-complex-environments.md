@@ -1,105 +1,110 @@
 # 17. Complex rule environments
 
-This chapter collects every tool for saying precisely where a change happens: several environments, exceptions, optional and repeated parts, long-distance conditions, and indices.
+Chapter 4 introduced the elements of an environment one at a time. Real conditioning is often more intricate: a change may require several properties at once, apply in several unrelated contexts, exclude particular cases, or depend on sounds at a distance. This chapter shows how to combine the elements precisely.
 
-## Multiple environmental conditions
+## Alternative environments
 
-**Goal.** One change in several unrelated places.
+**Overview.** A change applies in several unrelated contexts.
+
+**Linguistic explanation.** A single historical change often has a disjunctive environment. Debuccalization of *s*, for example, may occur word-initially and between vowels, two positions that do not form a natural class. Phonological notation writes such disjunctions with braces; the sound changer separates the alternatives with commas.
 
 ```
 s > h / #_, V_V, _C
 ```
 
-| Input | Output |
-|---|---|
-| sasta | hahta |
-| as | as |
+**Worked example.**
 
-**How it works.** Environments separated by commas are alternatives: the rule applies wherever **any** of them matches. *as* has its s at the end of the word, which none of the three environments covers.
-
-**Mistakes.** A comma inside `{ }` separates list items, not environments: `/ _{t k}` is “before t or k”, one environment.
+| Input | Output | |
+|---|---|---|
+| *sasta* | *hahta* | the first s is initial; the second precedes a consonant |
+| *asa* | *aha* | s is intervocalic |
+| *as* | *as* | final s matches none of the three environments |
 
 ## Combining conditions
 
-**Goal.** Require several things at once: features of the target, of both neighbours, and a position.
+**Overview.** A change requires several properties of the target and of its neighbours simultaneously.
+
+Conditions combine in three places:
+
+| Location | Meaning | Example |
+|---|---|---|
+| a matrix on the target | the target must also have these features | `s[+coda]`, `V[+stress]` |
+| a matrix in the environment | a neighbour with these features | `_[+front]` |
+| a sequence in one environment | all of these, in this order | `#C_[+nasal]V` |
 
 ```
 [+plosive, -voice, +coda] > [+glottal] / V_[+sonorant]
 ```
 
-| Input | Output |
-|---|---|
-| atma | aʔma |
-| akla | akla |
-| atta | atta |
+The rule glottalizes a voiceless plosive that closes a syllable, follows a vowel and precedes a sonorant, all at once.
 
-**How it works.** Everything in one environment must hold together: the target is a voiceless plosive at the end of its syllable, after a vowel and before a sonorant. In *akla*, k and l together begin the second syllable (an obstruent and a liquid), so k is not a coda. In *atta*, the next sound is not a sonorant.
+**Worked example.**
 
-Conditions combine in three places:
-
-| Where | Means | Example |
+| Input | Output | |
 |---|---|---|
-| a matrix on the target | “a target that also has these features” | `s[+coda]`, `V[+stress]` |
-| a matrix in the environment | “a neighbour with these features” | `_[+front]` |
-| several items in one environment | “all of these, in this order” | `#C_[+nasal]V` |
+| *atma* | *aʔma* | t is a coda, follows a and precedes the sonorant m |
+| *akla* | *akla* | k and l form the onset of the second syllable, so k is not a coda |
+| *atta* | *atta* | the following t is not a sonorant |
 
-## Optional environments
+## Optional elements
 
-**Goal.** A change that happens with or without something.
+**Overview.** A context that may or may not include a particular sound.
 
 ```
 e > i / _(C)i
 ```
 
-| Input | Output |
-|---|---|
-| ei | ii |
-| eki | iki |
-| ekti | ekti |
+**Worked example.**
 
-**How it works.** `(C)` may or may not be there. The rule raises e before i, directly or across one consonant, but not across two.
+| Input | Output | |
+|---|---|---|
+| *ei* | *ii* | i immediately follows |
+| *eki* | *iki* | one consonant intervenes |
+| *ekti* | *ekti* | two consonants intervene |
 
-**Variations.** Optional sequences: `_(C L)V`. Several optional parts: `#(C)(C)_`.
+Optional elements may be sequences, `_(C L)V`, and several may occur in one environment, `#(C)(C)_`.
 
-## Excluding particular environments
+## Exceptions
 
-**Goal.** Apply a rule everywhere except in some places.
+**Overview.** A change applies generally but not in specified contexts.
+
+**Implementation.** `unless` introduces one or more exceptions, separated by commas. A rule applies where an environment is satisfied and no exception is. Exceptions may stand without a positive environment:
 
 ```
 k > t͡ʃ / _V unless _a, _o
 ```
 
-| Input | Output |
-|---|---|
-| ki | t͡ʃi |
-| ke | t͡ʃe |
-| ka | ka |
-| ko | ko |
+**Worked example.**
 
-**How it works.** `unless` lists **exceptions**, separated by commas. The rule applies where an environment matches and no exception does. Exceptions can be given without any environment: `k > t͡ʃ unless _a`.
-
-Three other ways to exclude:
-
-| Tool | Means | Example |
+| Input | Output | |
 |---|---|---|
-| `!` | any one sound but this | `_!V`: before a non-vowel |
-| a narrower class | describe what is allowed | `_[+front]` instead of `_V unless _[+back]` |
-| `[-feature]` | a neighbour without a feature | `_[-nasal]` |
+| *ki* | *t͡ʃi* | k precedes i |
+| *ke* | *t͡ʃe* | k precedes e |
+| *ka* | *ka* | excepted before a |
+| *ko* | *ko* | excepted before o |
+
+Exclusion can also be expressed in the environment itself:
+
+| Device | Meaning | Example |
+|---|---|---|
+| `!` | any single sound that is not this | `_!V`: before a non-vowel |
+| a narrower class | state the permitted context directly | `_[+front]` rather than `_V unless _[+back]` |
+| a negative feature | a neighbour lacking a property | `_[-nasal]` |
+
+`!` requires a sound to be present, and therefore does not match at a word boundary:
 
 ```
 a > e / _!V
 ```
 
-| Input | Output |
-|---|---|
-| kak | kek |
-| kai | kai |
+| Input | Output | |
+|---|---|---|
+| *kak* | *kek* | k is not a vowel |
+| *kai* | *kai* | i is a vowel |
 
-`!` requires a sound: `_!V` doesn’t match at the end of the word. Add `_#` as a second environment if you want that.
+## Natural classes
 
-## Working with natural classes
-
-**Goal.** Define the groups of sounds your rules need, once.
+**Overview.** Sets of sounds used by several rules are defined once and named.
 
 ```
 class FRONT = {i e y ø}
@@ -109,14 +114,14 @@ SIBILANT > ʃ / _FRONT
 LIQUID > 0 / _#
 ```
 
-| Input | Output |
-|---|---|
-| sir | ʃi |
-| zel | ʃe |
+**Worked example.**
 
-**How it works.** A class can be a list of sounds or a feature matrix. In environments it matches any one member; as a target, any member. Here every sibilant before a front vowel becomes ʃ, and every final liquid is lost.
+| Input | Output | |
+|---|---|---|
+| *sir* | *ʃi* | s precedes front i; final r is lost |
+| *zel* | *ʃe* | z also becomes ʃ; final l is lost |
 
-The change `ʃ` is a sound, so every member of the class becomes exactly ʃ: z loses its voicing. To change only what you name and keep the rest, write the change as features:
+When the change is a single sound, every member of the target class becomes exactly that sound: z loses its voicing. To change only the place of articulation and preserve every other property, the change must be stated in features:
 
 ```
 class SIBILANT = [+sibilant]
@@ -124,92 +129,106 @@ class FRONT = {i e y ø}
 SIBILANT > [+postalveolar] / _FRONT
 ```
 
-| Input | Output |
-|---|---|
-| sir | ʃir |
-| zel | ʒel |
+| Input | Output | |
+|---|---|---|
+| *sir* | *ʃir* | s becomes ʃ |
+| *zel* | *ʒel* | z becomes ʒ, keeping its voicing |
 
-After the arrow, a list class can also pair with another list class of the same size, member by member (see [chapter 10](cb-vowel-harmony#features-or-lists-choosing-how-vowels-pair)).
+A class defined as a list can also be paired, member by member, with another list of the same length after the arrow ([Pairing vowels](cb-vowel-harmony#pairing-vowels-features-or-lists)).
 
 ## Long-distance conditions
 
-**Goal.** Condition a change on a sound anywhere in the word.
+**Overview.** A change depends on a sound that is not adjacent to the target.
+
+Three elements reach across intervening material:
+
+| Element | Intervening material allowed |
+|---|---|
+| `…` | anything within the word |
+| `C*` | consonants only |
+| `CLASS*` | members of the class only |
 
 ```
 r > l / r…_
+V > [+long] / _C*#
 ```
 
-| Input | Output |
-|---|---|
-| rara | rala |
-| rata | rata |
+**Worked example.**
 
-**How it works.** `…` (or `...`) is anything in between, within the word. `r…_` is “some r earlier in the word”. It also works on the right: `_…r` is “some r later in the word”.
+| Input | Output | |
+|---|---|---|
+| *rara* | *ralaː* | the second r has an r earlier in the word; the final a is the last vowel and lengthens |
+| *rata* | *rataː* | only one r; the last vowel lengthens |
 
-`C*` and other starred items are more precise: “any number of these, and nothing else”. `V > [+long] / _C*#` lengthens the last vowel of the word, because only consonants may stand between it and the end.
+`…` is appropriate for dissimilation and harmony across the word; `C*` and class repetition restrict the distance to what the process actually spans.
 
-| Pattern | Reaches across |
-|---|---|
-| `…` | anything |
-| `C*` | consonants only |
-| `CLASS*` | members of the class only (see [Transparent vowels](cb-vowel-harmony#transparent-and-opaque-vowels)) |
+## Sequences as targets
 
-## Complex sound sequences
+**Overview.** A change affects a sequence of sounds as a unit.
 
-**Goal.** Match a sequence of several sounds as the target.
+**Example.** Old English *sc* [sk] became [ʃ]: *scip* > *ship*, *fisc* > *fish*.
 
 ```
 s k > ʃ
 ```
 
-| Input | Output |
-|---|---|
-| skip | ʃip |
-| fisk | fiʃ |
+**Worked example.**
 
-**How it works.** A target can be a sequence: here s followed by k, replaced by one sound (Old English *sc* > *sh*). The parts are separated by spaces, or written together when each is a single symbol.
+| Input | Output | |
+|---|---|---|
+| *skip* | *ʃip* | the sequence sk is replaced by ʃ |
+| *fisk* | *fiʃ* | the same, word-finally |
+| *sak* | *sak* | s and k are not adjacent |
 
-### The same sound twice: indices
+## Identical sounds: indices
 
-**Goal.** Match two identical sounds, or move a sound across others.
+**Overview.** A condition requires two positions to contain the same sound.
+
+**Linguistic explanation.** Degemination, the reduction of a double consonant to a single one, applies to identical sounds only. Phonological notation marks identity with subscripts (C₁ … C₁); the sound changer writes the index directly after the class.
+
+**Implementation.** `C1` is a consonant labelled 1; every occurrence of `C1` in the rule must be the same sound. After the arrow, `1` refers to the first part of the target:
 
 ```
 C1 C1 > 1
 ```
 
-| Input | Output |
-|---|---|
-| atta | ata |
-| akta | akta |
+**Worked example.**
 
-**How it works.** `C1` is a consonant labelled 1, and every `C1` in the rule must be **the same** sound. *atta* has t twice; *akta* has two different consonants, so it doesn’t match. After the arrow, `1` is the first part of the target.
+| Input | Output | |
+|---|---|---|
+| *atta* | *ata* | two identical t’s become one |
+| *akta* | *akta* | k and t differ |
+
+Indices also allow two vowels to exchange places across a consonant:
 
 ```
 V1 C V2 > V2 C V1
 ```
 
-| Input | Output |
-|---|---|
-| tapo | topa |
+| Input | Output | |
+|---|---|---|
+| *tapo* | *topa* | a and o exchange places across p |
 
-Indices also let two vowels change places across a consonant, which a plain target reference can’t do without naming every sound.
+## Changing a single word
 
-## Change only one word
+**Overview.** A change, or an exception to a change, is restricted to one word.
 
-**Goal.** Make a change apply to one word only, or keep one word out of a change.
+**Linguistic explanation.** Sporadic changes (dissimilation in one word, a borrowing that escaped a regular change, an analogical form) affect individual lexical items. They are represented by an environment that spells out the whole word.
+
+**Implementation.** An environment extending from `#` to `#` identifies one word:
 
 ```
 p > f / #_ater#
 k > t͡ʃ / _i unless #_irk#
 ```
 
-| Input | Output |
-|---|---|
-| pater | fater |
-| pata | pata |
-| kiki | t͡ʃit͡ʃi |
-| kirk | kirk |
+**Worked example.**
 
-**How it works.** An environment can spell out the whole word around the target, from `#` to `#`. The first rule applies only to *pater*; the second applies everywhere except *kirk*. This is how to represent **sporadic** changes, borrowings that escaped a change, and analogical exceptions.
+| Input | Output | |
+|---|---|---|
+| *pater* | *fater* | the environment matches the whole word |
+| *pata* | *pata* | a different word |
+| *kiki* | *t͡ʃit͡ʃi* | the regular change applies |
+| *kirk* | *kirk* | the exception names this word |
 
-**Mistakes.** Spell the word as it is **at that point** in the history: earlier rules may already have changed it.
+The word must be spelled as it stands at that point in the history, after the effects of earlier rules.

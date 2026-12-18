@@ -1,227 +1,238 @@
 # 7. Syllable structure changes
 
-Recipes for changes that alter the shape of syllables: losing vowels, inserting them, and simplifying consonant clusters.
+Many sound changes alter the shape of syllables: vowels are lost or inserted, clusters are simplified, codas disappear. This chapter describes how the sound changer represents syllables and gives recipes for the principal changes.
 
-## How the sound changer sees syllables
+## Syllable structure
 
-Rules work on strings of sounds, but every sound also knows its place in the syllable, worked out from the vowels each time a word changes:
+A syllable consists of a **nucleus**, normally a vowel, optionally preceded by an **onset** and followed by a **coda**. A syllable without a coda is **open**; one with a coda is **closed**.
 
-- every vowel is the **nucleus** of a syllable;
-- between two vowels, the last consonant (or an obstruent followed by a liquid or glide) begins the next syllable, the **onset**; the rest end the syllable before, the **coda**;
-- consonants before the first vowel are an onset; consonants after the last vowel are a coda.
+The sound changer divides each word into syllables from its vowels, and repeats the division after every rule:
 
-| Word | Syllables |
-|---|---|
-| pasta | pas.ta |
-| patra | pa.tra |
-| akta | ak.ta |
-| strand | strand |
+- every vowel (or syllabic consonant) is a nucleus;
+- consonants before the first vowel form the first onset, and consonants after the last vowel form the last coda;
+- between two vowels, the last consonant begins the next syllable, or the last two if they are an obstruent followed by a liquid or glide (*pa.tra*, *a.kwa*); the remaining consonants close the preceding syllable.
 
-Consonants are `[+coda]` (class `CODA`) or `[-coda]` (class `ONSET`); vowels are `[+closed]` (class `CLOSED`) or `[-closed]` (class `OPEN`) depending on whether a coda follows them. Because the division is recalculated after every rule, deleting a vowel **resyllabifies** the word automatically (see the last recipe).
+| Word | Syllables | Codas |
+|---|---|---|
+| *pasta* | pas.ta | s |
+| *patra* | pa.tra | none: *tr* is a permissible onset |
+| *akta* | ak.ta | k |
+| *strand* | strand | n, d |
 
-## Syncope: deleting medial vowels
+Each consonant carries the feature [coda] (class `CODA` or `ONSET`), and each vowel carries [closed] (class `CLOSED` or `OPEN`). Because the division is repeated after every rule, a change that deletes or inserts a sound automatically **resyllabifies** the word for the rules that follow.
 
-**Goal.** Delete vowels inside the word between single consonants.
+## Syncope
 
-**Background.** **Syncope** affects weak vowels between consonants, typically unstressed ones next to the stressed syllable: Latin *calidus* > *caldus* > Italian *caldo*; *oculus* > *oclus* > *occhio*.
+**Overview.** Loss of a vowel within a word.
 
-**Rule.**
+**Linguistic explanation.** **Syncope** affects weak vowels between consonants, especially unstressed vowels adjacent to the stressed syllable, which are the shortest in the word. Loss is typically limited to positions where the resulting cluster is pronounceable, and it often applies to every other syllable, because the loss of one vowel strengthens its neighbour.
+
+**Example.** Latin *calidus* > *caldus* > Italian *caldo* ‘hot’; *oculus* > *oclus* > *occhio* ‘eye’.
+
+**Implementation.**
 
 ```
 stress first
 UNSTRESSED > 0 / VC_CV @ltr
 ```
 
-| Input | Output |
-|---|---|
-| kalidus | ˈkaldus |
-| okulus | ˈoklus |
-| patakama | ˈpatkama |
+`VC_CV` requires a single consonant on each side of the target, with a vowel beyond each, so that no cluster longer than two consonants can arise. `UNSTRESSED` restricts the change to vowels without stress. `@ltr` applies the rule from left to right, with each deletion visible to the next match.
 
-**How it works.** `VC_CV`: a vowel between single consonants, each with a vowel on its far side, so a cluster never grows beyond two consonants. `UNSTRESSED` limits it to unstressed vowels. `@ltr` applies the rule from left to right, each deletion seen by the next match: in *patakama*, losing the second a leaves *patkama*, where the third a is no longer between single consonants and survives. That alternating pattern is typical of syncope.
+**Worked example.**
 
-**Mistakes.** Without `@ltr`, every match is found in the original word and all are deleted at once, giving *patkma*, a cluster of three. Without `UNSTRESSED`, stressed vowels are lost too.
+| Input | Output | |
+|---|---|---|
+| *kalidus* | *ˈkaldus* | i is unstressed and stands between single consonants |
+| *okulus* | *ˈoklus* | u is lost in the same position |
+| *patakama* | *ˈpatkama* | the second a is lost; the third then stands after the cluster *tk* and survives |
 
-**Variations.** Syncope of only one particular vowel: `ə > 0 / VC_CV`. In words without marked stress, put a `stress` line first (chapter 14).
+Without `@ltr`, every match is identified in the original word and all are applied together, giving *patkma* with a cluster of three consonants. `@ltr` produces the alternating pattern characteristic of syncope.
 
-**See also.** [Stress-conditioned deletion](cb-stress#stress-conditioned-deletion).
+**Variations.** Syncope of one particular vowel: `ə > 0 / VC_CV`. Syncope of the vowel immediately after the stressed syllable only: [Stress-conditioned deletion](cb-stress#stress-conditioned-deletion).
 
-## Apocope: deleting final vowels
+## Apocope
 
-**Goal.** Delete unstressed final vowels.
+**Overview.** Loss of a word-final vowel.
 
-**Background.** **Apocope** removed final vowels in Old French (*murum* > *mur*), Catalan and many others. It usually spares a vowel needed to support a cluster: French kept *-e* after a cluster (*patrem* > *père*).
+**Linguistic explanation.** Final unstressed vowels are weak and frequently lost. The loss often spares vowels after a cluster, which would otherwise be left word-final, and such vowels may survive as schwa.
 
-**Rule.**
+**Example.** Latin *murum* > French *mur*; but *patrem* > *père*, where *-e* survived after the cluster *tr*.
+
+**Implementation.**
 
 ```
 stress penult
 UNSTRESSED > 0 / VC_#
 ```
 
-| Input | Output |
-|---|---|
-| muru | ˈmur |
-| patre | ˈpatre |
-| ka | ˈka |
+`VC_#` requires a single consonant before the final vowel.
 
-**How it works.** `VC_#`: a final vowel after a single consonant, itself after a vowel. In *patre* the vowel follows a cluster, so it stays (it would leave *patr*). *ka* has one syllable, which is stressed.
+**Worked example.**
 
-**Variations.** Every final vowel: `V > 0 / _#`. Only one vowel: `ə > 0 / _#`.
+| Input | Output | |
+|---|---|---|
+| *muru* | *ˈmur* | final u follows the single consonant r |
+| *patre* | *ˈpatre* | final e follows the cluster *tr* |
+| *ka* | *ˈka* | the only vowel is stressed |
 
-## Aphaeresis: deleting initial sounds
+**Variations.** Loss of every final vowel: `V > 0 / _#`.
 
-**Goal.** Delete an initial unstressed vowel.
+## Aphaeresis
 
-**Background.** **Aphaeresis** is the loss of a word-initial sound, usually an unstressed vowel: Latin *ecclesia* > Old French and English *-glise*, Greek *eleēmosynē* > English *alms*; English *(a)mend*, *(e)squire*.
+**Overview.** Loss of a word-initial sound.
 
-**Rule.**
+**Example.** Greek *eleēmosynē* > English *alms*; English *(e)squire*, *(a)mend*; Old English *cnāwan* > *know* [n].
+
+**Implementation.** Loss of an initial unstressed vowel before a consonant:
 
 ```
 stress penult
 UNSTRESSED > 0 / #_C
 ```
 
-| Input | Output |
-|---|---|
-| eskwira | ˈskwira |
-| amenda | ˈmenda |
-| aːna | ˈaːna |
+**Worked example.**
 
-**How it works.** `#_C`: at the start of the word, before a consonant. *aːna* is stressed on its first vowel.
+| Input | Output | |
+|---|---|---|
+| *eskwira* | *ˈskwira* | initial e is unstressed |
+| *amenda* | *ˈmenda* | initial a is unstressed |
+| *aːna* | *ˈaːna* | initial aː is stressed |
 
-**Variations.** Initial consonant loss is aphaeresis too: `h > 0 / #_`, or the loss of k before n in English *knee*: `k > 0 / #_n`.
+**Variations.** Loss of initial consonants: `h > 0 / #_`; `k > 0 / #_n` (*know*).
 
-## Epenthesis: inserting sounds
+## Epenthesis
 
-**Goal.** Insert a vowel to break up a final cluster.
+**Overview.** Insertion of a sound within a word, usually a vowel that breaks up a cluster.
 
-**Background.** **Epenthesis** inserts a sound inside the word, most often a vowel that splits a cluster the language doesn’t allow (Old English *ofn* > *oven*, Hindi *iskūl* from English *school*), or a consonant between two others (see [Consonant insertion](cb-consonants#consonant-insertion)).
+**Linguistic explanation.** Epenthetic vowels repair clusters that violate a language’s phonotactics. They are typically short and central (schwa) or high, and they appear between consonants of rising sonority at the end of a word, where a syllabic sonorant would otherwise be needed.
 
-**Rule.**
+**Example.** Old English *ofn* > *oven*, *setl* > *settle*; Hindi *iskūl* from English *school*.
+
+**Implementation.** `0` before the arrow denotes insertion. The environment places the vowel between a consonant and a final sonorant consonant:
 
 ```
 0 > ə / C_[+sonorant, -syllabic]#
 ```
 
-| Input | Output |
-|---|---|
-| ofn | ofən |
-| setl | setəl |
-| kast | kast |
+**Worked example.**
 
-**How it works.** A vowel is inserted between a consonant and a final sonorant consonant: the clusters *fn*, *tl* are broken, but *st* (an obstruent cluster) is left.
+| Input | Output | |
+|---|---|---|
+| *ofn* | *ofən* | f and final n are separated |
+| *setl* | *setəl* | t and final l are separated |
+| *kast* | *kast* | t is an obstruent, not a sonorant |
 
-**Variations.** Every final cluster: `0 > ə / C_C#`. Between any two consonants: `0 > ə / C_C`.
+**Variations.** Every final cluster: `0 > ə / C_C#`. Every cluster: `0 > ə / C_C`. Consonant epenthesis: [Insertion](cb-consonants#insertion).
 
-## Prothesis: inserting initial sounds
+## Prothesis
 
-**Goal.** Insert a vowel before an initial s and a consonant.
+**Overview.** Insertion of a sound at the start of a word.
 
-**Background.** **Prothesis** adds a sound at the start of the word. Western Romance added *e-* before initial *s* + consonant: Latin *schola*, *stella*, *spatha* > Spanish *escuela*, *estrella*, *espada*.
+**Example.** Western Romance inserted *e-* before initial *s* + consonant: Latin *schola*, *stella*, *spatha* > Spanish *escuela*, *estrella*, *espada*.
 
-**Rule.**
+**Implementation.**
 
 ```
 0 > e / #_sC
 ```
 
-| Input | Output |
-|---|---|
-| skola | eskola |
-| stella | estella |
-| sala | sala |
+**Worked example.**
 
-**How it works.** `#_sC`: at the start of the word, before s and a consonant.
+| Input | Output | |
+|---|---|---|
+| *skola* | *eskola* | s + consonant at the start of the word |
+| *stella* | *estella* | the same |
+| *sala* | *sala* | s is followed by a vowel |
 
-**Variations.** A glottal stop before an initial vowel (as in German): `0 > ʔ / #_V`.
+**Variations.** A glottal stop before initial vowels: `0 > ʔ / #_V`.
 
 ## Cluster simplification
 
-**Goal.** Reduce consonant clusters.
+**Overview.** One member of a consonant cluster is lost.
 
-**Background.** Clusters are simplified by losing one member, most often the one in the weakest position: the middle of three (English *castle* [ˈkɑːsl̩], *often*), or a final stop after a fricative or nasal (*last* > [lɑːs] in many dialects; *lamb*).
+**Linguistic explanation.** Clusters are simplified by losing the member in the weakest position: the middle of three consonants, or a stop after a homorganic nasal or a fricative at the end of a word.
 
-**Rule.**
+**Example.** English *castle* [ˈkɑːsl̩], *often* (t lost between s/f and a consonant); *lamb*, *climb* (final b lost after m).
+
+**Implementation.**
 
 ```
 t > 0 / s_C
 [+plosive, +voice] > 0 / N_#
 ```
 
-| Input | Output |
-|---|---|
-| kastle | kasle |
-| lamb | lam |
-| kast | kast |
+**Worked example.**
 
-**How it works.** The first rule drops t between s and a consonant; the second drops a voiced stop after a final nasal.
+| Input | Output | |
+|---|---|---|
+| *kastle* | *kasle* | t between s and l is lost |
+| *lamb* | *lam* | final b after m is lost |
+| *kast* | *kast* | t is final, not between consonants |
 
-**Variations.** The first of any two final consonants: `C > 0 / _C#`. The second: `C > 0 / C_#`. A general three-consonant reduction: `C > 0 / C_C`.
+**Variations.** The first of any two final consonants: `C > 0 / _C#`. The second: `C > 0 / C_#`. The middle of any three: `C > 0 / C_C`.
 
 ## Coda deletion
 
-**Goal.** Delete every consonant at the end of a syllable, creating open syllables.
+**Overview.** Every syllable-final consonant is lost, so that all syllables become open.
 
-**Background.** Many languages have lost codas entirely: Classical Chinese final stops were lost in Mandarin; Proto-Slavic eliminated closed syllables (the “law of open syllables”).
+**Example.** Proto-Slavic eliminated closed syllables (the “law of open syllables”); Middle Chinese final stops were lost in Mandarin.
 
-**Rule.**
+**Implementation.**
 
 ```
 CODA > 0
 ```
 
-| Input | Output |
-|---|---|
-| pasta | pata |
-| pat | pa |
-| patra | patra |
+**Worked example.**
 
-**How it works.** `CODA` is every consonant at the end of a syllable. In *patra*, t and r together begin the second syllable (*pa.tra*), so neither is a coda.
+| Input | Output | |
+|---|---|---|
+| *pasta* | *pata* | s closes the first syllable |
+| *pat* | *pa* | final t is a coda |
+| *patra* | *patra* | t and r form the onset of the second syllable |
 
-**Variations.** Only obstruent codas: `[+obstruent, +coda] > 0`. Only word-final ones: `C > 0 / _#`. Replace instead of delete, to keep the syllable weight: see [Compensatory lengthening](cb-other-processes#compensatory-lengthening).
+**Variations.** Obstruent codas only: `[+obstruent, +coda] > 0`. Word-final codas only: `C > 0 / _#`. Loss with lengthening of the preceding vowel: [Compensatory lengthening](cb-other-processes#compensatory-lengthening).
 
 ## Onset simplification
 
-**Goal.** Simplify initial clusters.
+**Overview.** An initial cluster loses or weakens one member.
 
-**Background.** Initial clusters are simplified by dropping one member: Old English *hring*, *cnāwan* > *ring*, *know*; Latin *planus* > Italian *piano*, where the liquid became a glide.
+**Example.** Latin *planus*, *clavis* > Italian *piano*, *chiave*: the liquid after an initial stop became j.
 
-**Rule.**
+**Implementation.**
 
 ```
 [+liquid] > j / #[+plosive]_
 ```
 
-| Input | Output |
-|---|---|
-| planu | pjanu |
-| klave | kjave |
-| lana | lana |
+**Worked example.**
 
-**How it works.** A liquid after an initial plosive becomes j. To delete it instead, write `0` after the arrow.
+| Input | Output | |
+|---|---|---|
+| *planu* | *pjanu* | l follows an initial plosive |
+| *klave* | *kjave* | l follows initial k |
+| *lana* | *lana* | l is itself initial |
 
-**Variations.** Drop the first of two initial consonants: `C > 0 / #_C` (*knee*, *gnaw*).
+**Variations.** Loss of the first consonant of an initial cluster: `C > 0 / #_C` (*knee*, *gnaw*).
 
 ## Resyllabification
 
-**Goal.** Let a change in one place alter syllable structure, and have later rules see the new structure.
+**Overview.** A change in one part of a word alters its syllable structure, and later changes apply to the new structure.
 
-**Background.** When a vowel is lost, the consonants around it rearrange into new syllables. In *ka.bi.da*, b begins a syllable; after syncope it ends one (*kab.da*), and a language with syllable-final devoicing then devoices it.
+**Linguistic explanation.** When a vowel is lost, the consonants on either side are regrouped into new syllables. A consonant that formerly began a syllable may now end one, and becomes subject to coda processes.
 
-**Rule.**
+**Implementation.** Syllable structure is recalculated after every rule, so no special notation is needed:
 
 ```
 V > 0 / VC_CV
 [+obstruent, +coda] > [-voice]
 ```
 
-| Input | Output |
-|---|---|
-| kabida | kapda |
-| kabda | kapda |
-| kaba | kaba |
+**Worked example.**
 
-**How it works.** Syllables are recalculated after every rule. After the first rule, *kabda* has b in a coda, so the second rule devoices it. In *kaba* b is still an onset.
+| Input | Output | |
+|---|---|---|
+| *kabida* | *kapda* | syncope gives *kab.da*; b is now a coda and devoices |
+| *kaba* | *kaba* | b remains an onset (*ka.ba*) |
 
-**Limits.** The syllable division always follows the onset rule described at the top of this chapter; it can’t be changed per language. Syllable breaks written in words (*pa.ta*) are kept in the output, but they don’t change the division the features use, and a rule can’t delete them (`. > 0` does nothing). To remove them from the spelling, add `write . > 0`.
+**Limitations.** The syllable division always follows the onset principle described at the start of this chapter; it cannot be adjusted for languages that divide clusters differently (for example, *a.kta* rather than *ak.ta*). Syllable boundaries written in the input (*pa.ta*) are preserved in the output, and rules may refer to them, but they do not alter the division used by the syllable features, and they cannot themselves be deleted by a rule; `write . > 0` removes them from the spelled form.
