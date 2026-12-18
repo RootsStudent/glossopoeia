@@ -45,6 +45,7 @@ export function referenceDoc(): string {
     ['`p` `t͡s` `aː`', 'IPA sounds, with their diacritics', 'anywhere'],
     ['`[+voice, -sonorant]`', 'A feature matrix: sounds with all these values; after the arrow, a change of these features', 'anywhere'],
     ['`[αvoice]` `[-αvoice]`', 'Agreement: the same (or opposite) value as another α in the rule', 'anywhere'],
+    ['`[αplace]` `[αmanner]` `[αlaryngeal]`', 'Agreement in a whole group of features at once: `N > [αplace] / _[αplace, -syllabic]`', 'anywhere'],
     ['`V` `STOP` `Name`', 'A class or variable (names start with a capital letter)', 'anywhere'],
     ['`V[+high]`', 'A class restricted by features', 'anywhere'],
     ['`{p t k}` `{a, ei, 0}`', 'A list: any one of the items; lists before and after the arrow pair up in order', 'anywhere'],
@@ -93,6 +94,7 @@ export function referenceDoc(): string {
     ['`[-stress, -secondary]`, `UNSTRESSED`', 'No stress.'],
     ['`[+heavy]`, `HEAVY`', 'A heavy syllable: two moras. A long vowel (aː) or a diphthong (ai, au, ai̯) is always heavy; after `weight coda`, so is any closed syllable (one ending in a consonant). Weight follows from the word, so it is matched but not changed: change [+long] or the consonants instead.'],
     ['`[-heavy]`, `[+light]`, `LIGHT`', 'A light syllable: one mora.'],
+    ['`[+closed]`, `CLOSED`', 'A closed syllable: one that ends in a consonant. `[-closed]` and `OPEN` are open syllables. Like weight, it follows from the word.'],
   ] as [string, string][]) o.push(`| ${a} | ${cell(b)} |`);
   o.push('', 'Syllables are found from the vowels: each consonant cluster between vowels gives its last consonant (or an obstruent and a liquid or glide) to the next syllable and the rest to the one before.', '');
   o.push('Statements that place stress on every word:', '');
@@ -109,6 +111,11 @@ export function referenceDoc(): string {
     ['`stress clear` · `stress secondary clear`', 'Remove all primary (or secondary) stress marks.'],
   ] as [string, string][]) o.push(`| ${a} | ${cell(b)} |`);
   o.push('', 'Rules then use stress and weight like any other feature: `[+stress, -heavy] > [+long]` lengthens stressed vowels in light syllables, `UNSTRESSED > ə / _#` reduces unstressed final vowels, and `[+secondary] > [+stress]` turns secondary stress into primary.', '');
+  o.push('', '## Tone', '');
+  o.push('Tone marks on a vowel are features. A vowel has one tone: giving it a new one replaces the old.', '');
+  o.push('| Mark | Feature |', '|---|---|');
+  for (const [m, f] of [['á', 'hightone'], ['ā', 'midtone'], ['à', 'lowtone'], ['ǎ', 'rising'], ['â', 'falling']]) o.push(`| ${m} | \`[+${f}]\` |`);
+  o.push('', 'Extra-high and extra-low marks (ő ȁ), other contours and tone letters (˥ ˦ ˧ ˨ ˩) are kept with the vowel and matched as written. Write `diacritic ◌̄ = [+long]` to use the macron for length instead of mid tone.', '');
   o.push('', '## Stress and boundaries', '');
   o.push('| Mark | Unicode | Name |', '|---|---|---|');
   for (const [c, n] of Object.entries(SUPRA_NAMES)) o.push(`| ${cell(c)} | ${hex(c)} | ${n} |`);

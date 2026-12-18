@@ -105,3 +105,13 @@ Some problems only appear when words are run, and are shown with the word’s re
 **Comments.** Use `//`, or `#` at the very start of a line. A `#` inside a rule is a word edge.
 
 **Spaces inside lists.** Without commas, `{ts s}` is two items, *ts* and *s*. With commas, `{t s, s}` is two items, *t s* and *s*.
+
+**A matrix right after a class.** `C[+voice]` is one thing: the class C narrowed to voiced sounds. To mean “a consonant, then a voiced sound”, put a space between them: `C [+voice]`.
+
+**Negation at the edge of a word.** `_!V` means “before a sound that isn’t a vowel”, so it doesn’t match at the end of a word, where there is no sound. Add the edge as another environment: `_!V, _#`.
+
+**Spelling rules that overlap.** All `read` lines apply in one pass, longest spelling first, so `ch` is read before `c` whatever the order of the lines. A sound produced by one `read` line is never changed by another; if you need two steps, write the second as a rule.
+
+**Changing weight or syllable type directly.** `[+heavy]` and `[+closed]` follow from the word, so a rule can match them but not change them. Change the vowel’s length, or add or remove a consonant.
+
+For more working patterns, see the [cookbook](sc-cookbook).

@@ -168,6 +168,10 @@ In the **Run** menu, or with ▶ in the Outline:
 
 In traces and derived etymologies, a rule that came from a function is labelled with the function: `lenite › voice › %c[-voice] > [+voice] / V_V`.
 
+## More patterns
+
+The [cookbook](sc-cookbook#functions-and-variables) has working recipes for each way of using functions: one rule on a list of sounds, two lists paired item by item, a place or a change passed as an argument, an argument narrowed with features, processes built from smaller functions, named stages without parameters, and a library of processes called in order.
+
 ## Choosing between them
 
 | Use | For |

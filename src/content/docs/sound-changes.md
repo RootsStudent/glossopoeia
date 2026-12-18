@@ -13,6 +13,8 @@ This page gives a tour of the workspace and how it connects to the dictionary. T
 - [Example sets](sc-examples): Basic, Intermediate and Advanced examples you can load and run.
 - [Notation reference](sc-reference): every feature, symbol, diacritic and class.
 
+New here? The [tutorial](sc-tutorial) walks through everything step by step, and the [cookbook](sc-cookbook) shows how to write each kind of change, from apocope to vowel harmony.
+
 ## A first rule
 
 ```
@@ -93,9 +95,9 @@ Languages that had sound changes before this notation keep them, stored with the
 
 What the current version does not do, so you can plan around it:
 
-- **Syllables are counted, not built.** `stress penult` and the [stress] feature work by counting vowels and placing the mark before a simple onset; there is no full syllable structure, so rules can’t refer to codas or syllable weight directly, and secondary stress (ˌ) is kept but has no feature.
-- **Tone has no features.** Tone diacritics and tone letters are kept with their sound and matched as written, but there is no `[+high tone]`; write tone changes with the marks themselves.
-- **Place is binary.** Place of articulation is expressed with binary features ([labial], [coronal], [dorsal], [anterior] …), so assimilation copies those features with α-variables rather than a single “place” value.
+- **Syllables follow a simple onset rule.** Between two vowels, the last consonant (or an obstruent and a liquid or glide) starts the next syllable and the rest close the one before. Stress, weight (`[+heavy]`) and closed syllables (`[+closed]`) are worked out this way; syllable breaks you write in a word (`.`) are kept, but they don’t change where the rule divides syllables.
+- **Tone has five features.** High, mid, low, rising and falling tone (á ā à ǎ â) are features; other tone marks and tone letters are kept and matched as written.
+- **No morpheme boundaries.** Rules see sounds and word edges only; there is no symbol for the boundary between a root and a suffix.
 - **Some feature combinations have no IPA letter.** When a change produces one, the closest symbol is built with diacritics, and if none fits exactly the closest one is used with a warning.
 - **Functions are per document.** A function is available in the rules where it is defined; there is no library of functions shared between languages yet.
 - **Digraphs need declaring.** `ts` is two sounds unless written `t͡s` or declared with `symbol ts = t͡s`.

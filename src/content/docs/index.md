@@ -18,7 +18,7 @@ Glossopoeia is a workspace for constructed languages: a full dictionary for ever
 | Word generator | New words that fit the language’s sounds | [Word generator](word-generator) |
 | Morphology | Roots and affixes, morphology rules, inflection tables | [Morphemes](morphology), [Inflection tables](inflection-tables) |
 | Grammar | The reference grammar as documents | [Grammar documents](grammar) |
-| Sound changes | Changes from a parent language; deriving its descendants | [Sound changes](sound-changes), [Rules](sc-rules), [Examples](sc-examples) |
+| Sound changes | Changes from a parent language; deriving its descendants | [Sound changes](sound-changes), [Tutorial](sc-tutorial), [How do I…?](sc-cookbook), [Rules](sc-rules), [Examples](sc-examples) |
 | Statistics, analysis, comparison | Counts, charts, patterns, basic vocabulary, comparing languages | [Statistics and analysis](statistics-and-analysis) |
 | Quiz | Vocabulary practice | [Quiz](quiz) |
 | Import and export | Spreadsheets and files in and out | [Import and export](import-export) |

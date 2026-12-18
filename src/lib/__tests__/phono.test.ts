@@ -295,6 +295,46 @@ test('secondary stress: placed, matched and changed', () => {
   assert.deepEqual(out('stress secondary clear', ['ˌpataˈkama']), ['pataˈkama']);
 });
 
+test('tone: features of the vowel, one tone at a time', () => {
+  assert.deepEqual(out('V > [+lowtone] / [+obstruent, +voice]_\nV > [+hightone] / [+obstruent, -voice]_\n[+obstruent] > [-voice]', ['ba', 'pa']), ['pà', 'pá']);
+  assert.deepEqual(out('V[+hightone] > [+rising] / [+lowtone]C_', ['màná']), ['mànǎ']);
+  assert.deepEqual(out('V > [-hightone]', ['á']), ['a']);
+  assert.deepEqual(out('V[-hightone, -lowtone, -midtone] > [+hightone] / [+hightone]C*_ @ltr', ['mákata']), ['mákátá']);
+});
+test('closed and open syllables', () => {
+  assert.deepEqual(out('CLOSED > [-long]', ['kaːsta', 'kaːta', 'paːn']), ['kasta', 'kaːta', 'pan']);
+  assert.deepEqual(out('stress penult\nOPEN[+stress] > [+long]', ['pata', 'pasta', 'patra']), ['ˈpaːta', 'ˈpasta', 'ˈpaːtra']);
+});
+test('agreement in a group of features: [αplace], [αlaryngeal]', () => {
+  assert.deepEqual(out('[+nasal, -syllabic] > [αplace] / _[-syllabic, αplace]', ['anpa', 'amta', 'anka', 'anfa', 'anca']), ['ampa', 'anta', 'aŋka', 'aɱfa', 'aɲca']);
+  assert.deepEqual(out('[+obstruent] > [αlaryngeal] / _[+obstruent, αlaryngeal]', ['abta', 'atba']), ['apta', 'adba']);
+  assert.match(errors('N > [+place]')[0].msg, /only used with α/);
+});
+test('spelling is read and written longest first, in one pass', () => {
+  const p = ok('read c > k\nread ch > t͡ʃ\nwrite t͡ʃ > ch\nwrite k > c\nk > t͡ʃ / _i');
+  assert.equal(run(p, 'chica').output, 't͡ʃika');
+  assert.equal(run(p, 'cica').spelled, 'chica');
+});
+test('negation before the target, and undefined names reported whole', () => {
+  assert.deepEqual(out('a > e / !V_', ['ka', 'ia']), ['ke', 'ia']);
+  assert.match(errors('VOICELESS > [+voice]')[0].msg, /Undefined name: VOICELESS\./);
+  assert.deepEqual(errors('p > b / VCV_'), []);
+});
+test('every example in the documentation gives the result shown', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const { docExamples } = await import('../../../scripts/doc-examples');
+  const dir = new URL('../../content/docs/', import.meta.url);
+  let n = 0;
+  for (const f of readdirSync(dir).filter(x => x.endsWith('.md'))) {
+    for (const ex of docExamples(readFileSync(new URL(f, dir), 'utf8'))) {
+      const p = compile(ex.code);
+      assert.deepEqual(p.diagnostics.filter(d => d.severity === 'error').map(d => d.msg), [], `${f}:${ex.line}`);
+      for (const [w, want] of ex.rows) { assert.equal(run(p, w).output, want, `${f}:${ex.line} ${w}`); n++; }
+    }
+  }
+  assert.ok(n > 150, `only ${n} documented results found`);
+});
+
 test('the dictionary runs the phonological notation and keeps earlier rules stored', () => {
   assert.equal(defaultConfig().mode, 'phono');
   assert.equal(normalize(null).mode, 'phono');

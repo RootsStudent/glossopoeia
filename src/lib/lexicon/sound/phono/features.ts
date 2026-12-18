@@ -54,8 +54,22 @@ export const FEATURES: FeatureDef[] = [
   { name: 'long', group: 'Length and stress', desc: 'Long: aː, tː. Written with ː. A long vowel has two moras.' },
   { name: 'stress', group: 'Length and stress', desc: 'Primary stress: the vowel after a ˈ mark. Consonants have no value. Changing it moves the ˈ mark; the word’s other primary stress goes.', aliases: ['stressed', 'primary'] },
   { name: 'secondary', group: 'Length and stress', desc: 'Secondary stress: the vowel after a ˌ mark. Changing it adds or removes the ˌ mark.', aliases: ['secondarystress', 'sec'] },
+  { name: 'closed', group: 'Length and stress', desc: 'A vowel in a closed syllable: one that ends in a consonant (pas in pas.ta). [-closed] is an open syllable. It follows from the word: add or remove consonants to change it.', aliases: ['checked'] },
   { name: 'heavy', group: 'Length and stress', desc: 'A vowel in a heavy (two-mora) syllable: a long vowel or a diphthong, and, after  weight coda , any closed syllable. It follows from the word: change [long] or the consonants instead.', aliases: ['bimoraic'] },
+  // tone: one tone per vowel; setting one takes the others away
+  { name: 'hightone', group: 'Tone', desc: 'High tone: á. Consonants have no value.', aliases: ['h', 'hi-tone'] },
+  { name: 'midtone', group: 'Tone', desc: 'Mid tone: ā.', aliases: ['m', 'mid-tone'] },
+  { name: 'lowtone', group: 'Tone', desc: 'Low tone: à.', aliases: ['l', 'lo-tone'] },
+  { name: 'rising', group: 'Tone', desc: 'Rising tone: ǎ.', aliases: ['risingtone', 'lh'] },
+  { name: 'falling', group: 'Tone', desc: 'Falling tone: â.', aliases: ['fallingtone', 'hl'] },
 ];
+/** the features [αplace], [αmanner] and [αlaryngeal] agree on */
+export const FEATURE_GROUPS: Record<string, string[]> = {
+  place: ['labial', 'round', 'labiodental', 'coronal', 'anterior', 'distributed', 'dorsal', 'high', 'low', 'front', 'back', 'pharyngeal'],
+  manner: ['sonorant', 'approximant', 'continuant', 'nasal', 'lateral', 'strident', 'delayed', 'tap', 'trill'],
+  laryngeal: ['voice', 'spread', 'constricted'],
+};
+export const TONES = ['hightone', 'midtone', 'lowtone', 'rising', 'falling'];
 
 /* ───────────── names for places and manners ─────────────
    [+velar] matches every velar consonant; in a change it moves the sound to the velar place, keeping its manner and voicing.
@@ -84,6 +98,9 @@ export const NAMED_FEATURES: FeatureDef[] = [
   manner('sibilant', 'Hissing and hushing sounds: s z ʃ ʒ ɕ ʂ and their affricates.', { strident: '+', coronal: '+' }, { strident: '+' }),
   manner('liquid', 'l and r sounds: l ɾ r ɹ ʎ.', { consonantal: '+', sonorant: '+', approximant: '+', nasal: '-' }, { consonantal: '+', sonorant: '+', approximant: '+', continuant: '+', nasal: '-', delayed: '-' }),
   manner('glide', 'Semivowels: j w ɥ ɰ.', { consonantal: '-', sonorant: '+' }, { consonantal: '-', sonorant: '+', approximant: '+', continuant: '+', nasal: '-', lateral: '-', trill: '-', tap: '-' }, ['semivowel']),
+  { name: 'place', group: 'Agreement', desc: 'Only with α: [αplace] agrees in every place feature, so a nasal takes the place of the next consonant with  N > [αplace] / _[αplace, -syllabic] .' },
+  { name: 'manner', group: 'Agreement', desc: 'Only with α: [αmanner] agrees in every manner feature (sonorant, continuant, nasal, lateral, strident, delayed release, tap, trill, approximant).' },
+  { name: 'laryngeal', group: 'Agreement', desc: 'Only with α: [αlaryngeal] agrees in voicing, aspiration and glottalization.' },
   { name: 'obstruent', group: 'Opposites', desc: 'The same as [-sonorant]: stops, fricatives, affricates.', inverse: 'sonorant', aliases: ['obs'] },
   { name: 'voiceless', group: 'Opposites', desc: 'The same as [-voice].', inverse: 'voice', aliases: ['unvoiced'] },
   { name: 'unrounded', group: 'Opposites', desc: 'The same as [-round].', inverse: 'round' },
@@ -98,7 +115,7 @@ export const namedFeature = (name: string) => { const f = NAMED.get(name); retur
 /** the feature an opposite stands for ([obstruent] → sonorant) */
 export const inverseOf = (name: string) => NAMED.get(name)?.inverse ?? null;
 /** features of the word rather than the sound: kept out of symbols */
-export const PROSODIC = new Set(['stress', 'secondary', 'heavy']);
+export const PROSODIC = new Set(['stress', 'secondary', 'heavy', 'closed']);
 
 export const FEATURE_NAMES = FEATURES.map(f => f.name);
 export const ALL_FEATURES: FeatureDef[] = [...FEATURES, ...NAMED_FEATURES];
@@ -139,7 +156,7 @@ const STRIDENT_PLACES = new Set<Place>(['labiodental', 'alveolar', 'postalveolar
 function consonant(place: Place, manner: Manner, voiced: boolean): Bundle {
   const b: Bundle = {};
   for (const f of FEATURE_NAMES) b[f] = '-';
-  b.tense = '0'; b.anterior = '0'; b.distributed = '0'; b.stress = '0'; b.secondary = '0'; b.heavy = '0';
+  b.tense = '0'; b.anterior = '0'; b.distributed = '0'; b.stress = '0'; b.secondary = '0'; b.heavy = '0'; b.closed = '0'; for (const t of TONES) b[t] = '0';
   Object.assign(b, PLACE[place]);
   b.consonantal = '+';
   b.voice = voiced ? '+' : '-';
@@ -257,8 +274,9 @@ export const DIACRITICS: DiacriticDef[] = [
   D('\u031F', 'advanced', {}), D('\u0308', 'centralized', {}), D('\u033D', 'mid-centralized', {}),
   D('\u031D', 'raised', {}), D('\u031E', 'lowered', {}), D('\u0339', 'more rounded', {}), D('\u031C', 'less rounded', {}), D('˞', 'rhoticity', {}),
   D('\u033C', 'linguolabial', {}), D('\u0334', 'velarized or pharyngealized', {}),
-  D('\u030B', 'extra-high tone', {}), D('\u0301', 'high tone (or stress)', {}), D('\u0304', 'mid tone (or length, if you declare it)', {}), D('\u0300', 'low tone', {}),
-  D('\u030F', 'extra-low tone', {}), D('\u030C', 'rising tone', {}), D('\u0302', 'falling tone', {}), D('\u1DC4', 'high rising tone', {}), D('\u1DC5', 'low rising tone', {}), D('\u1DC8', 'rising-falling tone', {}),
+  D('\u0301', 'high tone', { hightone: '+' }, 'some spellings use it for stress: write ˈ, or  read á > ˈa '), D('\u0304', 'mid tone', { midtone: '+' }, 'declare  diacritic ◌̄ = [+long]  to use it for length'), D('\u0300', 'low tone', { lowtone: '+' }),
+  D('\u030C', 'rising tone', { rising: '+' }), D('\u0302', 'falling tone', { falling: '+' }), D('\u030B', 'extra-high tone', {}),
+  D('\u030F', 'extra-low tone', {}), D('\u1DC4', 'high rising tone', {}), D('\u1DC5', 'low rising tone', {}), D('\u1DC8', 'rising-falling tone', {}),
   D('˥', 'extra-high tone letter', {}), D('˦', 'high tone letter', {}), D('˧', 'mid tone letter', {}), D('˨', 'low tone letter', {}), D('˩', 'extra-low tone letter', {}),
   D('ꜛ', 'upstep', {}), D('ꜜ', 'downstep', {}),
 ];

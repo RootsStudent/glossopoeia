@@ -31,6 +31,7 @@ Every feature, symbol, diacritic and built-in class the sound change engine know
 | `p` `t͡s` `aː` | IPA sounds, with their diacritics | anywhere |
 | `[+voice, -sonorant]` | A feature matrix: sounds with all these values; after the arrow, a change of these features | anywhere |
 | `[αvoice]` `[-αvoice]` | Agreement: the same (or opposite) value as another α in the rule | anywhere |
+| `[αplace]` `[αmanner]` `[αlaryngeal]` | Agreement in a whole group of features at once: `N > [αplace] / _[αplace, -syllabic]` | anywhere |
 | `V` `STOP` `Name` | A class or variable (names start with a capital letter) | anywhere |
 | `V[+high]` | A class restricted by features | anywhere |
 | `{p t k}` `{a, ei, 0}` | A list: any one of the items; lists before and after the arrow pair up in order | anywhere |
@@ -85,7 +86,13 @@ Every place and manner of articulation also has a name you can use as a feature:
 | `long` |  | Length and stress | Long: aː, tː. Written with ː. A long vowel has two moras. |
 | `stress` | `stressed` `primary` | Length and stress | Primary stress: the vowel after a ˈ mark. Consonants have no value. Changing it moves the ˈ mark; the word’s other primary stress goes. |
 | `secondary` | `secondarystress` `sec` | Length and stress | Secondary stress: the vowel after a ˌ mark. Changing it adds or removes the ˌ mark. |
+| `closed` | `checked` | Length and stress | A vowel in a closed syllable: one that ends in a consonant (pas in pas.ta). [-closed] is an open syllable. It follows from the word: add or remove consonants to change it. |
 | `heavy` | `bimoraic` | Length and stress | A vowel in a heavy (two-mora) syllable: a long vowel or a diphthong, and, after  weight coda , any closed syllable. It follows from the word: change [long] or the consonants instead. |
+| `hightone` | `h` `hi-tone` | Tone | High tone: á. Consonants have no value. |
+| `midtone` | `m` `mid-tone` | Tone | Mid tone: ā. |
+| `lowtone` | `l` `lo-tone` | Tone | Low tone: à. |
+| `rising` | `risingtone` `lh` | Tone | Rising tone: ǎ. |
+| `falling` | `fallingtone` `hl` | Tone | Falling tone: â. |
 | `bilabial` |  | Places | Both lips: p b m ɸ β ʙ. |
 | `dental` |  | Places | Tongue tip or blade on the teeth: θ ð t̪. |
 | `alveolar` |  | Places | Tongue tip on the alveolar ridge: t d n s z r l. |
@@ -103,6 +110,9 @@ Every place and manner of articulation also has a name you can use as a feature:
 | `sibilant` |  | Manners | Hissing and hushing sounds: s z ʃ ʒ ɕ ʂ and their affricates. |
 | `liquid` |  | Manners | l and r sounds: l ɾ r ɹ ʎ. |
 | `glide` | `semivowel` | Manners | Semivowels: j w ɥ ɰ. |
+| `place` |  | Agreement | Only with α: [αplace] agrees in every place feature, so a nasal takes the place of the next consonant with  N > [αplace] / _[αplace, -syllabic] . |
+| `manner` |  | Agreement | Only with α: [αmanner] agrees in every manner feature (sonorant, continuant, nasal, lateral, strident, delayed release, tap, trill, approximant). |
+| `laryngeal` |  | Agreement | Only with α: [αlaryngeal] agrees in voicing, aspiration and glottalization. |
 | `obstruent` | `obs` | Opposites | The same as [-sonorant]: stops, fricatives, affricates. |
 | `voiceless` | `unvoiced` | Opposites | The same as [-voice]. |
 | `unrounded` |  | Opposites | The same as [-round]. |
@@ -130,6 +140,8 @@ Every place and manner of articulation also has a name you can use as a feature:
 | `UNSTRESSED` | `[+syllabic, -stress, -secondary]` | vowels with no stress |
 | `HEAVY` | `[+syllabic, +heavy]` | vowels of heavy (two-mora) syllables |
 | `LIGHT` | `[+syllabic, -heavy]` | vowels of light (one-mora) syllables |
+| `CLOSED` | `[+syllabic, +closed]` | vowels of closed syllables (ending in a consonant) |
+| `OPEN` | `[+syllabic, -closed]` | vowels of open syllables |
 
 Define a class with the same name to replace a built-in one in your rules.
 
@@ -321,13 +333,13 @@ Marks with features change the sound’s features; the others are kept with the 
 | ˞ | U+02DE | rhoticity | kept as written |
 | ◌̼ | U+033C | linguolabial | kept as written |
 | ◌̴ | U+0334 | velarized or pharyngealized | kept as written |
+| ◌́ | U+0301 | high tone (some spellings use it for stress: write ˈ, or  read á > ˈa ) | `+hightone` |
+| ◌̄ | U+0304 | mid tone (declare  diacritic ◌̄ = [+long]  to use it for length) | `+midtone` |
+| ◌̀ | U+0300 | low tone | `+lowtone` |
+| ◌̌ | U+030C | rising tone | `+rising` |
+| ◌̂ | U+0302 | falling tone | `+falling` |
 | ◌̋ | U+030B | extra-high tone | kept as written |
-| ◌́ | U+0301 | high tone (or stress) | kept as written |
-| ◌̄ | U+0304 | mid tone (or length, if you declare it) | kept as written |
-| ◌̀ | U+0300 | low tone | kept as written |
 | ◌̏ | U+030F | extra-low tone | kept as written |
-| ◌̌ | U+030C | rising tone | kept as written |
-| ◌̂ | U+0302 | falling tone | kept as written |
 | ◌᷄ | U+1DC4 | high rising tone | kept as written |
 | ◌᷅ | U+1DC5 | low rising tone | kept as written |
 | ◌᷈ | U+1DC8 | rising-falling tone | kept as written |
@@ -350,6 +362,7 @@ Stress is written in the word with ˈ (primary) and ˌ (secondary) before the sy
 | `[-stress, -secondary]`, `UNSTRESSED` | No stress. |
 | `[+heavy]`, `HEAVY` | A heavy syllable: two moras. A long vowel (aː) or a diphthong (ai, au, ai̯) is always heavy; after `weight coda`, so is any closed syllable (one ending in a consonant). Weight follows from the word, so it is matched but not changed: change [+long] or the consonants instead. |
 | `[-heavy]`, `[+light]`, `LIGHT` | A light syllable: one mora. |
+| `[+closed]`, `CLOSED` | A closed syllable: one that ends in a consonant. `[-closed]` and `OPEN` are open syllables. Like weight, it follows from the word. |
 
 Syllables are found from the vowels: each consonant cluster between vowels gives its last consonant (or an obstruent and a liquid or glide) to the next syllable and the rest to the one before.
 
@@ -368,6 +381,21 @@ Statements that place stress on every word:
 | `stress clear` · `stress secondary clear` | Remove all primary (or secondary) stress marks. |
 
 Rules then use stress and weight like any other feature: `[+stress, -heavy] > [+long]` lengthens stressed vowels in light syllables, `UNSTRESSED > ə / _#` reduces unstressed final vowels, and `[+secondary] > [+stress]` turns secondary stress into primary.
+
+
+## Tone
+
+Tone marks on a vowel are features. A vowel has one tone: giving it a new one replaces the old.
+
+| Mark | Feature |
+|---|---|
+| á | `[+hightone]` |
+| ā | `[+midtone]` |
+| à | `[+lowtone]` |
+| ǎ | `[+rising]` |
+| â | `[+falling]` |
+
+Extra-high and extra-low marks (ő ȁ), other contours and tone letters (˥ ˦ ˧ ˨ ˩) are kept with the vowel and matched as written. Write `diacritic ◌̄ = [+long]` to use the macron for length instead of mid tone.
 
 
 ## Stress and boundaries

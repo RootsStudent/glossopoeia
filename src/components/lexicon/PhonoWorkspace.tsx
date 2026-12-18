@@ -493,7 +493,9 @@ function FeaturesPanel({ prog, insert }: { prog: Program; insert: (t: string) =>
           <ul className="ph-feats">{shown.filter(f => f.group === g).map(f => (
             <li key={f.name} className={open === f.name ? 'open' : ''}>
               <div className="ph-frow"><button type="button" className="ph-link mono" onClick={() => setOpen(open === f.name ? null : f.name)} aria-expanded={open === f.name}>{f.name}</button>
-                <button type="button" className="ph-ins" onClick={() => insert(`[+${f.name}]`)}>+</button><button type="button" className="ph-ins" onClick={() => insert(`[-${f.name}]`)}>−</button>
+                {f.group === 'Agreement'
+                  ? <button type="button" className="ph-ins" onClick={() => insert(`[α${f.name}]`)} aria-label={`Insert [α${f.name}]`}>α</button>
+                  : <><button type="button" className="ph-ins" onClick={() => insert(`[+${f.name}]`)}>+</button><button type="button" className="ph-ins" onClick={() => insert(`[-${f.name}]`)}>−</button></>}
                 {f.aliases && f.aliases.length > 0 && <small className="mono d-dim">{f.aliases.join(' ')}</small>}</div>
               <small>{f.desc}</small>
               {open === f.name && <div className="ph-holders"><span><b>+</b> <span className="ph-ipa">{holders(f.name, '+').join(' ') || '—'}</span></span><span><b>−</b> <span className="ph-ipa">{holders(f.name, '-').slice(0, 80).join(' ')}</span></span></div>}

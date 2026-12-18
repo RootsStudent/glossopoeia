@@ -77,7 +77,8 @@ Write the mark alone or on a dotted circle (◌) so it’s easy to see. A declar
 - **Length** is the feature [long], written ː: `V > [+long] / _#`. Geminates can be written as two consonants (`tt`) or as a long one (`tː`); they are different spellings, so choose one.
 - **Stress** is written with ˈ before the stressed syllable, and has a full section of its own on [Rules and rule order](sc-rules#stress): `stress penult` places it, `[+stress]` and `STRESSED` match it, and `V > [+stress]` moves it.
 - **Stress marks** ˈ ˌ, the syllable break `.`, the linking mark ‿ and the group marks | ‖ are **transparent**: rules skip over them, so `p > b / V_V` changes *aˈpa* to *aˈba*, and the mark stays where it was.
-- **Tone** marks (á à â ǎ ā ő ȁ and their combinations) and tone letters (˥ ˦ ˧ ˨ ˩) belong to their sound and are kept through every change. Tone has no features; match and change it with the marks themselves.
+- **Tone** marks are features of the vowel: á `[+hightone]`, ā `[+midtone]`, à `[+lowtone]`, ǎ `[+rising]`, â `[+falling]`. A vowel has one tone, and giving it a new one replaces the old: `V > [+lowtone] / [+voice, -sonorant]_` turns *bá* into *bà*. Other tone marks (ő ȁ, and the contours ᷄ ᷅ ᷈) and tone letters (˥ ˦ ˧ ˨ ˩) belong to their sound and are kept through every change; match them as written. See [Tone](sc-cookbook#tone) in the cookbook.
+- **Closed and open syllables**: `[+closed]` is a vowel in a syllable that ends in a consonant, `[-closed]` one in an open syllable (built-in classes `CLOSED` and `OPEN`). Like stress, it follows from the word.
 
 ## Spelling in and out
 
@@ -90,7 +91,7 @@ write t͡ʃ > ch
 write aː > ā
 ```
 
-`read` lines turn the spelling of each source word into the sounds the rules work on; `write` lines turn the result back into spelling. Each is a plain replacement, applied in the order written. When words are derived, the result before `write` becomes the entry’s IPA, and the result after it becomes the headword; under Test words, a spelled result is shown after the IPA in ‹angle brackets›.
+`read` lines turn the spelling of each source word into the sounds the rules work on; `write` lines turn the result back into spelling. All the `read` lines apply together, in one pass through the word: where several could apply at the same place, the longest spelling wins, so with `read c > k` and `read ch > t͡ʃ`, *chica* is read as *t͡ʃika*, not *khika*, whatever the order of the lines. A sound produced by one line is never changed again by another. `write` lines work the same way. When words are derived, the result before `write` becomes the entry’s IPA, and the result after it becomes the headword; under Test words, a spelled result is shown after the IPA in ‹angle brackets›.
 
 ## Unicode
 

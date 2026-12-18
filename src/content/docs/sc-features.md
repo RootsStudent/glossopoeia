@@ -12,7 +12,8 @@ Every sound has a value for each feature: `+`, `-`, or (for features that don’
 | Manner | `continuant` `nasal` `lateral` `strident` `delayed` (delayed release) `tap` `trill` `click` |
 | Laryngeal | `voice` `spread` (spread glottis) `constricted` (constricted glottis) |
 | Place | `labial` `round` `labiodental` `coronal` `anterior` `distributed` `dorsal` `high` `low` `front` `back` `tense` `pharyngeal` |
-| Length and stress | `long` `stress` `secondary` `heavy` (see [Stress](sc-rules#stress)) |
+| Length and stress | `long` `stress` `secondary` `heavy` `closed` (see [Stress](sc-rules#stress)) |
+| Tone | `hightone` `midtone` `lowtone` `rising` `falling` (á ā à ǎ â) |
 
 Some points of interpretation:
 
@@ -113,10 +114,12 @@ A Greek letter in place of + or − stands for “the same value as wherever els
 An obstruent takes the voicing of the obstruent after it: *akda* > *agda*, *agta* > *akta*.
 
 ```
-[+nasal] > [αlabial, βcoronal, γdorsal] / _[-syllabic, αlabial, βcoronal, γdorsal]
+[+nasal] > [αplace] / _[-syllabic, αplace]
 ```
 
-A nasal takes the place of the following consonant: *anpa* > *ampa*, *anka* > *aŋka*, *amta* > *anta*.
+A nasal takes the place of the following consonant: *anpa* > *ampa*, *anka* > *aŋka*, *amta* > *anta*. `[αplace]` is shorthand for agreeing in every place feature at once (labial, round, labiodental, coronal, anterior, distributed, dorsal, high, low, front, back, pharyngeal). There are two more groups: `[αmanner]` (sonorant, approximant, continuant, nasal, lateral, strident, delayed release, tap, trill) and `[αlaryngeal]` (voice, spread and constricted glottis). Each group letter is independent of the others, so `[αplace, αlaryngeal]` copies both.
+
+To agree in only some place features, name them: `[αlabial, βcoronal, γdorsal]` copies the major places but not the exact tongue position.
 
 - Use α β γ δ ε ζ η θ for as many independent values as you need.
 - `-α` means the opposite value: `[αback, -αfront]` makes a vowel front exactly when it is not back.

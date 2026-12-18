@@ -26,6 +26,8 @@ export const NAV: { group: string; pages: { slug: string; title: string }[] }[] 
   ] },
   { group: 'Sound changes', pages: [
     { slug: 'sound-changes', title: 'Overview and workspace' },
+    { slug: 'sc-tutorial', title: 'Tutorial: step by step' },
+    { slug: 'sc-cookbook', title: 'How do I…? (cookbook)' },
     { slug: 'sc-rules', title: 'Rules and rule order' },
     { slug: 'sc-ipa', title: 'IPA, diacritics and Unicode' },
     { slug: 'sc-features', title: 'Features and natural classes' },

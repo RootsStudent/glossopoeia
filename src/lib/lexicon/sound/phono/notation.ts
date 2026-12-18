@@ -17,7 +17,7 @@
    Everything is parsed into elements (sounds, feature matrices, classes, lists, optional parts …),
    rules are compiled to patterns, and run() applies them in order to a word split into segments. */
 
-import { ALL_FEATURES, featureName, inverseOf, Inventory, namedFeature, segKey, segText, suggest, wordText, type Bundle, type Segment, type StressMark, type Val } from './features';
+import { ALL_FEATURES, FEATURE_GROUPS, featureName, inverseOf, TONES, Inventory, namedFeature, segKey, segText, suggest, wordText, type Bundle, type Segment, type StressMark, type Val } from './features';
 
 export type Severity = 'error' | 'warning' | 'info';
 export interface Diagnostic { line: number; col: number; end: number; severity: Severity; msg: string }
@@ -78,9 +78,13 @@ export const BUILTIN_CLASSES: [string, string, string][] = [
   ['UNSTRESSED', '[+syllabic, -stress, -secondary]', 'vowels with no stress'],
   ['HEAVY', '[+syllabic, +heavy]', 'vowels of heavy (two-mora) syllables'],
   ['LIGHT', '[+syllabic, -heavy]', 'vowels of light (one-mora) syllables'],
+  ['CLOSED', '[+syllabic, +closed]', 'vowels of closed syllables (ending in a consonant)'],
+  ['OPEN', '[+syllabic, -closed]', 'vowels of open syllables'],
 ];
 
 /* ───────────── small helpers ───────────── */
+/** a matrix as written: [αplace] stays one entry */
+const mxText = (mx: MxEntry[]) => [...new Set(mx.map(x => x.greek?.includes(':') ? x.v + x.greek.split(':')[0] : x.v + (x.greek ?? '') + x.f))].join(', ');
 const isUpperStart = (c: string) => /[A-Z]/.test(c);
 const SPECIAL = new Set([...'[]{}()#_…*!,%/>→']);
 /** split at a character outside brackets; returns [text, column] parts */
@@ -119,7 +123,7 @@ function findArrow(s: string): { i: number; len: number; bad?: boolean } | null 
 
 /** a list item as text, for traces: p, t͡s, [+voice] */
 function itemText(es: Elem[]): string {
-  return es.map(e => e.t === 'seg' ? segText(e.seg) : e.t === 'null' ? '0' : e.t === 'cls' ? e.name : e.t === 'mx' ? `[${e.mx.map(x => x.v + (x.greek ?? '') + x.f).join(', ')}]` : '…').join('');
+  return es.map(e => e.t === 'seg' ? segText(e.seg) : e.t === 'null' ? '0' : e.t === 'cls' ? e.name : e.t === 'mx' ? `[${mxText(e.mx)}]` : '…').join('');
 }
 
 /* ───────────── the compiler ───────────── */
@@ -238,6 +242,12 @@ export function compile(text: string): Program {
         ok = false; continue;
       }
       let v: '+' | '-' = mm[1] === '-' || mm[1] === '−' ? '-' : '+';
+      const group = FEATURE_GROUPS[name];
+      if (group) {
+        if (!mm[2]) { err(src, `${name} is only used with α, to agree: [α${name}]`); ok = false; continue; }
+        for (const f of group) out.push({ f, v, greek: `${mm[2]}${name}:${f}`, src });
+        continue;
+      }
       const inv0 = inverseOf(name);
       const f = inv0 ?? name;
       if (inv0) v = v === '+' ? '-' : '+';
@@ -345,8 +355,15 @@ export function compile(text: string): Program {
         out.push({ t: 'star', inner: prev, src: { ...prev.src, end: col0 + i + 1 } }); i++; continue;
       } else if (c === '!') {
         if (ctx !== 'env') { bad(i, i + 1, '! (anything but) is used in environments, e.g. _!V'); i++; continue; }
-        const rest = parseSeq(s.slice(i + 1).match(/^(\[[^\]]*\]|\{[^}]*\}|%?[A-Za-z][A-Za-z0-9_-]*|[^\s\[\]{}()#_…*!,%]+?(?=[\s\[\]{}()#_…*!,%]|$|[A-Z]))/u)?.[0] ?? '', col0 + i + 1, line, 'pattern');
-        const len = (s.slice(i + 1).match(/^(\[[^\]]*\]|\{[^}]*\}|%?[A-Za-z][A-Za-z0-9_-]*|[^\s\[\]{}()#_…*!,%]+?(?=[\s\[\]{}()#_…*!,%]|$|[A-Z]))/u)?.[0] ?? '').length;
+        let tok = s.slice(i + 1).match(/^(\[[^\]]*\]|\{[^}]*\}|%?[A-Za-z][A-Za-z0-9_-]*|[^\s\[\]{}()#_…*!,%]+?(?=[\s\[\]{}()#_…*!,%]|$|[A-Z]))/u)?.[0] ?? '';
+        if (/^[A-Z]/.test(tok)) {
+          // a name: the longest defined one (!V_ is !V then _)
+          let k = tok.length;
+          for (; k > 0; k--) { const cand = tok.slice(0, k); if (valueLines.has(cand) || BUILTIN_CLASSES.some(b => b[0] === cand)) break; }
+          if (k > 0) tok = tok.slice(0, k); else tok = tok.replace(/_.*$/, '');
+        } else if (tok.startsWith('%')) tok = tok.replace(/_.*$/, '');
+        const rest = parseSeq(tok, col0 + i + 1, line, 'pattern');
+        const len = tok.length;
         if (!rest || rest.length !== 1) { bad(i, i + 1 + len, '! is followed by one sound, class or matrix'); i += 1 + Math.max(len, 1); continue; }
         el = { t: 'not', inner: rest[0], src: at(i + 1 + len) }; i += 1 + len;
       } else if (c === '%') {
@@ -366,7 +383,14 @@ export function compile(text: string): Program {
         const m = /^[A-Z][A-Za-z0-9_-]*/.exec(s.slice(i))![0];
         // the longest defined name at the start of the run (VCV is V C V; Vn is V n)
         let name = '', k = m.length;
-        for (; k > 0; k--) { const cand = m.slice(0, k); if (valueLines.has(cand) || BUILTIN_CLASSES.some(b => b[0] === cand)) { name = cand; break; } }
+        const known = (x: string) => valueLines.has(x) || BUILTIN_CLASSES.some(b => b[0] === x);
+        for (; k > 0; k--) { const cand = m.slice(0, k); if (known(cand)) { name = cand; break; } }
+        // a run of capitals that isn't made of defined names (VOICELESS, not V O ICELESS) is one undefined name
+        const word = m.split('_')[0].replace(/[0-9]+$/, '');
+        if (name && name !== word && /^[A-Z][A-Z0-9-]+$/.test(word)) {
+          const splits = (w: string): boolean => !w || [...Array(w.length).keys()].some(j => known(w.slice(0, j + 1)) && splits(w.slice(j + 1)));
+          if (!splits(word)) { name = ''; }
+        }
         if (!name) {
           const sg = suggest(m, [...valueLines.keys(), ...BUILTIN_CLASSES.map(b => b[0])]);
           const fn = [...funcNames].find(f => f.toLowerCase() === m.toLowerCase());
@@ -968,6 +992,7 @@ export function imply(t: Bundle, changed: Set<string>, was: Bundle) {
   const setAny = (f: string, v: Val) => { if (!changed.has(f)) t[f] = v; };
   const on = (f: string) => changed.has(f) && t[f] === '+';
   const off = (f: string) => changed.has(f) && t[f] === '-';
+  for (const tn of TONES) if (on(tn)) for (const o of TONES) if (o !== tn) setAny(o, '-');
   if (on('high')) set('low', '-');
   if (on('low')) set('high', '-');
   if (on('front')) set('back', '-');
@@ -982,7 +1007,7 @@ export function imply(t: Bundle, changed: Set<string>, was: Bundle) {
     if (on('nasal')) { set('sonorant', '+'); set('continuant', '-'); set('approximant', '-'); set('strident', '-'); set('delayed', '-'); set('lateral', '-'); }
     if (off('nasal') && was.nasal === '+' && was.sonorant === '+') set('sonorant', '-');
     if (on('continuant')) { set('delayed', '-'); if (t.sonorant === '+' && t.nasal === '+') { set('nasal', '-'); } }
-    if (on('delayed')) set('continuant', '-');
+    if (on('delayed')) { set('continuant', '-'); if (t.coronal === '+' && !changed.has('strident')) t.strident = '+'; }
     if (off('sonorant')) { set('approximant', '-'); set('nasal', '-'); }
     if (on('coronal') && (t.anterior ?? '0') === '0') { t.anterior = '+'; t.distributed = '-'; }
     if (off('coronal')) { t.anterior = '0'; t.distributed = '0'; }
@@ -996,7 +1021,7 @@ export interface RunWarning { line: number; msg: string }
 
 function applyMx(inv: Inventory, seg: Segment, mx: MxEntry[], bind: Map<string, Val>, warn: (m: string) => void): Segment {
   if (seg.kind !== 'seg') return seg;
-  if (!seg.feats) { warn(`“${segText(seg)}” has no known features, so [${mx.map(x => x.v + (x.greek ?? '') + x.f).join(', ')}] left it unchanged`); return seg; }
+  if (!seg.feats) { warn(`“${segText(seg)}” has no known features, so [${mxText(mx)}] left it unchanged`); return seg; }
   const t: Bundle = { ...seg.feats };
   const changed = new Set<string>();
   for (const x of mx) {
@@ -1010,7 +1035,7 @@ function applyMx(inv: Inventory, seg: Segment, mx: MxEntry[], bind: Map<string, 
     t[x.f] = v; changed.add(x.f);
   }
   // weight follows from the word
-  if (changed.has('heavy')) { warn('[heavy] follows from the syllable: change [+long], or add or remove a consonant, instead'); t.heavy = seg.feats.heavy; changed.delete('heavy'); }
+  for (const f of ['heavy', 'closed']) if (changed.has(f)) { warn(`[${f}] follows from the syllable: change [+long], or add or remove a consonant, instead`); t[f] = seg.feats[f]; changed.delete(f); }
   // [stress] and [secondary] are not part of the sound: they move the ˈ and ˌ marks, after the rule
   let mark: StressMark | undefined;
   if (changed.has('stress') || changed.has('secondary')) {
@@ -1023,7 +1048,7 @@ function applyMx(inv: Inventory, seg: Segment, mx: MxEntry[], bind: Map<string, 
   imply(t, changed, seg.feats);
   const built = inv.build(t, seg, changed);
   const r = mark ? { ...built, seg: { ...built.seg, stressMark: mark } } : built;
-  if (!r.exact) warn(`No IPA symbol has exactly the features of ${segText(seg)} with [${mx.map(x => x.v + (x.greek ?? '') + x.f).join(', ')}]; the closest, ${segText(r.seg)}, was used`);
+  if (!r.exact) warn(`No IPA symbol has exactly the features of ${segText(seg)} with [${mxText(mx)}]; the closest, ${segText(r.seg)}, was used`);
   return r.seg;
 }
 
@@ -1097,34 +1122,36 @@ function onsetStart(segs: Segment[], v: number): number {
   const liquid = near.feats?.sonorant === '+' && near.feats?.nasal !== '+';
   return far && far.feats?.sonorant === '-' && liquid ? cons[1] : cons[0];
 }
-/** the vowels of the word a..b in heavy (two-mora) syllables: a long vowel, a diphthong, and with  weight coda  a closed syllable */
-function heavyNuclei(segs: Segment[], a: number, b: number, weight: Weight): Set<number> {
+/** the vowels of the word a..b in closed syllables, and in heavy (two-mora) ones: a long vowel, a diphthong, and with  weight coda  a closed syllable */
+function syllables(segs: Segment[], a: number, b: number, weight: Weight): { heavy: Set<number>; closed: Set<number> } {
   const nuclei: number[] = [];
   for (let k = a; k < b; k++) if (isVowel(segs[k])) nuclei.push(k);
-  const out = new Set<number>();
+  const heavy = new Set<number>(), closed = new Set<number>();
   nuclei.forEach((v, j) => {
-    let heavy = segs[v].feats?.long === '+';
+    let hv = segs[v].feats?.long === '+';
     const end = j + 1 < nuclei.length ? onsetStart(segs, nuclei[j + 1]) : b;
-    const coda = segs.slice(v + 1, end).filter(x => x.kind === 'seg');
-    if (!heavy && coda[0]?.feats?.consonantal === '-' && coda[0].feats.sonorant === '+') heavy = true;   // a diphthong: ai, au, ai̯
-    if (!heavy && weight === 'coda' && coda.length) heavy = true;
-    if (heavy) out.add(v);
+    let coda = segs.slice(v + 1, end).filter(x => x.kind === 'seg');
+    if (coda[0]?.feats?.consonantal === '-' && coda[0].feats.sonorant === '+' && coda[0].feats.syllabic !== '+') { hv = true; coda = coda.slice(1); }   // a diphthong: ai, au, ai̯
+    if (coda.length) closed.add(v);
+    if (weight === 'coda' && coda.length) hv = true;
+    if (hv) heavy.add(v);
   });
-  return out;
+  return { heavy, closed };
 }
+const heavyNuclei = (segs: Segment[], a: number, b: number, weight: Weight) => syllables(segs, a, b, weight).heavy;
 /** each vowel's [stress] (after ˈ), [secondary] (after ˌ) and [heavy], within its word */
 export function markStress(segs: Segment[], weight: Weight = 'long'): Segment[] {
-  const heavy = new Set<number>();
-  for (let i = 0; i < segs.length;) { const [a, b] = wordOf(segs, i); for (const v of heavyNuclei(segs, a, b, weight)) heavy.add(v); i = b + 1; }
+  const heavy = new Set<number>(), closed = new Set<number>();
+  for (let i = 0; i < segs.length;) { const [a, b] = wordOf(segs, i); const sy = syllables(segs, a, b, weight); sy.heavy.forEach(v => heavy.add(v)); sy.closed.forEach(v => closed.add(v)); i = b + 1; }
   let pending: string | null = null;
   return segs.map((s, k) => {
     if (s.kind === 'space') { pending = null; return s; }
     if (s.kind === 'supra') { if (isStressMark(s)) pending = s.base; return s; }
     if (!s.feats || s.feats.syllabic !== '+') return s;
-    const st: Val = pending === 'ˈ' ? '+' : '-', sec: Val = pending === 'ˌ' ? '+' : '-', hv: Val = heavy.has(k) ? '+' : '-';
+    const st: Val = pending === 'ˈ' ? '+' : '-', sec: Val = pending === 'ˌ' ? '+' : '-', hv: Val = heavy.has(k) ? '+' : '-', cl: Val = closed.has(k) ? '+' : '-';
     pending = null;
-    if (s.feats.stress === st && s.feats.secondary === sec && s.feats.heavy === hv) return s;
-    return { ...s, feats: { ...s.feats, stress: st, secondary: sec, heavy: hv } };
+    if (s.feats.stress === st && s.feats.secondary === sec && s.feats.heavy === hv && s.feats.closed === cl) return s;
+    return { ...s, feats: { ...s.feats, stress: st, secondary: sec, heavy: hv, closed: cl } };
   });
 }
 const STRESS: Segment = { kind: 'supra', base: 'ˈ', marks: [], feats: null };
@@ -1313,7 +1340,19 @@ export interface TraceRow { line: number; label: string; before: string; after: 
 export interface RunResult { input: string; output: string; spelled: string; stages: { name: string; form: string }[]; trace: TraceRow[]; warnings: RunWarning[] }
 export interface RunFilter { lines?: [number, number]; section?: string; func?: string }
 
-function respell(s: string, pairs: [string, string][]) { let out = s.normalize('NFC'); for (const [a, b] of pairs) out = out.split(a).join(b); return out; }
+/** spelling to sounds or back: one pass through the word, the longest matching spelling first (ch before c), earlier lines first on ties */
+export function respell(s: string, pairs: [string, string][]) {
+  const text = s.normalize('NFC');
+  if (!pairs.length) return text;
+  const list = pairs.map(([a, b], i) => [a.normalize('NFC'), b.normalize('NFC'), i] as const).filter(([a]) => a.length)
+    .sort((x, y) => y[0].length - x[0].length || x[2] - y[2]);
+  let out = '';
+  for (let i = 0; i < text.length;) {
+    const hit = list.find(([a]) => text.startsWith(a, i));
+    if (hit) { out += hit[1]; i += hit[0].length; } else { out += text[i]; i++; }
+  }
+  return out;
+}
 
 /** the steps a filter selects */
 export function selectSteps(prog: Program, f?: RunFilter): (Step | StageStep)[] {
