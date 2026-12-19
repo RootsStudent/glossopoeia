@@ -6,10 +6,11 @@ Everything you make is private until you share it. You can work on a project wit
 
 Sharing happens per **project**: everyone you share a project with can open every language in it. A language outside any project is only yours; to share it, add it to a project from the **Languages** page.
 
-Open the project’s **Share** (from its menu, or **Manage who has access** in a language’s settings):
+Open the project’s **Share** (from its menu, or **Manage who has access** in a language’s settings). The page is called **Sharing & members**:
 
-- **Invite** someone by email, as an **editor** or a **viewer**. When they sign in with that address, their Home page shows the invitation; **Review** opens it and adds them to the project with the role you chose. Pending invitations can be revoked.
-- **People** lists everyone with access. The owner can change roles or remove people; anyone can **Leave project**.
+- **Invite people** creates a private invitation link, for an **editor** or a **viewer**. Send the link yourself, by email or any other way. If you enter an email address, only the account with that address can accept it; leave it empty and anyone with the link can. Invitations expire after 14 days. An invitation made for your address also appears under **Activity** (the bell in the top bar). The list below shows each invitation as pending, accepted or expired, with **Revoke** to cancel it.
+- **Members** lists everyone with access. The owner can change a member’s role or remove them; every member can remove themselves, which leaves the project.
+- **View mode** opens the project exactly as viewers see it, read-only.
 
 | Role | Can |
 |---|---|

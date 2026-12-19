@@ -41,13 +41,14 @@ Accents are ignored by default, so `e` finds `é`. Turn **Match accents** on whe
 
 **Filters** narrows the list with conditions on any column:
 
-- Text columns: *contains*, *does not contain*, *is*, *starts with*, *ends with*, *is empty*, *is not empty*.
+- Text columns: *contains*, *does not contain*, *is*, *is not*, *starts with*, *ends with*, *is empty*, *is not empty*, and *matches pattern* (a regular expression such as `^k.*a$`; capitals are ignored unless **Match accents** is on, and a pattern with a mistake in it is skipped).
 - Lists (part of speech, word class, status): *is*, *is not*, *is empty*, *is not empty*.
 - Tags and morphemes: *includes*, *does not include*, *is empty*, *is not empty*.
-- Numbers: =, ≠, <, >; yes-or-no fields: *is yes*, *is not yes*.
-- Dates: *in the last … days*, *before*, *after*.
+- Numbers: =, ≠, <, >, *is empty*, *is not empty*.
+- Yes-or-no fields: *is yes*, *is not yes*.
+- Dates: *in the last … days*, *before*, *after*, *is empty*.
 
-**Combine conditions** chooses whether entries must match all conditions or any of them. **Clear search and filters** shows everything again.
+**Add condition** adds a line. Above the conditions, **Show entries that match** chooses **all conditions (AND)** or **any condition (OR)**. **Clear search and filters** shows everything again.
 
 ## Saved views
 
@@ -67,11 +68,11 @@ Tick the boxes at the start of rows (or press <kbd>Ctrl A</kbd> to select every 
 
 Bulk changes are saved like any other change, so each entry’s history records them.
 
-## Adding entries
+## Adding and exporting entries
 
-The **Export** menu above the table downloads the shown or selected entries as CSV, or opens the full Export page (**More formats and fields…**).
+**Add entry** opens a new entry; see [Entries](entries). **Import a file** brings in a word list; see [Import and export](import-export). The [Word generator](word-generator) suggests new words that fit the language.
 
-**Add entry** opens a new entry. **Import a file** brings in a word list; see [Import and export](import-export). The [Word generator](word-generator) suggests new words that fit the language.
+The **Export** menu above the table downloads the **shown entries** or the **selected entries** as CSV, or opens the full Export page (**More formats and fields…**).
 
 ## Viewers
 

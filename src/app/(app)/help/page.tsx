@@ -87,7 +87,7 @@ export default async function Help() {
       <section className="d-sec" aria-labelledby="h-more"><h2 id="h-more">More help</h2>
         <ul className="d-bullets">
           <li>Projects made in the studio have their own reference guide to its notation, stages, families and tables{latest ? <>: <a href={studioUrl(latest.id) + '#/guide'}>open the studio guide</a></> : ' (open any project, then Guide at the bottom of its sidebar)'}.</li>
-          <li>To try every tool on a small language, copy the Examplish starter from the Overview.</li>
+          <li>To try every tool on a small language, choose New project on the Overview and start with Examplish.</li>
         </ul>
       </section>
     </div>

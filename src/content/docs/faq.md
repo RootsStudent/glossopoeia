@@ -43,10 +43,10 @@ No. The simplest rules are just sounds: `p > f / V_V` reads “p becomes f betwe
 Trying words never changes anything. **Deriving** creates or updates entries in a daughter language, each with its own history; the source language is never changed.
 
 **Why does a word show a warning mark?**
-Something about that word needs attention, such as a sound with no known features or a change with no exact IPA symbol. Hover over the mark, or open the word’s trace. See [Testing, errors and warnings](cb-debugging#errors).
+Something about that word needs attention, such as a sound with no known features or a change with no exact IPA symbol. Hover over the mark, or open the word’s trace. See [Troubleshooting](cb-debugging#errors).
 
 **I have sound changes from before.**
-The Sound changes page offers to carry them over into the current notation; the earlier rules stay stored with the language. See [Rules written before this notation](sound-changes#rules-from-earlier-versions).
+The Sound changes page offers to carry them over into the current notation; the earlier rules stay stored with the language. See [Rules from earlier versions](sound-changes#rules-from-earlier-versions).
 
 ## Sharing
 

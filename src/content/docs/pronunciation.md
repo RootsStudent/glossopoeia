@@ -18,7 +18,7 @@ For each sound, give:
 
 ### Syllables, phonotactics, stress and tone
 
-Free-text descriptions of the syllable structure, what sound combinations are allowed, where stress falls, and tone. They appear on Statistics and on a published dictionary, and the syllable check below uses the syllable pattern.
+Free-text descriptions of the syllable structure, what sound combinations are allowed, where stress falls, and tone. They are notes for you and your collaborators; the [syllable check](#checks) takes its starting shape from the syllable description, for example `(C)V(C)`. The short summary shown on a published dictionary is the **Phonological summary** in [Language settings](language-settings#details).
 
 ## From spelling to pronunciation
 
@@ -64,10 +64,11 @@ Letters written with several characters count as one: here *ch* sorts after *c*,
 ## Checks
 
 - **Check against the dictionary** compares entries’ IPA with the inventory: sounds used in transcriptions but missing from the inventory, and sounds in the inventory that no word uses.
-- **Phonological analysis**:
-  - **Where sounds occur**: counts of each sound at the start, middle and end of words. A sound that never appears in some position points to a phonotactic restriction.
-  - **Minimal pairs**: words that differ in exactly one sound, evidence that two sounds are separate phonemes.
-  - **Syllable check**: words whose shape does not fit the syllable pattern.
+- **Where sounds occur**: for each sound in the entries’ IPA, how often it appears at the start, in the middle and at the end of words. A count of 0 is highlighted: a sound that never appears in some position points to a phonotactic restriction.
+- **Minimal pairs**: words that differ in exactly one sound, grouped by the two sounds (`p ~ b`), each linked to its entries. A minimal pair is evidence that the two sounds are separate phonemes.
+- **Syllable check**: write the syllable shape, such as `(C)V(C)`, where C is any consonant, V any vowel, and brackets mark optional parts. It starts from the shape in your syllable description. The check lists the words whose transcription can’t be divided into syllables of that shape, and says how many fit.
+
+These checks read the IPA of entries; until entries have IPA they are empty.
 
 ## Recordings
 

@@ -27,7 +27,7 @@ export default async function ProjectSettings({ params }: { params: Promise<{ pr
   return (
     <div className="mx-auto max-w-3xl space-y-10 fade-in">
       <header>
-        <Link href={`/studio/index.html?p=${projectId}`} className="font-semibold text-accent">← Back to {project.name}</Link>
+        <Link href={`/p/${projectId}`} className="font-semibold text-accent">← Back to {project.name}</Link>
         <h1 className="h-serif mt-1 text-xl">Sharing &amp; members</h1>
       </header>
 

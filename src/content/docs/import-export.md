@@ -53,7 +53,7 @@ Before anything is saved, every row is checked and sorted into:
 
 ### 4. Import
 
-Entries are saved in batches of 500, each one recorded in its history as *Imported*. **Import finished** shows how many entries were new, updated, skipped as duplicates, and had errors. If the import stops part way (for example, the connection drops), the entries before the failing batch are saved; running it again with *skip duplicates* continues safely.
+Entries are saved in batches of 500, each one recorded in its history as *Imported*. **Import finished** shows how many entries were new, updated, skipped as duplicates and had errors, and, for a JSON file, how many relationships were linked. If the import stops part way (for example, the connection drops), the entries before the failing batch are saved; running it again with *skip duplicates* continues safely.
 
 > **Tip:** to try an import safely, create a throwaway language, import there, look at the result, then import into the real one.
 
@@ -78,7 +78,7 @@ Open **Export** (under Resources), or use the **Export** menu in the dictionary.
 
 For CSV, TSV and Excel, choose the columns. Definitions keep their senses apart with ` | `, and inflected forms are written `label: form; …`, so an exported file imports back cleanly.
 
-JSON is the format to keep as a **backup**. Importing a JSON export into another language brings back its entries with their meanings, pronunciations, examples, forms, etymology and relationships, and creates its parts of speech, word classes and tags as needed; the language’s settings, collections, morphemes and inventory stay in the file for reference but are not re-created by importing.
+JSON is the format to keep as a **backup**. Importing a JSON export into another language brings back its entries with their meanings, pronunciations, examples, forms, etymology and relationships, and creates its parts of speech, word classes and tags as needed; the language’s settings, morphemes, morphology rules and sound inventory stay in the file for reference but are not re-created by importing. Relationships within the language are re-linked by headword once both entries are in the dictionary; relationships of your own custom types, and links to other languages, are not.
 
 ## From other tools
 

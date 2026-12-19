@@ -8,7 +8,7 @@ Changes are kept as you type but saved only when you press **Save** (or <kbd>Ctr
 
 If someone else saved the same entry after you opened it, saving does not overwrite their work: you are told, and **Reload the entry** shows the current version so you can apply your change again.
 
-**Duplicate** makes a copy of the entry. **Delete** removes it after asking; it can be restored from [Deleted entries](history-and-safety#deleted-entries).
+The arrows beside the title open the previous and next entry of the dictionary list. **Duplicate** makes a copy of the entry. **Delete** removes it after asking; it can be restored from [Deleted entries](history-and-safety#deleted-entries).
 
 ## Sections
 
@@ -33,7 +33,7 @@ One or more **senses**, numbered, each with:
 - **Usage label**: *poetic*, *archaic*, *slang*…
 - **Context**: where or how this sense is used.
 
-Drag the handle or use the arrows to reorder senses.
+The ↑ and ↓ buttons reorder senses.
 
 ### Grammar
 
@@ -47,8 +47,8 @@ Drag the handle or use the arrows to reorder senses.
 
 - **Built from**: the morphemes the word is made of, in order. Type a root or affix to find it, or create a new morpheme on the spot. See [Morphemes](morphology).
 - **Inflection tables**: every [table](inflection-tables) for the entry’s part of speech, filled in from the headword. Change any cell to correct it by hand; the correction is marked, kept with the entry, and ↺ returns to the rule’s form.
-- **Inflected and derived forms**: any other forms, each with a label. **Fill from rules** adds the forms that the language’s [morphology rules](morphology#morphology-rules) make.
-- Compounds, roots and derivations between whole entries are shown here and edited as relationships.
+- **Inflected and derived forms**: any other forms, each with a label (**Add a form**). **Fill from rules** adds the forms that the language’s [morphology rules](morphology#morphology-rules) make; **Morphemes and rules** opens the Morphology page.
+- **Roots, compounds and derivations**: links between whole entries are listed here and edited as [relationships](#relationships).
 
 ### Etymology
 
@@ -56,10 +56,10 @@ Drag the handle or use the arrows to reorder senses.
 - **Source entry**: the word (in this language or another language of the project) this one comes from, linked so you can follow it.
 - **Borrowing**: from where, when and how it was borrowed.
 - **Historical forms, oldest first**: earlier forms with their stage or date.
-
-Leave everything empty when the origin is unknown.
 - **Sound change history** and **Semantic development**.
 - **Notes**.
+
+Leave everything empty when the origin is unknown.
 
 Words derived by [sound changes](sound-changes) have these filled in automatically: the source word, its earlier forms and each change.
 
@@ -85,12 +85,12 @@ A relationship is stored once and shown on both entries. You can add your own ki
 
 ## History
 
-Every save is kept. **Edit history** lists who changed the entry, when and how (created, edited, imported, derived by sound changes, restored). **Restore the version before this** on any line brings the entry back to how it was before that change. Restoring is itself saved as a change, so it can be undone too.
+Every save is kept. **Edit history** lists who changed the entry, when and how (created, edited, imported, derived by sound changes, restored). **Restore the version before this** on an edit brings the entry back to how it was before that edit; owners and editors can restore. Restoring is itself saved as a change, so it can be undone too.
 
 ## Discussion
 
-Below the entry, anyone who can open the language can leave a **comment**, for example to question a definition. Comments show their author and time; authors can **Edit** or **Delete** their own, and editors can delete any. A comment that has been dealt with can be marked **Resolved** (and **Reopen**ed); **Hide resolved** keeps the discussion short. <kbd>Ctrl Enter</kbd> sends.
+Below the entry, anyone who can open the language can leave a **comment**, for example to question a definition. Comments show their author and time; authors can **Edit** or **Delete** their own. A comment that has been dealt with can be marked **Resolve**d, by its author or by an owner or editor, and **Reopen**ed later. Resolved comments are folded away under **Show … resolved**. <kbd>Ctrl Enter</kbd> sends.
 
 ## Hiding sections
 
-Languages that do not need every section can hide some for all their entries: **Language settings → Entry sections**. Hidden sections keep their data.
+Languages that do not need every section can hide some for all their entries: **Language settings → Entry sections**. Hidden sections keep their data, and an entry with hidden sections says so, with a **Choose sections** link.

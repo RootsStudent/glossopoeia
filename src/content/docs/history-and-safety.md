@@ -4,9 +4,9 @@ Glossopoeia is built so that work is hard to lose. Every change to an entry is r
 
 ## Entry history
 
-Every save, import, restore and sound-change derivation is recorded in the entry’s **Edit history** (on the entry page): who changed it, when, and what changed, field by field. Entries derived by sound changes show *Derived by sound changes*; imported ones show *Imported*.
+Every save, import, restore and sound-change derivation is recorded in the entry’s **Edit history** (on the entry page): who changed it, when, and a short summary of what changed. Entries derived by sound changes show *Derived by sound changes*; imported ones show *Imported*.
 
-**Restore the version before this** on any change puts the entry back exactly as it was before that change. The restore is itself a change in the history, so it can be undone too.
+**Restore the version before this** on an edit puts the entry back exactly as it was before that edit (owners and editors only). The restore is itself a change in the history, so it can be undone too.
 
 ## Deleted entries
 
@@ -20,16 +20,19 @@ Changes to language settings, inflection tables, spelling rules and sound change
 
 ## Archive
 
-**Archive** (from a language’s or project’s menu) takes it out of your lists without changing anything: it stays complete and editable. Find it under **Archived**, and **Restore from the archive** to bring it back.
+**Archive** takes a project or language out of your lists without changing anything: it stays complete and editable.
+
+- A project is archived from its menu; find it under **Archived** in the project list, and bring it back with **Restore from archive**.
+- A language is archived from its menu on the Overview or **All languages**, or with **Archive the language** in its settings; **All languages** still lists it, and **Unarchive** (or **Restore from the archive** in its settings) brings it back.
 
 ## Trash
 
 **Move to Trash** (from the menu, with a confirmation) deletes a project or language softly:
 
 - It disappears from your lists and from everyone it was shared with.
-- The **Trash** keeps it, read-only, for **30 days**. Only you can see it there.
+- It is kept for **30 days**: projects in the **Trash** (in the project list, or from the profile menu), visible only to you; languages under **Deleted languages** on the **All languages** page.
 - **Restore** brings it back with all its entries, members and settings.
-- After 30 days it is deleted for good. **Delete forever** or **Empty Trash** does that sooner, after a confirmation; this cannot be undone.
+- After 30 days it is deleted for good. **Delete forever** (or, for projects, **Empty Trash**) does that sooner, after a confirmation; this cannot be undone.
 
 ## Version history of projects
 

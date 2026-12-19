@@ -12,11 +12,11 @@
 | Status | *In development*, *Draft*, *Stable*, *Complete*, *On hold*, *Abandoned*, or your own |
 | Language family | Free text, shown in lists |
 | Parent language | Another language you can open. Makes this one its descendant for [sound changes](sound-changes) |
-| Project | Which project the language belongs to, or none |
+| Project | Which project the language belongs to, or none. Only the owner can move a language |
 | Writing system | How it is written |
 | Description | Shown in language lists and on a published dictionary |
 | Dialect information | Free text |
-| Phonological summary | Shown on Statistics and on a published dictionary |
+| Phonological summary | A short description of the sound system, shown on a published dictionary |
 
 ## Parts of speech
 
@@ -49,7 +49,7 @@ Hide the sections this language does not use (for example Morphology for an isol
 
 ## Sharing and publishing
 
-Publish the dictionary at a public address so anyone can read it, or unpublish it. See [Sharing and publishing](sharing-and-publishing#publishing-a-dictionary).
+**People** shows who can open the language, with **Manage who has access** for the project’s sharing settings. **Public dictionary** publishes the dictionary at an address you choose (at least three characters) so anyone can read it; **Copy address** copies the link and **Withdraw** takes it down. Only the owner can publish. See [Sharing and publishing](sharing-and-publishing#publishing-a-dictionary).
 
 ## Archive or delete
 

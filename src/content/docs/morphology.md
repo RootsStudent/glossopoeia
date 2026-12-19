@@ -4,7 +4,7 @@ The **Morphology** page holds the language’s building blocks and the ways word
 
 ## Morphemes
 
-Each morpheme has a **form** (`ka`, `-en`, `ge-…-t`), a **kind**, a **gloss** (`PL`, `PST`, `water`), an optional fuller **meaning**, and notes.
+Each morpheme has a **form** (`ka`, `-en`, `ge-…-t`), a **kind**, a **gloss** (`PL`, `PST`, `water`), and an optional fuller **meaning** or function.
 
 | Kind | Example |
 |---|---|
@@ -15,11 +15,11 @@ Each morpheme has a **form** (`ka`, `-en`, `ge-…-t`), a **kind**, a **gloss** 
 | Clitic | a bound word such as an article |
 | Other | anything else |
 
-Add morphemes here, or while segmenting an entry. The list shows how many entries use each one; filter it by form or gloss, and open the entries that use a morpheme.
+Add morphemes here, or while segmenting an entry. The list shows how many entries use each one; the number opens the dictionary showing just those entries. **Filter morphemes** narrows the list by form or gloss.
 
 ### Segmenting entries
 
-In an entry’s **Morphology** section, **Built from** lists its morphemes in order: type a form or gloss to pick an existing morpheme, or create a new one there. The dictionary has a **Morphemes** column and can filter by morpheme, and the Etymology page lists the most productive roots.
+In an entry’s **Morphology** section, **Built from** lists its morphemes in order: type a form or gloss to pick an existing morpheme, or create a new one there. The dictionary has a **Morphemes** column and can filter by morpheme (*includes*, *does not include*).
 
 ## Morphology rules
 
@@ -38,7 +38,7 @@ A pattern builds a form from the headword (the *stem*):
 | `{first}{stem}` | copy the first syllable (up to and including the first vowel): reduplication | pata → papata |
 | `{stem}s / a>e` | after the pattern, replace the last *a* with *e* | man → mens |
 
-Several patterns can be given, separated by ` | `; the first whose condition fits is used. A condition is `if ends in X:` before a pattern:
+Several patterns can be given, separated by ` | `; the first whose condition fits is used. A condition is `if ends in X:` before a pattern; several endings can be given, separated by commas or *or* (`if ends in s, x or z:`):
 
 ```
 if ends in y: {stem-1}ies | {stem}s

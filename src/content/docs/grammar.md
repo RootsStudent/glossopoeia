@@ -6,7 +6,7 @@ The **Grammar** page holds the language’s reference grammar as documents: head
 
 - **New document** (or **Write the first document**) opens the editor with a **Title** and an optional **Part**, such as *Phonology*, *Nouns* or *Verbs*. Documents with the same part are listed together.
 - Move documents up and down in the list to set their order.
-- The editor shows the text on one side and a **preview** on the other. **Save** (or <kbd>Ctrl S</kbd>) keeps the changes; leaving with unsaved changes asks first.
+- A document opens for reading; **Edit** opens the editor, with the text on one side and a **preview** on the other. **Save** (or <kbd>Ctrl S</kbd>) keeps the changes and **Cancel** discards them; leaving with unsaved changes asks first.
 - **Delete** removes a document for good, after asking; entries it links to are not affected.
 - Long documents get an **In this document** list of their headings.
 

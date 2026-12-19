@@ -138,6 +138,9 @@ export function Library({ mode, title, projects, folders, allFolders, path, fold
   return (
     <div className="w-lib">
       {header}
+      <nav className="w-views" aria-label="Project views">
+        {VIEWS.map(([m, href, label]) => <Link key={m} href={href} aria-current={mode === m || (m === 'projects' && mode === 'home') ? 'page' : undefined}>{label}</Link>)}
+      </nav>
       {intro}
       {mode === 'trash' && <p className="w-note">{trashReady ? 'Projects in the Trash are deleted for good 30 days after they were moved here. Only you can see them until then.' : 'The Trash isn’t available right now.'}</p>}
       {error && <p role="alert" className="w-alert">{error}<button type="button" onClick={() => setError(null)} aria-label="Dismiss">✕</button></p>}
@@ -235,6 +238,12 @@ export function Library({ mode, title, projects, folders, allFolders, path, fold
     ];
   }
 }
+
+// every list of projects, reachable from each of them
+const VIEWS: [LibMode, string, string][] = [
+  ['projects', '/projects', 'My projects'], ['recent', '/recent', 'Recent'], ['shared', '/shared', 'Shared with me'],
+  ['starred', '/starred', 'Favorites'], ['archived', '/archived', 'Archived'], ['trash', '/trash', 'Trash'],
+];
 
 function countIn(id: string, folders: LibFolder[], projects: LibProject[]) {
   const f = folders.filter(x => x.parentId === id).length, p = projects.filter(x => x.folderId === id).length;

@@ -283,3 +283,9 @@ label.w-sw:has(input:checked) { box-shadow: 0 0 0 2px var(--w-accent); }
   .lp-nav { gap: 14px; }
   .lp-nav a:first-child { display: none; }
 }
+
+/* project views: My projects, Recent, Shared, Favorites, Archived, Trash */
+.w-views { display: flex; gap: 4px; flex-wrap: wrap; margin: -4px 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--w-line); }
+.w-views a { padding: 5px 10px; border-radius: var(--w-r); color: var(--w-muted); font-size: 13.5px; text-decoration: none; }
+.w-views a:hover { background: var(--w-surface-2); color: var(--w-ink); }
+.w-views a[aria-current="page"] { background: var(--w-surface-2); color: var(--w-ink); font-weight: 600; }

@@ -6,22 +6,22 @@ This walk-through builds a small language from nothing: its sounds, a few words,
 
 1. Sign up with an email address and password, and confirm the email if asked.
 2. On the **Overview**, choose **New language** (or open a project and add the language there).
-3. Give it a name (for example *Old Veshari*). The native name, classification and description are optional and can be changed later.
-4. Choose a project to keep it in, or leave it standalone. Projects group related languages, such as a family; see [Projects, languages and the workspace](concepts).
+3. Give it a name (for example *Old Veshari*). The name in the language, its kind (constructed, proto-language and so on) and a description are optional and can be changed later.
+4. If you have projects, choose one to keep it in, or leave it standalone. Projects group related languages, such as a family; see [Projects, languages and the workspace](concepts).
 5. Leave **Start with common parts of speech** ticked to get noun, verb, adjective and the rest.
 
 The language opens in its **Dictionary**, which is empty. Every tool in the sidebar now works on this language. To switch to another language, go back to the **Overview** and choose it.
 
-> **Tip:** to look around first, choose **Start from Examplish** on the Home page. It is a small language with every tool filled in, and a daughter language; it is copied into the dictionary as soon as it opens.
+> **Tip:** to look around first, choose **New project** on the Overview and, under **Start with**, pick **Examplish (starter)**: your own copy of a small language with every tool filled in. **Latin to Italian** is a larger worked example with 2,000 entries, attested sound changes and paradigms.
 
-> **Guided set-up:** when you create a project from **New project** (or **Create a language** on Home), choose **Guided set-up**. The language is created and a guide appears at the top of its pages, with these steps: its sounds, ten words, an inflection table, the grammar, and a daughter language. Steps tick themselves off as you do them (the last two you tick by hand); fold the guide or close it with ×.
+> **Guided set-up:** under **Start with** in **New project**, choose **Guided set-up** (an empty Overview also offers **Start with the guided set-up**). The language is created and a guide appears at the top of its pages, with five steps: its sounds, ten words, an inflection table, the grammar, and a daughter language. The first three tick themselves off as you do them; the last two you tick by hand. Fold the guide, or close it with ×.
 
 ## 2. Choose the sounds
 
 Open **Pronunciation**.
 
-1. Add the consonants and vowels in the **inventory**: type a symbol such as `p` or `ʃ` and it is placed on the IPA chart. Give each its spelling (grapheme) if it is written differently, for example `ʃ` written `sh`.
-2. Describe the **syllable structure**, stress and phonotactics in the summary boxes.
+1. Add the consonants and vowels to the **inventory**: type a symbol such as `p` or `ʃ` and it is placed on the IPA chart. Under **Spelling and allophones**, give each its spelling if it is written differently, for example `ʃ` written `sh`.
+2. Describe the syllables, phonotactics, stress and tone under **Syllables, phonotactics, stress and tone**.
 3. Under **From spelling to pronunciation**, choose **Start from the sound inventory**. Each spelling now turns into its IPA, so entries can get their pronunciation automatically.
 
 See [Sounds, spelling and IPA](pronunciation).

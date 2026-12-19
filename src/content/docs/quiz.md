@@ -4,6 +4,9 @@ The **Quiz** (under Analysis) practises the language’s vocabulary, for you or 
 
 ## Setting up a round
 
+Under **Practise vocabulary**:
+
+
 - **Direction**:
   - *Word → meaning*: see a headword, choose its meaning.
   - *Meaning → word*: see a meaning, choose the word.
@@ -16,10 +19,10 @@ The page says how many entries can be used. An entry needs a meaning (a definiti
 
 ## Answering
 
-- **Multiple choice**: click an option or press <kbd>1</kbd>–<kbd>4</kbd>. The right answer is shown in green, a wrong pick in red; **Next** (or <kbd>Enter</kbd>) goes on.
-- **Flashcards**: think of the answer, **Show the answer** (or <kbd>Enter</kbd>), then **Knew it** or **Didn’t know**.
+- **Multiple choice**: click an option or press <kbd>1</kbd>–<kbd>4</kbd>. The right answer is shown in green, a wrong pick in red; **Next** (or <kbd>Enter</kbd> or <kbd>Space</kbd>) goes on.
+- **Flashcards**: think of the answer, **Show the answer** (or <kbd>Enter</kbd> or <kbd>Space</kbd>), then **Knew it** or **Didn’t know**.
 
-A bar shows your progress; **Stop** ends the round.
+Above the question are its number (*Question 3 of 10*) and how many you have right; **Stop** ends the round.
 
 ## Results
 

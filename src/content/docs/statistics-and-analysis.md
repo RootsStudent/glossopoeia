@@ -8,15 +8,15 @@ Counted from the dictionary as it is now:
 
 - **Totals**: entries, approved entries, definitions per entry, entries missing a definition or IPA, entries with an etymology, with relationships, segmented into morphemes, and the number of tags in use.
 - **Vocabulary growth**: entries added over time.
-- **By part of speech**, **by word class**, **by tag** and **by status**: bar charts; click a bar to open those entries in the dictionary.
-- The language’s **phonological summary**.
+- **By part of speech**, **by word class**, **by tag** and **by status**: bar charts. Click a part-of-speech, word-class or tag bar to open those entries in the dictionary.
 
-Most figures are links: **Missing IPA** and **Missing a definition** open exactly those entries in the dictionary, which makes Statistics a good to-do list.
+Several figures are links: **Missing IPA** and **Missing a definition** open exactly those entries in the dictionary, which makes Statistics a good to-do list, and **Segmented into morphemes** opens Morphology.
 
 ## Lexical analysis
 
 ### Sounds and shapes
 
+- **Average length** and **senses per entry**.
 - **Word length in sounds** and **syllables per word**: distributions.
 - **Most frequent letters** and **letter pairs**, **word-initial** and **word-final letters**: what the language sounds like on the page, and whether it matches your intentions.
 
@@ -24,10 +24,10 @@ Most figures are links: **Missing IPA** and **Missing a definition** open exactl
 
 - **Homophones**: different entries with the same pronunciation.
 - **Homographs**: different entries with the same spelling.
-- **Possible synonyms**: entries whose definitions or translations share a meaning.
+- **Possible synonyms**: entries whose first meaning is the same.
 - **Most senses**: the most polysemous entries.
 
-Each group lists up to twelve entries, with a count of the rest; click a word to open it.
+Up to 30 groups are listed, each with up to twelve entries and a count of the rest; click a word to open it.
 
 ### Basic vocabulary (Swadesh 100)
 

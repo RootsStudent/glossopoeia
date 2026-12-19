@@ -2,7 +2,7 @@
 
 The **Word generator** builds new words from the language’s sounds and syllable shapes. Words already in the dictionary are never suggested. Keep the ones you like, give them a meaning, and add them as draft entries.
 
-## Settings
+## Sounds and shapes
 
 ### Sound classes
 
@@ -14,7 +14,7 @@ V = a i u e o
 N = m n
 ```
 
-Sounds listed first come up more often when **Frequency drop-off** is above zero, so put common sounds first. **Use the Pronunciation inventory** fills the classes from the language’s [inventory](pronunciation#the-sound-inventory): consonants as C, vowels as V.
+Sounds listed first come up more often when **Frequency drop-off** is above zero, so put common sounds first. **Use the Pronunciation inventory** fills the classes from the language’s [inventory](pronunciation#the-sound-inventory): consonants as C, vowels as V, each written with its spelling (**Written as**) where it has one, so the words come out spelled as headwords.
 
 ### Syllable patterns
 
@@ -31,12 +31,12 @@ Each syllable picks one pattern; with drop-off, earlier patterns are more likely
 
 ### Length and limits
 
-- **Syllables, at least / at most**: how long words are, in syllables.
+- **Syllables, at least / at most**: how long words are, in syllables (at least 1 to 6, at most up to 8). Each word’s length is picked at random between the two.
 - **How many**: suggestions per batch (5 to 200).
 - **Never produce**: sequences that must not appear anywhere in a word, separated by spaces, such as `ji wu tt`.
 - **Frequency drop-off**: from *all sounds equally likely* through *gentle* to *steep*, where the first sounds of each class and the first patterns dominate. Natural languages are uneven, so a gentle drop-off sounds more natural.
 
-The settings are checked as you type: a pattern that uses an undefined class, or a minimum longer than the maximum, is pointed out.
+The settings are checked as you type: a missing pattern, a pattern that uses an undefined class, or a minimum above the maximum is pointed out, and no words are made until it is fixed. Words already in the dictionary are compared ignoring capitals.
 
 ## Keeping words
 

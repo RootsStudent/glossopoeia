@@ -53,7 +53,7 @@ export function NewConlangView({ folders, action, start, intent = 'language', ex
           <legend>Start with</legend>
           <div className="w-choices" role="radiogroup">
             <label className="w-choice"><input type="radio" name="start" value="blank" defaultChecked={start === 'blank'} /><b>Empty project</b><span>Nothing set up. Name the first language and define everything yourself.</span></label>
-            <label className="w-choice"><input type="radio" name="start" value="tutorial" defaultChecked={start === 'tutorial'} /><b>Guided set-up</b><span>Sounds, first roots, sound changes and a daughter language, step by step.</span></label>
+            <label className="w-choice"><input type="radio" name="start" value="tutorial" defaultChecked={start === 'tutorial'} /><b>Guided set-up</b><span>Sounds, ten words, an inflection table, the grammar and a daughter language, step by step.</span></label>
             <label className="w-choice"><input type="radio" name="start" value="examplish" defaultChecked={start === 'examplish'} /><b>Examplish (starter)</b><span>A small language that shows every part of Glossopoeia. Your own copy.</span></label>
             <label className="w-choice"><input type="radio" name="start" value="example" defaultChecked={start === 'example'} /><b>Latin to Italian</b><span>A worked example: 2,000 entries, attested sound changes, paradigms.</span></label>
           </div>

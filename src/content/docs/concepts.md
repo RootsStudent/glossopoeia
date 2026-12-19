@@ -6,10 +6,10 @@ Glossopoeia organises work in three layers: **projects** hold related languages,
 
 A project is a container for a family, a world, or any set of languages that belong together. It is also the unit of sharing: the people you invite to a project can open every language in it.
 
-- **All projects** lists your projects and the ones shared with you. Organise them in **folders**, mark favourites with the **star**, and sort or search the list.
-- A project’s menu has **Open**, **Rename and details**, **Duplicate**, **Move to…** (a folder), **Share**, **Version history**, **Export (.json)**, **Archive** and **Move to Trash**. A project shared with you has **Leave project** instead of the owner’s actions.
-- **Archive** takes a project out of the way without changing it; **Archived** in the sidebar lists them, and they can be restored at any time.
-- **Trash** keeps deleted projects for 30 days before they are removed for good.
+- **Folders, archive and trash** on the Overview opens the project list. Its views are **My projects**, **Recent**, **Shared with me**, **Favorites**, **Archived** and **Trash**. Organise projects in **folders** (drag a project onto a folder, or use **Move to…**), sort by name or last change, and show them as a list or a grid.
+- A project’s menu (the ⋮ button, or a right-click) has **Open**, **Open in the studio**, **Rename and details**, **Duplicate**, **Move to…**, **Add to favorites**, **Archive**, **Share**, **Version history**, **Export (.json)** and **Move to Trash**. A project shared with you has **Leave project** in place of the owner’s actions.
+- **Archive** takes a project out of the way without changing it: it leaves the Overview and the project list, stays complete and editable under **Archived**, and can be restored at any time.
+- **Trash** keeps deleted projects for 30 days, visible only to you, before they are removed for good. **Empty Trash** removes them all now.
 
 ## Languages
 
@@ -17,9 +17,9 @@ A language can stand alone or belong to a project.
 
 - The **Overview** shows your projects, each with its languages, and the languages without a project. Open a project to see its languages, then open a language to work in it.
 - **New language** on the Overview (or in a project) creates one. Only the name is required.
-- **All languages** (from the Overview) lists every language with its entries, project and last change, including archived ones.
+- **All languages** (from the Overview) lists every language with its entries, project and last change, including archived ones. Deleted languages wait there for 30 days and come back with all their entries when restored.
 - A language can have a **parent** (Language settings → Details). Parents and children form families: [Sound changes](sound-changes) derive a child’s words from its parent, and each derived word records where it came from.
-- A language’s menu adds it to a project or moves it to another one, archives it, or moves it to the trash.
+- A language’s menu adds it to a project or moves it to another one, archives or unarchives it, or moves it to the trash.
 
 ## The workspace
 
@@ -31,7 +31,7 @@ The sidebar holds the tools. Inside a language, the tools under **Lexicon**, **L
 | Lexicon | Dictionary, Word generator |
 | Linguistics | Morphology, Pronunciation, Sound changes, Grammar |
 | Analysis | Statistics, Lexical analysis, Quiz, Compare languages |
-| Resources | Import, Export, Documentation |
+| Resources | Import, Export, Documentation, Help |
 
 The gear next to a language opens **Language settings**: details, parts of speech, custom fields, relationship types, which entry sections are shown, sharing and publishing, deleted entries. See [Language settings and custom fields](language-settings).
 
@@ -39,7 +39,9 @@ The gear next to a language opens **Language settings**: details, parts of speec
 
 ## Home
 
-**Overview** is your home page: continue where you left off, all your languages with their size, recent activity by you and collaborators, private notes, invitations, starter languages to copy, and the language tools.
+**Overview** is your home page. It lists your **projects**, each with its first languages, size and whether it is shared with you, and your **languages without a project**. Beside them are your **recently edited entries**, the **activity** of you and your collaborators, and links to All languages, the Sound changer, Published work, the Learning Center, Research notes and this documentation. **New project** and **New language** are at the top.
+
+The profile menu (your picture, top right) has your settings, the colour theme (light, dark or automatic), the Learning Center, Research notes, Published work and the Trash.
 
 ## Roles
 

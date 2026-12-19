@@ -40,7 +40,7 @@ export function LearningCenter({ learning, languages }: { learning: DashLearning
       {courses.length === 0 && (
         <div className="d-empty">
           <Icon name="cap" />
-          <div><b>No lessons yet</b><p>Lessons are made in the studio from a language’s own dictionary: word and phrase lists with quick exercises. Open a language’s Lessons page to make some, or copy the Examplish starter, which has three.</p></div>
+          <div><b>No lessons yet</b><p>Lessons are made in the studio from a language’s own dictionary: word and phrase lists with quick exercises. To make some, choose Open in the studio from a project’s menu and go to its Lessons page; or start a project with the Examplish starter, which has three.</p></div>
         </div>
       )}
       {courses.map(c => {

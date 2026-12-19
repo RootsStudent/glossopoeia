@@ -85,12 +85,12 @@ To try a recipe, copy its rule into the editor and its input words into Test wor
 
 | Part | Chapters |
 |---|---|
-| I. Getting started | 1. Introduction · [2. A first sound change](cb-first-change) · [3. The notation](cb-notation) · [4. Environments](cb-environments) |
-| II. Basic changes | [5. Consonants](cb-consonants) · [6. Vowels](cb-vowels) · [7. Syllable structure](cb-syllables) |
-| III. Phonological processes | [8. Assimilation](cb-assimilation) · [9. Dissimilation](cb-dissimilation) · [10. Vowel harmony](cb-vowel-harmony) · [11. Consonant harmony](cb-consonant-harmony) · [12. Metathesis](cb-metathesis) · [13. Other processes](cb-other-processes) |
-| IV. Prosody, structure and interaction | [14. Stress and tone](cb-stress) · [15. Syllables and phonotactics](cb-phonotactics) · [16. Morphophonology](cb-morphophonology) · [17. Complex environments](cb-complex-environments) · [18. Rule ordering](cb-rule-ordering) |
-| V. Language histories | [19. A proto-language](cb-proto-language) · [20. A daughter language](cb-daughter) · [21. Historical stages](cb-stages) · [22. Chain shifts and consonant shifts](cb-chains) |
-| VI. Projects | [23. Beginner](cb-beginner) · [24. Intermediate](cb-intermediate) · [25. Advanced](cb-advanced) · [26. A complete history](cb-walkthrough) |
-| VII. Reference | [27. Notation reference](cb-syntax) · [28. Troubleshooting](cb-debugging) · [29. Large lexicons](cb-large-lexicons) · [30. Glossary](cb-glossary) |
+| I. Getting started | 1. Introduction to the sound changer · [2. A first sound change](cb-first-change) · [3. The notation](cb-notation) · [4. Rule environments](cb-environments) |
+| II. Basic changes | [5. Consonant changes](cb-consonants) · [6. Vowel changes](cb-vowels) · [7. Syllable structure changes](cb-syllables) |
+| III. Phonological processes | [8. Assimilation](cb-assimilation) · [9. Dissimilation](cb-dissimilation) · [10. Vowel harmony](cb-vowel-harmony) · [11. Consonant harmony](cb-consonant-harmony) · [12. Metathesis](cb-metathesis) · [13. Other phonological processes](cb-other-processes) |
+| IV. Prosody, structure and interaction | [14. Stress, weight and tone](cb-stress) · [15. Syllabification and phonotactics](cb-phonotactics) · [16. Morphophonology](cb-morphophonology) · [17. Complex rule environments](cb-complex-environments) · [18. Rule ordering and interaction](cb-rule-ordering) |
+| V. Language histories | [19. Creating a proto-language](cb-proto-language) · [20. Developing a daughter language](cb-daughter) · [21. Historical stages](cb-stages) · [22. Chain shifts and consonant shifts](cb-chains) |
+| VI. Projects | [23. Beginner projects](cb-beginner) · [24. Intermediate projects](cb-intermediate) · [25. Advanced projects](cb-advanced) · [26. A complete language history](cb-walkthrough) |
+| VII. Reference | [27. Notation reference](cb-syntax) · [28. Troubleshooting](cb-debugging) · [29. Large lexicons](cb-large-lexicons) |
 
-The [glossary](cb-glossary) lists every named process with a link to its recipe. Variables and functions, which let one rule be applied to many sounds or reused across a history, are covered in [Variables and functions](sc-functions).
+The [glossary](glossary#names-of-sound-changes) lists every named process with a link to its recipe, along with the terms of phonetics, phonology and historical linguistics. Variables and functions, which let one rule be applied to many sounds or reused across a history, are covered in [Variables and functions](sc-functions).
