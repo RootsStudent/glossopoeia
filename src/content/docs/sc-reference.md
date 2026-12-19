@@ -30,8 +30,9 @@ Every feature, symbol, diacritic and built-in class the sound change engine know
 |---|---|---|
 | `p` `t͡s` `aː` | IPA sounds, with their diacritics | anywhere |
 | `[+voice, -sonorant]` | A feature matrix: sounds with all these values; after the arrow, a change of these features | anywhere |
-| `[αvoice]` `[-αvoice]` | Agreement: the same (or opposite) value as another α in the rule | anywhere |
-| `[αplace]` `[αmanner]` `[αlaryngeal]` | Agreement in a whole group of features at once: `N > [αplace] / _[αplace, -syllabic]` | anywhere |
+| `[=voice]` `[!voice]` | Agreement: the same (=) or the opposite (!) value as the sound matched by `=voice` elsewhere in the rule | anywhere |
+| `[x=back, x!front]` | A named variable: a lowercase letter before `=` or `!` links different features, here backness to the opposite frontness | anywhere |
+| `[=place]` `[=manner]` `[=laryngeal]` | Agreement in a whole group of features at once: `N > [=place] / _[=place, -syllabic]` | anywhere |
 | `V` `STOP` `Name` | A class or variable (names start with a capital letter) | anywhere |
 | `V[+high]` | A class restricted by features | anywhere |
 | `{p t k}` `{a, ei, 0}` | A list: any one of the items; lists before and after the arrow pair up in order | anywhere |
@@ -112,9 +113,9 @@ Every place and manner of articulation also has a name you can use as a feature:
 | `sibilant` |  | Manners | Hissing and hushing sounds: s z ʃ ʒ ɕ ʂ and their affricates. |
 | `liquid` |  | Manners | l and r sounds: l ɾ r ɹ ʎ. |
 | `glide` | `semivowel` | Manners | Semivowels: j w ɥ ɰ. |
-| `place` |  | Agreement | Only with α: [αplace] agrees in every place feature, so a nasal takes the place of the next consonant with  N > [αplace] / _[αplace, -syllabic] . |
-| `manner` |  | Agreement | Only with α: [αmanner] agrees in every manner feature (sonorant, continuant, nasal, lateral, strident, delayed release, tap, trill, approximant). |
-| `laryngeal` |  | Agreement | Only with α: [αlaryngeal] agrees in voicing, aspiration and glottalization. |
+| `place` |  | Agreement | Only for agreement: [=place] agrees in every place feature, so a nasal takes the place of the next consonant with  N > [=place] / _[=place, -syllabic] . |
+| `manner` |  | Agreement | Only for agreement: [=manner] agrees in every manner feature (sonorant, continuant, nasal, lateral, strident, delayed release, tap, trill, approximant). |
+| `laryngeal` |  | Agreement | Only for agreement: [=laryngeal] agrees in voicing, aspiration and glottalization. |
 | `obstruent` | `obs` | Opposites | The same as [-sonorant]: stops, fricatives, affricates. |
 | `voiceless` | `unvoiced` | Opposites | The same as [-voice]. |
 | `unrounded` |  | Opposites | The same as [-round]. |

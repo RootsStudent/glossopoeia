@@ -85,8 +85,17 @@ export const BUILTIN_CLASSES: [string, string, string][] = [
 ];
 
 /* ───────────── small helpers ───────────── */
-/** a matrix as written: [αplace] stays one entry */
-const mxText = (mx: MxEntry[]) => [...new Set(mx.map(x => x.greek?.includes(':') ? x.v + x.greek.split(':')[0] : x.v + (x.greek ?? '') + x.f))].join(', ');
+/** how an agreement variable is written: =voice, !voice, x=back; [αvoice] in rules from earlier versions */
+export const varText = (key: string, v: '+' | '-' = '+', f?: string): string => {
+  const sign = v === '+' ? '=' : '!';
+  if (key.startsWith('=')) return sign + key.slice(1);
+  const g = /^(.*?)(place|manner|laryngeal):/.exec(key);
+  if (g) return g[1] && !/^[αβγδεζηθ]$/.test(g[1]) ? `${g[1]}${sign}${g[2]}` : g[1] ? `${v === '+' ? '' : '-'}${g[1]}${g[2]}` : sign + g[2];
+  if (/^[αβγδεζηθ]$/.test(key)) return `${v === '+' ? '' : '-'}${key}${f ?? ''}`;
+  return `${key}${sign}${f ?? ''}`;
+};
+/** a matrix as written: [=place] stays one entry */
+const mxText = (mx: MxEntry[]) => [...new Set(mx.map(x => x.greek ? (x.greek.includes(':') ? varText(x.greek, x.v) : varText(x.greek, x.v, x.f)) : x.v + x.f))].join(', ');
 const isUpperStart = (c: string) => /[A-Z]/.test(c);
 const SPECIAL = new Set([...'[]{}()#_…*!,%/>→']);
 /** split at a character outside brackets; returns [text, column] parts */
@@ -235,28 +244,35 @@ export function compile(text: string): Program {
     let m: RegExpExecArray | null;
     while ((m = re.exec(body))) {
       const tok = m[0], c = col + m.index, src = { line, col: c, end: c + tok.length };
-      const mm = /^([+\-−]?)([αβγδεζηθ]?)([A-Za-z][A-Za-z0-9-]*)$/.exec(tok);
-      if (!mm) { err(src, `“${tok}” is not a feature value: write +voice, -nasal, or αvoice`); ok = false; continue; }
-      const name = featureName(mm[3], inv.custom);
+      // +voice, -voice, voice; agreement: =voice (the same value), !voice (the opposite), x=back / x!front (a named variable);
+      // [αvoice] from earlier versions is still read
+      const am = /^(?:([a-z][a-z0-9]*)?([=!]))([A-Za-z][A-Za-z0-9-]*)$/.exec(tok);
+      const mm = am ? null : /^([+\-−]?)([αβγδεζηθ]?)([A-Za-z][A-Za-z0-9-]*)$/.exec(tok);
+      if (!am && !mm) { err(src, `“${tok}” is not a feature value: write +voice, -voice, or =voice to agree with another sound`); ok = false; continue; }
+      const raw = am ? am[3] : mm![3];
+      const pre = am ? (am[1]?.length ?? 0) + 1 : mm![1].length + mm![2].length;
+      const name = featureName(raw, inv.custom);
       if (!name) {
-        const sug = suggest(mm[3], [...ALL_FEATURES.map(x => x.name), ...inv.custom]);
-        err({ line, col: c + mm[1].length + mm[2].length, end: c + tok.length }, `Unknown feature: ${mm[3]}.${sug ? ` Did you mean ${sug}?` : ' See the Features panel for the full list.'}`);
+        const sug = suggest(raw, [...ALL_FEATURES.map(x => x.name), ...inv.custom]);
+        err({ line, col: c + pre, end: c + tok.length }, `Unknown feature: ${raw}.${sug ? ` Did you mean ${sug}?` : ' See the Features panel for the full list.'}`);
         ok = false; continue;
       }
-      let v: '+' | '-' = mm[1] === '-' || mm[1] === '−' ? '-' : '+';
+      let v: '+' | '-' = am ? (am[2] === '!' ? '-' : '+') : mm![1] === '-' || mm![1] === '−' ? '-' : '+';
+      const label = am ? am[1] : mm![2] || undefined;   // a named variable (x=…), a Greek letter, or none
+      const agrees = !!am || !!label;
       const group = FEATURE_GROUPS[name];
       if (group) {
-        if (!mm[2]) { err(src, `${name} is only used with α, to agree: [α${name}]`); ok = false; continue; }
-        for (const f of group) out.push({ f, v, greek: `${mm[2]}${name}:${f}`, src });
+        if (!agrees) { err(src, `${name} is only used to agree with another sound: write [=${name}]`); ok = false; continue; }
+        for (const f of group) out.push({ f, v, greek: label ? `${label}${am ? '' : ''}${name}:${f}` : `=${f}`, src });
         continue;
       }
       const inv0 = inverseOf(name);
       const f = inv0 ?? name;
       if (inv0) v = v === '+' ? '-' : '+';
       const named = !!namedFeature(f);
-      if (named && mm[2]) { err(src, `${mm[2]}${name}: a place or manner name can’t take α. Agree on the features it stands for instead, e.g. [αlabial, αcoronal, αdorsal]`); ok = false; continue; }
-      if (out.some(e => e.f === f)) err(src, `${f} is given twice in this matrix`, 'warning');
-      out.push({ f, v, greek: mm[2] || undefined, src, named: named || undefined });
+      if (named && agrees) { err(src, `${raw}: a place or manner name can’t be used to agree. Write [=place] (or [=manner]) to agree in place, or name the features, e.g. [=labial, =coronal, =dorsal]`); ok = false; continue; }
+      if (out.some(e => e.f === f && e.greek === (agrees ? (label ?? `=${f}`) : undefined))) err(src, `${f} is given twice in this matrix`, 'warning');
+      out.push({ f, v, greek: agrees ? (label ?? `=${f}`) : undefined, src, named: named || undefined });
     }
     const val = (f: string) => out.find(e => e.f === f && !e.greek)?.v;
     for (const [a, b] of [['high', 'low'], ['front', 'back']]) if (val(a) === '+' && val(b) === '+') { err({ line, col: col - 1, end: col + body.length + 1 }, `A sound can’t be both +${a} and +${b}`); ok = false; }
@@ -468,10 +484,10 @@ export function compile(text: string): Program {
       let b: Bundle | null = null;
       const first = v[0];
       if (first?.t === 'seg' && first.seg.feats) b = { ...first.seg.feats };
-      else if (first?.t === 'mod' && first.base.t === 'seg' && first.base.seg.feats) { b = { ...first.base.seg.feats }; for (const e of first.mx) b[e.f] = e.v; }
+      else if (first?.t === 'mod' && first.base.t === 'seg' && first.base.seg.feats) { b = { ...first.base.seg.feats }; for (const e of first.mx) { if (e.greek) err(e.src, 'Agreement (=voice) can’t be used in a symbol: give the symbol fixed values'); b[e.f] = e.v; } }
       else if (first?.t === 'mx') { b = {}; for (const f of inv.featureNames()) b[f] = '-'; }
       if (!b) { err(src, 'Give the symbol a known sound to copy (symbol ts = t͡s), a sound with changes (symbol ʔʷ = ʔ[+round]) or its features ([+consonantal, …])'); continue; }
-      for (const e of v.slice(first.t === 'mx' ? 0 : 1)) { if (e.t !== 'mx') { err(e.src, 'After the sound, give only feature matrices'); continue; } for (const x of e.mx) { if (x.greek) err(x.src, 'α-values can’t be used in a symbol'); b[x.f] = x.v; } }
+      for (const e of v.slice(first.t === 'mx' ? 0 : 1)) { if (e.t !== 'mx') { err(e.src, 'After the sound, give only feature matrices'); continue; } for (const x of e.mx) { if (x.greek) err(x.src, 'Agreement (=voice) can’t be used in a symbol: give the symbol fixed values'); b[x.f] = x.v; } }
       inv.addSymbol(sym, b, true);
       prog.symbols.push({ sym: m[1], line: s.line, text: m[2].trim() });
       continue;
@@ -618,7 +634,8 @@ export function compile(text: string): Program {
     const used = new Set<string>(); greekIn(change, used);
     for (const g of used) if (!bound.has(g)) {
       const at = change.find(e => { const s2 = new Set<string>(); walk(e, s2); return s2.has(g); })!;
-      err(at.src, `${g} has no value: an α-variable after the arrow must appear in the target or environment, e.g. [+nasal] > [αlabial] / _[αlabial]`);
+      const shown = g.includes(':') ? varText(g) : g;
+      err(at.src, `${shown} has no value: agreement after the arrow must also appear in the target or environment, e.g. [+nasal] > [=place] / _[=place]`);
     }
     // static warnings: matrices no sound has
     const check = (es: Elem[]) => es.forEach(e => {

@@ -1,6 +1,6 @@
 # 24. Intermediate projects
 
-Six projects that combine several rules into a coherent system. They use feature matrices, α-variables, functions and rule ordering, and assume familiarity with Parts II and III.
+Six projects that combine several rules into a coherent system. They use feature matrices, agreement (`=`), functions and rule ordering, and assume familiarity with Parts II and III.
 
 ## Reducing a vowel system to five vowels
 
@@ -47,7 +47,7 @@ The order matters. The list names short vowels, and a list matches sounds exactl
 **Implementation.**
 
 ```
-[+nasal, -syllabic] > [αplace] / _[-syllabic, αplace]
+[+nasal, -syllabic] > [=place] / _[-syllabic, =place]
 ```
 
 **Worked example.**
@@ -129,7 +129,7 @@ The steps are listed from the weakest series to the strongest, so that each call
 
 ```
 [+obstruent] > [-voice] / _#
-[+obstruent] > [αvoice] / _[+obstruent, αvoice]
+[+obstruent] > [=voice] / _[+obstruent, =voice]
 ```
 
 **Worked example.**
@@ -153,7 +153,7 @@ The order is significant: devoicing first, then assimilation, so that the newly 
 
 ```
 C > 0 / C_C#
-[+plosive] > [αplace] / _[+plosive, αplace]
+[+plosive] > [=place] / _[+plosive, =place]
 0 > ə / C_CC
 ```
 

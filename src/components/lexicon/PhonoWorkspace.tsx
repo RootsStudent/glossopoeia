@@ -312,12 +312,12 @@ const PhonoEditor = forwardRef<EditorHandle, {
     const lineStart = text.lastIndexOf('\n', pos - 1) + 1;
     const ln = text.slice(0, pos).split('\n').length;
     const before = text.slice(lineStart, pos);
-    const word = /[%A-Za-z0-9+\-αβγδε]*$/.exec(before)![0];
+    const word = /[%A-Za-z0-9+\-=!αβγδε]*$/.exec(before)![0];
     let items: { label: string; insert: string; detail: string }[] = [];
     let from = pos - word.length;
     const openBr = before.lastIndexOf('['), closeBr = before.lastIndexOf(']');
     if (openBr > closeBr) {
-      const m = /^([+\-αβγδε-]*)(.*)$/.exec(word)!;
+      const m = /^((?:[a-z][a-z0-9]*[=!])|[+\-=!αβγδε-]*)(.*)$/.exec(word)!;
       from = pos - m[2].length;
       const all = [...ALL_FEATURES.map(f => ({ label: f.name, detail: f.group })), ...prog.customFeatures.map(f => ({ label: f.name, detail: 'your feature' }))];
       items = all.filter(f => f.label.startsWith(m[2].toLowerCase())).map(f => ({ ...f, insert: f.label }));
@@ -518,15 +518,15 @@ function FeaturesPanel({ prog, insert }: { prog: Program; insert: (t: string) =>
   return (
     <div className="ph-ref">
       <input className="w-input sm" type="search" placeholder="Search features" value={q} onChange={e => setQ(e.target.value)} aria-label="Search features" />
-      <p className="d-dim ph-note">Write features in square brackets: <code>[+voice]</code>, <code>[-continuant, +coronal]</code>. A bare name means +. <code>αvoice</code> agrees with another sound. Make your own with <button type="button" className="d-linkbtn" onClick={() => insert('feature name\n')}>feature name</button>.</p>
+      <p className="d-dim ph-note">Write features in square brackets: <code>[+voice]</code>, <code>[-continuant, +coronal]</code>. A bare name means +. <code>=voice</code> agrees with another sound’s voicing, <code>!voice</code> takes the opposite. Make your own with <button type="button" className="d-linkbtn" onClick={() => insert('feature name\n')}>feature name</button>.</p>
       {groups.map(g => (
         <div key={g}><h4>{g}</h4>
           <ul className="ph-feats">{shown.filter(f => f.group === g).map(f => (
             <li key={f.name} className={open === f.name ? 'open' : ''}>
               <div className="ph-frow"><button type="button" className="ph-link mono" onClick={() => setOpen(open === f.name ? null : f.name)} aria-expanded={open === f.name}>{f.name}</button>
                 {f.group === 'Agreement'
-                  ? <button type="button" className="ph-ins" onClick={() => insert(`[α${f.name}]`)} aria-label={`Insert [α${f.name}]`}>α</button>
-                  : <><button type="button" className="ph-ins" onClick={() => insert(`[+${f.name}]`)}>+</button><button type="button" className="ph-ins" onClick={() => insert(`[-${f.name}]`)}>−</button></>}
+                  ? <button type="button" className="ph-ins" onClick={() => insert(`[=${f.name}]`)} aria-label={`Insert [=${f.name}]`}>=</button>
+                  : <><button type="button" className="ph-ins" onClick={() => insert(`[+${f.name}]`)}>+</button><button type="button" className="ph-ins" onClick={() => insert(`[-${f.name}]`)}>−</button>{!('match' in f && f.match) && <button type="button" className="ph-ins" onClick={() => insert(`[=${f.name}]`)} aria-label={`Insert [=${f.name}]: agree with another sound`} title="Agree with another sound">=</button>}</>}
                 {f.aliases && f.aliases.length > 0 && <small className="mono d-dim">{f.aliases.join(' ')}</small>}</div>
               <small>{f.desc}</small>
               {open === f.name && <div className="ph-holders"><span><b>+</b> <span className="ph-ipa">{holders(f.name, '+').join(' ') || '—'}</span></span><span><b>−</b> <span className="ph-ipa">{holders(f.name, '-').slice(0, 80).join(' ')}</span></span></div>}

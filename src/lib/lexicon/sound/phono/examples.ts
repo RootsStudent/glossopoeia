@@ -71,11 +71,11 @@ export const EXAMPLE_SETS: ExampleSet[] = [
         why: 'Rule order matters: the first rule turns p into b, then the second turns every b, old and new, into β. Swap the two lines and apa would stop at aba.',
       },
       {
-        title: 'Nasal place assimilation with α-variables',
-        about: 'A nasal copies the place of the following consonant. Greek letters (α β γ …) stand for “the same value”: the standard phonological notation for agreement.',
-        code: 'let PLACE-OF-NEXT = [αlabial, βcoronal, γdorsal, δanterior, εdistributed]\n[+nasal, -syllabic] > [αlabial, βcoronal, γdorsal, δanterior, εdistributed] / _[-syllabic, -sonorant, αlabial, βcoronal, γdorsal, δanterior, εdistributed]',
+        title: 'Nasal place assimilation by agreement',
+        about: 'A nasal copies the place of the following consonant. = before a feature means “the same value as the other sound”: [=labial] after the arrow takes the value of [labial] from the consonant matched by [=labial] in the environment.',
+        code: '[+nasal, -syllabic] > [=labial, =coronal, =dorsal, =anterior, =distributed] / _[-syllabic, -sonorant, =labial, =coronal, =dorsal, =anterior, =distributed]',
         words: [['anpa', 'ampa'], ['amka', 'aŋka'], ['amta', 'anta'], ['anʃa', 'an̠ʃa']],
-        why: 'α, β, γ, δ and ε take their values from the following obstruent and are copied onto the nasal; a value the obstruent leaves unspecified (p has no [anterior]) is left unspecified on the nasal too. Before ʃ the nasal becomes postalveolar; IPA has no letter for that, so it is written n̠, n with the retraction mark.',
+        why: 'Each =feature takes its value from the following obstruent and copies it onto the nasal; a value the obstruent leaves unspecified (p has no [anterior]) is left unspecified on the nasal too. [=place] is a shorter way to agree in every place feature at once. Before ʃ the nasal becomes postalveolar; IPA has no letter for that, so it is written n̠, n with the retraction mark.',
       },
       {
         title: 'Palatalization',
@@ -143,7 +143,7 @@ export const EXAMPLE_SETS: ExampleSet[] = [
     ],
   },
   {
-    id: 'advanced', title: 'Advanced', about: 'Whole historical processes: ordered rule interactions conditioned by stress, chain shifts, functions called with lists, place assimilation with α-variables, nasal vowels from lost nasals, and two-feature vowel harmony.',
+    id: 'advanced', title: 'Advanced', about: 'Whole historical processes: ordered rule interactions conditioned by stress, chain shifts, functions called with lists, place assimilation by agreement, nasal vowels from lost nasals, and two-feature vowel harmony.',
     examples: [
       {
         title: 'Grimm’s and Verner’s laws',
@@ -169,16 +169,16 @@ export const EXAMPLE_SETS: ExampleSet[] = [
       {
         title: 'Nasal vowels',
         about: 'How French-like nasal vowels arise: a nasal assimilates in place to the following stop, the vowel before a nasal that is not followed by a vowel is nasalized, the nasal consonant is lost, and nasal vowels lower.',
-        code: '== Assimilation ==\n[+nasal, -syllabic] > [αlabial, βcoronal, γdorsal] / _[-syllabic, -sonorant, αlabial, βcoronal, γdorsal]\n\n== Nasal vowels ==\nV > [+nasal] / _N!V, _N#\nN > 0 / V[+nasal]_\n\n== Lowering ==\n[+syllabic, +nasal, -low] > [-high, -tense]',
+        code: '== Assimilation ==\n[+nasal, -syllabic] > [=labial, =coronal, =dorsal] / _[-syllabic, -sonorant, =labial, =coronal, =dorsal]\n\n== Nasal vowels ==\nV > [+nasal] / _N!V, _N#\nN > 0 / V[+nasal]_\n\n== Lowering ==\n[+syllabic, +nasal, -low] > [-high, -tense]',
         words: [['bon', 'bɔ̃'], ['bona', 'bona'], ['vin', 'vɛ̃'], ['kampo', 'kãpo'], ['unda', 'ɔ̃da']],
         why: 'The nasalization rule has two environments: before a nasal and a non-vowel (!V), and before a final nasal; in bona the nasal is followed by a vowel, so nothing happens. The deletion rule only removes a nasal after a nasal vowel, so the two rules must apply in this order. Lowering changes only height and tenseness, keeping backness, rounding and nasality: õ > ɔ̃, ĩ > ɛ̃, ũ > ɔ̃.',
       },
       {
         title: 'Vowel harmony in backness and rounding',
         about: 'Turkish-style harmony: high suffix vowels copy both the backness and the rounding of the vowel before them, across any consonants, and the change spreads from left to right through every suffix.',
-        code: '[+syllabic, +high] > [αback, -αfront, βround] / [+syllabic, αback, βround] C* _ @ltr',
+        code: '[+syllabic, +high] > [x=back, x!front, =round] / [+syllabic, x=back, =round] C* _ @ltr',
         words: [['evlir', 'evlir'], ['kɯzlir', 'kɯzlɯr'], ['kuzlir', 'kuzlur'], ['gøzlir', 'gøzlyr'], ['kuzlirdir', 'kuzlurdur']],
-        why: 'Two independent agreements: α for backness (with -αfront keeping front and back opposite) and β for rounding. C* skips the consonants between vowels. @ltr applies the rule one vowel at a time from the left, so in kuzlirdir the first suffix vowel becomes u and then conditions the second.',
+        why: 'Two independent agreements: =round copies rounding, and the named variable x links backness to frontness: x=back copies the trigger’s backness, and x!front gives front the opposite value. C* skips the consonants between vowels. @ltr applies the rule one vowel at a time from the left, so in kuzlirdir the first suffix vowel becomes u and then conditions the second.',
       },
       {
         title: 'The Great Vowel Shift',

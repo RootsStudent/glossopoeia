@@ -78,19 +78,20 @@ Lines indented under a `func` line belong to that function.
 
 **Indices.** An index is a numeral written directly after a class or matrix. Every element with the same index must match the same sound, and after the arrow the indexed element stands for that sound (`V1[+long]` is that sound, lengthened). An index used after the arrow must appear in the target or an environment. A class or variable whose own name ends in a numeral (`class V1 = …`) is referred to by its name and is not an index.
 
-## Agreement variables
+## Agreement
 
-A Greek letter (α β γ δ ε ζ η θ) in place of + or − stands for a value taken from the matched sound:
+`=` or `!` in place of + or − stands for a value taken from the matched sound. Everything is typed with ordinary keyboard characters:
 
 | Notation | Meaning |
 |---|---|
-| `[αvoice]` | the same value of [voice] as elsewhere in the rule |
-| `[-αvoice]` | the opposite value |
-| `[αplace]` | agreement in every place feature |
-| `[αmanner]` | agreement in every manner feature |
-| `[αlaryngeal]` | agreement in voice, spread glottis and constricted glottis |
+| `[=voice]` | the same value of [voice] as elsewhere in the rule |
+| `[!voice]` | the opposite value |
+| `[x=back, x!front]` | a named variable: any lowercase letter or word before `=` or `!` links different features; here front gets the opposite of the trigger’s backness |
+| `[=place]` | agreement in every place feature |
+| `[=manner]` | agreement in every manner feature |
+| `[=laryngeal]` | agreement in voice, spread glottis and constricted glottis |
 
-A letter takes its value from the first sound it is matched against, in the target or an environment, and must agree wherever else it appears, including twice within one matrix. A value may be “unspecified”: a nasal assimilating to p acquires no value for [anterior], as p has none. Every letter used after the arrow must occur before it. Place and manner names (`[+velar]`) cannot be used with Greek letters.
+A feature written with `=` (or a named variable such as `x`) takes its value from the first sound it is matched against, in the target or an environment, and must agree wherever else it appears, including twice within one matrix. A value may be “unspecified”: a nasal assimilating to p acquires no value for [anterior], as p has none. Every agreement used after the arrow must also occur before it or in the environment. Place and manner names (`[+velar]`) cannot be used to agree; use `[=place]` or `[=manner]`. Rules from earlier versions written with Greek letters (`[αvoice]`, `[-αfront]`) are still read and mean the same thing.
 
 ## Environments
 
@@ -167,9 +168,8 @@ After every rule, stress features, syllable weight and syllable positions are re
 | `%` | parameters |
 | `@` | options |
 | `+` `-` `−` | feature values inside `[ ]`; `+` is a morpheme boundary elsewhere |
-| `α` … `θ` | agreement variables inside `[ ]` before a feature name |
+| `=` `!` | agreement inside `[ ]` before a feature name; `=` is a definition elsewhere, `!` a negation in environments |
 | `A`–`Z` | names of classes and variables |
-| `=` | definitions |
 | `//` | comment |
 
-Every IPA letter denotes itself, and no reserved character is an IPA letter, so no escape mechanism is needed. The exceptions are β and θ, which are both IPA letters and agreement variables: they are variables only inside square brackets directly before a feature name (`[βround]`), and sounds everywhere else (`β > v`). Capital letters always denote names, never sounds.
+Every IPA letter denotes itself, and no reserved character is an IPA letter, so no escape mechanism is needed. Capital letters always denote names, never sounds.

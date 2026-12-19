@@ -63,7 +63,7 @@ V > 0 / _+V
 **Implementation.** One rule for place assimilation across the boundary, and one each for complete assimilation before l and r:
 
 ```
-[+nasal, -syllabic] > [αplace] / _+[-syllabic, αplace]
+[+nasal, -syllabic] > [=place] / _+[-syllabic, =place]
 n > l / _+l
 n > r / _+r
 ```

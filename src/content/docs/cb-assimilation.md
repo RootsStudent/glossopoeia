@@ -18,23 +18,23 @@ Assimilation is classified along three independent dimensions.
 
 **Assimilation and harmony.** Distant assimilation that has become a systematic property of a language, requiring all vowels (or certain consonants) within a word to agree, is called **harmony**. Harmony differs from contact assimilation in its domain (typically the whole word or a stem with its affixes), in its iterative application through every syllable, and in its frequent morphological role in selecting affix forms. It is treated separately in [chapters 10](cb-vowel-harmony) and [11](cb-consonant-harmony).
 
-## Expressing assimilation: α-variables
+## Expressing assimilation: agreement
 
-Assimilation copies a feature value from a trigger to a target. Phonological notation expresses this with a **variable**: a Greek letter in place of + or −, standing for whatever value the trigger has.
+Assimilation copies a feature value from a trigger to a target. In rules this is written with **agreement**: `=` in place of + or − before a feature, standing for whatever value the trigger has. (Textbooks write the same thing with Greek letters, `[αvoice]`; the `=` form can be typed on any keyboard.)
 
 ```
-[+obstruent] > [αvoice] / _[+obstruent, αvoice]
+[+obstruent] > [=voice] / _[+obstruent, =voice]
 ```
 
-reads: an obstruent takes the value of [voice] (α) of a following obstruent. If the following obstruent is [+voice], α is + and the target becomes voiced; if it is [−voice], the target becomes voiceless. `[-αvoice]` would assign the opposite value, as in dissimilation. Several letters (α, β, γ…) may be used in one rule for independent features.
+reads: an obstruent takes the value of [voice] of a following obstruent. If the following obstruent is [+voice], the target becomes voiced; if it is [−voice], the target becomes voiceless. `[!voice]` would assign the opposite value, as in dissimilation. Each feature written with `=` agrees on its own, so `[=voice, =round]` copies voicing and rounding independently. To tie two *different* features together, put the same lowercase letter before the `=` or `!`: `[x=back, x!front]` gives front the opposite of the trigger’s backness.
 
-Three variables cover groups of features at once:
+Three group names cover several features at once:
 
-| Variable | Features copied |
+| Write | Features copied |
 |---|---|
-| `[αplace]` | every place feature: labial, round, labiodental, coronal, anterior, distributed, dorsal, high, low, front, back, pharyngeal |
-| `[αmanner]` | sonorant, approximant, continuant, nasal, lateral, strident, delayed release, tap, trill |
-| `[αlaryngeal]` | voice, spread glottis (aspiration), constricted glottis (glottalization) |
+| `[=place]` | every place feature: labial, round, labiodental, coronal, anterior, distributed, dorsal, high, low, front, back, pharyngeal |
+| `[=manner]` | sonorant, approximant, continuant, nasal, lateral, strident, delayed release, tap, trill |
+| `[=laryngeal]` | voice, spread glottis (aspiration), constricted glottis (glottalization) |
 
 ## Regressive assimilation
 
@@ -47,7 +47,7 @@ Three variables cover groups of features at once:
 **Implementation.**
 
 ```
-[+obstruent] > [αvoice] / _[+obstruent, αvoice]
+[+obstruent] > [=voice] / _[+obstruent, =voice]
 ```
 
 **Worked example.**
@@ -68,7 +68,7 @@ Three variables cover groups of features at once:
 **Implementation.** The trigger is written before `_`:
 
 ```
-[+obstruent] > [αvoice] / [+obstruent, αvoice]_
+[+obstruent] > [=voice] / [+obstruent, =voice]_
 ```
 
 **Worked example.**
@@ -109,10 +109,10 @@ Three variables cover groups of features at once:
 
 **Example.** Russian, Polish and Catalan obstruent clusters agree in voicing with their final member: Russian *vokzal* ‘station’ [vɐɡˈzal].
 
-**Implementation.** `[αlaryngeal]` copies voicing together with aspiration and glottalization; use `[αvoice]` to copy voicing alone.
+**Implementation.** `[=laryngeal]` copies voicing together with aspiration and glottalization; use `[=voice]` to copy voicing alone.
 
 ```
-[+obstruent] > [αlaryngeal] / _[+obstruent, αlaryngeal]
+[+obstruent] > [=laryngeal] / _[+obstruent, =laryngeal]
 ```
 
 **Worked example.**
@@ -129,10 +129,10 @@ Three variables cover groups of features at once:
 
 **Overview.** A consonant takes the place of articulation of the following consonant.
 
-**Implementation.** `[αplace]` copies all place features:
+**Implementation.** `[=place]` copies all place features:
 
 ```
-[+plosive] > [αplace] / _[+plosive, αplace]
+[+plosive] > [=place] / _[+plosive, =place]
 ```
 
 **Worked example.**
@@ -155,7 +155,7 @@ Between two plosives, assimilation of place makes them identical: the result is 
 **Implementation.**
 
 ```
-[+nasal, -syllabic] > [αplace] / _[-syllabic, αplace]
+[+nasal, -syllabic] > [=place] / _[-syllabic, =place]
 ```
 
 **Worked example.**
@@ -169,7 +169,7 @@ Between two plosives, assimilation of place makes them identical: the result is 
 | *anca* | *aɲca* | n becomes palatal ɲ before c |
 | *ana* | *ana* | n precedes a vowel |
 
-**Variations.** Before stops only: `_[+plosive, αplace]`. Across a morpheme boundary: [Prefix-conditioned changes](cb-morphophonology#prefix-conditioned-changes).
+**Variations.** Before stops only: `_[+plosive, =place]`. Across a morpheme boundary: [Prefix-conditioned changes](cb-morphophonology#prefix-conditioned-changes).
 
 ## Inserting an agreeing consonant
 
@@ -226,7 +226,7 @@ N r > 1 1[-nasal] 2
 **Implementation.** A phrase can be treated as a single domain by writing it as one string, with `+` at the word junction. Rules apply across `+` as if it were absent unless they mention it:
 
 ```
-[+nasal, -syllabic] > [αplace] / _+[-syllabic, αplace]
+[+nasal, -syllabic] > [=place] / _+[-syllabic, =place]
 ```
 
 **Worked example.**

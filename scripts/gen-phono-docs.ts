@@ -44,8 +44,9 @@ export function referenceDoc(): string {
   const syn: [string, string, string][] = [
     ['`p` `t͡s` `aː`', 'IPA sounds, with their diacritics', 'anywhere'],
     ['`[+voice, -sonorant]`', 'A feature matrix: sounds with all these values; after the arrow, a change of these features', 'anywhere'],
-    ['`[αvoice]` `[-αvoice]`', 'Agreement: the same (or opposite) value as another α in the rule', 'anywhere'],
-    ['`[αplace]` `[αmanner]` `[αlaryngeal]`', 'Agreement in a whole group of features at once: `N > [αplace] / _[αplace, -syllabic]`', 'anywhere'],
+    ['`[=voice]` `[!voice]`', 'Agreement: the same (=) or the opposite (!) value as the sound matched by `=voice` elsewhere in the rule', 'anywhere'],
+    ['`[x=back, x!front]`', 'A named variable: a lowercase letter before `=` or `!` links different features, here backness to the opposite frontness', 'anywhere'],
+    ['`[=place]` `[=manner]` `[=laryngeal]`', 'Agreement in a whole group of features at once: `N > [=place] / _[=place, -syllabic]`', 'anywhere'],
     ['`V` `STOP` `Name`', 'A class or variable (names start with a capital letter)', 'anywhere'],
     ['`V[+high]`', 'A class restricted by features', 'anywhere'],
     ['`{p t k}` `{a, ei, 0}`', 'A list: any one of the items; lists before and after the arrow pair up in order', 'anywhere'],

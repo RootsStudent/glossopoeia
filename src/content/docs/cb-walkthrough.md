@@ -50,8 +50,8 @@ stress penult
 // syncope: unstressed vowels between single consonants are lost
 UNSTRESSED > 0 / VC_CV @ltr
 // clusters agree: nasals in place, obstruents in voicing
-[+nasal, -syllabic] > [αplace] / _[-syllabic, αplace]
-[+obstruent] > [αvoice] / _[+obstruent, αvoice]
+[+nasal, -syllabic] > [=place] / _[-syllabic, =place]
+[+obstruent] > [=voice] / _[+obstruent, =voice]
 
 == Old Veshari ==
 // diphthongs become long vowels
@@ -118,8 +118,8 @@ Stress is assigned first, because later changes depend on it. The first step of 
 
 ```
 UNSTRESSED > 0 / VC_CV @ltr
-[+nasal, -syllabic] > [αplace] / _[-syllabic, αplace]
-[+obstruent] > [αvoice] / _[+obstruent, αvoice]
+[+nasal, -syllabic] > [=place] / _[-syllabic, =place]
+[+obstruent] > [=voice] / _[+obstruent, =voice]
 ```
 
 **Syncope** removes unstressed vowels between single consonants. It affects only the four-syllable words: *kaliˈmadu* > *kalˈmadu*, *saniˈbadu* > *sanˈbadu*, *togiˈsaːra* > *togˈsaːra*. In shorter words, no unstressed vowel stands between two single consonants each flanked by a vowel.

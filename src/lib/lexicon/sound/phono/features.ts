@@ -64,7 +64,7 @@ export const FEATURES: FeatureDef[] = [
   { name: 'rising', group: 'Tone', desc: 'Rising tone: ǎ.', aliases: ['risingtone', 'lh'] },
   { name: 'falling', group: 'Tone', desc: 'Falling tone: â.', aliases: ['fallingtone', 'hl'] },
 ];
-/** the features [αplace], [αmanner] and [αlaryngeal] agree on */
+/** the features [=place], [=manner] and [=laryngeal] agree on */
 export const FEATURE_GROUPS: Record<string, string[]> = {
   place: ['labial', 'round', 'labiodental', 'coronal', 'anterior', 'distributed', 'dorsal', 'high', 'low', 'front', 'back', 'pharyngeal'],
   manner: ['sonorant', 'approximant', 'continuant', 'nasal', 'lateral', 'strident', 'delayed', 'tap', 'trill'],
@@ -99,9 +99,9 @@ export const NAMED_FEATURES: FeatureDef[] = [
   manner('sibilant', 'Hissing and hushing sounds: s z ʃ ʒ ɕ ʂ and their affricates.', { strident: '+', coronal: '+' }, { strident: '+' }),
   manner('liquid', 'l and r sounds: l ɾ r ɹ ʎ.', { consonantal: '+', sonorant: '+', approximant: '+', nasal: '-' }, { consonantal: '+', sonorant: '+', approximant: '+', continuant: '+', nasal: '-', delayed: '-' }),
   manner('glide', 'Semivowels: j w ɥ ɰ.', { consonantal: '-', sonorant: '+' }, { consonantal: '-', sonorant: '+', approximant: '+', continuant: '+', nasal: '-', lateral: '-', trill: '-', tap: '-' }, ['semivowel']),
-  { name: 'place', group: 'Agreement', desc: 'Only with α: [αplace] agrees in every place feature, so a nasal takes the place of the next consonant with  N > [αplace] / _[αplace, -syllabic] .' },
-  { name: 'manner', group: 'Agreement', desc: 'Only with α: [αmanner] agrees in every manner feature (sonorant, continuant, nasal, lateral, strident, delayed release, tap, trill, approximant).' },
-  { name: 'laryngeal', group: 'Agreement', desc: 'Only with α: [αlaryngeal] agrees in voicing, aspiration and glottalization.' },
+  { name: 'place', group: 'Agreement', desc: 'Only for agreement: [=place] agrees in every place feature, so a nasal takes the place of the next consonant with  N > [=place] / _[=place, -syllabic] .' },
+  { name: 'manner', group: 'Agreement', desc: 'Only for agreement: [=manner] agrees in every manner feature (sonorant, continuant, nasal, lateral, strident, delayed release, tap, trill, approximant).' },
+  { name: 'laryngeal', group: 'Agreement', desc: 'Only for agreement: [=laryngeal] agrees in voicing, aspiration and glottalization.' },
   { name: 'obstruent', group: 'Opposites', desc: 'The same as [-sonorant]: stops, fricatives, affricates.', inverse: 'sonorant', aliases: ['obs'] },
   { name: 'voiceless', group: 'Opposites', desc: 'The same as [-voice].', inverse: 'voice', aliases: ['unvoiced'] },
   { name: 'unrounded', group: 'Opposites', desc: 'The same as [-round].', inverse: 'round' },

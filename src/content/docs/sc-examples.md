@@ -149,13 +149,12 @@ Between vowels, voiceless stops become voiced and voiced stops become fricatives
 
 **Why:** Rule order matters: the first rule turns p into b, then the second turns every b, old and new, into β. Swap the two lines and apa would stop at aba.
 
-### Nasal place assimilation with α-variables
+### Nasal place assimilation by agreement
 
-A nasal copies the place of the following consonant. Greek letters (α β γ …) stand for “the same value”: the standard phonological notation for agreement.
+A nasal copies the place of the following consonant. = before a feature means “the same value as the other sound”: [=labial] after the arrow takes the value of [labial] from the consonant matched by [=labial] in the environment.
 
 ```
-let PLACE-OF-NEXT = [αlabial, βcoronal, γdorsal, δanterior, εdistributed]
-[+nasal, -syllabic] > [αlabial, βcoronal, γdorsal, δanterior, εdistributed] / _[-syllabic, -sonorant, αlabial, βcoronal, γdorsal, δanterior, εdistributed]
+[+nasal, -syllabic] > [=labial, =coronal, =dorsal, =anterior, =distributed] / _[-syllabic, -sonorant, =labial, =coronal, =dorsal, =anterior, =distributed]
 ```
 
 | Input | Output |
@@ -165,7 +164,7 @@ let PLACE-OF-NEXT = [αlabial, βcoronal, γdorsal, δanterior, εdistributed]
 | amta | anta |
 | anʃa | an̠ʃa |
 
-**Why:** α, β, γ, δ and ε take their values from the following obstruent and are copied onto the nasal; a value the obstruent leaves unspecified (p has no [anterior]) is left unspecified on the nasal too. Before ʃ the nasal becomes postalveolar; IPA has no letter for that, so it is written n̠, n with the retraction mark.
+**Why:** Each =feature takes its value from the following obstruent and copies it onto the nasal; a value the obstruent leaves unspecified (p has no [anterior]) is left unspecified on the nasal too. [=place] is a shorter way to agree in every place feature at once. Before ʃ the nasal becomes postalveolar; IPA has no letter for that, so it is written n̠, n with the retraction mark.
 
 ### Palatalization
 
@@ -328,7 +327,7 @@ stress secondary alternate left
 
 ## Advanced
 
-Whole historical processes: ordered rule interactions conditioned by stress, chain shifts, functions called with lists, place assimilation with α-variables, nasal vowels from lost nasals, and two-feature vowel harmony.
+Whole historical processes: ordered rule interactions conditioned by stress, chain shifts, functions called with lists, place assimilation by agreement, nasal vowels from lost nasals, and two-feature vowel harmony.
 
 ### Grimm’s and Verner’s laws
 
@@ -428,7 +427,7 @@ How French-like nasal vowels arise: a nasal assimilates in place to the followin
 
 ```
 == Assimilation ==
-[+nasal, -syllabic] > [αlabial, βcoronal, γdorsal] / _[-syllabic, -sonorant, αlabial, βcoronal, γdorsal]
+[+nasal, -syllabic] > [=labial, =coronal, =dorsal] / _[-syllabic, -sonorant, =labial, =coronal, =dorsal]
 
 == Nasal vowels ==
 V > [+nasal] / _N!V, _N#
@@ -453,7 +452,7 @@ N > 0 / V[+nasal]_
 Turkish-style harmony: high suffix vowels copy both the backness and the rounding of the vowel before them, across any consonants, and the change spreads from left to right through every suffix.
 
 ```
-[+syllabic, +high] > [αback, -αfront, βround] / [+syllabic, αback, βround] C* _ @ltr
+[+syllabic, +high] > [x=back, x!front, =round] / [+syllabic, x=back, =round] C* _ @ltr
 ```
 
 | Input | Output |
@@ -464,7 +463,7 @@ Turkish-style harmony: high suffix vowels copy both the backness and the roundin
 | gøzlir | gøzlyr |
 | kuzlirdir | kuzlurdur |
 
-**Why:** Two independent agreements: α for backness (with -αfront keeping front and back opposite) and β for rounding. C* skips the consonants between vowels. @ltr applies the rule one vowel at a time from the left, so in kuzlirdir the first suffix vowel becomes u and then conditions the second.
+**Why:** Two independent agreements: =round copies rounding, and the named variable x links backness to frontness: x=back copies the trigger’s backness, and x!front gives front the opposite value. C* skips the consonants between vowels. @ltr applies the rule one vowel at a time from the left, so in kuzlirdir the first suffix vowel becomes u and then conditions the second.
 
 ### The Great Vowel Shift
 

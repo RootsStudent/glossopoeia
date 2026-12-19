@@ -27,7 +27,7 @@ An **error** prevents the rule from applying; the remaining rules still apply, s
 | `{p t} > {f}` | This list has 1 item, the one it pairs with has 2 | equal lengths, or a single sound |
 | `V C > [+long]` | A feature change needs one target part per change part | `V C > 1[+long] 2` |
 | `p > 3` | The target has 1 part: there is no part 3 | refer only to existing parts |
-| `V > [αround]` | α has no value | the variable must occur in the target or environment |
+| `V > [=round]` | =round has no value | the agreement must also occur in the target or environment |
 | `0 > e` | An insertion needs an environment | `0 > e / #_sC` |
 | `0 a > e` | 0 in the target means insertion: write it alone | two separate rules |
 | `p > b / V_V unless` | Nothing after unless | `unless _i` |
@@ -37,7 +37,7 @@ An **error** prevents the rule from applying; the remaining rules still apply, s
 | `lenite(p, t)` | lenite takes 1 argument | match the number of parameters |
 | a function that calls itself | f calls itself (f → g → f) | functions may not be recursive |
 | `stress pen` | Write stress first, stress penult… | `stress penult` |
-| `N > [+place]` | place is only used with α, to agree | `[αplace]` |
+| `N > [+place]` | place is only used to agree with another sound | `[=place]` |
 
 ## Warnings and notes
 

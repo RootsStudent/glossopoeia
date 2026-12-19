@@ -308,7 +308,7 @@ test('closed and open syllables', () => {
 test('agreement in a group of features: [αplace], [αlaryngeal]', () => {
   assert.deepEqual(out('[+nasal, -syllabic] > [αplace] / _[-syllabic, αplace]', ['anpa', 'amta', 'anka', 'anfa', 'anca']), ['ampa', 'anta', 'aŋka', 'aɱfa', 'aɲca']);
   assert.deepEqual(out('[+obstruent] > [αlaryngeal] / _[+obstruent, αlaryngeal]', ['abta', 'atba']), ['apta', 'adba']);
-  assert.match(errors('N > [+place]')[0].msg, /only used with α/);
+  assert.match(errors('N > [+place]')[0].msg, /only used to agree/);
 });
 test('spelling is read and written longest first, in one pass', () => {
   const p = ok('read c > k\nread ch > t͡ʃ\nwrite t͡ʃ > ch\nwrite k > c\nk > t͡ʃ / _i');
@@ -333,6 +333,17 @@ test('agreement letters agree with themselves, delabialization, empty exceptions
   assert.deepEqual(out('[+sibilant] > [αanterior, βdistributed] / _…[+sibilant, αanterior, βdistributed] @rtl', ['sizaʃ']), ['ʃiʒaʃ']);
   assert.deepEqual(out('[+round, -syllabic] > [-round]', ['kʷa', 'pʷa']), ['ka', 'pa']);
   assert.match(errors('p > b / V_V unless')[0].msg, /Nothing after unless/);
+});
+test('agreement written with the keyboard: =feature, !feature, named variables; Greek letters still read', () => {
+  assert.deepEqual(out('[+obstruent] > [=voice] / _[+obstruent, =voice]', ['akda', 'abta', 'anta']), ['agda', 'apta', 'anta']);
+  assert.deepEqual(out('[+obstruent] > [αvoice] / _[+obstruent, αvoice]', ['akda', 'abta']), ['agda', 'apta'], 'rules from earlier versions');
+  assert.deepEqual(out('[+nasal, -syllabic] > [=place] / _[-syllabic, =place]', ['anpa', 'anka', 'anfa']), ['ampa', 'aŋka', 'aɱfa']);
+  assert.deepEqual(out('[+obstruent, +spread] > [!spread] / _…[+obstruent, =spread]', ['tʰrikʰos']), ['trikʰos'], '! is the opposite value');
+  assert.deepEqual(out('[+sibilant] > [=anterior, =distributed] / _…[+sibilant, =anterior, =distributed] @rtl', ['sizaʃ']), ['ʃiʒaʃ'], 'each feature agrees separately');
+  assert.deepEqual(out('[+syllabic, +high] > [x=back, x!front, =round] / [+syllabic, x=back, =round] C* _ @ltr', ['kuzlirdir', 'gøzlir']), ['kuzlurdur', 'gøzlyr'], 'a named variable links two features');
+  assert.match(errors('V > [=round]')[0].msg, /=round has no value/);
+  assert.match(errors('N > [=velar]')[0].msg, /can’t be used to agree/);
+  assert.match(errors('symbol x = t[=voice]')[0].msg, /can’t be used in a symbol/);
 });
 test('every example in the documentation gives the result shown', async () => {
   const { readdirSync, readFileSync } = await import('node:fs');

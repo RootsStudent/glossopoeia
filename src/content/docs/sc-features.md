@@ -42,7 +42,7 @@ Before the arrow and in environments, a name matches every consonant made that w
 [+plosive, -velar] > [+glottal] / _#            final p t become ʔ
 ```
 
-A name with − can’t be used after the arrow (`> [-velar]` doesn’t say where the sound goes), and names can’t take α; agree on the binary features instead, as below.
+A name with − can’t be used after the arrow (`> [-velar]` doesn’t say where the sound goes), and names can’t be used to agree; use `[=place]` or the binary features instead, as below.
 
 The **Features** tab below the editor lists every feature with its description, and shows which symbols have each value. The full table, with every symbol’s features, is in the [Notation reference](sc-reference#features).
 
@@ -103,28 +103,28 @@ The new sound is built from its features: the sound changer selects the IPA lett
 
 **When nothing fits exactly**, the closest sound is used and the result carries a warning naming it, for example for `[+syllabic] > [+click]`. Minor features carried over from the original (such as [distributed]) may give way to avoid odd diacritics: t with [+continuant] is θ, not an apical θ.
 
-## α-variables: agreement
+## Agreement: = and !
 
-A Greek letter in place of + or − stands for “the same value as wherever else this letter appears”. This is the standard notation for assimilation and dissimilation:
+`=` in place of + or − stands for “the same value as the other sound marked with = for this feature”, and `!` for the opposite value. Everything is typed with ordinary keyboard characters. This is the standard notation for assimilation and dissimilation:
 
 ```
-[-sonorant] > [αvoice] / _[-sonorant, αvoice]
+[-sonorant] > [=voice] / _[-sonorant, =voice]
 ```
 
 An obstruent takes the voicing of the obstruent after it: *akda* > *agda*, *agta* > *akta*.
 
 ```
-[+nasal] > [αplace] / _[-syllabic, αplace]
+[+nasal] > [=place] / _[-syllabic, =place]
 ```
 
-A nasal takes the place of the following consonant: *anpa* > *ampa*, *anka* > *aŋka*, *amta* > *anta*. `[αplace]` is shorthand for agreeing in every place feature at once (labial, round, labiodental, coronal, anterior, distributed, dorsal, high, low, front, back, pharyngeal). There are two more groups: `[αmanner]` (sonorant, approximant, continuant, nasal, lateral, strident, delayed release, tap, trill) and `[αlaryngeal]` (voice, spread and constricted glottis). Each group letter is independent of the others, so `[αplace, αlaryngeal]` copies both.
+A nasal takes the place of the following consonant: *anpa* > *ampa*, *anka* > *aŋka*, *amta* > *anta*. `[=place]` is shorthand for agreeing in every place feature at once (labial, round, labiodental, coronal, anterior, distributed, dorsal, high, low, front, back, pharyngeal). There are two more groups: `[=manner]` (sonorant, approximant, continuant, nasal, lateral, strident, delayed release, tap, trill) and `[=laryngeal]` (voice, spread and constricted glottis). Each group agrees on its own, so `[=place, =laryngeal]` copies both.
 
-To agree in only some place features, name them: `[αlabial, βcoronal, γdorsal]` copies the major places but not the exact tongue position.
+To agree in only some place features, name them: `[=labial, =coronal, =dorsal]` copies the major places but not the exact tongue position.
 
-- Use α β γ δ ε ζ η θ for as many independent values as you need.
-- `-α` means the opposite value: `[αback, -αfront]` makes a vowel front exactly when it is not back.
-- A letter takes its value from the first sound it is checked against (in the target or the environment) and must agree everywhere else. A value can also be “none”: in place assimilation, a nasal before p (which has no [anterior]) ends with no [anterior] either.
-- After the arrow, every letter must have appeared before the arrow or in the environment; otherwise it has no value, which is an error.
+- Every feature written with `=` agrees separately: `[=voice, =round]` copies voicing and rounding independently.
+- To link two different features, put the same lowercase letter (or word) before `=` or `!`: `[x=back, x!front]` makes a vowel front exactly when the trigger is not back.
+- An agreement takes its value from the first sound it is checked against (in the target or the environment) and must agree everywhere else. A value can also be “none”: in place assimilation, a nasal before p (which has no [anterior]) ends with no [anterior] either.
+- After the arrow, every agreement must have appeared before the arrow or in the environment; otherwise it has no value, which is an error.
 
 ## Natural classes
 

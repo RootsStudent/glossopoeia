@@ -2,7 +2,7 @@
 
 In **consonant harmony**, consonants of a particular type must agree in some feature across intervening vowels and consonants: every sibilant in a word is alveolar, or every one is postalveolar; every stop is ejective, or none is. Consonant harmony is less common than vowel harmony, and it is usually restricted to consonants that already share most of their features, such as the class of sibilants.
 
-Consonant harmony is expressed like vowel harmony: a target, a trigger reached across the word by `…` or by a class with `*`, and α-variables to copy the harmonic feature ([chapter 10](cb-vowel-harmony#how-harmony-is-expressed)). It is typically **regressive**: the rightmost relevant consonant, often in the stem or a suffix, determines the others.
+Consonant harmony is expressed like vowel harmony: a target, a trigger reached across the word by `…` or by a class with `*`, and agreement (`=`) to copy the harmonic feature ([chapter 10](cb-vowel-harmony#how-harmony-is-expressed)). It is typically **regressive**: the rightmost relevant consonant, often in the stem or a suffix, determines the others.
 
 ## Sibilant harmony
 
@@ -12,10 +12,10 @@ Consonant harmony is expressed like vowel harmony: a target, a trigger reached a
 
 **Example.** In Navajo, the sibilants of a word agree in place with the last sibilant of the stem, so that prefixes containing *s* appear with *ʃ* before a stem containing *ʃ* or *ʒ*. Chumash shows the same pattern.
 
-**Implementation.** Alveolar and postalveolar sibilants differ in two features: s is [+anterior, −distributed], ʃ is [−anterior, +distributed]. Two independent variables copy both values. `@rtl` applies the rule from right to left, so that each sibilant takes the value of the following one, which has already been harmonized:
+**Implementation.** Alveolar and postalveolar sibilants differ in two features: s is [+anterior, −distributed], ʃ is [−anterior, +distributed]. Each `=` copies one of the two values. `@rtl` applies the rule from right to left, so that each sibilant takes the value of the following one, which has already been harmonized:
 
 ```
-[+sibilant] > [αanterior, βdistributed] / _…[+sibilant, αanterior, βdistributed] @rtl
+[+sibilant] > [=anterior, =distributed] / _…[+sibilant, =anterior, =distributed] @rtl
 ```
 
 **Worked example.**
@@ -27,7 +27,7 @@ Consonant harmony is expressed like vowel harmony: a target, a trigger reached a
 | *sizaʃ* | *ʃiʒaʃ* | z becomes ʒ before ʃ, then s becomes ʃ before the new ʒ |
 | *sakat* | *sakat* | there is only one sibilant |
 
-Without `@rtl`, each sibilant would be compared with the next sibilant in the original word: in *sizaʃ*, s would agree with the still-alveolar z, giving *siʒaʃ*. A single variable for both features (`[αanterior, αdistributed]`) matches no sibilant, since each sibilant has opposite values for the two features.
+Without `@rtl`, each sibilant would be compared with the next sibilant in the original word: in *sizaʃ*, s would agree with the still-alveolar z, giving *siʒaʃ*. Linking the two features to one named variable (`[x=anterior, x=distributed]`) would match no sibilant, since each sibilant has opposite values for the two features; written separately, each `=` agrees on its own.
 
 **Variations.** An asymmetric system, in which only alveolars assimilate to postalveolars: `[+sibilant, +alveolar] > [+postalveolar] / _…[+sibilant, +postalveolar]`.
 
@@ -40,7 +40,7 @@ Without `@rtl`, each sibilant would be compared with the next sibilant in the or
 **Implementation.** `[spread]` is aspiration and `[constricted]` glottalization (ejectives). The first stop takes both values from a later stop:
 
 ```
-[+plosive] > [αspread, βconstricted] / _…[+plosive, αspread, βconstricted]
+[+plosive] > [=spread, =constricted] / _…[+plosive, =spread, =constricted]
 ```
 
 **Worked example.**
@@ -104,7 +104,7 @@ Without `@rtl`, each sibilant would be compared with the next sibilant in the or
 
 ```
 class PASS = {V, p, t, k, m, n, l, r}
-[+sibilant] > [αanterior, βdistributed] / _PASS*[+sibilant, αanterior, βdistributed] @rtl
+[+sibilant] > [=anterior, =distributed] / _PASS*[+sibilant, =anterior, =distributed] @rtl
 ```
 
 | Input | Output | |

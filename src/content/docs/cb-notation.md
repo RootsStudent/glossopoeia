@@ -104,12 +104,12 @@ Places and manners of articulation can also be named directly: `[+bilabial]`, `[
 
 A matrix written immediately after a class narrows it: `V[+high]` is the high vowels, `C[-voice]` the voiceless consonants.
 
-## Agreement: α-variables
+## Agreement: = and !
 
-Assimilation, in which a sound takes on a property of its neighbour, is written with a Greek letter in place of + or −. The letter stands for “the same value”: `[αvoice]` in the change copies the voicing of the sound marked `[αvoice]` in the environment.
+Assimilation, in which a sound takes on a property of its neighbour, is written with `=` in place of + or −. `=` stands for “the same value”: `[=voice]` in the change copies the voicing of the sound marked `[=voice]` in the environment. `!` stands for the opposite value: `[!voice]`.
 
 ```
-[+obstruent] > [αvoice] / _[+obstruent, αvoice]
+[+obstruent] > [=voice] / _[+obstruent, =voice]
 ```
 
 | Input | Output | |

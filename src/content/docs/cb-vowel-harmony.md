@@ -85,10 +85,10 @@ The `+` signs in these examples mark morpheme boundaries. Rules apply across the
 
 There are two ways to state what a target vowel becomes.
 
-**With features**, the change copies the trigger’s value: `[αback, -αfront]` makes the target back if the trigger is back and front if it is front. The result is the **phonetic** counterpart of each vowel: i ↔ ɯ, e ↔ ɤ, y ↔ u, ø ↔ o.
+**With features**, the change copies the trigger’s value: `[x=back, x!front]` makes the target back if the trigger is back and front if it is front. The result is the **phonetic** counterpart of each vowel: i ↔ ɯ, e ↔ ɤ, y ↔ u, ø ↔ o.
 
 ```
-V > [αback, -αfront] / [+syllabic, αback] C* _ @ltr
+V > [x=back, x!front] / [+syllabic, x=back] C* _ @ltr
 ```
 
 | Input | Output | |
@@ -109,7 +109,7 @@ FRONT > BACK / BACK C* _ @ltr
 
 Features are appropriate when the harmonic pairs are phonetic counterparts (rounding, ATR, and often height); lists, when the language’s own pairing departs from the phonetics, as in most backness systems.
 
-In this feature system *a* is the open **central** vowel [−front, −back], as in most transcriptions of real languages, so a rule that spreads [αback] treats it as non-back. For backness harmony involving *a*, use lists.
+In this feature system *a* is the open **central** vowel [−front, −back], as in most transcriptions of real languages, so a rule that spreads [=back] treats it as non-back. For backness harmony involving *a*, use lists.
 
 ## Backness harmony
 
@@ -148,7 +148,7 @@ FRONT > BACK / BACK C* _ @ltr
 **Implementation.**
 
 ```
-[+syllabic, +high] > [αround] / [+syllabic, αround] C* _ @ltr
+[+syllabic, +high] > [=round] / [+syllabic, =round] C* _ @ltr
 ```
 
 **Worked example.**
@@ -200,7 +200,7 @@ The final *-a* is low and neither triggers nor undergoes the change.
 
 ```
 class T = {C, a}
-[+syllabic, -low] > [αtense] / [+syllabic, -low, αtense] T* _ @ltr
+[+syllabic, -low] > [=tense] / [+syllabic, -low, =tense] T* _ @ltr
 ```
 
 **Worked example.**
@@ -218,7 +218,7 @@ Regressive harmony is characteristic of **dominant** systems, in which one value
 
 **Example.** In Kalenjin, a +ATR suffix makes the root vowels +ATR as well.
 
-**Implementation.** Only the dominant value spreads, so the change is `[+tense]`, not `[αtense]`:
+**Implementation.** Only the dominant value spreads, so the change is `[+tense]`, not `[=tense]`:
 
 ```
 class T = {C}
@@ -299,7 +299,7 @@ class SKIP = {C, e}
 
 An opaque vowel that also imposes its own value can be made a trigger of that value with a second rule.
 
-With list classes, neutral vowels never undergo harmony, because they appear in neither list. With feature rules, they must be excluded explicitly, as *a* is excluded by `-low` in the ATR rule above; otherwise a rule such as `V > [αback, -αfront]` would turn neutral *i* into *ɯ*.
+With list classes, neutral vowels never undergo harmony, because they appear in neither list. With feature rules, they must be excluded explicitly, as *a* is excluded by `-low` in the ATR rule above; otherwise a rule such as `V > [x=back, x!front]` would turn neutral *i* into *ɯ*.
 
 ## Blocking
 
@@ -333,7 +333,7 @@ class BACK = {ɯ a u o}
 // 1. backness: every suffix vowel takes the backness of the vowel before it
 FRONT > BACK / BACK C* + C* _, +…BACK C* _ @ltr
 // 2. rounding: high suffix vowels take the rounding of the vowel before them
-[+syllabic, +high] > [αround] / [+syllabic, αround] C* + C* _, +…[+syllabic, αround] C* _ @ltr
+[+syllabic, +high] > [=round] / [+syllabic, =round] C* + C* _, +…[+syllabic, =round] C* _ @ltr
 ```
 
 Suffixes are written in a single underlying form with front unrounded vowels (*-ler*, *-de*, *-i*, *-lik*). Rule 1 backs them; rule 2 then rounds high vowels after rounded ones. The order matters: rounding must see each vowel’s final backness.

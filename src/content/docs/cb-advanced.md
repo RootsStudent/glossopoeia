@@ -62,9 +62,9 @@ harmonize()
 
 ```
 // 1. voicing: an obstruent takes the voicing of a following obstruent
-[+obstruent] > [αlaryngeal] / _[+obstruent, αlaryngeal]
+[+obstruent] > [=laryngeal] / _[+obstruent, =laryngeal]
 // 2. place: a nasal takes the place of a following consonant
-[+nasal, -syllabic] > [αplace] / _[-syllabic, αplace]
+[+nasal, -syllabic] > [=place] / _[-syllabic, =place]
 // 3. nasality: a stop before a nasal becomes nasal
 [+plosive] > [+nasal, +voice] / _N
 // 4. complete assimilation of n before l
