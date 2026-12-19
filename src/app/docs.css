@@ -89,3 +89,26 @@
   .dc-pager { grid-template-columns: 1fr; }
   .dc-anchor { display: none; }
 }
+
+/* inside the app frame: the docs fill the main area, under the app's top bar */
+.dc.dc-in { min-height: calc(100vh - var(--w-top)); margin: -22px -32px -64px; }
+.w-shell .dc-main a { color: var(--dc-accent); }
+.w-shell .dc-main .dc-toc li a { color: var(--dc-ink2); }
+.w-shell .dc-main .dc-toc li.l3 a { color: var(--dc-muted); }
+.dc-in .dc-body { max-width: none; }
+.dc-in .dc-side { top: var(--w-top); height: calc(100vh - var(--w-top)); }
+.dc-in .dc-toc { top: calc(var(--w-top) + 28px); max-height: calc(100vh - var(--w-top) - 44px); }
+@media (max-width: 1100px) {
+  .dc-in .dc-body { grid-template-columns: minmax(0, 1fr); }
+  .dc-in .dc-side { z-index: 10; height: auto; overflow: visible; padding: 0; border-right: 0; border-bottom: 1px solid var(--dc-line); background: var(--dc-bg); }
+  .dc-in .dc-navtoggle { display: flex; width: 100%; justify-content: space-between; align-items: center; padding: 10px 16px; border: 0; background: none; color: var(--dc-ink); font: 600 14.5px var(--dc-ui); cursor: pointer; }
+  .dc-in .dc-nav { display: none; max-height: calc(100vh - 110px); overflow: auto; padding: 4px 16px 16px; }
+  .dc-in .dc-nav.open { display: block; }
+  .dc-in .dc-toc { display: none; }
+  .dc-in .dc-page { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 899px) {
+  .dc.dc-in { margin: -14px -12px 0; min-height: calc(100vh - 52px); }
+  .dc-in .dc-side { top: 52px; }
+  .dc-in .dc-main { padding: 20px 16px 40px; }
+}

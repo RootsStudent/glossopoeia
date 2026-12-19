@@ -5,6 +5,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { applyTheme } from './ThemeToggle';
 import { Icon, type IconName } from './icons';
 import { LANG_PAGES, langHref, langPage } from '@/lib/lexicon/pages';
+import { docTitle } from '@/lib/docs-nav';
 
 type Theme = 'light' | 'dark' | 'system';
 type User = { name: string; email: string; avatarUrl: string | null };
@@ -146,14 +147,14 @@ function Nav({ path, user, collapsed, active, languages }: { path: string; user:
         {sec('lexicon', 'Lexicon', group('lexicon'))}
         {sec('linguistics', 'Linguistics', group('linguistics'))}
         {sec('analysis', 'Analysis', <>{group('analysis')}<NavLink href={`/compare?a=${active.id}`} icon="languages" cur={path.startsWith('/compare')}>Compare languages</NavLink></>)}
-        {sec('resources', 'Resources', <>{group('resources')}<NavLink href="/docs" icon="docs" cur={false}>Documentation</NavLink><NavLink href="/help" icon="help" cur={path === '/help'}>Help</NavLink></>)}
+        {sec('resources', 'Resources', <>{group('resources')}<NavLink href="/docs" icon="docs" cur={path.startsWith('/docs')}>Documentation</NavLink><NavLink href="/help" icon="help" cur={path === '/help'}>Help</NavLink></>)}
       </> : <>
         {/* outside a language: only what works without one */}
         {sec('tools', 'Tools', <>
           <NavLink href="/sound-changes" icon="soundchange" cur={path === '/sound-changes'}>Sound changes</NavLink>
           <NavLink href="/compare" icon="languages" cur={path.startsWith('/compare')}>Compare languages</NavLink>
         </>)}
-        {sec('resources', 'Resources', <><NavLink href="/docs" icon="docs" cur={false}>Documentation</NavLink><NavLink href="/help" icon="help" cur={path === '/help'}>Help</NavLink></>)}
+        {sec('resources', 'Resources', <><NavLink href="/docs" icon="docs" cur={path.startsWith('/docs')}>Documentation</NavLink><NavLink href="/help" icon="help" cur={path === '/help'}>Help</NavLink></>)}
       </>}
       {sec('account', 'Account', <>
         <NavLink href="/settings#profile" icon="user" cur={false}>Profile</NavLink>
@@ -193,7 +194,7 @@ function BottomLink({ href, icon, cur, children }: { href: string; icon: IconNam
 
 /* ── breadcrumb ── */
 const PLACES: Record<string, string> = {
-  '/dashboard': 'Overview', '/projects': 'Projects', '/languages': 'Languages', '/search': 'Search', '/compare': 'Compare languages', '/sound-changes': 'Sound changes', '/settings': 'Settings', '/help': 'Help',
+  '/dashboard': 'Overview', '/projects': 'Projects', '/languages': 'Languages', '/search': 'Search', '/compare': 'Compare languages', '/sound-changes': 'Sound changes', '/docs': 'Documentation', '/settings': 'Settings', '/help': 'Help',
   '/recent': 'Recent projects', '/shared': 'Shared with me', '/starred': 'Favorites', '/archived': 'Archived', '/trash': 'Trash',
   '/learn': 'Learning Center', '/research': 'Research notes', '/explore': 'Published work', '/projects/new': 'New project', '/languages/new': 'New language',
 };
@@ -207,6 +208,7 @@ function Crumbs({ path, active, routePage }: { path: string; active: ShellLang |
       { label: routePage === 'entry' ? 'Entry' : routePage === 'settings' ? 'Language settings' : langPage(routePage ?? '')?.label ?? 'Dictionary' },
     ];
   } else if (/^\/projects\/[0-9a-f-]{36}/.test(path)) items = [{ label: 'Projects', href: '/projects' }, { label: 'Project' }];
+  else if (path.startsWith('/docs/')) items = [{ label: 'Documentation', href: '/docs' }, { label: docTitle(path.slice(6)) ?? 'Page' }];
   else items = [{ label: PLACES[path] ?? (path.startsWith('/explore') ? 'Published work' : path.startsWith('/p/') ? 'Project' : 'Glossopoeia') }];
   return (
     <nav className="w-crumbs" aria-label="Breadcrumb">
