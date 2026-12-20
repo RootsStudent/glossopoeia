@@ -32,3 +32,23 @@ export async function pendingStudio(supabase: Sb, options: ProjectOpt[]): Promis
   const done = new Set(((copied.data ?? []) as { source: { project?: string } }[]).map(r => r.source?.project).filter(Boolean));
   return editable.filter(p => has.has(p.id) && !done.has(p.id)).map(p => ({ id: p.id, name: p.name }));
 }
+
+export interface DriveLang extends LangRow { starred: boolean; opened_at: string | null; mine: boolean }
+
+/** Everything the language lists need: the languages with the person's stars and when they last opened each,
+    the projects, and which projects languages can be moved into. starsReady is false until stars can be stored. */
+export async function loadDrive(supabase: Sb, userId: string) {
+  const { loadLibrary } = await import('@/lib/library');
+  const [rows, lib, stars, opened] = await Promise.all([
+    loadLangRows(supabase),
+    loadLibrary(supabase, userId),
+    supabase.from('lx_language_stars').select('language_id').eq('user_id', userId),
+    supabase.from('recent_items').select('item_id, opened_at').eq('user_id', userId).eq('kind', 'language').order('opened_at', { ascending: false }).limit(200),
+  ]);
+  const starsReady = !stars.error;
+  const starred = new Set(((stars.data ?? []) as { language_id: string }[]).map(s => s.language_id));
+  const at = new Map(((opened.data ?? []) as { item_id: string; opened_at: string }[]).map(r => [r.item_id, r.opened_at]));
+  const langs: DriveLang[] | null = rows && rows.map(l => ({ ...l, starred: starred.has(l.id), opened_at: at.get(l.id) ?? null, mine: l.role === 'owner' || l.role === 'project_owner' }));
+  const options = await projectOptions(supabase, userId, lib.projects);
+  return { langs, lib, options, starsReady };
+}

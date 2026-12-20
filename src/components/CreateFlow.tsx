@@ -18,8 +18,7 @@ const WHAT: { k: FlowWhat; title: string; text: string }[] = [
 ];
 
 /**
- * Creating a language or a project. Every way in (the Overview, the language switcher, a project, the
- * Languages page) opens this page; links may choose the kind, project, parent or starting point beforehand.
+ * Creating a language or a project. Every Create and New language button opens this page; links may choose the kind, project, parent or starting point beforehand.
  * Only a name is required: the rest has sensible defaults and can be changed later.
  */
 export function CreateFlow({ langs, projects, initial }: {
@@ -76,99 +75,91 @@ export function CreateFlow({ langs, projects, initial }: {
     router.push(r.href); router.refresh();
   }
 
+  const kinds = WHAT.filter(w => w.k !== 'family' && (w.k !== 'daughter' || langs.length > 0));
+  const examples = initial.start === 'example';
+  const [more, setMore] = useState(!!initial.what && initial.what === 'other');
+
+  if (examples) return (
+    <div className="cf">
+      <header className="cf-head"><h1>Start from an example</h1><p>Your own copy, to explore and change. The original is not affected.</p></header>
+      <div className="cf-exlist">
+        <form action={createProject}><input type="hidden" name="start" value="examplish" /><button className="cf-ex"><b>Examplish</b><span>A small language that uses every part of Glossopoeia, with a daughter language.</span></button></form>
+        <form action={createProject}><input type="hidden" name="start" value="example" /><button className="cf-ex"><b>Latin to Italian</b><span>2,000 entries, attested sound changes and paradigms.</span></button></form>
+      </div>
+      <p className="cf-note">Or <Link href="/new">create a blank language</Link>.</p>
+    </div>
+  );
+
   return (
     <div className="cf">
-      <header className="cf-head">
-        <h1>Create</h1>
-        <p>Only a name is needed. Everything else can be added or changed later.</p>
-      </header>
+      <header className="cf-head"><h1>{family ? 'New project' : 'New language'}</h1></header>
       <form className="cf-form" onSubmit={submit} noValidate>
-        <fieldset className="cf-step">
-          <legend><span className="cf-n">1</span>What are you creating?</legend>
-          <div className="cf-what" role="radiogroup" aria-label="What are you creating?">
-            {WHAT.filter(w => w.k !== 'daughter' || langs.length > 0).map(w => (
-              <label key={w.k} className={'cf-opt' + (what === w.k ? ' on' : '')}>
-                <input type="radio" name="what" value={w.k} checked={what === w.k} onChange={() => { setWhat(w.k); if (w.k === 'daughter') setStart('derive'); else if (start === 'derive') setStart('basic'); }} />
-                <b>{w.title}</b><span>{w.text}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <label className="w-label cf-namefield">{family ? 'Project name' : 'Language name'}
+          <input ref={nameRef} className="w-input cf-name" value={name} onChange={e => setName(e.target.value)} maxLength={family ? 200 : 120} required autoFocus
+            placeholder={family ? 'e.g. The Kelic languages' : what === 'proto' ? 'e.g. Proto-Kelic' : 'e.g. Old Veshari'} autoComplete="off" aria-invalid={!!err && !name.trim() || undefined} />
+        </label>
 
-        <fieldset className="cf-step">
-          <legend><span className="cf-n">2</span>{family ? 'Name the project' : 'Name the language'}</legend>
+        {family ? (
           <div className="cf-fields">
-            <label className="w-label cf-wide">{family ? 'Project name' : 'Name'}
-              <input ref={nameRef} className="w-input cf-name" value={name} onChange={e => setName(e.target.value)} maxLength={family ? 200 : 120} required autoFocus
-                placeholder={family ? 'e.g. The Kelic languages' : what === 'proto' ? 'e.g. Proto-Kelic' : 'e.g. Old Veshari'} autoComplete="off" aria-invalid={!!err && !name.trim() || undefined} />
+            <label className="lx-check cf-wide"><input type="checkbox" checked={proto} onChange={e => setProto(e.target.checked)} />Start it with a proto-language</label>
+            {proto && <label className="w-label cf-wide">Proto-language’s name<input className="w-input" value={protoName} onChange={e => setProtoName(e.target.value)} maxLength={120} placeholder={name.trim() ? `Proto-${name.trim().replace(/^the\s+|\s+languages?$/gi, '')}` : 'Proto-…'} /></label>}
+          </div>
+        ) : (
+          <div className="cf-fields">
+            <label className="w-label">Kind
+              <select className="w-select" value={what} onChange={e => { const k = e.target.value as FlowWhat; setWhat(k); if (k === 'daughter') setStart('derive'); else if (start === 'derive') setStart('basic'); }}>
+                {kinds.map(w => <option key={w.k} value={w.k}>{w.title.replace(/^An? /, '').replace(/^./, c => c.toUpperCase())}</option>)}
+              </select>
             </label>
-            {!family && <label className="w-label">Name in the language <span>(optional)</span><input className="w-input lx-serif" value={native} onChange={e => setNative(e.target.value)} maxLength={120} autoComplete="off" /></label>}
-            {what === 'other' && <label className="w-label">Kind <span>(optional)</span><input className="w-input" value={kindOther} onChange={e => setKindOther(e.target.value)} maxLength={60} placeholder="Sign language, auxiliary, a script…" /></label>}
             {what === 'daughter' && (
-              <label className="w-label">Parent language
-                <select className="w-select" value={parent} onChange={e => setParent(e.target.value)}>
-                  <option value="">Choose later</option>
+              <label className="w-label">Descends from
+                <select className="w-select" value={parent} onChange={e => setParent(e.target.value)} aria-invalid={!!err && !parent || undefined}>
+                  <option value="">Choose a language…</option>
                   {langs.map(l => <option key={l.id} value={l.id}>{l.name}{l.projectName ? ` (${l.projectName})` : ''}</option>)}
                 </select>
               </label>
             )}
-            {!family && (
-              <label className="w-label">Project
-                <select className="w-select" value={shownProject} onChange={e => { setProject(e.target.value); setProjectTouched(true); }}>
-                  <option value="none">No project (standalone)</option>
-                  {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-                  <option value="new">New project…</option>
+            {what === 'other' && <label className="w-label">Kind of language<input className="w-input" value={kindOther} onChange={e => setKindOther(e.target.value)} maxLength={60} placeholder="Sign language, auxiliary…" /></label>}
+            <label className="w-label">Project
+              <select className="w-select" value={shownProject} onChange={e => { setProject(e.target.value); setProjectTouched(true); }}>
+                <option value="none">None</option>
+                {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                <option value="new">New project…</option>
+              </select>
+            </label>
+            {shownProject === 'new' && <label className="w-label">New project’s name<input className="w-input" value={projectName} onChange={e => setProjectName(e.target.value)} maxLength={200} placeholder={name.trim() || 'Named like the language'} /></label>}
+            <label className="w-label">Begin with
+              <select className="w-select" value={startOk} onChange={e => setStart(e.target.value as FlowStart)}>
+                {starts.map(st => <option key={st.k} value={st.k}>{st.title}</option>)}
+              </select>
+            </label>
+            {startOk === 'duplicate' && (
+              <label className="w-label">Language to copy
+                <select className="w-select" value={from} onChange={e => setFrom(e.target.value)}>
+                  <option value="">Choose a language…</option>
+                  {langs.map(l => <option key={l.id} value={l.id}>{l.name}{l.projectName ? ` (${l.projectName})` : ''}</option>)}
                 </select>
               </label>
             )}
-            {!family && shownProject === 'new' && <label className="w-label">New project’s name <span>(optional)</span><input className="w-input" value={projectName} onChange={e => setProjectName(e.target.value)} maxLength={200} placeholder={name.trim() || 'Named like the language'} /></label>}
-            <label className="w-label cf-wide">Description <span>(optional)</span><textarea className="w-input" rows={2} value={desc} onChange={e => setDesc(e.target.value)} maxLength={20000} placeholder={family ? 'What links these languages: a family, a world, a course…' : 'Who speaks it, where and when; what it is for'} /></label>
+            <p className="cf-note cf-wide">{starts.find(st => st.k === startOk)?.text}</p>
           </div>
-          {!family && <p className="cf-note">A project groups related languages and is shared as a whole. A language can also stand alone and join a project later.</p>}
-        </fieldset>
+        )}
 
-        <fieldset className="cf-step">
-          <legend><span className="cf-n">3</span>How to begin</legend>
-          {family ? (
-            <div className="cf-fields">
-              <label className="lx-check cf-wide"><input type="checkbox" checked={proto} onChange={e => setProto(e.target.checked)} />Start with its proto-language</label>
-              {proto && <label className="w-label">Proto-language’s name<input className="w-input" value={protoName} onChange={e => setProtoName(e.target.value)} maxLength={120} placeholder={name.trim() ? `Proto-${name.trim().replace(/^the\s+|\s+languages?$/gi, '')}` : 'Proto-…'} /></label>}
-              {proto && <label className="lx-check cf-wide"><input type="checkbox" checked={start !== 'empty'} onChange={e => setStart(e.target.checked ? 'basic' : 'empty')} />Give it common parts of speech</label>}
-              <p className="cf-note cf-wide">Daughter languages are added from the project, or here, as <i>A daughter language or dialect</i>.</p>
-            </div>
-          ) : (
-            <div className="cf-starts" role="radiogroup" aria-label="How to begin">
-              {starts.map(s => (
-                <label key={s.k} className={'cf-opt row' + (startOk === s.k ? ' on' : '')}>
-                  <input type="radio" name="start" value={s.k} checked={startOk === s.k} onChange={() => setStart(s.k)} />
-                  <b>{s.title}</b><span>{s.text}</span>
-                  {s.k === 'duplicate' && startOk === 'duplicate' && (
-                    <select className="w-select cf-from" value={from} onChange={e => setFrom(e.target.value)} aria-label="Language to copy" onClick={e => e.stopPropagation()}>
-                      <option value="">Choose a language…</option>
-                      {langs.map(l => <option key={l.id} value={l.id}>{l.name}{l.projectName ? ` (${l.projectName})` : ''}</option>)}
-                    </select>
-                  )}
-                </label>
-              ))}
-            </div>
-          )}
-        </fieldset>
+        <details className="cf-more" open={more} onToggle={e => setMore((e.currentTarget as HTMLDetailsElement).open)}>
+          <summary>More details</summary>
+          <div className="cf-fields">
+            {!family && <label className="w-label">Name in the language<input className="w-input lx-serif" value={native} onChange={e => setNative(e.target.value)} maxLength={120} autoComplete="off" /></label>}
+            {family && proto && <label className="lx-check cf-wide"><input type="checkbox" checked={start !== 'empty'} onChange={e => setStart(e.target.checked ? 'basic' : 'empty')} />Give the proto-language common parts of speech</label>}
+            <label className="w-label cf-wide">Description<textarea className="w-input" rows={2} value={desc} onChange={e => setDesc(e.target.value)} maxLength={20000} placeholder={family ? 'What links these languages: a family, a world, a course…' : 'Who speaks it, where and when; what it is for'} /></label>
+          </div>
+        </details>
 
         {err && <p className="w-alert" role="alert">{err}</p>}
         <div className="cf-acts">
-          <button className="w-btn primary" disabled={busy}>{busy ? 'Creating…' : family ? 'Create project' : 'Create language'}</button>
           <button type="button" className="w-btn" onClick={() => (history.length > 1 ? router.back() : router.push('/dashboard'))}>Cancel</button>
+          <button className="w-btn primary" disabled={busy}>{busy ? 'Creating…' : 'Create'}</button>
         </div>
       </form>
-
-      <section className="cf-examples" aria-label="Examples">
-        <h2>Or start from a finished example</h2>
-        <div className="cf-exlist">
-          <form action={createProject}><input type="hidden" name="start" value="examplish" /><button className="cf-ex"><b>Examplish</b><span>A small language that uses every part of Glossopoeia, with a daughter language. Your own copy.</span></button></form>
-          <form action={createProject}><input type="hidden" name="start" value="example" /><button className="cf-ex"><b>Latin to Italian</b><span>2,000 entries, attested sound changes and paradigms.</span></button></form>
-        </div>
-        <p className="cf-note">Not sure where to start? <Link href="/docs/getting-started">Your first language</Link> walks through it.</p>
-      </section>
     </div>
   );
 }

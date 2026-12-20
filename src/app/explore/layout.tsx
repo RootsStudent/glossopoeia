@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { AppShell } from '@/components/AppShell';
 import '../workspace.css';
 import '../home.css';
+import '../drive.css';
 
 // Explore is open to everyone: signed-in people get the workspace frame, visitors a simple header.
 export default async function ExploreLayout({ children }: { children: React.ReactNode }) {

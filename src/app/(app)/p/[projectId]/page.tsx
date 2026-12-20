@@ -1,12 +1,11 @@
-import { Suspense } from 'react';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { requireUser } from '@/lib/supabase/server';
 import { studioUrl } from '@/lib/studio';
-import { loadLibrary } from '@/lib/library';
 import { Icon } from '@/components/icons';
-import { LanguagesManager, StudioCopy } from '@/components/lexicon/Workspace';
-import { loadLangRows, projectOptions } from '@/lib/lexicon/workspace';
+import { StudioCopy } from '@/components/lexicon/Workspace';
+import { LanguageList } from '@/components/LanguageList';
+import { loadDrive } from '@/lib/lexicon/workspace';
 
 export const metadata = { title: 'Project' };
 
@@ -16,31 +15,32 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
   const [{ projectId }, { copy }] = await Promise.all([params, searchParams]);
   if (!/^[0-9a-f-]{36}$/i.test(projectId)) notFound();
   const { supabase, user } = await requireUser();
-  const all = await loadLangRows(supabase);
+  const { langs: all, options, starsReady } = await loadDrive(supabase, user.id);
   if (!all) redirect(studioUrl(projectId));
   const { data: project } = await supabase.from('projects').select('id, name, description, owner_id, updated_at, deleted_at').eq('id', projectId).maybeSingle();
   if (!project || project.deleted_at) notFound();
-  const lib = await loadLibrary(supabase, user.id);
-  const [options, ws, status] = await Promise.all([
-    projectOptions(supabase, user.id, lib.projects.some(p => p.id === projectId) ? lib.projects : [...lib.projects, { id: projectId, name: project.name, mine: project.owner_id === user.id } as never]),
+  const [ws, status] = await Promise.all([
     supabase.from('workspaces').select('project_id').eq('project_id', projectId).maybeSingle(),
     supabase.rpc('lx_studio_status', { p_project: projectId }),
   ]);
-  const me = options.find(p => p.id === projectId);
-  const canEdit = !!me?.canEdit;
+  const { data: member } = await supabase.from('project_members').select('role').eq('project_id', projectId).eq('user_id', user.id).maybeSingle();
+  const canEdit = project.owner_id === user.id || member?.role === 'editor' || member?.role === 'owner' || !!options.find(p => p.id === projectId)?.canEdit;
   const langs = all.filter(l => l.project_id === projectId);
   const copied = ((status.data ?? []) as { lang_key: string; language_id: string; entries: number }[]);
   const hasStudio = !!ws.data;
   return (
-    <div className="d-page ws-page">
-      <header className="d-pagehead">
-        <div><h1>{project.name}</h1><p>{project.description || 'A project groups related languages: a family, a world, a course.'}</p></div>
-        <div className="lx-row">
-          <Link href={`/p/${projectId}/history`} className="w-btn"><Icon name="history" />History</Link>
-          <Link href={`/p/${projectId}/settings`} className="w-btn"><Icon name="people" />{project.owner_id === user.id ? 'Share and settings' : 'Sharing'}</Link>
+    <div className="dv">
+      <nav className="dv-crumbs" aria-label="Breadcrumb"><Link href="/projects">Projects</Link><span aria-hidden>›</span><span aria-current="page">{project.name}</span></nav>
+      <header className="dv-head">
+        <div><h1>{project.name}</h1>{project.description && <p className="dv-desc">{project.description}</p>}</div>
+        <div className="dv-headacts">
+          {canEdit && <Link href={`/new?project=${projectId}`} className="w-btn"><Icon name="plus" />New language</Link>}
+          <Link href={`/p/${projectId}/settings`} className="w-btn"><Icon name="people" />Share</Link>
+          <Link href={`/p/${projectId}/history`} className="w-icon" title="Version history" aria-label="Version history"><Icon name="history" /></Link>
         </div>
       </header>
-      <Suspense><LanguagesManager langs={langs} projects={options} pending={[]} projectId={canEdit ? projectId : undefined} title="Languages in this project" /></Suspense>
+      <LanguageList langs={langs} projects={options} starsReady={starsReady} mode="project"
+        emptyText={<><p><b>No languages in this project yet.</b> {canEdit ? 'Create one here, or move a language in from My languages with its menu.' : ''}</p>{canEdit && <Link href={`/new?project=${projectId}`} className="w-btn primary"><Icon name="plus" />New language</Link>}</>} />
       {hasStudio && (
         <section className="ws-sub ws-studio">
           <header className="ws-subhead"><div><h2>Studio data</h2>

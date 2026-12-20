@@ -7,9 +7,20 @@ On a Mac, use <kbd>⌘</kbd> wherever <kbd>Ctrl</kbd> is written.
 | Keys | Does |
 |---|---|
 | <kbd>/</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd> | Focus the search box |
-| <kbd>Ctrl</kbd> <kbd>\</kbd> | Show or hide the sidebar |
+| <kbd>Ctrl</kbd> <kbd>\</kbd> | Fold the sidebar to icons, or unfold it |
 | <kbd>Esc</kbd> | Close a dialog or menu |
-| <kbd>↑</kbd> <kbd>↓</kbd> | Move through menus and lists of projects |
+| <kbd>↑</kbd> <kbd>↓</kbd> | Move through menus and search suggestions |
+
+## Lists of languages
+
+| Keys | Action |
+|---|---|
+| Click, <kbd>Ctrl</kbd>-click, <kbd>Shift</kbd>-click | Select a language, add one, or select a range |
+| <kbd>Space</kbd> | Select or unselect the focused language |
+| <kbd>Enter</kbd> or double-click | Open the language |
+| Right-click | The language's menu |
+| <kbd>Delete</kbd> | Move the selected languages to the Trash (with a confirmation) |
+| <kbd>Esc</kbd> | Clear the selection |
 
 ## Dictionary table
 

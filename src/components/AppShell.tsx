@@ -5,19 +5,18 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { applyTheme } from './ThemeToggle';
 import { Icon, type IconName } from './icons';
 import { LANG_PAGES, langHref, langPage } from '@/lib/lexicon/pages';
-import { docTitle } from '@/lib/docs-nav';
 
 type Theme = 'light' | 'dark' | 'system';
 type User = { name: string; email: string; avatarUrl: string | null };
 export interface ShellLang { id: string; name: string; projectId: string | null; projectName: string | null; archived: boolean }
 
-/* The application frame.
-   Sidebar: the workspace (Overview, Projects, Languages, Sound changer, Compare); then the language switcher,
-   naming the open language, with that language's pages; then More (documentation, help and the rest).
-   It folds to icons (Ctrl \) and starts folded on tablets; on phones it is the Menu drawer.
-   Top bar: breadcrumb, search, activity and the profile menu (account, theme, sign out). On phones: the
-   language switcher, activity and the profile; search and the menu are in the bottom bar.
-   The open language is the one in the address (/l/<id>/…). */
+/* The application frame, organised like a file manager.
+   Top bar: the menu button, the name, one search box (it suggests languages as you type), help, activity and
+   your account. Sidebar: Create, then Home, My languages, Projects, Shared with me, Recent, Starred and Trash,
+   then the tools that work without a language. Inside a language (/l/<id>/…) the sidebar becomes that
+   language's workspace: back to Home, the language switcher, and its pages.
+   On desktop the menu button folds the sidebar to icons (Ctrl \); on phones it opens the same sidebar as a
+   drawer, the only navigation there. */
 export function AppShell({ user, collapsed: collapsed0, languages, children }: { user: User; collapsed: boolean; languages: ShellLang[] | null; children: React.ReactNode }) {
   const path = usePathname();
   const [drawer, setDrawer] = useState(false);
@@ -78,47 +77,40 @@ export function AppShell({ user, collapsed: collapsed0, languages, children }: {
     return null;
   }, [languages, routeLang, named]);
 
+  const narrow = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 899px)').matches;
+  const fab = !active && !path.startsWith('/new') && !path.startsWith('/settings') && !path.startsWith('/docs');
   return (
-    <div className={'w-shell' + (collapsed ? ' side-collapsed' : '')}>
-      <aside className="w-side" aria-label="Main">
-        <div className="w-side-top">
-          <Link href="/dashboard" className="w-brand" title="Glossopoeia: overview"><Logo /><span className="w-brand-name">Glossopoeia</span></Link>
-          <button type="button" className="w-icon w-side-toggle" onClick={toggle} aria-label={collapsed ? 'Expand the sidebar' : 'Collapse the sidebar'} title={(collapsed ? 'Expand' : 'Collapse') + ' the sidebar (Ctrl \\)'}>
-            <Icon name={collapsed ? 'expand' : 'collapse'} />
-          </button>
-        </div>
-        <Nav path={path} user={user} collapsed={collapsed} active={active} languages={languages} />
-      </aside>
+    <div className={'w-shell' + (collapsed ? ' side-collapsed' : '') + (active ? ' in-lang' : '')}>
       <header className="w-top">
-        <div className="w-only-sm w-top-lang"><LangSwitch active={active} languages={languages} path={path} compact /></div>
-        <Crumbs path={path} active={active} routePage={m?.[2] ?? null} />
-        <Suspense fallback={<div className="w-search w-hide-sm" />}><SearchBox /></Suspense>
+        <button type="button" className="w-icon w-menubtn" onClick={() => (narrow() ? setDrawer(true) : toggle())} aria-label="Main menu"
+          aria-expanded={drawer || undefined} title="Main menu (Ctrl \)"><Icon name="menu" /></button>
+        <Link href="/dashboard" className="w-brand" title="Glossopoeia: Home"><Logo /><span className="w-brand-name">Glossopoeia</span></Link>
+        {active && <div className="w-top-lang"><LangSwitch active={active} languages={languages} path={path} compact /></div>}
+        <Suspense fallback={<div className="w-search" />}><SearchBox languages={languages} /></Suspense>
         <div className="w-top-actions">
+          <Link href={`/search`} className="w-icon w-searchbtn" aria-label="Search" title="Search"><Icon name="search" /></Link>
+          <HelpMenu />
           <Notifications />
           <ProfileMenu user={user} />
         </div>
       </header>
+      <aside className="w-side" aria-label="Main">
+        <Nav path={path} collapsed={collapsed} active={active} languages={languages} />
+      </aside>
       <main className="w-main" id="main">
         {languages === null && (
           <p className="w-alert" role="alert">The dictionary isn’t available right now. Your existing projects are untouched; please try again later.</p>
         )}
         {children}
       </main>
-      <nav className="w-bottom" aria-label="Sections">
-        <BottomLink href="/dashboard" icon="home" cur={path === '/dashboard'}>Overview</BottomLink>
-        {active ? <BottomLink href={langHref(active.id)} icon="dictionary" cur={/\/dictionary|\/entry/.test(path)}>Dictionary</BottomLink>
-          : <BottomLink href="/languages" icon="languages" cur={path === '/languages'}>Languages</BottomLink>}
-        <BottomLink href={active ? langHref(active.id, 'sound-changes') : '/sound-changes'} icon="soundchange" cur={/sound-changes/.test(path)}>Sound changes</BottomLink>
-        <BottomLink href="/search" icon="search" cur={path === '/search'}>Search</BottomLink>
-        <button type="button" className={drawer ? 'on' : ''} onClick={() => setDrawer(true)} aria-haspopup="dialog" aria-expanded={drawer}><Icon name="menu" /><span>Menu</span></button>
-      </nav>
+      {fab && <div className="w-fab"><CreateMenu languages={languages} fab /></div>}
       {drawer && (
-        <div className="w-drawer" role="dialog" aria-modal aria-label="Menu">
+        <div className="w-drawer" role="dialog" aria-modal aria-label="Main menu">
           <button aria-label="Close menu" className="w-shade" onClick={() => setDrawer(false)} />
           <aside>
-            <div className="w-side-top"><Link href="/dashboard" className="w-brand"><Logo /><span className="w-brand-name">Glossopoeia</span></Link>
+            <div className="w-drawer-top"><Link href="/dashboard" className="w-brand"><Logo /><span className="w-brand-name">Glossopoeia</span></Link>
               <button type="button" className="w-icon" onClick={() => setDrawer(false)} aria-label="Close menu"><Icon name="close" /></button></div>
-            <Nav path={path} user={user} collapsed={false} active={active} languages={languages} />
+            <Nav path={path} collapsed={false} active={active} languages={languages} drawer />
           </aside>
         </div>
       )}
@@ -129,56 +121,107 @@ export function AppShell({ user, collapsed: collapsed0, languages, children }: {
 function Logo() { return <span className="w-logo" aria-hidden>γ</span>; }
 
 /* ── sidebar ── */
-const SECTIONS_KEY = 'gp.nav.closed';
-function Nav({ path, collapsed, active, languages }: { path: string; user: User; collapsed: boolean; active: ShellLang | null; languages: ShellLang[] | null }) {
-  const [closed, setClosed] = useState<string[]>(['more']);
-  useEffect(() => { try { const v = localStorage.getItem(SECTIONS_KEY); if (v) setClosed(JSON.parse(v)); } catch {} }, []);
-  const flip = (k: string) => setClosed(c => {
-    const n = c.includes(k) ? c.filter(x => x !== k) : [...c, k];
-    try { localStorage.setItem(SECTIONS_KEY, JSON.stringify(n)); } catch {}
-    return n;
-  });
+function Nav({ path, collapsed, active, languages, drawer }: { path: string; collapsed: boolean; active: ShellLang | null; languages: ShellLang[] | null; drawer?: boolean }) {
   const lp = (slug: string) => langHref(active!.id, slug);
-  const cur = (slug: string) => !!active && path.startsWith(`/l/${active.id}/${slug}`) || (slug === 'dictionary' && !!active && path.startsWith(`/l/${active.id}/entry`));
-  const group = (g: string) => LANG_PAGES.filter(p => p.group === g).map(p => (
+  const cur = (slug: string) => !!active && (path.startsWith(`/l/${active.id}/${slug}`) || (slug === 'dictionary' && (path === `/l/${active.id}` || path.startsWith(`/l/${active.id}/entry`))));
+  const pages = (g: string) => LANG_PAGES.filter(p => p.group === g).map(p => (
     <NavLink key={p.slug} href={lp(p.slug)} icon={p.icon} cur={cur(p.slug)} tag={p.phase ? `Phase ${p.phase}` : undefined}>{p.label}</NavLink>
   ));
-  const sec = (id: string, title: string, kids: React.ReactNode) => <Section id={id} title={title} open={!closed.includes(id)} onFlip={flip} collapsed={collapsed}>{kids}</Section>;
-  const inWorkspace = path === '/dashboard' || path.startsWith('/projects') || path.startsWith('/p/') || ['/recent', '/shared', '/starred', '/archived'].includes(path);
+  const label = (t: string) => !collapsed && <div className="w-sec-l">{t}</div>;
+  const help = drawer && (
+    <nav className="w-nav w-navhelp" aria-label="Help">
+      <NavLink href="/help" icon="help" cur={path === '/help'}>Help</NavLink>
+      <NavLink href="/docs" icon="docs" cur={path.startsWith('/docs')}>Documentation</NavLink>
+      <NavLink href="/learn" icon="cap" cur={path.startsWith('/learn')}>Learning Center</NavLink>
+    </nav>
+  );
+  if (active) return (
+    <>
+      <div className="w-side-create"><CreateMenu languages={languages} collapsed={collapsed} /></div>
+      <Link href="/dashboard" className="w-back" title="Back to Home"><Icon name="chevl" /><span className="w-nl">Home</span></Link>
+      <div className="w-langblock"><LangSwitch active={active} languages={languages} path={path} /></div>
+      <nav className="w-nav" aria-label={`${active.name}: lexicon`}>{pages('lexicon')}</nav>
+      {label('Linguistics')}<nav className="w-nav" aria-label="Linguistics">{pages('linguistics')}</nav>
+      {label('Analysis')}<nav className="w-nav" aria-label="Analysis">{pages('analysis')}
+        <NavLink href={`/compare?a=${active.id}`} icon="family" cur={path.startsWith('/compare')}>Compare languages</NavLink></nav>
+      {label('Data')}<nav className="w-nav" aria-label="Data">{pages('resources')}
+        <NavLink href={lp('settings')} icon="gear" cur={cur('settings')}>Language settings</NavLink></nav>
+      {help}
+    </>
+  );
+  const projects = path.startsWith('/projects') || path.startsWith('/p/') || path === '/archived';
   return (
     <>
-      {/* the workspace */}
+      <div className="w-side-create"><CreateMenu languages={languages} collapsed={collapsed} /></div>
       <nav className="w-nav w-primary" aria-label="Workspace">
-        <NavLink href="/dashboard" icon="home" cur={path === '/dashboard'}>Overview</NavLink>
-        <NavLink href="/projects" icon="folder" cur={inWorkspace && path !== '/dashboard'}>Projects</NavLink>
-        <NavLink href="/languages" icon="languages" cur={path === '/languages'}>Languages</NavLink>
-        <NavLink href="/sound-changes" icon="soundchange" cur={path === '/sound-changes'}>Sound changer</NavLink>
-        <NavLink href={active ? `/compare?a=${active.id}` : '/compare'} icon="analysis" cur={path.startsWith('/compare')}>Compare languages</NavLink>
+        <NavLink href="/dashboard" icon="home" cur={path === '/dashboard'}>Home</NavLink>
+        <NavLink href="/languages" icon="languages" cur={path === '/languages'}>My languages</NavLink>
+        <NavLink href="/projects" icon="folder" cur={projects}>Projects</NavLink>
+        <NavLink href="/shared" icon="people" cur={path === '/shared'}>Shared with me</NavLink>
+        <NavLink href="/recent" icon="clock" cur={path === '/recent'}>Recent</NavLink>
+        <NavLink href="/starred" icon="star" cur={path === '/starred'}>Starred</NavLink>
+        <NavLink href="/trash" icon="trash" cur={path === '/trash'}>Trash</NavLink>
       </nav>
-
-      {/* the open language and its pages */}
-      <div className="w-langblock">
-        <div className="w-sec-l">Language</div>
-        <LangSwitch active={active} languages={languages} path={path} />
-        {active && <>
-          <nav className="w-nav" aria-label={`${active.name}: dictionary`}>{group('lexicon')}</nav>
-          {sec('linguistics', 'Linguistics', group('linguistics'))}
-          {sec('analysis', 'Analysis', group('analysis'))}
-          {sec('data', 'Data', <>{group('resources')}<NavLink href={lp('settings')} icon="gear" cur={cur('settings')}>Language settings</NavLink></>)}
-        </>}
-      </div>
-
-      <div className="w-side-foot">
-        {sec('more', 'More', <>
-          <NavLink href="/docs" icon="docs" cur={path.startsWith('/docs')}>Documentation</NavLink>
-          <NavLink href="/help" icon="help" cur={path === '/help'}>Help</NavLink>
-          <NavLink href="/learn" icon="cap" cur={path.startsWith('/learn')}>Learning Center</NavLink>
-          <NavLink href="/research" icon="note" cur={path.startsWith('/research')}>Research notes</NavLink>
-          <NavLink href="/explore" icon="compass" cur={path.startsWith('/explore')}>Published work</NavLink>
-          <NavLink href="/trash" icon="trash" cur={path === '/trash'}>Trash</NavLink>
-        </>)}
-      </div>
+      <hr className="w-side-rule" />
+      <nav className="w-nav" aria-label="Tools">
+        <NavLink href="/sound-changes" icon="soundchange" cur={path === '/sound-changes'}>Sound changer</NavLink>
+        <NavLink href="/compare" icon="family" cur={path.startsWith('/compare')}>Compare languages</NavLink>
+        <NavLink href="/research" icon="note" cur={path.startsWith('/research')}>Research notes</NavLink>
+        <NavLink href="/explore" icon="compass" cur={path.startsWith('/explore')}>Published work</NavLink>
+      </nav>
+      {help}
     </>
+  );
+}
+
+/* Create: one button, one short menu. Every choice opens the Create page, set up for it. */
+function CreateMenu({ languages, collapsed, fab }: { languages: ShellLang[] | null; collapsed?: boolean; fab?: boolean }) {
+  const { open, setOpen, ref } = usePopover();
+  const has = (languages ?? []).length > 0;
+  const item = (href: string, icon: IconName, label: string, hint?: string) => (
+    <Link role="menuitem" href={href} onClick={() => setOpen(false)}><Icon name={icon} /><span>{label}{hint && <small>{hint}</small>}</span></Link>
+  );
+  return (
+    <div className={'w-pop w-create' + (fab ? ' fab' : '')} ref={ref}>
+      <button type="button" className="w-create-btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(o => !o)} aria-label="Create" title="Create">
+        <Icon name="plus" />{!collapsed && !fab && <span>Create</span>}
+      </button>
+      {open && <>
+        {fab && <button type="button" className="w-shade" aria-label="Close" onClick={() => setOpen(false)} />}
+        <div className="w-menu w-create-menu" role="menu" aria-label="Create">
+          {fab && <div className="w-ctx-title">Create</div>}
+          {item('/new', 'languages', 'Language')}
+          {item('/new?what=family', 'folder', 'Project', 'A language family, a world or any group')}
+          <hr />
+          {has && item('/new?what=daughter', 'family', 'Daughter language or dialect')}
+          {item('/new?start=import', 'import', 'Import a word list')}
+          {has && item('/new?start=duplicate', 'copy', 'Copy of a language')}
+          <hr />
+          {item('/new?start=guided', 'spark', 'Guided set-up')}
+          {item('/new?start=example', 'library', 'From an example')}
+        </div>
+      </>}
+    </div>
+  );
+}
+
+/* Help: the help page, the documentation and the Learning Center. */
+function HelpMenu() {
+  const { open, setOpen, ref } = usePopover();
+  return (
+    <div className="w-pop w-helpmenu" ref={ref}>
+      <button type="button" className="w-icon" aria-haspopup="menu" aria-expanded={open} aria-label="Help" title="Help" onClick={() => setOpen(o => !o)}><Icon name="help" /></button>
+      {open && (
+        <div className="w-menu right" role="menu" aria-label="Help">
+          <Link role="menuitem" href="/help" onClick={() => setOpen(false)}><Icon name="help" />Help</Link>
+          <Link role="menuitem" href="/docs" onClick={() => setOpen(false)}><Icon name="docs" />Documentation</Link>
+          <Link role="menuitem" href="/docs/getting-started" onClick={() => setOpen(false)}><Icon name="spark" />Your first language</Link>
+          <Link role="menuitem" href="/docs/shortcuts" onClick={() => setOpen(false)}><Icon name="table" />Keyboard shortcuts</Link>
+          <hr />
+          <Link role="menuitem" href="/learn" onClick={() => setOpen(false)}><Icon name="cap" />Learning Center</Link>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -234,17 +277,6 @@ function LangSwitch({ active, languages, path, compact }: { active: ShellLang | 
   );
 }
 
-function Section({ id, title, open, onFlip, collapsed, children }: { id: string; title: string; open: boolean; onFlip: (k: string) => void; collapsed: boolean; children: React.ReactNode }) {
-  const shown = collapsed || open;
-  return (
-    <div className="w-navsec">
-      <button type="button" className="w-sec" aria-expanded={shown} aria-controls={'nav-' + id} onClick={() => onFlip(id)} tabIndex={collapsed ? -1 : 0}>
-        <span>{title}</span><Icon name="chev" />
-      </button>
-      {shown && <nav className="w-nav" id={'nav-' + id} aria-label={title}>{children}</nav>}
-    </div>
-  );
-}
 function NavLink({ href, icon, cur, tag, children }: { href: string; icon: IconName; cur?: boolean; tag?: string; children: React.ReactNode }) {
   return (
     <Link href={href} aria-current={cur ? 'page' : undefined} title={typeof children === 'string' ? children + (tag ? ` (${tag.toLowerCase()})` : '') : undefined}>
@@ -252,47 +284,16 @@ function NavLink({ href, icon, cur, tag, children }: { href: string; icon: IconN
     </Link>
   );
 }
-function BottomLink({ href, icon, cur, children }: { href: string; icon: IconName; cur: boolean; children: React.ReactNode }) {
-  return <Link href={href} aria-current={cur ? 'page' : undefined}><Icon name={icon} /><span>{children}</span></Link>;
-}
-
-/* ── breadcrumb ── */
-const PLACES: Record<string, string> = {
-  '/dashboard': 'Overview', '/projects': 'Projects', '/languages': 'Languages', '/search': 'Search', '/compare': 'Compare languages', '/sound-changes': 'Sound changes', '/docs': 'Documentation', '/settings': 'Settings', '/help': 'Help',
-  '/recent': 'Recent projects', '/shared': 'Shared with me', '/starred': 'Favorites', '/archived': 'Archived', '/trash': 'Trash',
-  '/learn': 'Learning Center', '/research': 'Research notes', '/explore': 'Published work', '/new': 'Create',
-};
-function Crumbs({ path, active, routePage }: { path: string; active: ShellLang | null; routePage: string | null }) {
-  let items: { label: string; href?: string }[];
-  if (path.startsWith('/l/') && active) {
-    items = [
-      { label: 'Overview', href: '/dashboard' },
-      ...(active.projectId ? [{ label: active.projectName ?? 'Project', href: `/p/${active.projectId}` }] : []),
-      { label: active.name, href: langHref(active.id) },
-      { label: routePage === 'entry' ? 'Entry' : routePage === 'settings' ? 'Language settings' : langPage(routePage ?? '')?.label ?? 'Dictionary' },
-    ];
-  } else if (/^\/projects\/[0-9a-f-]{36}/.test(path)) items = [{ label: 'Projects', href: '/projects' }, { label: 'Project' }];
-  else if (path.startsWith('/docs/')) items = [{ label: 'Documentation', href: '/docs' }, { label: docTitle(path.slice(6)) ?? 'Page' }];
-  else items = [{ label: PLACES[path] ?? (path.startsWith('/explore') ? 'Published work' : path.startsWith('/p/') ? 'Project' : 'Glossopoeia') }];
-  return (
-    <nav className="w-crumbs" aria-label="Breadcrumb">
-      <ol>
-        {items.map((c, i) => (
-          <li key={i} aria-current={i === items.length - 1 ? 'page' : undefined}>
-            {c.href && i < items.length - 1 ? <Link href={c.href}>{c.label}</Link> : <span>{c.label}</span>}
-          </li>
-        ))}
-      </ol>
-    </nav>
-  );
-}
-
-
-/* ── search ── */
-function SearchBox() {
+/* ── search: suggests languages as you type; Enter searches everything ── */
+function SearchBox({ languages }: { languages: ShellLang[] | null }) {
   const sp = useSearchParams();
   const path = usePathname();
+  const router = useRouter();
   const ref = useRef<HTMLInputElement>(null);
+  const [q, setQ] = useState(path === '/search' ? sp.get('q') ?? '' : '');
+  const [focus, setFocus] = useState(false);
+  const [hi, setHi] = useState(-1);
+  useEffect(() => { if (path !== '/search') setQ(''); }, [path]);
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
@@ -301,11 +302,37 @@ function SearchBox() {
     document.addEventListener('keydown', k);
     return () => document.removeEventListener('keydown', k);
   }, []);
+  const t = q.trim().toLowerCase();
+  const hits = t ? (languages ?? []).filter(l => l.name.toLowerCase().includes(t) || (l.projectName ?? '').toLowerCase().includes(t))
+    .sort((a, b) => Number(!a.name.toLowerCase().startsWith(t)) - Number(!b.name.toLowerCase().startsWith(t))).slice(0, 6) : [];
+  const go = (href: string) => { setFocus(false); ref.current?.blur(); router.push(href); };
   return (
-    <form action="/search" className="w-search" role="search">
+    <form action="/search" className={'w-search' + (focus && t ? ' open' : '')} role="search"
+      onSubmit={e => { e.preventDefault(); if (hi >= 0 && hits[hi]) go(langHref(hits[hi].id)); else if (t) go(`/search?q=${encodeURIComponent(q.trim())}`); }}>
       <Icon name="search" />
-      <input ref={ref} name="q" defaultValue={path === '/search' ? sp.get('q') ?? '' : ''} aria-label="Search all dictionaries" placeholder="Search" autoComplete="off" />
-      <kbd className="w-hide-sm">/</kbd>
+      <input ref={ref} name="q" value={q} onChange={e => { setQ(e.target.value); setHi(-1); }} aria-label="Search languages, words, rules and grammar" placeholder="Search in Glossopoeia" autoComplete="off"
+        role="combobox" aria-expanded={focus && hits.length > 0} aria-controls="w-search-list" aria-activedescendant={hi >= 0 ? `w-sh-${hi}` : undefined}
+        onFocus={() => setFocus(true)} onBlur={() => setTimeout(() => setFocus(false), 150)}
+        onKeyDown={e => {
+          if (e.key === 'ArrowDown') { e.preventDefault(); setHi(h => Math.min(h + 1, hits.length - 1)); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); setHi(h => Math.max(h - 1, -1)); }
+          else if (e.key === 'Escape') { setQ(''); ref.current?.blur(); }
+        }} />
+      {q && <button type="button" className="w-icon w-search-clear" aria-label="Clear search" onClick={() => { setQ(''); ref.current?.focus(); }}><Icon name="close" /></button>}
+      {!q && <kbd className="w-search-kbd">/</kbd>}
+      {focus && t && (
+        <div className="w-search-list" id="w-search-list" role="listbox" aria-label="Suggestions">
+          {hits.map((l, i) => (
+            <button key={l.id} id={`w-sh-${i}`} type="button" role="option" aria-selected={i === hi} className={i === hi ? 'on' : ''} onMouseDown={e => e.preventDefault()} onClick={() => go(langHref(l.id))}>
+              <span className="w-lsw-mark" aria-hidden>{l.name.trim()[0]?.toUpperCase()}</span>
+              <span><b className="lx-serif">{l.name}</b><small>{l.projectName ?? 'Language'}</small></span>
+            </button>
+          ))}
+          <button type="button" role="option" aria-selected={false} className="w-search-all" onMouseDown={e => e.preventDefault()} onClick={() => go(`/search?q=${encodeURIComponent(q.trim())}`)}>
+            <Icon name="search" /><span>Search for <b>{q.trim()}</b> in words, rules and grammar</span>
+          </button>
+        </div>
+      )}
     </form>
   );
 }
@@ -352,7 +379,7 @@ function Notifications() {
         <div className="w-menu right w-notif" role="dialog" aria-label="Activity">
           <div className="w-notif-h"><b>Activity</b><small>Invitations, sharing and changes by collaborators</small></div>
           {items == null ? <p className="w-notif-empty">Loading…</p>
-            : items.length === 0 ? <p className="w-notif-empty">Nothing new. Invitations to projects and changes collaborators make appear here; your own changes are on the Overview.</p>
+            : items.length === 0 ? <p className="w-notif-empty">Nothing new. Invitations to projects and changes collaborators make appear here; your own recent entries are on Home.</p>
               : <ul>{items.map(n => (
                 <li key={n.id} className={!seen || n.at > seen ? 'new' : ''}>
                   <Link href={n.href} onClick={() => setOpen(false)}>
@@ -386,7 +413,6 @@ function ProfileMenu({ user }: { user: User }) {
           <div className="w-who"><b>{user.name}</b><small>{user.email}</small></div>
           <hr />
           <Link role="menuitem" href="/settings">Account settings</Link>
-          <Link role="menuitem" href="/docs" className="w-only-sm">Documentation</Link>
           <div className="w-menu-row" role="group" aria-label="Appearance">
             <span>Theme</span>
             <div className="w-seg">

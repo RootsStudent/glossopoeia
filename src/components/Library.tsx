@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { studioUrl } from '@/lib/studio';
+import { Icon, type IconName } from '@/components/icons';
 import { timeAgo } from '@/lib/format';
 import type { LibFolder, LibProject } from '@/lib/library';
 import {
@@ -20,9 +21,10 @@ export const SWATCHES = ['slate', 'blue', 'teal', 'green', 'olive', 'amber', 'ru
 
 /* The project browser: a list (or grid) of folders and projects with a context menu on every row,
    drag and drop into folders, and dialogs for the few actions that need input. */
-export function Library({ mode, title, projects, folders, allFolders, path, folderId, trashReady, archiveReady = false, emptyText, intro }: {
+export function Library({ mode, title, projects, folders, allFolders, path, folderId, trashReady, archiveReady = false, emptyText, intro, sub }: {
   mode: LibMode; title: string; projects: LibProject[]; folders: LibFolder[]; allFolders: LibFolder[];
   path: LibFolder[]; folderId: string | null; trashReady: boolean; archiveReady?: boolean; emptyText: string; intro?: React.ReactNode;
+  /** a section of another page: a plain heading, no page tools */ sub?: boolean;
 }) {
   const router = useRouter();
   const [view, setView] = useState<'list' | 'grid'>('list');
@@ -79,18 +81,18 @@ export function Library({ mode, title, projects, folders, allFolders, path, fold
       try {
         const d = JSON.parse(e.dataTransfer.getData('text/x-gp')) as { k: 'p' | 'f'; id: string };
         if (d.k === 'f' && d.id === target) return;
-        const dest = target ? allFolders.find(f => f.id === target)?.name ?? 'the folder' : 'My projects';
+        const dest = target ? allFolders.find(f => f.id === target)?.name ?? 'the folder' : 'Projects';
         run(() => d.k === 'p' ? moveProjects([d.id], target) : moveFolder(d.id, target), 'Moved to ' + dest);
       } catch { /* not ours */ }
     },
   });
 
-  const header = (
+  const header = sub ? <h2 className="dv-h2 w-lib-sub">{title}</h2> : (
     <header className="w-pagehead">
       <nav className="w-crumbs" aria-label="Folder path">
         {mode === 'projects' && path.length > 0 ? (
           <>
-            <Link href="/projects" className={dropOn === 'root' ? 'drop' : ''} {...dropProps(null)}>My projects</Link>
+            <Link href="/projects" className={dropOn === 'root' ? 'drop' : ''} {...dropProps(null)}>Projects</Link>
             {path.map((f, i) => (
               <span key={f.id} className="w-crumb">
                 <span aria-hidden>›</span>
@@ -101,6 +103,8 @@ export function Library({ mode, title, projects, folders, allFolders, path, fold
         ) : <h1>{title}</h1>}
       </nav>
       <div className="w-tools">
+        {mode === 'projects' && !folderId && <Link href="/new?what=family" className="w-btn"><Icon name="plus" />New project</Link>}
+        {(mode === 'projects' || mode === 'archived') && archiveReady && <Link href={mode === 'archived' ? '/projects' : '/archived'} className="w-btn">{mode === 'archived' ? 'All projects' : 'Archived'}</Link>}
         {canFolders && <button type="button" className="w-btn" onClick={() => setDialog({ kind: 'new-folder' })}>New folder</button>}
         {mode === 'trash' && projects.length > 0 && <button type="button" className="w-btn danger" onClick={() => setDialog({ kind: 'empty' })}>Empty Trash</button>}
         <select className="w-select" value={sort} onChange={e => pickSort(e.target.value as 'modified' | 'name')} aria-label="Sort">
@@ -136,15 +140,12 @@ export function Library({ mode, title, projects, folders, allFolders, path, fold
 
   const empty = !subFolders.length && !list.length;
   return (
-    <div className="w-lib">
+    <div className={'w-lib' + (sub ? ' sub' : '')}>
       {header}
-      <nav className="w-views" aria-label="Project views">
-        {VIEWS.map(([m, href, label]) => <Link key={m} href={href} aria-current={mode === m || (m === 'projects' && mode === 'home') ? 'page' : undefined}>{label}</Link>)}
-      </nav>
       {intro}
       {mode === 'trash' && <p className="w-note">{trashReady ? 'Projects in the Trash are deleted for good 30 days after they were moved here. Only you can see them until then.' : 'The Trash isn’t available right now.'}</p>}
       {error && <p role="alert" className="w-alert">{error}<button type="button" onClick={() => setError(null)} aria-label="Dismiss">✕</button></p>}
-      {empty ? <p className="w-empty">{emptyText}</p> : view === 'list' ? (
+      {empty ? <p className="w-empty">{emptyText}</p> : view === 'list' || sub ? (
         <div className="w-table" role="table" aria-label={title}>
           <div className="w-row head" role="row"><span role="columnheader">Name</span><span role="columnheader">Languages</span><span role="columnheader">{mode === 'trash' ? 'Deleted' : 'Last modified'}</span><span role="columnheader">Owner</span><span /></div>
           {subFolders.map(f => (
@@ -193,7 +194,7 @@ export function Library({ mode, title, projects, folders, allFolders, path, fold
       {menu && (
         <>
           <button type="button" className="w-shade clear" aria-label="Close menu" onClick={() => setMenu(null)} />
-          <ContextMenu x={menu.x} y={menu.y} items={menuItems(menu.t)} onClose={() => setMenu(null)} />
+          <ContextMenu x={menu.x} y={menu.y} items={menuItems(menu.t)} onClose={() => setMenu(null)} title={menu.t.kind === 'project' ? menu.t.p.name : menu.t.f.name} />
         </>
       )}
       {dialog && <DialogView d={dialog} allFolders={allFolders} folderId={folderId} pending={pending} error={error} onClose={() => { setDialog(null); setError(null); }} run={run} />}
@@ -224,7 +225,7 @@ export function Library({ mode, title, projects, folders, allFolders, path, fold
       { label: 'Rename and details', on: () => setDialog({ kind: 'rename', t }), hidden: !p.mine },
       { label: 'Duplicate', on: () => run(async () => { await duplicateProject(p.id); }, `Copied “${p.name}”`) },
       { label: 'Move to…', on: () => setDialog({ kind: 'move', t }), hidden: !p.mine },
-      { label: p.starred ? 'Remove from favorites' : 'Add to favorites', on: () => run(() => setStar(p.id, !p.starred)) },
+      { label: p.starred ? 'Remove from Starred' : 'Add to Starred', on: () => run(() => setStar(p.id, !p.starred)) },
       { label: p.archivedAt ? 'Restore from archive' : 'Archive', hidden: !p.mine || !archiveReady,
         on: () => run(() => archiveProject(p.id, !p.archivedAt), p.archivedAt ? `Restored “${p.name}”` : `Archived “${p.name}”. Find it under Archived.`) },
       { sep: true },
@@ -239,11 +240,6 @@ export function Library({ mode, title, projects, folders, allFolders, path, fold
   }
 }
 
-// every list of projects, reachable from each of them
-const VIEWS: [LibMode, string, string][] = [
-  ['projects', '/projects', 'My projects'], ['recent', '/recent', 'Recent'], ['shared', '/shared', 'Shared with me'],
-  ['starred', '/starred', 'Favorites'], ['archived', '/archived', 'Archived'], ['trash', '/trash', 'Trash'],
-];
 
 function countIn(id: string, folders: LibFolder[], projects: LibProject[]) {
   const f = folders.filter(x => x.parentId === id).length, p = projects.filter(x => x.folderId === id).length;
@@ -260,7 +256,7 @@ function StarButton({ p, onError }: { p: LibProject; onError: (m: string) => voi
   const [, start] = useTransition();
   useEffect(() => setOn(p.starred), [p.starred]);
   return (
-    <button type="button" className={'w-icon star' + (on ? ' on' : '')} aria-pressed={on} aria-label={on ? `Remove ${p.name} from favorites` : `Add ${p.name} to favorites`} title={on ? 'In favorites' : 'Add to favorites'}
+    <button type="button" className={'w-icon star' + (on ? ' on' : '')} aria-pressed={on} aria-label={on ? `Remove ${p.name} from Starred` : `Add ${p.name} to Starred`} title={on ? 'Remove from Starred' : 'Add to Starred'}
       onClick={e => { e.stopPropagation(); const next = !on; setOn(next); start(async () => { try { await setStar(p.id, next); } catch (x) { setOn(!next); onError(x instanceof Error ? x.message : 'Could not change the star.'); } }); }}>
       <svg viewBox="0 0 24 24" aria-hidden><path d="M12 4l2.4 5 5.4.7-4 3.8 1 5.4L12 16.3 7.2 18.9l1-5.4-4-3.8 5.4-.7z" fill={on ? 'currentColor' : 'none'} /></svg>
     </button>
@@ -271,8 +267,8 @@ export function Glyph({ d, bold }: { d: string; bold?: boolean }) {
   return <svg viewBox="0 0 24 24" aria-hidden className={'w-glyph' + (bold ? ' bold' : '')}><path d={d} /></svg>;
 }
 
-type MenuItem = { sep: true } | { label: string; on?: () => void; href?: string; hard?: boolean; download?: boolean; danger?: boolean; hidden?: boolean; sep?: false };
-export function ContextMenu({ x, y, items, onClose }: { x: number; y: number; items: MenuItem[]; onClose: () => void }) {
+export type MenuItem = { sep: true; hidden?: boolean } | { label: string; icon?: IconName; on?: () => void; href?: string; hard?: boolean; download?: boolean; danger?: boolean; hidden?: boolean; sep?: false };
+export function ContextMenu({ x, y, items, onClose, title }: { x: number; y: number; items: MenuItem[]; onClose: () => void; title?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState({ left: x, top: y });
   useEffect(() => {
@@ -281,9 +277,10 @@ export function ContextMenu({ x, y, items, onClose }: { x: number; y: number; it
     setPos({ left: Math.max(8, Math.min(x - (x > window.innerWidth - w - 8 ? w : 0), window.innerWidth - w - 8)), top: Math.max(8, Math.min(y, window.innerHeight - h - 8)) });
     (el.querySelector('a,button') as HTMLElement | null)?.focus();
   }, [x, y]);
-  const shown = items.filter(i => !('hidden' in i && i.hidden));
+  const vis = items.filter(i => !i.hidden);
+  const shown = vis.filter((it, i) => !('sep' in it && it.sep) || (i > 0 && i < vis.length - 1 && !('sep' in vis[i - 1] && vis[i - 1].sep)));
   return (
-    <div ref={ref} className="w-menu" role="menu" style={{ left: pos.left, top: pos.top }}
+    <div ref={ref} className="w-menu w-ctx" role="menu" aria-label={title} style={{ left: pos.left, top: pos.top }}
       onKeyDown={e => {
         if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
         e.preventDefault();
@@ -291,13 +288,15 @@ export function ContextMenu({ x, y, items, onClose }: { x: number; y: number; it
         const i = els.indexOf(document.activeElement as HTMLElement);
         els.at((i + (e.key === 'ArrowDown' ? 1 : -1)) % els.length)?.focus();
       }}>
+      {title && <div className="w-ctx-title">{title}</div>}
       {shown.map((it, i) => 'sep' in it && it.sep ? <hr key={i} /> : (() => {
         const m = it as Exclude<MenuItem, { sep: true }>;
         const cls = m.danger ? 'danger' : undefined;
+        const inner = <>{m.icon && <Icon name={m.icon} />}{m.label}</>;
         if (m.href) return m.hard || m.download
-          ? <a key={i} role="menuitem" className={cls} href={m.href} download={m.download ? '' : undefined} onClick={onClose}>{m.label}</a>
-          : <Link key={i} role="menuitem" className={cls} href={m.href} onClick={onClose}>{m.label}</Link>;
-        return <button key={i} type="button" role="menuitem" className={cls} onClick={() => { onClose(); m.on?.(); }}>{m.label}</button>;
+          ? <a key={i} role="menuitem" className={cls} href={m.href} download={m.download ? '' : undefined} onClick={onClose}>{inner}</a>
+          : <Link key={i} role="menuitem" className={cls} href={m.href} onClick={onClose}>{inner}</Link>;
+        return <button key={i} type="button" role="menuitem" className={cls} onClick={() => { onClose(); m.on?.(); }}>{inner}</button>;
       })())}
     </div>
   );
@@ -356,7 +355,7 @@ function DialogView({ d, allFolders, folderId, pending, error, onClose, run }: {
     }
     body = (
       <div className="w-tree" role="radiogroup" aria-label="Destination">
-        <label><input type="radio" name="dest" checked={dest === ''} onChange={() => setDest('')} />My projects (top level)</label>
+        <label><input type="radio" name="dest" checked={dest === ''} onChange={() => setDest('')} />Projects (top level)</label>
         {treeRows(allFolders, null, 1).filter(r => !blocked.has(r.f.id)).map(r => (
           <label key={r.f.id} style={{ paddingLeft: 8 + r.depth * 18 }}><input type="radio" name="dest" checked={dest === r.f.id} onChange={() => setDest(r.f.id)} />{r.f.name}</label>
         ))}

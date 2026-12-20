@@ -53,10 +53,10 @@ export default async function Help() {
 
       <section className="d-sec" aria-labelledby="h-org"><h2 id="h-org">How it is organised</h2>
         <dl className="d-deflist">
-          <div><dt>Overview</dt><dd>The way in: choose a project, then a language in it, or a language without a project. Folders, archive and trash are under <Link href="/projects">Folders, archive and trash</Link>.</dd></div>
-          <div><dt>Languages</dt><dd>Each language has its own dictionary and tools. A language can stand alone or belong to a project; <Link href="/languages">All languages</Link> also lists archived ones.</dd></div>
-          <div><dt>Language tools</dt><dd>Inside a language, the sidebar shows its tools, and they all work on that language. Outside a language, only tools that need none are shown, such as the sound changer.</dd></div>
-          <div><dt>Notes</dt><dd>Private notes live in the <Link href="/research">Research notes</Link> and on the Overview. A note can be linked to a language.</dd></div>
+          <div><dt>Home</dt><dd>The way in: the languages you opened last, your starred items and recent work. <Link href="/languages">My languages</Link>, <Link href="/projects">Projects</Link>, Shared with me, Recent, Starred and Trash are in the sidebar.</dd></div>
+          <div><dt>Languages</dt><dd>Each language has its own dictionary and tools. A language can stand alone or belong to a project; <Link href="/languages">My languages</Link> lists them, with a menu on each (⋮ or right-click) to rename, copy, star, move, archive or delete.</dd></div>
+          <div><dt>Language tools</dt><dd>Opening a language turns the sidebar into its workspace: its tools, all working on that language. Home, at the top, takes you back.</dd></div>
+          <div><dt>Notes</dt><dd>Private notes live in the <Link href="/research">Research notes</Link>. A note can be linked to a language.</dd></div>
         </dl>
       </section>
 
@@ -87,7 +87,7 @@ export default async function Help() {
       <section className="d-sec" aria-labelledby="h-more"><h2 id="h-more">More help</h2>
         <ul className="d-bullets">
           <li>Projects made in the studio have their own reference guide to its notation, stages, families and tables{latest ? <>: <a href={studioUrl(latest.id) + '#/guide'}>open the studio guide</a></> : ' (open any project, then Guide at the bottom of its sidebar)'}.</li>
-          <li>To try every tool on a small language, choose Create on the Overview and open the Examplish example at the bottom of the page.</li>
+          <li>To try every tool on a small language, choose Create, then From an example, and open Examplish.</li>
         </ul>
       </section>
     </div>

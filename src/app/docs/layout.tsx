@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/server';
 import { AppShell } from '@/components/AppShell';
 import '../workspace.css';
 import '../home.css';
+import '../drive.css';
 import '../docs.css';
 
 export const metadata = { title: { default: 'Documentation', template: '%s · Glossopoeia docs' } };

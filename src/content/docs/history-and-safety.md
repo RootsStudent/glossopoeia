@@ -23,14 +23,14 @@ Changes to language settings, inflection tables, spelling rules and sound change
 **Archive** takes a project or language out of your lists without changing anything: it stays complete and editable.
 
 - A project is archived from its menu; find it under **Archived** in the project list, and bring it back with **Restore from archive**.
-- A language is archived from its menu on the Overview or **All languages**, or with **Archive the language** in its settings; **All languages** still lists it, and **Unarchive** (or **Restore from the archive** in its settings) brings it back.
+- A language is archived from its menu in any list of languages, or with **Archive the language** in its settings. Choose **Archived** in **My languages** to see it; **Restore from archive** (or **Restore from the archive** in its settings) brings it back.
 
 ## Trash
 
 **Move to Trash** (from the menu, with a confirmation) deletes a project or language softly:
 
 - It disappears from your lists and from everyone it was shared with.
-- It is kept for **30 days**: projects in the **Trash** (in the project list, or under **More** in the sidebar), visible only to you; languages under **Deleted languages** on the **All languages** page.
+- It is kept for **30 days**: in the **Trash** in the sidebar, visible only to you: projects at the top, languages under **Deleted languages**.
 - **Restore** brings it back with all its entries, members and settings.
 - After 30 days it is deleted for good. **Delete forever** (or, for projects, **Empty Trash**) does that sooner, after a confirmation; this cannot be undone.
 

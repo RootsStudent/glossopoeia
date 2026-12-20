@@ -5,6 +5,7 @@ import { AppShell } from '@/components/AppShell';
 import '../workspace.css';
 import '../home.css';
 import '../lexicon.css';
+import '../drive.css';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const { supabase, user } = await requireUser();

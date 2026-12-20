@@ -22,7 +22,7 @@ The studio keeps an offline copy of the projects you open on that device, and ch
 
 The dictionary stores every entry as its own record, so it can search, filter and sort thousands of entries, keep a history for each one, be shared and published, and feed the analysis tools. To bring a studio project across:
 
-1. Open the **Overview**. A banner lists studio projects that can be copied into the dictionary.
+1. Open **Home** (or **My languages**). A banner lists studio projects that can be copied into the dictionary.
 2. Choose **Copy** for a project (or open the project: it is copied as it opens).
 3. Its languages and entries are created as dictionary languages and entries, each marked *Copied from a studio project*.
 
