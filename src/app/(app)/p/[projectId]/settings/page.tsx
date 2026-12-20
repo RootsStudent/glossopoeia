@@ -25,26 +25,16 @@ export default async function ProjectSettings({ params }: { params: Promise<{ pr
   const isOwner = role === 'owner';
 
   return (
-    <div className="mx-auto max-w-3xl space-y-10 fade-in">
-      <header>
-        <Link href={`/p/${projectId}`} className="font-semibold text-accent">← Back to {project.name}</Link>
-        <h1 className="h-serif mt-1 text-xl">Sharing &amp; members</h1>
-      </header>
-
-      <div className="card flex flex-wrap items-center gap-3 p-5">
-        <div className="min-w-0 flex-1">
-          <p className="font-semibold">See it as others do</p>
-          <p className="text-sm text-muted">View mode opens the project exactly as viewers see it: read-only, with nothing you can change.</p>
-        </div>
-        <Link href={`/studio/index.html?p=${projectId}&view=1`} className="btn-outline">View mode</Link>
-      </div>
+    <div className="st">
+      <nav className="dv-crumbs" aria-label="Breadcrumb"><Link href="/projects">Projects</Link><span aria-hidden>›</span><Link href={`/p/${projectId}`}>{project.name}</Link><span aria-hidden>›</span><span aria-current="page">Share</span></nav>
+      <header className="dv-head"><h1>Share “{project.name}”</h1></header>
 
       {isOwner && <SharingControls projectId={projectId} visibility={project.visibility} shareUrl={`${origin}/join/${project.share_token}`} />}
 
-      <section>
-        <h2 className="mb-3 h-serif text-[15px]">Members</h2>
-        <ul className="divide-y divide-line rounded-lg border border-line bg-panel">
-          <li className="flex items-center gap-3 px-4 py-3"><span className="font-medium">{name(project.owner_id)}</span><span className="ml-auto text-sm text-muted">Owner</span></li>
+      <section className="st-sec" aria-labelledby="st-members">
+        <h2 id="st-members">People with access</h2>
+        <ul className="st-list">
+          <li className="st-row"><span className="st-av" aria-hidden>{name(project.owner_id).trim()[0]?.toUpperCase()}</span><span className="st-main"><b>{name(project.owner_id)}</b>{project.owner_id === user.id && <small>You</small>}</span><span className="st-side">Owner</span></li>
           {(members ?? []).map(m => (
             <MemberRow key={m.user_id} projectId={projectId} userId={m.user_id} name={name(m.user_id)} role={m.role} canManage={isOwner} isSelf={m.user_id === user.id} />
           ))}
@@ -52,22 +42,28 @@ export default async function ProjectSettings({ params }: { params: Promise<{ pr
       </section>
 
       {isOwner && (
-        <section>
-          <h2 className="mb-1 h-serif text-[15px]">Invite people</h2>
-          <p className="mb-3 text-sm text-muted">Creates a private invitation link. If you enter an email, only that account can accept it. Send the link yourself; it expires after 14 days.</p>
-          <form action={inviteMember} className="flex flex-wrap gap-2">
+        <section className="st-sec" aria-labelledby="st-invite">
+          <h2 id="st-invite">Invite people</h2>
+          <p className="st-hint">Creates a private invitation link. With an email, only that account can accept it. Send the link yourself; it expires after 14 days.</p>
+          <form action={inviteMember} className="st-inline">
             <input type="hidden" name="project_id" value={projectId} />
-            <input name="email" type="email" placeholder="Email (optional)" className="input flex-1" />
-            <select name="role" className="input w-auto" defaultValue="editor"><option value="editor">Editor</option><option value="viewer">Viewer</option></select>
-            <button className="btn-primary">Create invitation</button>
+            <input name="email" type="email" placeholder="Email (optional)" aria-label="Email (optional)" className="w-input" />
+            <select name="role" className="w-select" defaultValue="editor" aria-label="Role"><option value="editor">Editor</option><option value="viewer">Viewer</option></select>
+            <button className="w-btn primary">Create invitation</button>
           </form>
           {(invites ?? []).length > 0 && (
-            <ul className="mt-4 divide-y divide-line rounded-lg border border-line bg-panel">
+            <ul className="st-list">
               {invites!.map(i => <InvitationRow key={i.id} projectId={projectId} invite={i} url={`${origin}/invite/${i.token}`} />)}
             </ul>
           )}
         </section>
       )}
+
+      <section className="st-sec" aria-labelledby="st-view">
+        <h2 id="st-view">See it as others do</h2>
+        <div className="st-inline"><p className="st-hint">View mode opens the project exactly as viewers see it: read-only, with nothing you can change.</p>
+          <Link href={`/studio/index.html?p=${projectId}&view=1`} className="w-btn">View mode</Link></div>
+      </section>
 
       <DangerZone projectId={projectId} projectName={project.name} isOwner={isOwner} userId={user.id} />
     </div>

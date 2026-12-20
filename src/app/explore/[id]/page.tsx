@@ -37,7 +37,7 @@ export default async function ExploreProject({ params }: { params: Promise<{ id:
 
   return (
     <article className="fade-in">
-      <Link href="/explore" className="x-link">← Explore</Link>
+      <Link href="/explore" className="x-link">← Published work</Link>
       {!d.public && (
         <p role="status" className="x-card" style={{ padding: '12px 16px', marginTop: 12 }}>
           This conlang isn&rsquo;t published, so only you and its members can see this page. {d.is_owner && <Link href={`/p/${d.id}/settings`} className="x-link">Publish it</Link>}

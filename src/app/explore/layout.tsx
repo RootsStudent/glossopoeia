@@ -24,9 +24,9 @@ export default async function ExploreLayout({ children }: { children: React.Reac
   return (
     <div className="x-body" style={{ minHeight: '100vh' }}>
       <header className="x-top" style={{ position: 'sticky' }}>
-        <Link href="/" className="x-brand">Glossopoeia</Link>
+        <Link href="/" className="x-brand"><span className="w-logo" aria-hidden>γ</span>Glossopoeia</Link>
         <span style={{ flex: 1 }} />
-        <Link href="/explore" className="x-btn x-btn-sm">Explore</Link>
+        <Link href="/explore" className="x-btn x-btn-sm">Published work</Link>
         <Link href="/login?next=/explore" className="x-btn x-btn-primary x-btn-sm">Sign in</Link>
       </header>
       <main className="x-main" style={{ maxWidth: 1100, margin: '0 auto' }}>{children}</main>

@@ -7,18 +7,14 @@ export const metadata = { title: 'Sign in' };
 export default async function Login({ searchParams }: { searchParams: Promise<{ error?: string; notice?: string; next?: string }> }) {
   const { error, notice, next } = await searchParams;
   return (
-    <AuthShell title="Welcome back" error={error} notice={notice}>
-      <form action={signIn} className="space-y-4">
+    <AuthShell title="Sign in" lede="to continue to your languages" error={error} notice={notice}
+      foot={<>New here? <Link href="/signup">Create an account</Link></>}>
+      <form action={signIn} className="au-form">
         <input type="hidden" name="next" value={next ?? '/dashboard'} />
-        <div><label className="label" htmlFor="email">Email</label><input id="email" name="email" type="email" required autoComplete="email" className="input" /></div>
-        <div>
-          <div className="flex items-baseline justify-between"><label className="label" htmlFor="password">Password</label>
-            <Link href="/forgot-password" className="text-xs text-accent hover:underline">Forgot?</Link></div>
-          <input id="password" name="password" type="password" required autoComplete="current-password" className="input" />
-        </div>
-        <button className="btn-primary w-full">Sign in</button>
+        <label className="w-label" htmlFor="email">Email<input id="email" name="email" type="email" required autoComplete="email" className="w-input" /></label>
+        <label className="w-label" htmlFor="password">Password<input id="password" name="password" type="password" required autoComplete="current-password" className="w-input" /></label>
+        <div className="au-acts"><Link href="/forgot-password">Forgot password?</Link><button className="w-btn primary">Sign in</button></div>
       </form>
-      <p className="mt-6 text-sm text-muted">New here? <Link href="/signup" className="text-accent hover:underline">Create an account</Link></p>
     </AuthShell>
   );
 }

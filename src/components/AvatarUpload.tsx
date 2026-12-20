@@ -23,17 +23,17 @@ export function AvatarUpload({ userId, initialUrl }: { userId: string; initialUr
   }
 
   return (
-    <div className="flex items-center gap-4">
+    <div className="st-avatar">
       {url
         // eslint-disable-next-line @next/next/no-img-element
-        ? <img src={url} alt="Your profile picture" className="h-16 w-16 rounded-full object-cover" />
-        : <span className="h-16 w-16 rounded-full bg-line" aria-hidden />}
-      <div className="flex gap-2">
-        <button type="button" className="btn-outline" disabled={busy} onClick={() => input.current?.click()}>{busy ? 'Uploading…' : 'Upload picture'}</button>
-        {url && <button type="button" className="btn-ghost" disabled={busy} onClick={async () => { await saveAvatarPath(null); setUrl(null); }}>Remove</button>}
+        ? <img src={url} alt="Your profile picture" className="st-avimg" />
+        : <span className="st-avimg empty" aria-hidden />}
+      <div className="st-inline">
+        <button type="button" className="w-btn" disabled={busy} onClick={() => input.current?.click()}>{busy ? 'Uploading…' : 'Upload picture'}</button>
+        {url && <button type="button" className="w-btn" disabled={busy} onClick={async () => { await saveAvatarPath(null); setUrl(null); }}>Remove</button>}
       </div>
       <input ref={input} type="file" accept="image/*" hidden onChange={e => { const f = e.target.files?.[0]; if (f) void upload(f); e.target.value = ''; }} />
-      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+      {error && <p role="alert" className="w-alert">{error}</p>}
     </div>
   );
 }

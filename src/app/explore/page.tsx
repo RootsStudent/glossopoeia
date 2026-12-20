@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { ExploreCard, type ExploreRow } from '@/components/ExploreCard';
 
-export const metadata = { title: 'Explore conlangs', description: 'Browse, search and favourite constructed languages published on Glossopoeia.' };
+export const metadata = { title: 'Published work', description: 'Browse, search and favourite constructed languages published on Glossopoeia.' };
 const PAGE = 24;
 const SORTS: [string, string][] = [['popular', 'Most favourited'], ['new', 'Newest'], ['updated', 'Recently updated'], ['words', 'Most words']];
 
@@ -33,7 +33,7 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
   return (
     <div className="fade-in">
       <section className="x-pagehead">
-        <h1 className="x-h1">{favs ? 'Your favourites' : 'Explore conlangs'}</h1>
+        <h1 className="x-h1">{favs ? 'Your favourites' : 'Published work'}</h1>
         <p className="x-muted" style={{ margin: '4px 0 0' }}>{favs ? 'Conlangs you hearted. Open one to browse it or copy it to build on.' : 'Published constructed languages: browse their lexicons, sound changes and grammars, favourite them, or copy one to build on.'}</p>
         <form action="/explore" className="x-inline" role="search" style={{ marginTop: 16 }}>
           {favs && <input type="hidden" name="tab" value="favorites" />}
@@ -65,7 +65,7 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
         {total > 0 && <span className="x-muted" style={{ fontSize: 14 }}>{Number(total).toLocaleString()} {Number(total) === 1 ? 'conlang' : 'conlangs'}</span>}
       </div>
 
-      {error && <p role="alert" className="x-alert" style={{ marginTop: 16 }}>Explore couldn&rsquo;t load. Try again in a moment.</p>}
+      {error && <p role="alert" className="x-alert" style={{ marginTop: 16 }}>Published work couldn&rsquo;t load. Try again in a moment.</p>}
       {!error && rows.length === 0 && (
         <div className="x-card x-empty" style={{ marginTop: 16 }}>
           <b>{favs ? 'No favourites yet' : q ? 'Nothing matches' : 'Nothing published yet'}</b>

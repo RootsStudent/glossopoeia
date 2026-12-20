@@ -8,7 +8,7 @@ import type { Invitation, ProjectRole, Visibility } from '@/lib/types';
 const VIS: { v: Visibility; t: string; d: string }[] = [
   { v: 'private', t: 'Private', d: 'Only you and invited members.' },
   { v: 'link', t: 'Anyone with the link', d: 'People who open the link can join as viewers.' },
-  { v: 'public', t: 'Published', d: 'Listed on Explore. Anyone can find it, view it, favourite it and make their own copy, even without an account.' },
+  { v: 'public', t: 'Published', d: 'Listed in Published work. Anyone can find it, view it, favourite it and make their own copy, even without an account.' },
 ];
 
 function useAction() {
@@ -20,33 +20,33 @@ function useAction() {
 
 function CopyButton({ text }: { text: string }) {
   const [done, setDone] = useState(false);
-  return <button type="button" className="btn-outline shrink-0" onClick={async () => { await navigator.clipboard.writeText(text); setDone(true); setTimeout(() => setDone(false), 1500); }}>{done ? 'Copied' : 'Copy'}</button>;
+  return <button type="button" className="w-btn" onClick={async () => { await navigator.clipboard.writeText(text); setDone(true); setTimeout(() => setDone(false), 1500); }}>{done ? 'Copied' : 'Copy link'}</button>;
 }
 
 export function SharingControls({ projectId, visibility, shareUrl }: { projectId: string; visibility: Visibility; shareUrl: string }) {
   const { pending, error, run } = useAction();
   return (
-    <section>
-      <h2 className="mb-3 font-display text-[15px]">Visibility and publishing</h2>
-      <div className="grid gap-3 sm:grid-cols-3">
+    <section className="st-sec" aria-labelledby="st-vis">
+      <h2 id="st-vis">General access</h2>
+      <div className="st-choices" role="radiogroup" aria-label="General access">
         {VIS.map(o => (
-          <button key={o.v} disabled={pending} onClick={() => run(() => setVisibility(projectId, o.v))}
-            className={`card p-4 text-left transition ${visibility === o.v ? 'border-accent ring-2 ring-accent/20' : 'hover:border-muted'}`}>
-            <span className="block font-medium">{o.t}</span><span className="mt-1 block text-xs text-muted">{o.d}</span>
+          <button key={o.v} type="button" role="radio" aria-checked={visibility === o.v} disabled={pending} onClick={() => run(() => setVisibility(projectId, o.v))}
+            className={'st-choice' + (visibility === o.v ? ' on' : '')}>
+            <b>{o.t}</b><small>{o.d}</small>
           </button>
         ))}
       </div>
       {visibility === 'public' && (
-        <p className="mt-4 text-sm">Published. <a href={`/explore/${projectId}`} className="font-semibold text-accent">See its Explore page</a> · <a href="/explore" className="font-semibold text-accent">Browse Explore</a></p>
+        <p className="st-hint">Published. <a href={`/explore/${projectId}`}>See its public page</a> · <a href="/explore">Browse published work</a></p>
       )}
       {visibility !== 'private' && (
-        <div className="mt-4 flex gap-2">
-          <input readOnly value={shareUrl} className="input font-mono text-xs" onFocus={e => e.currentTarget.select()} />
+        <div className="st-inline">
+          <input readOnly value={shareUrl} className="w-input st-mono" aria-label="Share link" onFocus={e => e.currentTarget.select()} />
           <CopyButton text={shareUrl} />
-          <button className="btn-ghost shrink-0" disabled={pending} onClick={() => run(() => regenerateShareLink(projectId))} title="Old links stop working">Reset link</button>
+          <button type="button" className="w-btn" disabled={pending} onClick={() => run(() => regenerateShareLink(projectId))} title="Old links stop working">Reset link</button>
         </div>
       )}
-      {error && <p role="alert" className="mt-2 text-sm text-danger">{error}</p>}
+      {error && <p role="alert" className="w-alert">{error}</p>}
     </section>
   );
 }
@@ -55,18 +55,19 @@ export function MemberRow({ projectId, userId, name, role, canManage, isSelf }: 
   const { pending, error, run } = useAction();
   const router = useRouter();
   return (
-    <li className="flex flex-wrap items-center gap-3 px-4 py-3">
-      <span className="font-medium">{name}{isSelf && <span className="text-muted"> (you)</span>}</span>
-      <span className="ml-auto flex items-center gap-2">
+    <li className="st-row">
+      <span className="st-av" aria-hidden>{name.trim()[0]?.toUpperCase()}</span>
+      <span className="st-main"><b>{name}</b>{isSelf && <small>You</small>}</span>
+      <span className="st-side">
         {canManage ? (
-          <select aria-label={`Role for ${name}`} disabled={pending} defaultValue={role} className="input w-auto py-1"
+          <select aria-label={`Role for ${name}`} disabled={pending} defaultValue={role} className="w-select"
             onChange={e => run(() => setMemberRole(projectId, userId, e.target.value as ProjectRole))}>
             <option value="editor">Editor</option><option value="viewer">Viewer</option>
           </select>
-        ) : <span className="text-sm capitalize text-muted">{role}</span>}
-        {(canManage || isSelf) && <button className="btn-danger py-1" disabled={pending} onClick={() => run(async () => { const r = await removeMember(projectId, userId); if (r.left) router.push('/dashboard'); })}>{isSelf ? 'Leave' : 'Remove'}</button>}
+        ) : <span className="st-role">{role === 'editor' ? 'Editor' : role === 'viewer' ? 'Viewer' : role}</span>}
+        {(canManage || isSelf) && <button type="button" className="w-btn danger" disabled={pending} onClick={() => run(async () => { const r = await removeMember(projectId, userId); if (r.left) router.push('/dashboard'); })}>{isSelf ? 'Leave' : 'Remove'}</button>}
       </span>
-      {error && <p role="alert" className="w-full text-sm text-danger">{error}</p>}
+      {error && <p role="alert" className="w-alert st-full">{error}</p>}
     </li>
   );
 }
@@ -75,13 +76,12 @@ export function InvitationRow({ projectId, invite, url }: { projectId: string; i
   const { pending, run } = useAction();
   const expired = new Date(invite.expires_at) < new Date();
   return (
-    <li className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
-      <span>{invite.email ?? 'Anyone with this link'}</span>
-      <span className="text-muted capitalize">{invite.role}</span>
-      <span className="text-xs text-muted">{invite.accepted_at ? 'accepted' : expired ? 'expired' : 'pending'}</span>
-      <span className="ml-auto flex gap-2">
+    <li className="st-row">
+      <span className="st-av ghost" aria-hidden>@</span>
+      <span className="st-main"><b>{invite.email ?? 'Anyone with this link'}</b><small>{invite.role === 'editor' ? 'Editor' : 'Viewer'} · {invite.accepted_at ? 'accepted' : expired ? 'expired' : 'waiting'}</small></span>
+      <span className="st-side">
         {!invite.accepted_at && !expired && <CopyButton text={url} />}
-        <button className="btn-danger" disabled={pending} onClick={() => run(() => revokeInvitation(invite.id, projectId))}>Revoke</button>
+        <button type="button" className="w-btn danger" disabled={pending} onClick={() => run(() => revokeInvitation(invite.id, projectId))}>Revoke</button>
       </span>
     </li>
   );
@@ -92,20 +92,20 @@ export function DangerZone({ projectId, projectName, isOwner, userId }: { projec
   const [typed, setTyped] = useState('');
   const router = useRouter();
   return (
-    <section className="rounded-lg border border-danger/30 p-5">
-      <h2 className="font-display text-[15px] text-danger">{isOwner ? 'Delete project' : 'Leave project'}</h2>
+    <section className="st-sec st-danger" aria-labelledby="st-del">
+      <h2 id="st-del">{isOwner ? 'Delete project' : 'Leave project'}</h2>
       {isOwner ? (
         <>
-          <p className="mt-1 text-sm text-muted">Moves the project to your Trash, where it is hidden from everyone it is shared with. You can restore it for 30 days. Type <strong>{projectName}</strong> to confirm.</p>
-          <div className="mt-3 flex gap-2">
-            <input value={typed} onChange={e => setTyped(e.target.value)} className="input" aria-label="Type the project name to confirm" />
-            <button className="btn-danger border border-danger/40" disabled={pending || typed !== projectName} onClick={() => run(async () => { await trashProject(projectId); window.location.assign('/trash'); })}>Move to Trash</button>
+          <p className="st-hint">Moves the project to your Trash, where it is hidden from everyone it is shared with. You can restore it for 30 days. Type <b>{projectName}</b> to confirm.</p>
+          <div className="st-inline">
+            <input value={typed} onChange={e => setTyped(e.target.value)} className="w-input" aria-label="Type the project name to confirm" />
+            <button type="button" className="w-btn danger-fill" disabled={pending || typed !== projectName} onClick={() => run(async () => { await trashProject(projectId); window.location.assign('/trash'); })}>Move to Trash</button>
           </div>
         </>
       ) : (
-        <button className="btn-danger mt-2 border border-danger/40" disabled={pending} onClick={() => run(async () => { await removeMember(projectId, userId); router.push('/dashboard'); })}>Leave this project</button>
+        <button type="button" className="w-btn danger" disabled={pending} onClick={() => run(async () => { await removeMember(projectId, userId); router.push('/dashboard'); })}>Leave this project</button>
       )}
-      {error && <p role="alert" className="mt-2 text-sm text-danger">{error}</p>}
+      {error && <p role="alert" className="w-alert">{error}</p>}
     </section>
   );
 }

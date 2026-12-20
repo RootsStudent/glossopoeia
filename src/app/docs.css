@@ -112,3 +112,9 @@
   .dc-in .dc-side { top: 52px; }
   .dc-in .dc-main { padding: 20px 16px 40px; }
 }
+
+/* headings in the same type as the rest of the app */
+.dc-article h1 { font: 400 32px/1.25 var(--w-ui); letter-spacing: -.015em; }
+.dc-content h2 { font: 500 22px/1.3 var(--w-ui); letter-spacing: -.01em; }
+.dc-content h3 { font: 600 16.5px/1.35 var(--w-ui); }
+@media (max-width: 699px) { .dc-article h1 { font-size: 26px; } .dc-content h2 { font-size: 20px; } }
