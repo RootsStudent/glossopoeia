@@ -131,9 +131,9 @@ export function EntryEditor({ dict, entryId }: { dict: Dict; entryId: string }) 
         </div>
         {editable && (
           <div className="lx-entry-acts">
-            {!isNew && <button type="button" className="w-btn sm" onClick={async () => { try { const [id] = await duplicateEntries(langId, [entryId]); router.push(`/l/${langId}/entry/${id}`); toast({ kind: 'ok', text: 'Duplicated. You are editing the copy.' }); } catch (x) { toast({ kind: 'error', text: (x as Error).message }); } }}><Icon name="copy" />Duplicate</button>}
-            {!isNew && <button type="button" className="w-btn sm danger" onClick={() => setConfirmDel(true)}><Icon name="trash" />Delete</button>}
-            <button type="button" className="w-btn" onClick={() => save('new')} disabled={busy}>Save and add another</button>
+            {!isNew && <button type="button" className="w-btn sm" onClick={async () => { try { const [id] = await duplicateEntries(langId, [entryId]); router.push(`/l/${langId}/entry/${id}`); toast({ kind: 'ok', text: 'Duplicated. You are editing the copy.' }); } catch (x) { toast({ kind: 'error', text: (x as Error).message }); } }} aria-label="Duplicate" title="Duplicate"><Icon name="copy" /><span className="lx-btnlabel">Duplicate</span></button>}
+            {!isNew && <button type="button" className="w-btn sm danger" onClick={() => setConfirmDel(true)} aria-label="Delete" title="Delete"><Icon name="trash" /><span className="lx-btnlabel">Delete</span></button>}
+            <button type="button" className="w-btn" onClick={() => save('new')} disabled={busy}>Save and add another<span className="lx-btnalt" aria-hidden>Save, then new</span></button>
             <button type="button" className="w-btn primary" onClick={() => save()} disabled={busy || (!dirty && !isNew)} title="Ctrl+S">{busy ? 'Saving…' : 'Save'}</button>
           </div>
         )}

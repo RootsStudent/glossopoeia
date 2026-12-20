@@ -1,6 +1,6 @@
 # Notation reference
 
-Every feature, symbol, diacritic and built-in class the sound change engine knows, taken directly from the engine. For how to use them, see [Features and natural classes](sc-features) and [IPA, diacritics and Unicode](sc-ipa).
+Every feature, symbol, diacritic and built-in class the sound changer knows, listed from the sound changer itself. For how to use them, see [Features and natural classes](sc-features) and [IPA, diacritics and Unicode](sc-ipa).
 
 ## Statements
 

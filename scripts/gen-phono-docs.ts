@@ -16,7 +16,7 @@ const cell = (s: string) => s.replace(/\|/g, '\\|');
 export function referenceDoc(): string {
   const o: string[] = [];
   o.push('# Notation reference', '');
-  o.push('Every feature, symbol, diacritic and built-in class the sound change engine knows, taken directly from the engine. For how to use them, see [Features and natural classes](sc-features) and [IPA, diacritics and Unicode](sc-ipa).', '');
+  o.push('Every feature, symbol, diacritic and built-in class the sound changer knows, listed from the sound changer itself. For how to use them, see [Features and natural classes](sc-features) and [IPA, diacritics and Unicode](sc-ipa).', '');
   o.push('## Statements', '');
   o.push('| Statement | Meaning |', '|---|---|');
   const st: [string, string][] = [
@@ -128,7 +128,7 @@ export function referenceDoc(): string {
 export function examplesDoc(): string {
   const o: string[] = [];
   o.push('# Example sets', '');
-  o.push('Three collections of sound changes that show the notation at work, from single substitutions to functions with parameters. They are not languages: each example is a small, self-contained process. Open **Examples** below the editor to load a set; its words appear under **Test words**, each checked against the result given here. Every example below is run by Glossopoeia’s tests, so the results shown are exactly what the engine produces.', '');
+  o.push('Three collections of sound changes that show the notation at work, from single substitutions to functions with parameters. They are not languages: each example is a small, self-contained process. Open **Examples** below the editor to load a set; its words appear under **Test words**, each checked against the result given here. Every example below is run by Glossopoeia’s tests, so the results shown are exactly what the sound changer produces.', '');
   for (const set of EXAMPLE_SETS) {
     o.push(`## ${set.title}`, '', set.about, '');
     for (const ex of set.examples) {

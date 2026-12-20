@@ -120,11 +120,10 @@ export function SoundChangesPage({ dict }: { dict: Dict }) {
       )}
 
       <PhonoWorkspace code={cfg.code ?? ''} tests={cfg.tests ?? ''} onCode={v => put({ code: v })} onTests={v => put({ tests: v })} editable={editable}
-        head={<>
-          <h2 className="ph-title">Rules</h2>
-          {editable && <label className="w-btn sm" title="Open a rule file"><Icon name="import" />Open<input type="file" accept=".txt,text/plain" hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void openFile(f); }} /></label>}
-          <button type="button" className="w-btn sm" onClick={download} disabled={!(cfg.code ?? '').trim()} title="Download the rules as a text file"><Icon name="export" />Download</button>
-        </>} />
+        tools={[
+          ...(editable ? [{ label: 'Open', icon: 'import' as const, title: 'Open a rule file', file: { accept: '.txt,text/plain', open: (f: File) => void openFile(f) } }] : []),
+          { label: 'Download', icon: 'export' as const, title: 'Download the rules as a text file', onClick: download, disabled: !(cfg.code ?? '').trim() },
+        ]} />
 
       {source && deriveRunner && <Derive dict={dict} source={source} runner={deriveRunner} dirty={dirty} editable={editable} onDone={reload} />}
       {source && !deriveRunner && <p className="lx-hint">Fix the errors in the rules to preview derived words.</p>}

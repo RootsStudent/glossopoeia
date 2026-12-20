@@ -2,11 +2,12 @@
 /* The sound change workspace for the phonological notation: a code editor with highlighting,
    problems marked in place and completion; references below it (outline, features, IPA, diacritics,
    examples); and test words and results on the right (test words, problems, trace, rules). */
-import { forwardRef, useDeferredValue, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, forwardRef, useDeferredValue, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { compile, run, type Diagnostic, type Program, type RunFilter, type RunResult } from '@/lib/lexicon/sound/phono/notation';
 import { ALL_FEATURES, BASE_SYMBOLS, DIACRITICS, Inventory, SUPRA_NAMES, segText, type Bundle } from '@/lib/lexicon/sound/phono/features';
 import { EXAMPLE_SETS, exampleDocument, type ExampleSet } from '@/lib/lexicon/sound/phono/examples';
-import { Confirm } from './ui';
+import { Confirm, Popover } from './ui';
+import { Icon, type IconName } from '@/components/icons';
 
 type Scope = { kind: 'all' } | { kind: 'lines'; a: number; b: number } | { kind: 'section'; name: string } | { kind: 'func'; name: string };
 const filterOf = (s: Scope): RunFilter | undefined => s.kind === 'all' ? undefined : s.kind === 'lines' ? { lines: [s.a, s.b] } : s.kind === 'section' ? { section: s.name } : { func: s.name };
@@ -16,8 +17,11 @@ const onCircle = (ch: string) => (/^\p{M}+$/u.test(ch) ? '◌' + ch : ch);
 
 /* ═════════════════════════ the workspace ═════════════════════════ */
 
-export function PhonoWorkspace({ code, tests, onCode, onTests, editable, head }: {
-  code: string; tests: string; onCode: (v: string) => void; onTests: (v: string) => void; editable: boolean; head: React.ReactNode;
+/** an action in the editor's toolbar: a button, or (with file) a button that opens a file */
+export interface PhonoTool { label: string; icon: IconName; title?: string; onClick?: () => void; file?: { accept: string; open: (f: File) => void }; disabled?: boolean }
+
+export function PhonoWorkspace({ code, tests, onCode, onTests, editable, title = 'Rules', tools = [] }: {
+  code: string; tests: string; onCode: (v: string) => void; onTests: (v: string) => void; editable: boolean; title?: string; tools?: PhonoTool[];
 }) {
   const deferred = useDeferredValue(code);
   const prog = useMemo(() => compile(deferred), [deferred]);
@@ -28,6 +32,30 @@ export function PhonoWorkspace({ code, tests, onCode, onTests, editable, head }:
   const [picked, setPicked] = useState(0);
   const [loading, setLoading] = useState<ExampleSet | null>(null);
   const [caretLine, setCaretLine] = useState(1);
+  const [wordsOpen, setWordsOpen] = useState(true);
+  // full-screen editing (phones and narrow windows): the editor fills the space above the keyboard
+  const [full, setFull] = useState(false);
+  const main = useRef<HTMLDivElement>(null);
+  const openFull = () => { setFull(true); editor.current?.focus(); };
+  const closeFull = () => { if ((history.state as { phFull?: number } | null)?.phFull) history.back(); else setFull(false); };
+  useEffect(() => {
+    if (!full) return;
+    const el = main.current; const vv = window.visualViewport; const root = document.documentElement;
+    const fit = () => { if (!el) return; el.style.top = `${vv?.offsetTop ?? 0}px`; el.style.height = `${vv?.height ?? window.innerHeight}px`; };
+    fit();
+    vv?.addEventListener('resize', fit); vv?.addEventListener('scroll', fit);
+    const overflow = root.style.overflow; root.style.overflow = 'hidden';
+    // the phone's back button leaves full screen instead of the page
+    history.pushState({ ...(history.state ?? {}), phFull: 1 }, '');
+    const pop = () => setFull(false);
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented) closeFull(); };
+    window.addEventListener('popstate', pop); window.addEventListener('keydown', key);
+    return () => {
+      vv?.removeEventListener('resize', fit); vv?.removeEventListener('scroll', fit);
+      window.removeEventListener('popstate', pop); window.removeEventListener('keydown', key);
+      root.style.overflow = overflow; if (el) { el.style.top = ''; el.style.height = ''; }
+    };
+  }, [full]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // test words: one per line, “word = expected” to check a result, “== Section ==” to run the words below with that section only
   const cases = useMemo(() => {
@@ -71,11 +99,21 @@ export function PhonoWorkspace({ code, tests, onCode, onTests, editable, head }:
     setScope({ kind: 'all' }); setSide('outline'); setBottom('test'); setLoading(null);
   }
   const caretDiags = prog.diagnostics.filter(d => d.line === caretLine && d.severity !== 'info');
+  const runSelection = () => { const [a, b] = editor.current?.lines() ?? [1, 1]; setScope({ kind: 'lines', a, b }); setBottom('test'); if (full) closeFull(); };
+  const status = (
+    <span className={'ph-status' + (counts.error ? ' bad' : counts.warning ? ' warn' : ' ok')} role="status">
+      {counts.error ? `${counts.error} ${counts.error === 1 ? 'error' : 'errors'}` : <>{ruleCount} <span className="ph-desk-i">{ruleCount === 1 ? 'rule' : 'rules'} </span>ready</>}{counts.warning ? <> · {counts.warning}<span className="ph-desk-i"> {counts.warning === 1 ? 'warning' : 'warnings'}</span><span className="ph-mob-i" aria-hidden> ⚠</span></> : ''}
+    </span>
+  );
+  const passed = results.filter(x => x.c.want != null && (x.c.want === x.r?.output || x.c.want === x.r?.spelled)).length;
+  const checked = results.filter(x => x.c.want != null).length;
+  const failed = results.filter(x => x.error).length;
 
   return (
     <div className="ph">
       <div className="ph-bar">
-        {head}
+        <h2 className="ph-title">{title}</h2>
+        {tools.map(t => <ToolButton key={t.label} t={t} className="w-btn sm ph-desk" />)}
         <span className="ph-sp" />
         <label className="ph-scope"><span className="d-dim">Run</span>
           <select className="w-select sm" value={JSON.stringify(scope)} onChange={e => setScope(JSON.parse(e.target.value))} aria-label="Which rules to run">
@@ -85,14 +123,24 @@ export function PhonoWorkspace({ code, tests, onCode, onTests, editable, head }:
             {prog.funcs.length > 0 && <optgroup label="Function">{prog.funcs.map(f => <option key={f.line} value={JSON.stringify({ kind: 'func', name: f.name })}>{f.name}()</option>)}</optgroup>}
           </select>
         </label>
-        <button type="button" className="w-btn sm" title="Run only the lines selected in the editor (Ctrl Shift Enter)" onClick={() => { const [a, b] = editor.current?.lines() ?? [1, 1]; setScope({ kind: 'lines', a, b }); setBottom('test'); }}>Run selection</button>
-        <span className={'ph-status' + (counts.error ? ' bad' : counts.warning ? ' warn' : ' ok')} role="status">
-          {counts.error ? `${counts.error} ${counts.error === 1 ? 'error' : 'errors'}` : `${ruleCount} ${ruleCount === 1 ? 'rule' : 'rules'} ready`}{counts.warning ? ` · ${counts.warning} ${counts.warning === 1 ? 'warning' : 'warnings'}` : ''}
-        </span>
+        <button type="button" className="w-btn sm ph-desk" title="Run only the lines selected in the editor (Ctrl Shift Enter)" onClick={runSelection}>Run selection</button>
+        {status}
+        <button type="button" className="w-btn sm ph-mob ph-expand" onClick={openFull} title="Edit the rules full screen">Expand</button>
+        <Popover className="ph-mob" label="More actions" align="right" button={<><Icon name="more" /><span className="sr-only">More actions</span></>}>
+          {close => <div className="ph-more">
+            <button type="button" onClick={() => { close(); runSelection(); }}><Icon name="soundchange" />Run the selected lines</button>
+            {tools.map(t => <ToolButton key={t.label} t={t} after={close} />)}
+          </div>}
+        </Popover>
       </div>
 
       <div className="ph-grid">
-        <div className="ph-main">
+        <div ref={main} className={'ph-main' + (full ? ' full' : '')} role={full ? 'dialog' : undefined} aria-modal={full || undefined} aria-label={full ? `${title}, full screen` : undefined}>
+          {full && <div className="ph-fullbar">
+            <b>{title}</b>{status}<span className="ph-sp" />
+            <button type="button" className="w-btn sm" onClick={runSelection}>Run selection</button>
+            <button type="button" className="w-btn sm primary" onClick={closeFull}>Done</button>
+          </div>}
           <PhonoEditor ref={editor} value={code} onChange={onCode} readOnly={!editable} prog={prog} changedLines={changedLines}
             onCaret={setCaretLine} onRunSelection={(a, b) => { setScope({ kind: 'lines', a, b }); setBottom('test'); }} />
           <div className={'ph-caret' + (caretDiags.length ? '' : ' empty')} aria-live="polite">
@@ -124,32 +172,40 @@ export function PhonoWorkspace({ code, tests, onCode, onTests, editable, head }:
           </div>
           <div className="ph-panel">
             {bottom === 'test' && (
-              <div className="ph-test">
-                <label className="ph-words"><span className="d-dim">Words, one per line. <code>word = expected</code> checks a result; a <code>== Section ==</code> line runs the words below it with that section only.</span>
-                  <textarea className="w-input mono" value={tests} onChange={e => onTests(e.target.value)} rows={6} spellCheck={false} placeholder={'pater\nlakus = lagus'} aria-label="Test words" />
+              <div className={'ph-test' + (wordsOpen ? '' : ' closed')}>
+                <div className="ph-wordshead ph-mob">
+                  <b>Words</b>{!wordsOpen && <span className="d-dim">{cases.length} {cases.length === 1 ? 'word' : 'words'}</span>}
+                  <button type="button" className="d-linkbtn" aria-expanded={wordsOpen} onClick={() => setWordsOpen(o => !o)}>{wordsOpen ? 'Hide' : 'Edit words'}</button>
+                </div>
+                <label className="ph-words"><span className="d-dim ph-desk">Words, one per line. <code>word = expected</code> checks a result; a <code>== Section ==</code> line runs the words below it with that section only.</span>
+                  <span className="d-dim ph-mob">One word per line; <code>word = expected</code> checks it.</span>
+                  <textarea className="w-input mono" value={tests} onChange={e => onTests(e.target.value)} rows={Math.min(12, Math.max(3, tests.split('\n').length + 1))} spellCheck={false} autoCapitalize="off" autoCorrect="off" placeholder={'pater\nlakus = lagus'} aria-label="Test words" />
                 </label>
                 <div className="ph-results">
                   {scope.kind !== 'all' && <p className="ph-scopenote">Running {scope.kind === 'lines' ? `lines ${scope.a}–${scope.b}` : scope.kind === 'section' ? `section ${scope.name}` : `${scope.name}()`} only. <button type="button" className="d-linkbtn" onClick={() => setScope({ kind: 'all' })}>Run everything</button></p>}
-                  {!results.length ? <p className="d-dim">Type words on the left to see what the rules make of them.</p> : (
+                  {!results.length ? <p className="d-dim">Type some words to see what the rules make of them.</p> : <>
+                    <p className="ph-sum" aria-live="polite">{results.length} {results.length === 1 ? 'word' : 'words'}{checked > 0 && <> · <span className={passed === checked ? 'ph-ok' : ''}>{passed} of {checked} as expected</span></>}{checked - passed > 0 && <> · <span className="ph-bad">{checked - passed} {checked - passed === 1 ? 'differs' : 'differ'}</span></>}{failed > 0 && <> · <span className="ph-bad">{failed} failed</span></>}</p>
                     <table className="ph-table">
-                      <thead><tr><th>Word</th><th aria-label="becomes" /><th>Result</th><th>Changes</th></tr></thead>
+                      <thead><tr><th>Word</th><th aria-label="becomes" /><th>Result</th><th className="ph-nch">Changes</th></tr></thead>
                       <tbody>{results.map((x, i) => {
                         const outp = x.r?.output ?? '';
                         const good = x.c.want == null ? null : x.c.want === outp || x.c.want === x.r?.spelled;
-                        return (
-                          <tr key={i} className={(i === picked ? 'on ' : '') + (good === false ? 'miss' : '')} onClick={() => { setPicked(i); setBottom('trace'); }} tabIndex={0} onKeyDown={e => { if (e.key === 'Enter') { setPicked(i); setBottom('trace'); } }}>
+                        const head = x.c.section && x.c.section !== results[i - 1]?.c.section;
+                        return (<Fragment key={i}>
+                          {head && <tr className="ph-secrow" aria-hidden><td colSpan={4}>{x.c.section}</td></tr>}
+                          <tr className={(i === picked ? 'on ' : '') + (good === false ? 'miss' : '')} onClick={() => { setPicked(i); setBottom('trace'); }} tabIndex={0} onKeyDown={e => { if (e.key === 'Enter') { setPicked(i); setBottom('trace'); } }}>
                             <td className="ph-ipa">{x.c.section && <span className="ph-tag">{x.c.section}</span>}{x.r?.input ?? x.c.word}</td>
                             <td aria-hidden>→</td>
                             <td className="ph-ipa"><b>{x.error ? '—' : outp}</b>{x.r && x.r.spelled !== outp && <span className="d-dim"> ‹{x.r.spelled}›</span>}
                               {good === true && <span className="ph-ok" title="As expected">✓</span>}
-                              {good === false && <span className="ph-bad" title={`Expected ${x.c.want}`}>✗ expected {x.c.want}</span>}
+                              {good === false && <span className="ph-bad ph-want" title={`Expected ${x.c.want}`}>✗ expected {x.c.want}</span>}
                               {x.r && x.r.warnings.length > 0 && <span className="ph-wmark" title={x.r.warnings.map(w => w.msg).join('\n')}>!</span>}</td>
-                            <td className="d-dim">{x.r ? x.r.trace.length : 0}</td>
+                            <td className="d-dim ph-nch">{x.r ? x.r.trace.length : 0}</td>
                           </tr>
-                        );
+                        </Fragment>);
                       })}</tbody>
                     </table>
-                  )}
+                  </>}
                   {cases.length > 500 && <p className="d-dim">The first 500 words are shown.</p>}
                 </div>
               </div>
@@ -169,7 +225,7 @@ export function PhonoWorkspace({ code, tests, onCode, onTests, editable, head }:
 
 /* ═════════════════════════ the editor ═════════════════════════ */
 
-interface EditorHandle { goto: (line: number, col?: number) => void; insert: (t: string) => void; lines: () => [number, number] }
+interface EditorHandle { goto: (line: number, col?: number) => void; insert: (t: string) => void; lines: () => [number, number]; focus: () => void }
 type Tok = { a: number; b: number; c: string };
 
 /** highlighting for one line */
@@ -226,13 +282,15 @@ const PhonoEditor = forwardRef<EditorHandle, {
   // on a phone the rules wrap instead of scrolling sideways; line numbers then follow the height of each line
   const [wrap, setWrap] = useState(false);
   const [heights, setHeights] = useState<number[]>([]);
+  // the height of one line, from the style sheet (larger on phones, where text boxes use 16px type)
+  const [LH, setLH] = useState(20);
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 699px)');
-    const on = () => setWrap(mq.matches);
+    const on = () => { setWrap(mq.matches); if (ta.current) setLH(parseFloat(getComputedStyle(ta.current).lineHeight) || 20); };
     on(); mq.addEventListener('change', on);
     return () => mq.removeEventListener('change', on);
   }, []);
-  const tops = useMemo(() => { const t = [0]; for (let i = 0; i < lines.length; i++) t.push(t[i] + (wrap ? heights[i] ?? 20 : 20)); return t; }, [heights, wrap, lines.length]);
+  const tops = useMemo(() => { const t = [0]; for (let i = 0; i < lines.length; i++) t.push(t[i] + (wrap ? heights[i] ?? LH : LH)); return t; }, [heights, wrap, lines.length, LH]);
 
   const lineStarts = useMemo(() => { const s = [0]; for (let i = 0; i < value.length; i++) if (value[i] === '\n') s.push(i + 1); return s; }, [value]);
   const lineOf = (pos: number) => { let lo = 0, hi = lineStarts.length - 1; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (lineStarts[mid] <= pos) lo = mid; else hi = mid - 1; } return lo + 1; };
@@ -242,7 +300,7 @@ const PhonoEditor = forwardRef<EditorHandle, {
       const el = ta.current; if (!el) return;
       const at = (lineStarts[line - 1] ?? value.length) + col;
       el.focus(); el.setSelectionRange(at, at);
-      el.scrollTop = Math.max(0, (tops[line - 1] ?? (line - 1) * 20) - 60);
+      el.scrollTop = Math.max(0, (tops[line - 1] ?? (line - 1) * LH) - 3 * LH);
       onCaret(line);
     },
     insert(t) {
@@ -251,6 +309,7 @@ const PhonoEditor = forwardRef<EditorHandle, {
       onChange(value.slice(0, s) + t + value.slice(e));
       requestAnimationFrame(() => { el.focus(); el.setSelectionRange(s + t.length, s + t.length); });
     },
+    focus() { ta.current?.focus({ preventScroll: true }); },
     lines() {
       const el = ta.current; if (!el) return [1, 1];
       return [lineOf(el.selectionStart), lineOf(Math.max(el.selectionStart, el.selectionEnd - 1))];
@@ -288,7 +347,7 @@ const PhonoEditor = forwardRef<EditorHandle, {
     const measure = () => {
       const el = ta.current, ly = layer.current; if (!el || !ly) return;
       ly.style.width = el.clientWidth + 'px';
-      const hs = [...ly.children].map(c => (c as HTMLElement).offsetHeight || 20);
+      const hs = [...ly.children].map(c => (c as HTMLElement).offsetHeight || LH);
       setHeights(h => (h.length === hs.length && h.every((x, i) => x === hs[i]) ? h : hs));
     };
     measure();
@@ -333,10 +392,10 @@ const PhonoEditor = forwardRef<EditorHandle, {
     // where the caret is on screen
     const mi = mirror.current; let x = 0, y = 0;
     if (mi) {
-      mi.textContent = before; const r = mi.getBoundingClientRect(); x = r.width; y = (ln - 1) * 20;
-      if (wrap) { const w = Math.max(1, el.clientWidth - 24); y = (tops[ln - 1] ?? y) + Math.floor(x / w) * 20; x = x % w; }
+      mi.textContent = before; const r = mi.getBoundingClientRect(); x = r.width; y = (ln - 1) * LH;
+      if (wrap) { const w = Math.max(1, el.clientWidth - 24); y = (tops[ln - 1] ?? y) + Math.floor(x / w) * LH; x = x % w; }
     }
-    return { items: items.slice(0, 12), sel: 0, from, x: x + 12 - (el.scrollLeft), y: y + 30 - el.scrollTop };
+    return { items: items.slice(0, 12), sel: 0, from, x: x + 12 - (el.scrollLeft), y: y + LH + 10 - el.scrollTop };
   }
   function accept(i: number) {
     if (!comp) return;
@@ -404,7 +463,7 @@ const PhonoEditor = forwardRef<EditorHandle, {
           const ch = changedLines.get(n);
           const isRule = prog.ruleLines.has(n);
           return (
-            <span key={i} className={'g' + (sev ? ' g-' + sev : '')} style={wrap && heights[i] && heights[i] !== 20 ? { height: heights[i] } : undefined} title={ds.map(d => d.msg).join('\n') || (isRule ? `Rule ready${ch ? `; changed ${ch} test ${ch === 1 ? 'word' : 'words'}` : '; changed no test word'}` : undefined)}>
+            <span key={i} className={'g' + (sev ? ' g-' + sev : '')} style={wrap && heights[i] && heights[i] !== LH ? { height: heights[i] } : undefined} title={ds.map(d => d.msg).join('\n') || (isRule ? `Rule ready${ch ? `; changed ${ch} test ${ch === 1 ? 'word' : 'words'}` : '; changed no test word'}` : undefined)}>
               <i className={'g-dot' + (sev ? ' ' + sev : ch ? ' ch' : isRule ? ' ok' : '')} />{n}
             </span>
           );
@@ -428,6 +487,17 @@ const PhonoEditor = forwardRef<EditorHandle, {
   );
 });
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** a toolbar action: in the bar on wide screens, in the More menu on phones */
+function ToolButton({ t, className, after }: { t: PhonoTool; className?: string; after?: () => void }) {
+  const body = <><Icon name={t.icon} />{t.label}</>;
+  if (t.file) return (
+    <label className={className} title={t.title} aria-disabled={t.disabled || undefined}>{body}
+      <input type="file" accept={t.file.accept} hidden disabled={t.disabled} onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; after?.(); if (f) t.file!.open(f); }} />
+    </label>
+  );
+  return <button type="button" className={className} title={t.title} disabled={t.disabled} onClick={() => { after?.(); t.onClick?.(); }}>{body}</button>;
+}
 
 /* ═════════════════════════ panels ═════════════════════════ */
 

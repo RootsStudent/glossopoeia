@@ -434,7 +434,6 @@
   .lx-status { padding: 5px 8px; gap: 8px; }
   .lx-bulk { position: sticky; top: var(--w-top); z-index: 7; }
   .lx-head .lx-title h1 { font-size: 18px; }
-  .lx-head-acts .w-btn { flex: 1; justify-content: center; }
   .lx-cond select { flex: 1 1 40%; min-width: 0; }
   .lx-filters-h { flex-wrap: wrap; }
   .lx-filters-h .w-seg button { height: auto; min-height: 26px; white-space: normal; line-height: 1.2; padding: 3px 8px; }
@@ -924,7 +923,7 @@
 .ph-ex pre { margin: 6px 0; padding: 8px; background: var(--w-surface-2); border-radius: 4px; white-space: pre-wrap; font-size: 12px; }
 
 @media (max-width: 960px) {
-  .ph-grid { grid-template-columns: 1fr; grid-template-rows: auto; grid-template-areas: "main" "res" "ref"; }
+  .ph-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "main" "res" "ref"; }
   .ph-main { height: 56vh; min-height: 300px; }
   .ph-bottom, .ph-side { max-height: 70vh; }
   .ph-words textarea { min-height: 90px; }
@@ -981,3 +980,102 @@
 .ph-l { min-height: 20px; }
 .ph-gutter .g { align-items: flex-start; }
 .ph-gutter .g .g-dot { margin-top: 7px; }
+
+/* ── the sound change workspace on phones and narrow windows ── */
+.ph-mob, .ph-mob-i, .ph-secrow { display: none; }
+.ph-expand { padding: 0 10px; }
+.ph-sum { margin: 0 0 6px; font-size: 12.5px; color: var(--w-ink-2); }
+.ph-sum .ph-ok, .ph-sum .ph-bad { margin-left: 0; }
+.ph-more { display: flex; flex-direction: column; min-width: 230px; }
+.ph-more button, .ph-more label { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 6px; background: none; color: var(--w-ink); font: 14px var(--w-ui); text-align: left; cursor: pointer; }
+.ph-more button:hover, .ph-more label:hover { background: var(--w-hover); }
+.ph-more [disabled], .ph-more [aria-disabled="true"] { opacity: .5; pointer-events: none; }
+.ph-more .w-glyph { width: 18px; height: 18px; color: var(--w-muted); }
+/* full screen: the editor fills the visible area, above the keyboard (its top and height follow the visual viewport) */
+.ph-main.full { position: fixed; left: 0; right: 0; top: 0; height: 100dvh; z-index: 120; padding: max(8px, env(safe-area-inset-top, 0px)) 8px max(6px, env(safe-area-inset-bottom, 0px)); background: var(--w-bg); box-sizing: border-box; }
+.ph-main.full .ph-ed { flex: 1; height: auto; min-height: 0; }
+.ph-fullbar { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; }
+.ph-fullbar b { font: 600 15px var(--w-ui); }
+@media (max-width: 960px) {
+  .ph-desk { display: none !important; }
+  .ph-mob { display: inline-flex; }
+  .ph-wordshead.ph-mob { display: flex; align-items: baseline; gap: 8px; font-size: 13px; }
+  .ph-wordshead .d-linkbtn { margin-left: auto; min-height: 32px; }
+  .ph-words span.ph-mob { display: block; }
+  .ph-test.closed .ph-words { display: none; }
+  .ph-main { height: auto; min-height: 0; }
+  .ph-ed { flex: none; height: clamp(260px, 45vh, 420px); }
+  /* the page scrolls, not boxes inside it */
+  .ph-bottom, .ph-side { max-height: none; }
+  .ph-bottom > .ph-panel, .ph-side > .ph-panel { overflow: visible; }
+}
+@media (max-width: 699px) {
+  .ph-desk-i { display: none; }
+  .ph-mob-i { display: inline; }
+  .ph-bar { gap: 6px; margin-bottom: 6px; }
+  .ph-title { margin-right: auto; font-size: 15px; }
+  .ph-status { padding: 2px 8px; }
+  .ph-scope { order: 10; flex-basis: 100%; }
+  .ph-scope .w-select { flex: 1; max-width: none; }
+  .ph-ed { height: clamp(250px, 40vh, 340px); }
+  .ph-caret { font-size: 12px; min-height: 0; }
+  .ph-grid { gap: 8px; }
+  .ph-tabs button { padding: 10px 11px; font-size: 13.5px; }
+  .ph-panel { padding: 10px; }
+  .ph-words textarea { height: auto; min-height: 0; font-size: 16px; resize: none; }
+  .ph-table thead, .ph-nch, .ph-table .ph-tag { display: none; }
+  .ph-table tr.ph-secrow { display: table-row; }
+  .ph-secrow td { padding: 12px 4px 4px; border-bottom: 0; font: 600 11.5px var(--w-ui); letter-spacing: .03em; color: var(--w-muted); }
+  .ph-table td { padding: 7px 4px; vertical-align: top; }
+  .ph-table td:nth-child(2) { width: 1.2em; color: var(--w-faint); }
+  .ph-want { display: block; margin-left: 0; font-size: 12.5px; }
+  .ph-set .ph-row { flex-wrap: wrap; gap: 6px; }
+  .ph-set .ph-row .w-btn { margin-left: auto; }
+  .ph-set li .ph-link { min-height: 36px; display: inline-flex; align-items: center; }
+  .ph-sym { min-width: 36px; height: 36px; }
+}
+
+/* page headers on phones: the title and its buttons share a line; the description runs underneath */
+@media (max-width: 699px) {
+  .lx-head { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 10px; }
+  .lx-head > .lx-title { display: contents; }
+  .lx-head .lx-title h1 { flex: 1 1 auto; min-width: 0; flex-wrap: wrap; gap: 2px 8px; }
+  .lx-head-acts { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+  .lx-head .lx-lede { order: 2; flex-basis: 100%; margin-top: 0; font-size: 13px; }
+  .ws-banner { padding: 10px 12px; }
+  .ws-banner-h { flex-wrap: wrap; gap: 8px 10px; }
+  .ws-banner-h > div { min-width: 0; flex: 1 1 200px; }
+  .ws-banner-h > .w-btn { flex: 1 1 100%; }
+  .lx-scsource { padding: 10px 12px; }
+  .lx-scsource .lx-inline { flex-direction: column; align-items: stretch; gap: 4px; width: 100%; }
+  .lx-scsource .lx-inline .w-select { width: 100%; }
+}
+
+@media (max-width: 899px) {
+  .lx-toasts { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); width: calc(100vw - 24px); }
+}
+
+.lx-btnalt { display: none; }
+@media (max-width: 699px) {
+  /* forms: room between one field and the next label */
+  .lx-grid2, .lx-grid3 { row-gap: 12px; }
+  /* an entry's actions stay at hand in a bar above the bottom navigation */
+  .lx-entry-acts { position: fixed; left: 0; right: 0; bottom: calc(56px + env(safe-area-inset-bottom, 0px)); z-index: 35; flex-wrap: nowrap; gap: 6px; padding: 8px 12px; background: var(--w-surface); border-top: 1px solid var(--w-line); box-shadow: 0 -4px 16px rgba(0, 0, 0, .12); }
+  .lx-entry-acts .w-btn { flex: 0 0 auto; height: 40px; }
+  .lx-entry-acts .w-btn.primary { flex: 1 1 auto; height: 40px; }
+  .lx-entry-acts .lx-btnlabel { display: none; }
+  .lx-entry-acts .w-btn[aria-label] { width: 40px; padding: 0; }
+  .lx-entry-acts .w-btn:not(.primary):not([aria-label]) { font-size: 0; }
+  .lx-entry-acts .lx-btnalt { display: inline; font-size: 13.5px; }
+  .lx-entry-h:has(.lx-entry-acts) ~ * :last-child { scroll-margin-bottom: 64px; }
+  .w-main:has(.lx-entry-acts) { padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* the editor in 16px type on phones and touch screens, so tapping it does not zoom the page (the highlighting layer, the text box and the line numbers keep the same line height) */
+@media (max-width: 699px), (pointer: coarse) {
+  .ph-layer, .ph-input, .ph-mirror { font-size: 16px; line-height: 24px; }
+  .ph-gutter { line-height: 24px; }
+  .ph-gutter .g { height: 24px; }
+  .ph-gutter .g .g-dot { margin-top: 9px; }
+  .ph-l { min-height: 24px; }
+}

@@ -3,7 +3,6 @@
    with your account. Inside a language, the language's own Sound changes page is used instead. */
 import { useEffect, useState } from 'react';
 import { saveSettings } from '@/app/(app)/actions';
-import { Icon } from '@/components/icons';
 import { PhonoWorkspace } from './PhonoWorkspace';
 import { Confirm, useToast } from './ui';
 
@@ -51,11 +50,10 @@ export function StandaloneSoundChanges({ code: code0, tests: tests0 }: { code: s
         <div className="lx-row"><button type="button" className="w-btn primary" onClick={save} disabled={!dirty || busy}>{busy ? 'Saving…' : dirty ? 'Save' : 'Saved'}</button></div>
       </header>
       <PhonoWorkspace code={code} tests={tests} onCode={setCode} onTests={setTests} editable
-        head={<>
-          <h2 className="ph-title">Rules</h2>
-          <label className="w-btn sm" title="Open a rule file"><Icon name="import" />Open<input type="file" accept=".txt,text/plain" hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void open(f); }} /></label>
-          <button type="button" className="w-btn sm" onClick={download} disabled={!code.trim()} title="Download the rules as a text file"><Icon name="export" />Download</button>
-        </>} />
+        tools={[
+          { label: 'Open', icon: 'import', title: 'Open a rule file', file: { accept: '.txt,text/plain', open: f => void open(f) } },
+          { label: 'Download', icon: 'export', title: 'Download the rules as a text file', onClick: download, disabled: !code.trim() },
+        ]} />
       {pending && <Confirm title="Replace the rules in the editor?" action="Replace" danger={false} onClose={() => setPending(null)}
         body={<p>The rules in the editor are replaced by the contents of {pending.name}. Nothing is saved until you press Save.</p>}
         onConfirm={() => { setCode(pending.text); setPending(null); }} />}
