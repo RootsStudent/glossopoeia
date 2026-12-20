@@ -1,29 +1,48 @@
 # Entries
 
-An entry is one word of the language with everything known about it. It opens from the dictionary (click a headword) or with **Add entry**, and is divided into sections that can be folded away.
+An entry is one word of the language with everything known about it. Creating a word and documenting it are separate steps: a word is added in seconds with only its headword, and its pronunciation, senses, grammar, morphology, etymology and relationships are added whenever you get to them.
 
-## Saving
+## Adding words
 
-Changes are kept as you type but saved only when you press **Save** (or <kbd>Ctrl S</kbd>). **Save and add another** saves and opens a blank entry. If you try to leave with unsaved changes, you are asked first.
+**Add entry** in the dictionary opens the **Add words** form above the list:
 
-If someone else saved the same entry after you opened it, saving does not overwrite their work: you are told, and **Reload the entry** shows the current version so you can apply your change again.
+- **Word**: the headword, the only thing required.
+- **Definition**: what it means (optional).
+- **Part of speech** (optional). It stays selected for the next word, since word lists are often typed one part of speech at a time.
+- **IPA** (optional). If the language has [spelling rules](pronunciation#from-spelling-to-pronunciation), it is filled in from the spelling as you type; type over it to change it.
 
-The arrows beside the title open the previous and next entry of the dictionary list. **Duplicate** makes a copy of the entry. **Delete** removes it after asking; it can be restored from [Deleted entries](history-and-safety#deleted-entries).
+<kbd>Enter</kbd> (or **Add word**) creates the entry and clears the form for the next word, with the cursor back in **Word**. The words added so far are listed under the form; click one to open it. **Add and open** (<kbd>Ctrl</kbd> <kbd>Enter</kbd>) creates the entry and opens it in the editor. If the dictionary already has an entry with the same headword, the form says so and links to it, but still lets you add another. <kbd>Esc</kbd> or × closes the form.
+
+## Reading an entry
+
+Clicking a headword opens the entry for reading: the word and its pronunciations (with **Play** for recordings), its part of speech, word class and status, then its numbered senses, examples, grammatical properties, forms and morphology, etymology, relationships, tags and notes. Only sections with something in them are shown; the others are listed at the end as **Not recorded yet**, each a link straight to that section of the editor.
+
+The arrows at the top open the previous and next entry of the dictionary list. The ⋯ menu has **Duplicate**, **Add another word** and **Delete** (after a confirmation; deleted entries can be restored from [Deleted entries](history-and-safety#deleted-entries)). Below the entry are its dates, its [history](#history) and the [discussion](#discussion).
+
+## Editing an entry
+
+**Edit** (or the key <kbd>E</kbd>), or **Edit** beside a section, opens the editor. The editor lists the entry’s sections in an index: beside the form on a wide screen, as a row of buttons above it on a phone. Each shows how many items the section holds; choose one to go to it. Sections open with something in them; the others are folded to one line with a summary such as *Not recorded*, and open with a click.
+
+**Changes save by themselves** a moment after you stop typing. The state is shown beside the title (in the bar at the bottom on a phone): *Unsaved changes*, *Saving…* or *All changes saved*. <kbd>Ctrl</kbd> <kbd>S</kbd> saves at once. Changes are also saved when you choose **Done**, go to another entry or page, or switch to another app. A burst of edits is a single change in the entry’s history.
+
+If a change cannot be saved, the editor says *Not saved*, with the reason and **Try again**. An entry cannot be saved without a headword. If someone else saved the same entry after you opened it, your version does not overwrite theirs: you are told, and **Reload the entry** shows the current version.
+
+**Done** saves and returns to the reading view.
 
 ## Sections
 
-### Basic information
+### Word and pronunciation
 
 - **Headword**: the entry’s main form (required).
 - **Status**: *Draft*, *In review*, *Approved* or *Deprecated*. Deprecated entries are left out of quizzes and published dictionaries.
-- **Alternate spellings** (comma-separated) and **Transliteration**.
-- **Pronunciation**: any number, each with its **IPA**, an optional **label** (dialect, register…) and a **recording**. **From spelling** fills in the IPA from the language’s [spelling rules](pronunciation#from-spelling-to-pronunciation).
+- **Alternate spellings** (separated by commas) and **Transliteration**.
+- **Pronunciations**: any number, each with its **IPA**, an optional **label** (dialect, register…) and a **recording**. **From spelling** fills in the IPA from the language’s [spelling rules](pronunciation#from-spelling-to-pronunciation); an entry with no pronunciation yet offers to add the one its spelling gives.
 
 #### Recordings
 
-Each pronunciation can have one recording. **Record** uses the microphone (the browser asks for permission); **Upload** takes an audio file. **Play** listens back. Recordings are private: only people who can open the language can play them, and they are not part of published dictionaries. Save a new entry once before adding a recording.
+Each pronunciation can have one recording. **Record** uses the microphone (the browser asks for permission); **Upload** takes an audio file. **Play** listens back. Recordings are private: only people who can open the language can play them, and they are not part of published dictionaries. A new pronunciation can have a recording as soon as it has been saved, a moment after you type it.
 
-### Meaning
+### Meanings
 
 One or more **senses**, numbered, each with:
 
@@ -33,22 +52,22 @@ One or more **senses**, numbered, each with:
 - **Usage label**: *poetic*, *archaic*, *slang*…
 - **Context**: where or how this sense is used.
 
-The ↑ and ↓ buttons reorder senses.
+The definition and translation are always shown; **Add a gloss, usage label or context** opens the other three (they are open already when one is filled in). **Add a sense** adds another, and the ↑ and ↓ buttons reorder them.
 
 ### Grammar
 
-**Part of speech** and **Word class** (choose one, or **New word class…** to make one right there), and the custom fields placed in this section, such as gender, noun class or aspect. Define those fields in [Language settings](language-settings#custom-fields).
+**Part of speech** and **Word class** (choose one, or **New word class…** to make one right there), and the custom fields placed in this section. No grammatical category is built in: gender, noun class, animacy, countability, aspect or anything else the language has are fields you define in [Language settings](language-settings#custom-fields), each a short text, a choice from a list, several choices, a number or yes-or-no.
 
-### Usage
+### Usage and examples
 
 **Examples**, each with the **sentence**, a **word-by-word gloss** (words line up with the sentence), a **translation** and **usage notes**.
 
-### Morphology
+### Morphology and forms
 
 - **Built from**: the morphemes the word is made of, in order. Type a root or affix to find it, or create a new morpheme on the spot. See [Morphemes](morphology).
 - **Inflection tables**: every [table](inflection-tables) for the entry’s part of speech, filled in from the headword. Change any cell to correct it by hand; the correction is marked, kept with the entry, and ↺ returns to the rule’s form.
 - **Inflected and derived forms**: any other forms, each with a label (**Add a form**). **Fill from rules** adds the forms that the language’s [morphology rules](morphology#morphology-rules) make; **Morphemes and rules** opens the Morphology page.
-- **Roots, compounds and derivations**: links between whole entries are listed here and edited as [relationships](#relationships).
+- **Roots, compounds and derivations**: the entries this word is built from. Choose the kind (*Has root*, *Compound of*, *Derived from*, or the other way round: *Root of*, *Component of*, *Derived into*), find the other entry by typing its headword or definition, and **Add**. These links are relationships, shown on both entries, and are listed here rather than under Relationships.
 
 ### Etymology
 
@@ -65,7 +84,7 @@ Words derived by [sound changes](sound-changes) have these filled in automatical
 
 ### Relationships
 
-Links to other entries, in this language or another you can open:
+Links to other entries, in this language or another you can open (the morphological ones, *Has root*, *Compound of* and *Derived from*, are added under [Morphology and forms](#morphology-and-forms)):
 
 | Kind | Reads the other way as |
 |---|---|
@@ -79,13 +98,13 @@ Links to other entries, in this language or another you can open:
 
 A relationship is stored once and shown on both entries. You can add your own kinds in [Language settings](language-settings#relationship-types).
 
-### Metadata
+### Tags and notes
 
-**Tags** (tick existing ones, or type a new tag and press Enter), **Notes**, custom fields placed here, the dates the entry was created and last modified, and its **history**.
+**Tags** (tick existing ones, or type a new tag and press Enter), **Notes**, and the custom fields placed here.
 
 ## History
 
-Every save is kept. **Edit history** lists who changed the entry, when and how (created, edited, imported, derived by sound changes, restored). **Restore the version before this** on an edit brings the entry back to how it was before that edit; owners and editors can restore. Restoring is itself saved as a change, so it can be undone too.
+Every change is kept. **Edit history**, at the foot of the reading view, lists who changed the entry, when and what (created, edited, imported, derived by sound changes, restored). Edits one person makes within ten minutes of each other count as one change. **Restore the version before this** on an edit brings the entry back to how it was before that edit; owners and editors can restore. Restoring is itself saved as a change, so it can be undone too.
 
 ## Discussion
 

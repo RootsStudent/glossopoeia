@@ -42,7 +42,7 @@ Restoring a version keeps the current one as a new version first, so a restore c
 
 ## Saving and conflicts
 
-- Entries save with **Save** or <kbd>Ctrl</kbd> <kbd>S</kbd>. Leaving a page with unsaved changes asks first.
+- Entries save by themselves as you edit them, and again when you leave the editor; a change that could not be saved is shown, with **Try again**. Sound changes and grammar documents save with **Save** or <kbd>Ctrl</kbd> <kbd>S</kbd>, and leaving them with unsaved changes asks first.
 - If someone else saved the same entry while you were editing it, your save is stopped instead of overwriting their work, and **Reload the entry** shows their version (copy anything of yours you want to keep first).
 
 ## Backups

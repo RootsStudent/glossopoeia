@@ -32,7 +32,10 @@ While editing a cell: <kbd>Enter</kbd> saves, <kbd>Esc</kbd> cancels.
 
 | Keys | Does |
 |---|---|
-| <kbd>Ctrl</kbd> <kbd>S</kbd> | Save the entry, the sound changes, or a grammar document |
+| <kbd>Ctrl</kbd> <kbd>S</kbd> | Save the entry now (it also saves by itself), the sound changes, or a grammar document |
+| <kbd>E</kbd> | Edit the entry you are reading |
+| <kbd>Enter</kbd> | In **Add words**: add the word and clear the form for the next |
+| <kbd>Ctrl</kbd> <kbd>Enter</kbd> | In **Add words**: add the word and open it |
 | <kbd>Ctrl</kbd> <kbd>Enter</kbd> | Send a comment; save a note |
 
 ## Sound changes editor

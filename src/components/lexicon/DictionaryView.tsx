@@ -8,6 +8,7 @@ import { apply, columns, defaultView, needsValue, opsFor, searchBlob, toDelimite
 import { deleteEntries, deleteView, deletedEntries, duplicateEntries, listViews, patchEntries, restoreChange, saveView, updateView, type SavedView } from '@/lib/lexicon/client';
 import { Icon } from '@/components/icons';
 import { useDict } from './DictProvider';
+import { QuickAdd } from './QuickAdd';
 import { DataGrid } from './DataGrid';
 import { Confirm, Popover, download, safeName, useToast } from './ui';
 
@@ -64,6 +65,9 @@ export function DictionaryView({ dict }: { dict: Dict }) {
 
   // selection
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  // the quick-add form above the list; ?add=1 opens it (from links elsewhere in the app)
+  const [adding, setAdding] = useState(false);
+  useEffect(() => { if (new URLSearchParams(location.search).get('add') === '1') setAdding(true); }, []);
   const anchor = useRef<string | null>(null);
   useEffect(() => { setSelected(s => { const ids = new Set(dict.entries.map(r => r.id)); const n = new Set([...s].filter(x => ids.has(x))); return n.size === s.size ? s : n; }); }, [dict.entries]);
   const onSelect = useCallback((id: string, how: 'toggle' | 'range' | 'only') => {
@@ -181,9 +185,10 @@ export function DictionaryView({ dict }: { dict: Dict }) {
               <button type="button" onClick={() => toExport(selected.size ? 'selected' : 'filtered')}>More formats and fields…</button>
             </div>}
           </Popover>
-          {editable && <Link href={`/l/${langId}/entry/new`} className="w-btn primary"><Icon name="plus" />Add entry</Link>}
+          {editable && <button type="button" className="w-btn primary" onClick={() => setAdding(a => !a)} aria-expanded={adding}><Icon name="plus" />Add entry</button>}
         </div>
       </header>
+      {adding && editable && <QuickAdd dict={dict} onClose={() => setAdding(false)} />}
 
       <div className="lx-toolbar" role="toolbar" aria-label="Dictionary tools">
         <label className="lx-search">
@@ -246,7 +251,7 @@ export function DictionaryView({ dict }: { dict: Dict }) {
           <div>
             <b>This dictionary is empty</b>
             <p>Add the first entry, or import a word list from a CSV, TSV, JSON or Excel file.</p>
-            {editable && <div className="lx-row"><Link href={`/l/${langId}/entry/new`} className="w-btn primary"><Icon name="plus" />Add entry</Link><Link href={`/l/${langId}/import`} className="w-btn"><Icon name="import" />Import a file</Link></div>}
+            {editable && <div className="lx-row"><button type="button" className="w-btn primary" onClick={() => setAdding(true)}><Icon name="plus" />Add entry</button><Link href={`/l/${langId}/import`} className="w-btn"><Icon name="import" />Import a file</Link></div>}
           </div>
         </div>
       ) : view.mode === 'table' ? (

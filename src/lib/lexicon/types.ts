@@ -122,13 +122,13 @@ export function relLabel(r: Relation, types: RelType[]) {
 }
 
 export const SECTIONS: { key: string; label: string; optional: boolean }[] = [
-  { key: 'basic', label: 'Basic information', optional: false },
-  { key: 'meaning', label: 'Meaning', optional: false },
+  { key: 'basic', label: 'Word and pronunciation', optional: false },
+  { key: 'meaning', label: 'Meanings', optional: false },
   { key: 'grammar', label: 'Grammar', optional: true },
-  { key: 'usage', label: 'Usage', optional: true },
-  { key: 'morphology', label: 'Morphology', optional: true },
+  { key: 'usage', label: 'Usage and examples', optional: true },
+  { key: 'morphology', label: 'Morphology and forms', optional: true },
   { key: 'etymology', label: 'Etymology', optional: true },
   { key: 'relationships', label: 'Relationships', optional: true },
-  { key: 'metadata', label: 'Metadata', optional: false },
+  { key: 'metadata', label: 'Tags and notes', optional: false },
 ];
 export const COLORS = ['slate', 'blue', 'teal', 'green', 'olive', 'amber', 'rust', 'red', 'plum', 'pink'];

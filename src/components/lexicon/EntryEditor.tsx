@@ -1,98 +1,140 @@
 'use client';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Dict, Entry, Ety, FieldDef, Form, Morpheme, MorphKind, Relation, Row, Section } from '@/lib/lexicon/types';
+import type { Dict, Entry, Ety, FieldDef, Form, Morpheme, MorphKind, Relation, Section, Sense } from '@/lib/lexicon/types';
 import { MORPH_KINDS, REL_CHOICES, STATUSES, canEdit, emptyEntry, relLabel } from '@/lib/lexicon/types';
 import { applyPattern, morphLabel, segmentation } from '@/lib/lexicon/morph';
 import { addComment, addRelation, audioUrl, deleteAudioFile, deleteComment, deleteEntries, duplicateEntries, entryComments, findEntries, insertDef, loadEntry, removeAudio, removeRelation, restoreChange, saveEntry, updateComment, uploadAudio, type Comment } from '@/lib/lexicon/client';
 import { EntryInflections, spellingFor } from './PolyglotTools';
 import { Icon } from '@/components/icons';
 import { useDict } from './DictProvider';
-import { Confirm, fmtDate, fmtTime, useToast } from './ui';
+import { Confirm, Popover, fmtTime, useToast } from './ui';
+import { ENTRY_SECTIONS, EntryView, MORPH_RELS, sectionFilled } from './EntryView';
+import { toRow } from './entryRow';
 
-const COLLAPSE_KEY = 'gp.entry.collapsed';
 
-/** The compact row the dictionary keeps for an entry, rebuilt after a save. */
-function toRow(e: Entry, id: string, ua: string): Row {
-  const ety = e.ety;
-  return {
-    id, h: e.headword.trim(), a: e.alt, t: e.translit || null, p: e.pos, c: e.cls, s: e.status, i: e.prons[0]?.ipa?.trim() || null,
-    d: e.senses.map(s => s.definition?.trim()).filter(Boolean) as string[], tr: e.senses.map(s => s.translation?.trim()).filter(Boolean) as string[],
-    g: e.senses.map(s => s.gloss?.trim()).filter(Boolean) as string[], tg: e.tags, f: Object.fromEntries(Object.entries(e.fields).filter(([, v]) => v != null && v !== '' && !(Array.isArray(v) && !v.length))),
-    x: e.examples.map(x => [x.sentence, x.translation, x.gloss].filter(Boolean).join(' ')).join(' ') || null,
-    e: ety ? [ety.origin, ety.source_language, ety.borrowing, ety.semantic, ety.sound_changes, ...(ety.forms ?? []).map(f => f.form)].filter(Boolean).join(' ') || null : null,
-    r: (e.relations ?? []).map(r => r.other.headword).join(' ') || null, n: e.notes || null, ca: e.created_at ?? new Date().toISOString(), ua,
-    fm: (e.morph?.forms ?? []).map(f => f.form.trim()).filter(Boolean).join(' ') || null, mo: e.morph?.segments ?? [],
-  };
+/** An entry's content, for telling whether anything is left to save: list ids, timestamps and empty rows don't count. */
+function canon(e: Entry): string {
+  const t = (v: string | null | undefined) => (v ?? '').trim();
+  return JSON.stringify({
+    h: e.headword.trim(), a: e.alt.filter(x => x.trim()), t: t(e.translit), p: e.pos, c: e.cls, s: e.status, n: t(e.notes),
+    se: e.senses.filter(x => t(x.definition) || t(x.translation) || t(x.gloss)).map(x => [t(x.definition), t(x.translation), t(x.gloss), t(x.context), t(x.usage)]),
+    pr: e.prons.filter(x => t(x.ipa)).map(x => [t(x.ipa), t(x.label)]),
+    ex: e.examples.filter(x => t(x.sentence)).map(x => [t(x.sentence), t(x.translation), t(x.gloss), t(x.notes)]),
+    tg: [...e.tags].sort(), f: Object.fromEntries(Object.entries(e.fields).filter(([, v]) => v != null && v !== '' && !(Array.isArray(v) && !v.length)).sort()),
+    et: e.ety, m: e.morph,
+  });
 }
-const strip = (e: Entry) => JSON.stringify({ ...e, relations: undefined, history: undefined, updated_at: undefined, created_at: undefined, source_entry_headword: undefined });
+const full = (e: Entry): Entry => ({ ...emptyEntry(), ...e, senses: e.senses?.length ? e.senses : [{}], ety: e.ety ?? null });
 
+/** After a save, the server's ids for rows that were new, matched to the rows that were sent (empty rows are not stored). */
+function withIds<T extends { id?: string }>(cur: T[], sent: T[], fresh: { id?: string }[], keep: (x: T) => boolean): T[] {
+  const ids = new Map<T, string>();
+  sent.filter(keep).forEach((x, k) => { const id = fresh[k]?.id; if (!x.id && id) ids.set(x, id); });
+  return ids.size ? cur.map(x => (ids.has(x) ? { ...x, id: ids.get(x) } : x)) : cur;
+}
+
+type SaveState = 'saved' | 'pending' | 'saving' | 'error';
+
+/**
+ * An entry: a reading view, and (with ?edit=1) an editor that saves by itself.
+ * New entries are made with the quick form; this page opens them for the details.
+ */
 export function EntryEditor({ dict, entryId }: { dict: Dict; entryId: string }) {
   const { langId, update } = useDict();
   const router = useRouter();
+  const params = useSearchParams();
   const toast = useToast();
-  const isNew = entryId === 'new';
   const editable = canEdit(dict.role);
-  const [entry, setEntry] = useState<Entry | null>(isNew ? emptyEntry() : null);
-  const [saved, setSaved] = useState<string>(isNew ? strip(emptyEntry()) : '');
+  const editing = editable && params.get('edit') === '1';
+  const target = params.get('s');
+  const [entry, setEntry] = useState<Entry | null>(null);
+  const [savedCanon, setSavedCanon] = useState('');
+  const [state, setState] = useState<SaveState>('saved');
   const [err, setErr] = useState<string | null>(null);
   const [conflict, setConflict] = useState(false);
-  const [busy, setBusy] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
-  const [collapsed, setCollapsed] = useState<string[]>([]);
-  useEffect(() => { try { setCollapsed(JSON.parse(localStorage.getItem(COLLAPSE_KEY) ?? '[]')); } catch {} }, []);
-  const flip = (k: string) => setCollapsed(c => { const n = c.includes(k) ? c.filter(x => x !== k) : [...c, k]; try { localStorage.setItem(COLLAPSE_KEY, JSON.stringify(n)); } catch {} return n; });
+  const entryRef = useRef<Entry | null>(null); entryRef.current = entry;
+  const savedRef = useRef(''); savedRef.current = savedCanon;
+  const inflight = useRef<Promise<boolean> | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const load = useCallback(async () => {
-    if (isNew) return;
     setErr(null); setConflict(false);
-    try {
-      const e = await loadEntry(entryId);
-      const full: Entry = { ...emptyEntry(), ...e, senses: e.senses.length ? e.senses : [{}], ety: e.ety ?? null };
-      setEntry(full); setSaved(strip(full));
-    } catch (x) { setErr((x as Error).message); }
-  }, [entryId, isNew]);
+    try { const e = full(await loadEntry(entryId)); setEntry(e); setSavedCanon(canon(e)); setState('saved'); }
+    catch (x) { setErr((x as Error).message); }
+  }, [entryId]);
   useEffect(() => { void load(); }, [load]);
 
-  const dirty = !!entry && strip(entry) !== saved;
-  useEffect(() => {
-    if (!dirty) return;
-    const h = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
-    window.addEventListener('beforeunload', h);
-    return () => window.removeEventListener('beforeunload', h);
-  }, [dirty]);
-  const leave = (href: string) => { if (!dirty || confirm('Leave without saving your changes?')) router.push(href); };
+  const dirty = !!entry && canon(entry) !== savedCanon;
 
-  const set = (p: Partial<Entry>) => setEntry(e => (e ? { ...e, ...p } : e));
-  const setEty = (p: Partial<Ety>) => setEntry(e => (e ? { ...e, ety: { ...(e.ety ?? {}), ...p } } : e));
+  /** Saves what is on screen, if anything changed. Resolves to false when it could not be saved. */
+  const saveNow = useCallback(async (): Promise<boolean> => {
+    if (timer.current) { clearTimeout(timer.current); timer.current = null; }
+    if (inflight.current) await inflight.current;
+    const snap = entryRef.current;
+    if (!snap || canon(snap) === savedRef.current) { setState(s => (s === 'error' ? s : 'saved')); return true; }
+    if (!snap.headword.trim()) { setState('error'); setErr('An entry needs a headword: type one to save the other changes.'); return false; }
+    const run = (async () => {
+      setState('saving');
+      try {
+        const r = await saveEntry(langId, { ...snap, base: snap.updated_at });
+        const fresh = r.unchanged ? null : await loadEntry(r.id).catch(() => null);
+        setEntry(cur => cur && ({
+          ...cur, updated_at: r.updated_at, history: fresh?.history ?? cur.history,
+          senses: fresh ? withIds(cur.senses, snap.senses, fresh.senses, x => !!((x.definition ?? '').trim() || (x.translation ?? '').trim() || (x.gloss ?? '').trim())) : cur.senses,
+          prons: fresh ? withIds(cur.prons, snap.prons, fresh.prons, x => !!x.ipa.trim()) : cur.prons,
+          examples: fresh ? withIds(cur.examples, snap.examples, fresh.examples, x => !!x.sentence.trim()) : cur.examples,
+        }));
+        setSavedCanon(canon(snap));
+        update(d => ({ ...d, entries: d.entries.map(x => (x.id === r.id ? toRow(snap, r.id, r.updated_at) : x)) }));
+        setErr(null); setConflict(false);
+        setState(canon(entryRef.current ?? snap) === canon(snap) ? 'saved' : 'pending');
+        return true;
+      } catch (x) {
+        const m = (x as Error).message;
+        setErr(m); setState('error'); if (/changed by someone else|since you opened/i.test(m)) setConflict(true);
+        return false;
+      }
+    })();
+    inflight.current = run;
+    try { return await run; } finally { inflight.current = null; }
+  }, [langId, update]);
 
-  async function save(then?: 'new') {
-    if (!entry || busy) return;
-    if (!entry.headword.trim()) { setErr('An entry needs a headword.'); document.getElementById('f-headword')?.focus(); return; }
-    setBusy(true); setErr(null);
-    try {
-      const payload = { ...entry, base: isNew ? undefined : entry.updated_at };
-      const r = await saveEntry(langId, payload);
-      const fresh = isNew ? null : await loadEntry(r.id).catch(() => null);
-      const next: Entry = fresh ? { ...emptyEntry(), ...fresh, senses: fresh.senses.length ? fresh.senses : [{}] } : { ...entry, id: r.id, updated_at: r.updated_at };
-      const row = toRow(next, r.id, r.updated_at);
-      update(d => ({ ...d, entries: isNew ? [...d.entries, row] : d.entries.map(x => (x.id === r.id ? row : x)),
-        morphemes: (d.morphemes ?? []).map(m => ({ ...m, uses: m.uses + (next.morph?.segments.includes(m.id) ? 1 : 0) - (entry.id && (saved.includes(m.id)) ? 1 : 0) })) }));
-      toast({ kind: 'ok', text: r.unchanged ? 'No changes to save.' : `Saved “${entry.headword.trim()}”.` });
-      if (then === 'new') { const blank = emptyEntry(); setEntry(blank); setSaved(strip(blank)); if (!isNew) router.push(`/l/${langId}/entry/new`); return; }
-      if (isNew) { setSaved(strip(next)); router.replace(`/l/${langId}/entry/${r.id}`); return; }
-      setEntry(next); setSaved(strip(next));
-    } catch (x) {
-      const m = (x as Error).message;
-      setErr(m); if (/changed by someone else|since you opened/i.test(m)) setConflict(true);
-    } finally { setBusy(false); }
-  }
+  // autosave: a moment after the last change
   useEffect(() => {
-    const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); void save(); } };
+    if (!editing || !dirty || conflict) return;
+    setState(s => (s === 'saving' ? s : 'pending'));
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => { void saveNow(); }, 1200);
+    return () => { if (timer.current) clearTimeout(timer.current); };
+  }, [entry, editing, dirty, conflict, saveNow]);
+  // save straight away when the page is hidden (switching apps on a phone) and warn only if something is still unsaved
+  useEffect(() => {
+    if (!editing) return;
+    const hide = () => { if (document.visibilityState === 'hidden') void saveNow(); };
+    const unload = (e: BeforeUnloadEvent) => { if (entryRef.current && canon(entryRef.current) !== savedRef.current) { void saveNow(); e.preventDefault(); e.returnValue = ''; } };
+    document.addEventListener('visibilitychange', hide); window.addEventListener('beforeunload', unload);
+    return () => { document.removeEventListener('visibilitychange', hide); window.removeEventListener('beforeunload', unload); };
+  }, [editing, saveNow]);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (editing) void saveNow(); }
+      else if (e.key === 'e' && !editing && editable && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.target as HTMLElement).closest('input, textarea, select, [contenteditable]')) { e.preventDefault(); router.push(editHref()); }
+    };
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   });
+
+  const base = `/l/${langId}/entry/${entryId}`;
+  const editHref = (s?: string) => `${base}?edit=1${s ? `&s=${s}` : ''}`;
+  /** leaves the editor (or the page), saving first */
+  const go = async (href: string, replace = false) => {
+    if (editing && !(await saveNow()) && !confirm('Your latest changes could not be saved. Leave anyway?')) return;
+    if (replace) router.replace(href); else router.push(href);
+  };
+  const done = async () => { if (await saveNow()) { router.replace(base); void load(); } };
 
   // previous and next through the dictionary's current results
   const nav = useMemo(() => { try { return JSON.parse(sessionStorage.getItem(`gp.nav.${langId}`) ?? '[]') as string[]; } catch { return []; } }, [langId]);
@@ -101,96 +143,157 @@ export function EntryEditor({ dict, entryId }: { dict: Dict; entryId: string }) 
   if (err && !entry) return <div className="lx-state" role="alert"><b>This entry could not be opened.</b><p>{err}</p><Link href={`/l/${langId}/dictionary`} className="w-btn">Back to the dictionary</Link></div>;
   if (!entry) return <div className="lx-state" aria-busy="true"><span className="lx-spinner" aria-hidden />Loading the entry…</div>;
 
-  const hidden = new Set(dict.language.settings?.hidden_sections ?? []);
-  const spell = spellingFor(dict);
-  const fieldsIn = (s: Section) => dict.fields.filter(f => f.section === s);
-  const sec = (key: string, title: string, body: React.ReactNode, extra?: React.ReactNode) => hidden.has(key) ? null : (
-    <section className={'lx-sec' + (collapsed.includes(key) ? ' closed' : '')} aria-labelledby={'sec-' + key}>
-      <h2 id={'sec-' + key}><button type="button" aria-expanded={!collapsed.includes(key)} onClick={() => flip(key)}><Icon name="chev" />{title}</button>{extra}</h2>
-      {!collapsed.includes(key) && <div className="lx-sec-b">{body}</div>}
-    </section>
+  const status = state === 'saving' ? 'Saving…' : state === 'pending' ? 'Unsaved changes' : state === 'error' ? 'Not saved' : 'All changes saved';
+  const more = (
+    <Popover label="More actions for this entry" align="right" button={<><Icon name="more" /><span className="sr-only">More</span></>}>
+      {close => <div className="lx-menu">
+        <button type="button" onClick={async () => { close(); if (!(await saveNow())) return; try { const [id] = await duplicateEntries(langId, [entryId]); router.push(`/l/${langId}/entry/${id}?edit=1`); toast({ kind: 'ok', text: 'Duplicated. You are editing the copy.' }); } catch (x) { toast({ kind: 'error', text: (x as Error).message }); } }}><Icon name="copy" />Duplicate</button>
+        <button type="button" onClick={() => { close(); void go(`/l/${langId}/dictionary?add=1`); }}><Icon name="plus" />Add another word</button>
+        <hr />
+        <button type="button" className="danger" onClick={() => { close(); setConfirmDel(true); }}><Icon name="trash" />Delete</button>
+      </div>}
+    </Popover>
   );
-  const ro = !editable;
 
   return (
-    <div className="lx-entry">
+    <div className={'lx-entry' + (editing ? ' editing' : ' viewing')}>
       <header className="lx-entry-h">
         <div className="lx-entry-nav">
-          <button type="button" className="d-linkbtn" onClick={() => leave(`/l/${langId}/dictionary`)}>← Dictionary</button>
+          <button type="button" className="d-linkbtn" onClick={() => go(`/l/${langId}/dictionary`)}>← Dictionary</button>
           {at >= 0 && <span className="lx-entry-pos">
-            <button type="button" className="w-icon sm" disabled={at <= 0} onClick={() => leave(`/l/${langId}/entry/${nav[at - 1]}`)} aria-label="Previous entry"><Icon name="chevl" /></button>
+            <button type="button" className="w-icon sm" disabled={at <= 0} onClick={() => go(`/l/${langId}/entry/${nav[at - 1]}${editing ? '?edit=1' : ''}`)} aria-label="Previous entry"><Icon name="chevl" /></button>
             {at + 1} of {nav.length.toLocaleString()}
-            <button type="button" className="w-icon sm flip" disabled={at >= nav.length - 1} onClick={() => leave(`/l/${langId}/entry/${nav[at + 1]}`)} aria-label="Next entry"><Icon name="chevl" /></button>
+            <button type="button" className="w-icon sm flip" disabled={at >= nav.length - 1} onClick={() => go(`/l/${langId}/entry/${nav[at + 1]}${editing ? '?edit=1' : ''}`)} aria-label="Next entry"><Icon name="chevl" /></button>
           </span>}
         </div>
-        <div className="lx-entry-title">
-          <h1>{entry.headword.trim() || (isNew ? 'New entry' : 'Untitled')}</h1>
-          {entry.prons[0]?.ipa && <span className="lx-ipa">/{entry.prons[0].ipa.replace(/^\/|\/$/g, '')}/</span>}
-          <span className={'lx-badge s-' + entry.status}>{STATUSES.find(s => s.value === entry.status)?.label}</span>
-          {dirty && <span className="lx-dirty">Unsaved changes</span>}
-        </div>
+        {editing ? (
+          <div className="lx-entry-title">
+            <h1><span className="d-dim">Editing</span> <span className="lx-serif">{entry.headword.trim() || 'Untitled'}</span></h1>
+            <span className={'lx-savestate s-' + state} role="status" aria-live="polite">{status}</span>
+          </div>
+        ) : <h1 className="sr-only">{entry.headword}</h1>}
         {editable && (
           <div className="lx-entry-acts">
-            {!isNew && <button type="button" className="w-btn sm" onClick={async () => { try { const [id] = await duplicateEntries(langId, [entryId]); router.push(`/l/${langId}/entry/${id}`); toast({ kind: 'ok', text: 'Duplicated. You are editing the copy.' }); } catch (x) { toast({ kind: 'error', text: (x as Error).message }); } }} aria-label="Duplicate" title="Duplicate"><Icon name="copy" /><span className="lx-btnlabel">Duplicate</span></button>}
-            {!isNew && <button type="button" className="w-btn sm danger" onClick={() => setConfirmDel(true)} aria-label="Delete" title="Delete"><Icon name="trash" /><span className="lx-btnlabel">Delete</span></button>}
-            <button type="button" className="w-btn" onClick={() => save('new')} disabled={busy}>Save and add another<span className="lx-btnalt" aria-hidden>Save, then new</span></button>
-            <button type="button" className="w-btn primary" onClick={() => save()} disabled={busy || (!dirty && !isNew)} title="Ctrl+S">{busy ? 'Saving…' : 'Save'}</button>
+            {editing ? <>
+              {state === 'error' && !conflict && <button type="button" className="w-btn" onClick={() => void saveNow()}>Try again</button>}
+              <span className={'lx-savestate s-' + state + ' lx-bar-only'} aria-hidden>{status}</span>
+              {more}
+              <button type="button" className="w-btn primary" onClick={done} disabled={state === 'saving'}>Done</button>
+            </> : <>
+              {more}
+              <Link href={editHref()} className="w-btn primary" title="E"><Icon name="edit" />Edit</Link>
+            </>}
           </div>
         )}
       </header>
-      {err && <p className="w-alert" role="alert">{err} {conflict && <button type="button" className="d-linkbtn" onClick={load}>Reload the entry</button>}</p>}
-      {ro && <p className="lx-ro">You can view this entry but not change it.</p>}
+      {err && <p className="w-alert" role="alert">{err} {conflict && <button type="button" className="d-linkbtn" onClick={load}>Reload the entry (your unsaved changes are dropped)</button>}</p>}
 
-      <fieldset className="lx-form" disabled={ro}>
-        {sec('basic', 'Basic information', <>
+      {editing
+        ? <EntryForm dict={dict} entry={entry} setEntry={setEntry} langId={langId} target={target} onReload={async () => { if (await saveNow()) await load(); }} />
+        : <EntryView dict={dict} entry={entry} langId={langId} editable={editable} editHref={editHref} onRestored={load} />}
+
+      {confirmDel && <Confirm title={`Delete “${entry.headword}”?`} action="Delete entry" onClose={() => setConfirmDel(false)}
+        body={<p>Its definitions, examples and relationships are removed too. It stays in the language’s history and can be restored from Deleted entries in the language settings.</p>}
+        onConfirm={async () => {
+          try { if (timer.current) clearTimeout(timer.current); await deleteEntries(langId, [entryId]); update(d => ({ ...d, entries: d.entries.filter(r => r.id !== entryId) })); setSavedCanon(canon(entry)); router.push(`/l/${langId}/dictionary`); toast({ kind: 'ok', text: 'Entry deleted.' }); }
+          catch (x) { toast({ kind: 'error', text: (x as Error).message }); setConfirmDel(false); }
+        }} />}
+    </div>
+  );
+}
+
+/** The editor: every section of the entry, with an index to jump between them. */
+function EntryForm({ dict, entry, setEntry, langId, target, onReload }: {
+  dict: Dict; entry: Entry; setEntry: (f: (e: Entry | null) => Entry | null) => void; langId: string; target: string | null; onReload: () => Promise<void>;
+}) {
+  const hidden = new Set(dict.language.settings?.hidden_sections ?? []);
+  const sections = ENTRY_SECTIONS.filter(s => !hidden.has(s.key));
+  // open: the sections with something in them, the word and its meanings, and the one asked for
+  const [open, setOpen] = useState<Set<string>>(() => new Set(['basic', 'meaning', ...sections.filter(s => sectionFilled(s.key, entry, dict) > 0).map(s => s.key), ...(target ? [target] : [])]));
+  const [current, setCurrent] = useState(target ?? 'basic');
+  const set = (p: Partial<Entry>) => setEntry(e => (e ? { ...e, ...p } : e));
+  const setEty = (p: Partial<Ety>) => setEntry(e => (e ? { ...e, ety: { ...(e.ety ?? {}), ...p } } : e));
+  const spell = spellingFor(dict);
+  const fieldsIn = (s: Section) => dict.fields.filter(f => f.section === s);
+  const jump = (k: string) => {
+    setOpen(o => new Set([...o, k])); setCurrent(k);
+    requestAnimationFrame(() => { const el = document.getElementById('sec-' + k); el?.scrollIntoView({ behavior: 'smooth', block: 'start' }); (el?.querySelector('input, textarea, select') as HTMLElement | null)?.focus({ preventScroll: true }); });
+  };
+  useEffect(() => { if (target) jump(target); }, [target]); // eslint-disable-line react-hooks/exhaustive-deps
+  // the index follows the section being read
+  useEffect(() => {
+    const els = sections.map(s => document.getElementById('sec-' + s.key)).filter(Boolean) as HTMLElement[];
+    const io = new IntersectionObserver(list => { const v = list.filter(x => x.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]; if (v) setCurrent(v.target.id.slice(4)); }, { rootMargin: '-120px 0px -60% 0px' });
+    els.forEach(el => io.observe(el));
+    return () => io.disconnect();
+  }, [sections.length]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const summary = (k: string) => {
+    const n = sectionFilled(k, entry, dict);
+    if (k === 'meaning') { const c = entry.senses.filter(x => (x.definition ?? '').trim() || (x.translation ?? '').trim() || (x.gloss ?? '').trim()).length; return c ? `${c} ${c === 1 ? 'sense' : 'senses'}` : 'None yet'; }
+    if (k === 'basic') { const p = entry.prons.find(x => x.ipa.trim()); return p ? '/' + p.ipa.trim().replace(/^\/|\/$/g, '') + '/' : 'No pronunciation yet'; }
+    return n ? `${n} ${n === 1 ? 'item' : 'items'}` : 'Not recorded';
+  };
+  const sec = (k: string, body: React.ReactNode) => hidden.has(k) ? null : (
+    <section id={'sec-' + k} className={'lx-esec' + (open.has(k) ? '' : ' closed')} aria-labelledby={'h-' + k}>
+      <h2 id={'h-' + k}>
+        <button type="button" aria-expanded={open.has(k)} onClick={() => setOpen(o => { const n = new Set(o); if (n.has(k)) n.delete(k); else n.add(k); return n; })}>
+          <Icon name="chev" /><span>{ENTRY_SECTIONS.find(s => s.key === k)!.title}</span><small>{summary(k)}</small>
+        </button>
+      </h2>
+      {open.has(k) && <div className="lx-esec-b">{body}</div>}
+    </section>
+  );
+
+  return (
+    <div className="lx-eform">
+      <nav className="lx-eindex" aria-label="Sections of the entry">
+        {sections.map(s => { const n = sectionFilled(s.key, entry, dict); return (
+          <button key={s.key} type="button" className={current === s.key ? 'on' : ''} aria-current={current === s.key ? 'true' : undefined} onClick={() => jump(s.key)}>
+            <span>{s.title}</span>{n > 0 && <small>{n}</small>}
+          </button>
+        ); })}
+      </nav>
+      <div className="lx-form">
+        {sec('basic', <>
           <div className="lx-grid2">
-            <label className="w-label">Headword<input id="f-headword" className="w-input lx-hwinput" value={entry.headword} onChange={e => set({ headword: e.target.value })} maxLength={300} required autoFocus={isNew} /></label>
-            <label className="w-label">Status<select className="w-select" value={entry.status} onChange={e => set({ status: e.target.value as Entry['status'] })}>{STATUSES.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}</select></label>
-            <label className="w-label">Alternate spellings <span>(comma-separated)</span><input className="w-input" value={entry.alt.join(', ')} onChange={e => set({ alt: e.target.value.split(',').map(x => x.trim()).filter((x, i, a) => x || i === a.length - 1) })} onBlur={() => set({ alt: entry.alt.filter(Boolean) })} /></label>
+            <label className="w-label span2">Headword<input id="f-headword" className="w-input lx-hwinput lx-serif" value={entry.headword} onChange={e => set({ headword: e.target.value })} maxLength={300} required autoCapitalize="off" autoCorrect="off" spellCheck={false} /></label>
+            <label className="w-label">Alternate spellings<input className="w-input" placeholder="Separate them with commas" value={entry.alt.join(', ')} onChange={e => set({ alt: e.target.value.split(',').map(x => x.trim()).filter((x, i, a) => x || i === a.length - 1) })} onBlur={() => set({ alt: entry.alt.filter(Boolean) })} /></label>
             <label className="w-label">Transliteration<input className="w-input" value={entry.translit ?? ''} onChange={e => set({ translit: e.target.value })} maxLength={300} /></label>
+            <label className="w-label">Status<select className="w-select" value={entry.status} onChange={e => set({ status: e.target.value as Entry['status'] })}>{STATUSES.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}</select></label>
           </div>
-          <div className="lx-sub">Pronunciation</div>
+          <div className="lx-sub">Pronunciations</div>
           <ListEditor items={entry.prons} onChange={prons => set({ prons })} blank={{ ipa: '', label: '' }} addLabel="Add a pronunciation" render={(p, put) => <>
-            <input className="w-input lx-ipainput" value={p.ipa} onChange={e => put({ ipa: e.target.value })} placeholder="IPA, e.g. ˈsuvan" aria-label="IPA" maxLength={300} />
-            {spell && editable && entry.headword.trim() && <button type="button" className="w-btn sm" title="Make the IPA from the spelling rules on the Pronunciation page" onClick={() => put({ ipa: spell(entry.headword) })}>From spelling</button>}
-            <input className="w-input" value={p.label ?? ''} onChange={e => put({ label: e.target.value })} placeholder="Label (dialect, register…), optional" aria-label="Label" maxLength={80} />
-            <Audio lang={langId} entryId={isNew ? null : entryId} pron={p} editable={editable} />
+            <input className="w-input lx-ipainput" value={p.ipa} onChange={e => put({ ipa: e.target.value })} placeholder="IPA, e.g. ˈsuvan" aria-label="IPA" maxLength={300} autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+            {spell && entry.headword.trim() && <button type="button" className="w-btn sm" title="Make the IPA from the spelling rules on the Pronunciation page" onClick={() => put({ ipa: spell(entry.headword) })}>From spelling</button>}
+            <input className="w-input" value={p.label ?? ''} onChange={e => put({ label: e.target.value })} placeholder="Label: dialect, register… (optional)" aria-label="Label" maxLength={80} />
+            <Audio lang={langId} entryId={entry.id ?? null} pron={p} editable />
           </>} />
-          <p className="lx-meta-line">Language: <b>{dict.language.name}</b>{dict.language.project_name && <> · {dict.language.project_name}</>}</p>
+          {entry.prons.length === 0 && spell && entry.headword.trim() && <button type="button" className="w-btn sm" onClick={() => set({ prons: [{ ipa: spell(entry.headword), label: '' }] })}>Add the pronunciation from the spelling: /{spell(entry.headword)}/</button>}
           <Fields defs={fieldsIn('basic')} entry={entry} set={set} />
         </>)}
 
-        {sec('meaning', 'Meaning', <>
-          <ListEditor items={entry.senses} onChange={senses => set({ senses })} blank={{}} addLabel="Add a sense" numbered render={(s, put) => (
-            <div className="lx-sense">
-              <label className="w-label">Definition<textarea className="w-input" rows={2} value={s.definition ?? ''} onChange={e => put({ definition: e.target.value })} maxLength={4000} /></label>
-              <div className="lx-grid3">
-                <label className="w-label">English translation<input className="w-input" value={s.translation ?? ''} onChange={e => put({ translation: e.target.value })} maxLength={1000} /></label>
-                <label className="w-label">Gloss<input className="w-input mono" value={s.gloss ?? ''} onChange={e => put({ gloss: e.target.value })} placeholder="e.g. river.N" maxLength={200} /></label>
-                <label className="w-label">Usage label<input className="w-input" value={s.usage ?? ''} onChange={e => put({ usage: e.target.value })} placeholder="poetic, archaic…" maxLength={200} /></label>
-              </div>
-              <label className="w-label">Context<input className="w-input" value={s.context ?? ''} onChange={e => put({ context: e.target.value })} maxLength={1000} /></label>
-            </div>
-          )} />
+        {sec('meaning', <>
+          <ListEditor items={entry.senses} onChange={senses => set({ senses })} blank={{}} addLabel="Add a sense" numbered render={(s, put) => <SenseEditor s={s} put={put} />} />
           <Fields defs={fieldsIn('meaning')} entry={entry} set={set} />
         </>)}
 
-        {sec('grammar', 'Grammar', <>
+        {sec('grammar', <>
           <div className="lx-grid2">
             <label className="w-label">Part of speech
               <select className="w-select" value={entry.pos ?? ''} onChange={e => set({ pos: e.target.value || null })}><option value="">—</option>{dict.pos.map(p => <option key={p.id} value={p.id}>{p.name}{p.abbr ? ` (${p.abbr})` : ''}</option>)}</select>
             </label>
-            <ClassPicker dict={dict} value={entry.cls} onChange={cls => set({ cls })} editable={editable} />
+            <ClassPicker dict={dict} value={entry.cls} onChange={cls => set({ cls })} editable />
           </div>
           <Fields defs={fieldsIn('grammar')} entry={entry} set={set} />
-          <p className="lx-hint">Grammatical properties such as gender, number, case, noun class or aspect are defined for this language in <Link href={`/l/${langId}/settings#fields`}>Language settings</Link>, along with its parts of speech. Word classes and tags are added right here, word by word.</p>
+          <p className="lx-hint">Properties such as gender, noun class, animacy or countability are this language’s own fields: add them in <Link href={`/l/${langId}/settings#fields`}>Language settings</Link>, with the parts of speech. No category is assumed.</p>
         </>)}
 
-        {sec('usage', 'Usage', <>
+        {sec('usage', <>
           <ListEditor items={entry.examples} onChange={examples => set({ examples })} blank={{ sentence: '' }} addLabel="Add an example" numbered render={(x, put) => (
             <div className="lx-sense">
               <label className="w-label">Sentence<input className="w-input lx-serif" value={x.sentence} onChange={e => put({ sentence: e.target.value })} maxLength={2000} /></label>
-              <label className="w-label">Word-by-word gloss<input className="w-input mono" value={x.gloss ?? ''} onChange={e => put({ gloss: e.target.value })} placeholder="river flow-PRS" maxLength={2000} /></label>
+              <label className="w-label">Word-by-word gloss<input className="w-input mono" value={x.gloss ?? ''} onChange={e => put({ gloss: e.target.value })} placeholder="river flow-PRS" maxLength={2000} autoCapitalize="off" /></label>
               <label className="w-label">Translation<input className="w-input" value={x.translation ?? ''} onChange={e => put({ translation: e.target.value })} maxLength={2000} /></label>
               <label className="w-label">Usage notes<input className="w-input" value={x.notes ?? ''} onChange={e => put({ notes: e.target.value })} maxLength={2000} /></label>
             </div>
@@ -198,36 +301,41 @@ export function EntryEditor({ dict, entryId }: { dict: Dict; entryId: string }) 
           <Fields defs={fieldsIn('usage')} entry={entry} set={set} />
         </>)}
 
-        {sec('morphology', 'Morphology', <>
-          <MorphologyForm dict={dict} entry={entry} set={set} editable={editable} />
-          {(() => {
-            const morph = (entry.relations ?? []).filter(r => ['compound_of', 'has_root', 'derived_from'].includes(r.kind));
-            return morph.length ? <><div className="lx-sub">Roots, compounds and derivations</div><ul className="lx-rels">{morph.map(r => <li key={r.id}><span>{relLabel(r, dict.reltypes)}</span><RelLink r={r} langId={langId} /></li>)}</ul></>
-              : <p className="lx-hint">Compound parts, roots and derivations between whole entries are relationships (below).</p>;
-          })()}
+        {sec('morphology', <>
+          <MorphologyForm dict={dict} entry={entry} set={set} editable />
+          <div className="lx-sub">Roots, compounds and derivations</div>
+          <Relationships entry={entry} dict={dict} langId={langId} editable onChanged={onReload} only="morph" />
         </>)}
 
-        {sec('etymology', 'Etymology', <EtymologyForm ety={entry.ety ?? {}} setEty={setEty} langId={langId} sourceHeadword={entry.source_entry_headword ?? null} />)}
+        {sec('etymology', <EtymologyForm ety={entry.ety ?? {}} setEty={setEty} langId={langId} sourceHeadword={entry.source_entry_headword ?? null} />)}
 
-        {sec('relationships', 'Relationships', <Relationships entry={entry} dict={dict} langId={langId} editable={editable} onChanged={load} />)}
+        {sec('relationships', <Relationships entry={entry} dict={dict} langId={langId} editable onChanged={onReload} only="other" />)}
 
-        {sec('metadata', 'Metadata', <>
-          <TagPicker dict={dict} value={entry.tags} onChange={tags => set({ tags })} editable={editable} />
+        {sec('metadata', <>
+          <TagPicker dict={dict} value={entry.tags} onChange={tags => set({ tags })} editable />
           <label className="w-label">Notes<textarea className="w-input" rows={3} value={entry.notes ?? ''} onChange={e => set({ notes: e.target.value })} maxLength={20000} /></label>
           <Fields defs={fieldsIn('metadata')} entry={entry} set={set} />
-          {!isNew && <p className="lx-meta-line">Created {fmtDate(entry.created_at)} · Last modified {entry.updated_at ? fmtTime(entry.updated_at) : ''}</p>}
-          {!isNew && <History entry={entry} editable={editable} onRestored={load} />}
         </>)}
-      </fieldset>
-      {!isNew && <Discussion entryId={entryId} canModerate={editable} />}
-      {hidden.size > 0 && <p className="lx-hint">Some sections are hidden for this language. <Link href={`/l/${langId}/settings#sections`}>Choose sections</Link></p>}
+        {hidden.size > 0 && <p className="lx-hint">Some sections are hidden for this language. <Link href={`/l/${langId}/settings#sections`}>Choose sections</Link></p>}
+      </div>
+    </div>
+  );
+}
 
-      {confirmDel && <Confirm title={`Delete “${entry.headword}”?`} action="Delete entry" onClose={() => setConfirmDel(false)}
-        body={<p>Its definitions, examples and relationships are removed too. It stays in the language’s history and can be restored from Deleted entries in the language settings.</p>}
-        onConfirm={async () => {
-          try { await deleteEntries(langId, [entryId]); update(d => ({ ...d, entries: d.entries.filter(r => r.id !== entryId) })); setSaved(strip(entry)); router.push(`/l/${langId}/dictionary`); toast({ kind: 'ok', text: 'Entry deleted.' }); }
-          catch (x) { toast({ kind: 'error', text: (x as Error).message }); setConfirmDel(false); }
-        }} />}
+/** One sense: the definition and translation, with the gloss, usage label and context a tap away. */
+function SenseEditor({ s, put }: { s: Sense; put: (p: Partial<Sense>) => void }) {
+  const [more, setMore] = useState(!!((s.gloss ?? '').trim() || (s.usage ?? '').trim() || (s.context ?? '').trim()));
+  return (
+    <div className="lx-sense">
+      <label className="w-label">Definition<textarea className="w-input" rows={Math.min(6, Math.max(1, Math.ceil((s.definition ?? '').length / 70)))} value={s.definition ?? ''} onChange={e => put({ definition: e.target.value })} maxLength={4000} /></label>
+      <label className="w-label">English translation<input className="w-input" value={s.translation ?? ''} onChange={e => put({ translation: e.target.value })} maxLength={1000} placeholder="A short equivalent, e.g. river" /></label>
+      {more ? (
+        <div className="lx-grid3">
+          <label className="w-label">Gloss<input className="w-input mono" value={s.gloss ?? ''} onChange={e => put({ gloss: e.target.value })} placeholder="river.N" maxLength={200} autoCapitalize="off" /></label>
+          <label className="w-label">Usage label<input className="w-input" value={s.usage ?? ''} onChange={e => put({ usage: e.target.value })} placeholder="poetic, archaic…" maxLength={200} /></label>
+          <label className="w-label">Context<input className="w-input" value={s.context ?? ''} onChange={e => put({ context: e.target.value })} placeholder="Where or how this sense is used" maxLength={1000} /></label>
+        </div>
+      ) : <button type="button" className="d-linkbtn lx-sense-more" onClick={() => setMore(true)}>Add a gloss, usage label or context</button>}
     </div>
   );
 }
@@ -339,23 +447,24 @@ function EntryPick({ langId, label, value, valueLabel, onChange, exclude }: { la
   );
 }
 
-function RelLink({ r, langId }: { r: Relation; langId: string }) {
+export function RelLink({ r, langId }: { r: Relation; langId: string }) {
   return <Link href={`/l/${r.other.language_id}/entry/${r.other.id}`} className="lx-rel-a">{r.other.headword}{r.other.language_id !== langId && <small> {r.other.language_name}</small>}</Link>;
 }
 
-function Relationships({ entry, dict, langId, editable, onChanged }: { entry: Entry; dict: Dict; langId: string; editable: boolean; onChanged: () => Promise<void> }) {
+const MORPH_CHOICES = ['compound_of', 'component_of', 'has_root', 'root_of', 'derived_from', 'derived_into'];
+function Relationships({ entry, dict, langId, editable, onChanged, only }: { entry: Entry; dict: Dict; langId: string; editable: boolean; onChanged: () => Promise<void>; only?: 'morph' | 'other' }) {
   const toast = useToast();
-  const [kind, setKind] = useState('related');
+  const [kind, setKind] = useState(only === 'morph' ? 'has_root' : 'related');
   const [target, setTarget] = useState<{ id: string; h: string } | null>(null);
   const [note, setNote] = useState('');
   if (!entry.id) return <p className="lx-hint">Save the entry first, then connect it to other entries.</p>;
-  const rels = entry.relations ?? [];
+  const rels = (entry.relations ?? []).filter(r => !only || (only === 'morph') === MORPH_RELS.includes(r.kind));
   const groups = new Map<string, Relation[]>();
   for (const r of rels) { const l = relLabel(r, dict.reltypes); groups.set(l, [...(groups.get(l) ?? []), r]); }
-  const choices = [...REL_CHOICES, ...dict.reltypes.flatMap(t => [{ value: 'custom:' + t.id, label: t.name }, ...(t.inverse_name ? [{ value: 'custom_inverse:' + t.id, label: t.inverse_name }] : [])])];
+  const choices = [...REL_CHOICES.filter(c => !only || (only === 'morph') === MORPH_CHOICES.includes(c.value)), ...(only === 'morph' ? [] : dict.reltypes).flatMap(t => [{ value: 'custom:' + t.id, label: t.name }, ...(t.inverse_name ? [{ value: 'custom_inverse:' + t.id, label: t.inverse_name }] : [])])];
   return (
     <>
-      {rels.length === 0 ? <p className="lx-hint">No relationships yet.</p> : (
+      {rels.length === 0 ? <p className="lx-hint">{only === 'morph' ? 'Link the entries this word is built from: its root, the parts of a compound, the word it is derived from.' : 'No relationships yet.'}</p> : (
         <dl className="lx-relgroups">
           {[...groups.entries()].map(([label, list]) => (
             <div key={label}><dt>{label}</dt><dd>{list.map(r => (
@@ -380,7 +489,7 @@ function Relationships({ entry, dict, langId, editable, onChanged }: { entry: En
           }}>Add</button>
         </div>
       )}
-      <p className="lx-hint">Relationships show from both entries. Adding one that exists from the other side does not create a duplicate. Entries of other languages in the same project can be linked too.</p>
+      {only !== 'morph' && <p className="lx-hint">Relationships show from both entries. Adding one that exists from the other side does not create a duplicate. Entries of other languages in the same project can be linked too.</p>}
     </>
   );
 }
@@ -449,7 +558,9 @@ function TagPicker({ dict, value, onChange, editable }: { dict: Dict; value: str
   );
 }
 
-function History({ entry, editable, onRestored }: { entry: Entry; editable: boolean; onRestored: () => Promise<void> }) {
+const FIELD_NAMES: Record<string, string> = { headword: 'headword', alt: 'alternate spellings', translit: 'transliteration', pos: 'part of speech', cls: 'word class', status: 'status', notes: 'notes', senses: 'meanings', prons: 'pronunciation', examples: 'examples', tags: 'tags', fields: 'custom fields', ety: 'etymology', morph: 'morphology', collections: 'lists' };
+const readable = (summary: string) => summary.split(/,\s*/).map(k => FIELD_NAMES[k] ?? k).join(', ');
+export function History({ entry, editable, onRestored }: { entry: Entry; editable: boolean; onRestored: () => Promise<void> }) {
   const toast = useToast();
   const h = entry.history ?? [];
   if (!h.length) return null;
@@ -460,11 +571,10 @@ function History({ entry, editable, onRestored }: { entry: Entry; editable: bool
       <ol>
         {h.map(c => (
           <li key={c.id}>
-            <span><b>{what(c.action)}</b>{c.summary && c.action === 'update' ? `: ${c.summary}` : c.summary ? ` (${c.summary})` : ''}</span>
+            <span><b>{what(c.action)}</b>{c.summary && c.action === 'update' ? `: ${readable(c.summary)}` : c.summary ? ` (${c.summary})` : ''}</span>
             <span className="d-dim">{c.user ?? 'Someone'} · {fmtTime(c.at)}</span>
             {editable && c.action === 'update' && <button type="button" className="d-linkbtn" onClick={async () => {
-              if (!confirm('Bring back the entry as it was before this change? The current version stays in the history.')) return;
-              try { await restoreChange(c.id); await onRestored(); toast({ kind: 'ok', text: 'Earlier version restored.' }); } catch (x) { toast({ kind: 'error', text: (x as Error).message }); }
+                            try { await restoreChange(c.id); await onRestored(); toast({ kind: 'ok', text: 'Earlier version restored.' }); } catch (x) { toast({ kind: 'error', text: (x as Error).message }); }
             }}>Restore the version before this</button>}
           </li>
         ))}
@@ -567,7 +677,7 @@ function MorphologyForm({ dict, entry, set, editable }: { dict: Dict; entry: Ent
 
 
 /* ── a recording for one pronunciation: record in the browser or upload a file; stored privately ── */
-function Audio({ lang, entryId, pron, editable }: { lang: string; entryId: string | null; pron: { id?: string; audio?: string | null; ipa: string }; editable: boolean }) {
+export function Audio({ lang, entryId, pron, editable }: { lang: string; entryId: string | null; pron: { id?: string; audio?: string | null; ipa: string }; editable: boolean }) {
   const toast = useToast();
   const [path, setPath] = useState<string | null>(pron.audio ?? null);
   const [url, setUrl] = useState<string | null>(null);
@@ -614,7 +724,7 @@ function Audio({ lang, entryId, pron, editable }: { lang: string; entryId: strin
 }
 
 /* ── discussion: everyone who can open the language can comment; editors resolve ── */
-function Discussion({ entryId, canModerate }: { entryId: string; canModerate: boolean }) {
+export function Discussion({ entryId, canModerate }: { entryId: string; canModerate: boolean }) {
   const toast = useToast();
   const [list, setList] = useState<Comment[] | null>(null);
   const [text, setText] = useState('');

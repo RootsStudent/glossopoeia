@@ -23,7 +23,7 @@ Yes. Every page works on a phone; wide tables become cards, and the sidebar open
 Tens of thousands. The table only draws the rows on screen, and searching and filtering happen instantly in the browser.
 
 **What’s the difference between a definition, a translation and a gloss?**
-A *definition* explains the meaning in full; a *translation* is the equivalent word in English (or your working language); a *gloss* is the short label used in interlinear examples, such as `go.PST`. Use any combination. See [Entries](entries#meaning).
+A *definition* explains the meaning in full; a *translation* is the equivalent word in English (or your working language); a *gloss* is the short label used in interlinear examples, such as `go.PST`. Use any combination. See [Entries](entries#meanings).
 
 **Can I add my own fields?**
 Yes: **Language settings → Custom fields** (short or long text, number, a choice or several choices from a list, yes/no, a date, a link). See [Language settings](language-settings#custom-fields).

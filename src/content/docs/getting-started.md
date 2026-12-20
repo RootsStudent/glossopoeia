@@ -28,7 +28,7 @@ See [Sounds, spelling and IPA](pronunciation).
 
 ## 3. Add words
 
-- In the **Dictionary**, choose **Add entry**. Type the headword, a definition or English translation, and the part of speech. Press <kbd>Ctrl S</kbd> to save, or **Save and add another**.
+- In the **Dictionary**, choose **Add entry**. Type the word, a definition and the part of speech, and press <kbd>Enter</kbd>: the entry is created and the form is ready for the next word. Open a word later to add its pronunciation, more senses, examples and the rest; the editor saves as you type.
 - Next to the IPA field, **From spelling** fills in the pronunciation.
 - For many words at once, open the **Word generator**: it suggests words that fit your sounds. Tap the ones you like, give each a meaning, and add them as draft entries.
 - Already have a word list? **Import** reads CSV, TSV, Excel and JSON files; see [Import and export](import-export).

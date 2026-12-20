@@ -70,7 +70,7 @@ Bulk changes are saved like any other change, so each entry’s history records 
 
 ## Adding and exporting entries
 
-**Add entry** opens a new entry; see [Entries](entries). **Import a file** brings in a word list; see [Import and export](import-export). The [Word generator](word-generator) suggests new words that fit the language.
+**Add entry** opens a short form above the list for adding words one after another: the word, and optionally a definition, part of speech and IPA. See [Adding words](entries#adding-words). **Import a file** brings in a word list; see [Import and export](import-export). The [Word generator](word-generator) suggests new words that fit the language.
 
 The **Export** menu above the table downloads the **shown entries** or the **selected entries** as CSV, or opens the full Export page (**More formats and fields…**).
 
