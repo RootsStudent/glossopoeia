@@ -12,10 +12,12 @@ type User = { name: string; email: string; avatarUrl: string | null };
 export interface ShellLang { id: string; name: string; projectId: string | null; projectName: string | null; archived: boolean }
 
 /* The application frame.
-   Sidebar: Workspace, Lexicon, Linguistics, Analysis, Resources and Account, with the active language at
-   the top. It folds to icons (Ctrl \) and starts folded on tablets; on phones it is a drawer.
-   Top bar: breadcrumb, language selector, search, activity and the profile menu.
-   The active language is the one in the address (/l/<id>/…) or, elsewhere, the last one opened. */
+   Sidebar: the workspace (Overview, Projects, Languages, Sound changer, Compare); then the language switcher,
+   naming the open language, with that language's pages; then More (documentation, help and the rest).
+   It folds to icons (Ctrl \) and starts folded on tablets; on phones it is the Menu drawer.
+   Top bar: breadcrumb, search, activity and the profile menu (account, theme, sign out). On phones: the
+   language switcher, activity and the profile; search and the menu are in the bottom bar.
+   The open language is the one in the address (/l/<id>/…). */
 export function AppShell({ user, collapsed: collapsed0, languages, children }: { user: User; collapsed: boolean; languages: ShellLang[] | null; children: React.ReactNode }) {
   const path = usePathname();
   const [drawer, setDrawer] = useState(false);
@@ -41,7 +43,14 @@ export function AppShell({ user, collapsed: collapsed0, languages, children }: {
   const m = path.match(/^\/l\/([0-9a-f-]{36})(?:\/([^/]+))?/i);
   const routeLang = m?.[1] ?? null;
   useEffect(() => {
-    if (routeLang) { try { localStorage.setItem('gp.lang', routeLang); } catch {} document.cookie = `gp_lang=${routeLang}; path=/; max-age=31536000; samesite=lax`; setLast(routeLang); }
+    if (routeLang) {
+      try {
+        localStorage.setItem('gp.lang', routeLang);
+        const r = JSON.parse(localStorage.getItem('gp.recentLangs') ?? '[]') as string[];
+        localStorage.setItem('gp.recentLangs', JSON.stringify([routeLang, ...r.filter(x => x !== routeLang)].slice(0, 8)));
+      } catch {}
+      document.cookie = `gp_lang=${routeLang}; path=/; max-age=31536000; samesite=lax`; setLast(routeLang);
+    }
     else { try { setLast(localStorage.getItem('gp.lang')); } catch {} }
   }, [routeLang]);
   // the language list comes with the page: a language made since (or elsewhere) is missing from it until it is
@@ -81,9 +90,9 @@ export function AppShell({ user, collapsed: collapsed0, languages, children }: {
         <Nav path={path} user={user} collapsed={collapsed} active={active} languages={languages} />
       </aside>
       <header className="w-top">
-        <button className="w-icon w-only-sm" aria-label="Menu" onClick={() => setDrawer(true)}><Icon name="menu" /></button>
+        <div className="w-only-sm w-top-lang"><LangSwitch active={active} languages={languages} path={path} compact /></div>
         <Crumbs path={path} active={active} routePage={m?.[2] ?? null} />
-        <Suspense fallback={<div className="w-search" />}><SearchBox /></Suspense>
+        <Suspense fallback={<div className="w-search w-hide-sm" />}><SearchBox /></Suspense>
         <div className="w-top-actions">
           <Notifications />
           <ProfileMenu user={user} />
@@ -98,14 +107,17 @@ export function AppShell({ user, collapsed: collapsed0, languages, children }: {
       <nav className="w-bottom" aria-label="Sections">
         <BottomLink href="/dashboard" icon="home" cur={path === '/dashboard'}>Overview</BottomLink>
         {active ? <BottomLink href={langHref(active.id)} icon="dictionary" cur={/\/dictionary|\/entry/.test(path)}>Dictionary</BottomLink>
-          : <BottomLink href="/sound-changes" icon="soundchange" cur={path === '/sound-changes'}>Sound changes</BottomLink>}
+          : <BottomLink href="/languages" icon="languages" cur={path === '/languages'}>Languages</BottomLink>}
+        <BottomLink href={active ? langHref(active.id, 'sound-changes') : '/sound-changes'} icon="soundchange" cur={/sound-changes/.test(path)}>Sound changes</BottomLink>
         <BottomLink href="/search" icon="search" cur={path === '/search'}>Search</BottomLink>
+        <button type="button" className={drawer ? 'on' : ''} onClick={() => setDrawer(true)} aria-haspopup="dialog" aria-expanded={drawer}><Icon name="menu" /><span>Menu</span></button>
       </nav>
       {drawer && (
         <div className="w-drawer" role="dialog" aria-modal aria-label="Menu">
           <button aria-label="Close menu" className="w-shade" onClick={() => setDrawer(false)} />
           <aside>
-            <div className="w-side-top"><Link href="/dashboard" className="w-brand"><Logo /><span className="w-brand-name">Glossopoeia</span></Link></div>
+            <div className="w-side-top"><Link href="/dashboard" className="w-brand"><Logo /><span className="w-brand-name">Glossopoeia</span></Link>
+              <button type="button" className="w-icon" onClick={() => setDrawer(false)} aria-label="Close menu"><Icon name="close" /></button></div>
             <Nav path={path} user={user} collapsed={false} active={active} languages={languages} />
           </aside>
         </div>
@@ -118,55 +130,107 @@ function Logo() { return <span className="w-logo" aria-hidden>γ</span>; }
 
 /* ── sidebar ── */
 const SECTIONS_KEY = 'gp.nav.closed';
-function Nav({ path, user, collapsed, active, languages }: { path: string; user: User; collapsed: boolean; active: ShellLang | null; languages: ShellLang[] | null }) {
-  const [closed, setClosed] = useState<string[]>([]);
-  useEffect(() => { try { setClosed(JSON.parse(localStorage.getItem(SECTIONS_KEY) ?? '[]')); } catch {} }, []);
+function Nav({ path, collapsed, active, languages }: { path: string; user: User; collapsed: boolean; active: ShellLang | null; languages: ShellLang[] | null }) {
+  const [closed, setClosed] = useState<string[]>(['more']);
+  useEffect(() => { try { const v = localStorage.getItem(SECTIONS_KEY); if (v) setClosed(JSON.parse(v)); } catch {} }, []);
   const flip = (k: string) => setClosed(c => {
     const n = c.includes(k) ? c.filter(x => x !== k) : [...c, k];
     try { localStorage.setItem(SECTIONS_KEY, JSON.stringify(n)); } catch {}
     return n;
   });
-  // language pages need a language; without one they lead to the language list to pick one
   const lp = (slug: string) => langHref(active!.id, slug);
   const cur = (slug: string) => !!active && path.startsWith(`/l/${active.id}/${slug}`) || (slug === 'dictionary' && !!active && path.startsWith(`/l/${active.id}/entry`));
   const group = (g: string) => LANG_PAGES.filter(p => p.group === g).map(p => (
     <NavLink key={p.slug} href={lp(p.slug)} icon={p.icon} cur={cur(p.slug)} tag={p.phase ? `Phase ${p.phase}` : undefined}>{p.label}</NavLink>
   ));
   const sec = (id: string, title: string, kids: React.ReactNode) => <Section id={id} title={title} open={!closed.includes(id)} onFlip={flip} collapsed={collapsed}>{kids}</Section>;
+  const inWorkspace = path === '/dashboard' || path.startsWith('/projects') || path.startsWith('/p/') || ['/recent', '/shared', '/starred', '/archived'].includes(path);
   return (
     <>
-      {/* the open language; languages are chosen on the Overview: project, then language */}
-      <Link href={active ? langHref(active.id, 'settings') : '/dashboard'} className={'w-active' + (active ? '' : ' none')} title={active ? `${active.name}: language settings` : 'Open a language from the Overview'}>
-        <span className="w-active-mark" aria-hidden>{active ? active.name.trim()[0]?.toUpperCase() : '?'}</span>
-        <span className="w-active-txt"><small>{active ? (active.projectName ?? 'Language without a project') : 'No language open'}</small><b>{active ? active.name : languages?.length ? 'Choose on the Overview' : 'Create a language'}</b></span>
-      </Link>
-      {sec('workspace', 'Workspace', <>
-        <NavLink href="/dashboard" icon="home" cur={path === '/dashboard' || path.startsWith('/projects') || path.startsWith('/p/') || ['/recent', '/shared', '/starred', '/archived', '/trash'].includes(path)}>Overview</NavLink>
-      </>)}
-      {active ? <>
-        {sec('lexicon', 'Lexicon', group('lexicon'))}
-        {sec('linguistics', 'Linguistics', group('linguistics'))}
-        {sec('analysis', 'Analysis', <>{group('analysis')}<NavLink href={`/compare?a=${active.id}`} icon="languages" cur={path.startsWith('/compare')}>Compare languages</NavLink></>)}
-        {sec('resources', 'Resources', <>{group('resources')}<NavLink href="/docs" icon="docs" cur={path.startsWith('/docs')}>Documentation</NavLink><NavLink href="/help" icon="help" cur={path === '/help'}>Help</NavLink></>)}
-      </> : <>
-        {/* outside a language: only what works without one */}
-        {sec('tools', 'Tools', <>
-          <NavLink href="/sound-changes" icon="soundchange" cur={path === '/sound-changes'}>Sound changes</NavLink>
-          <NavLink href="/compare" icon="languages" cur={path.startsWith('/compare')}>Compare languages</NavLink>
-        </>)}
-        {sec('resources', 'Resources', <><NavLink href="/docs" icon="docs" cur={path.startsWith('/docs')}>Documentation</NavLink><NavLink href="/help" icon="help" cur={path === '/help'}>Help</NavLink></>)}
-      </>}
-      {sec('account', 'Account', <>
-        <NavLink href="/settings#profile" icon="user" cur={false}>Profile</NavLink>
-        <NavLink href="/settings" icon="gear" cur={path.startsWith('/settings')}>Settings</NavLink>
-      </>)}
+      {/* the workspace */}
+      <nav className="w-nav w-primary" aria-label="Workspace">
+        <NavLink href="/dashboard" icon="home" cur={path === '/dashboard'}>Overview</NavLink>
+        <NavLink href="/projects" icon="folder" cur={inWorkspace && path !== '/dashboard'}>Projects</NavLink>
+        <NavLink href="/languages" icon="languages" cur={path === '/languages'}>Languages</NavLink>
+        <NavLink href="/sound-changes" icon="soundchange" cur={path === '/sound-changes'}>Sound changer</NavLink>
+        <NavLink href={active ? `/compare?a=${active.id}` : '/compare'} icon="analysis" cur={path.startsWith('/compare')}>Compare languages</NavLink>
+      </nav>
+
+      {/* the open language and its pages */}
+      <div className="w-langblock">
+        <div className="w-sec-l">Language</div>
+        <LangSwitch active={active} languages={languages} path={path} />
+        {active && <>
+          <nav className="w-nav" aria-label={`${active.name}: dictionary`}>{group('lexicon')}</nav>
+          {sec('linguistics', 'Linguistics', group('linguistics'))}
+          {sec('analysis', 'Analysis', group('analysis'))}
+          {sec('data', 'Data', <>{group('resources')}<NavLink href={lp('settings')} icon="gear" cur={cur('settings')}>Language settings</NavLink></>)}
+        </>}
+      </div>
+
       <div className="w-side-foot">
-        <Link href="/settings#profile" className="w-me" title={user.email}>
-          <span className="w-avatar sm" aria-hidden>{user.avatarUrl ? <img src={user.avatarUrl} alt="" /> : (user.name.trim()[0] ?? '?').toUpperCase()}</span>
-          <span className="w-me-txt"><b>{user.name}</b><small>{user.email}</small></span>
-        </Link>
+        {sec('more', 'More', <>
+          <NavLink href="/docs" icon="docs" cur={path.startsWith('/docs')}>Documentation</NavLink>
+          <NavLink href="/help" icon="help" cur={path === '/help'}>Help</NavLink>
+          <NavLink href="/learn" icon="cap" cur={path.startsWith('/learn')}>Learning Center</NavLink>
+          <NavLink href="/research" icon="note" cur={path.startsWith('/research')}>Research notes</NavLink>
+          <NavLink href="/explore" icon="compass" cur={path.startsWith('/explore')}>Published work</NavLink>
+          <NavLink href="/trash" icon="trash" cur={path === '/trash'}>Trash</NavLink>
+        </>)}
       </div>
     </>
+  );
+}
+
+/* The language switcher: names the open language, and opens any other, the recent ones first.
+   Switching keeps the page: from one language's Grammar to the other's Grammar. */
+function LangSwitch({ active, languages, path, compact }: { active: ShellLang | null; languages: ShellLang[] | null; path: string; compact?: boolean }) {
+  const { open, setOpen, ref } = usePopover();
+  const [q, setQ] = useState('');
+  const [recent, setRecent] = useState<string[]>([]);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (!open) { setQ(''); return; } try { setRecent(JSON.parse(localStorage.getItem('gp.recentLangs') ?? '[]')); } catch {} requestAnimationFrame(() => input.current?.focus()); }, [open]);
+  const all = (languages ?? []).filter(l => !l.archived);
+  const page = (() => { const m = path.match(/^\/l\/[^/]+\/([^/?]+)/); const slug = m?.[1]; return slug && slug !== 'entry' && (langPage(slug) || slug === 'settings') ? slug : 'dictionary'; })();
+  const href = (id: string) => langHref(id, page);
+  const t = q.trim().toLowerCase();
+  const hits = all.filter(l => !t || l.name.toLowerCase().includes(t) || (l.projectName ?? '').toLowerCase().includes(t));
+  const recentLangs = t ? [] : recent.map(id => all.find(l => l.id === id)).filter((l): l is ShellLang => !!l && l.id !== active?.id).slice(0, 4);
+  const groups = new Map<string, ShellLang[]>();
+  for (const l of hits) { const k = l.projectName ?? ''; groups.set(k, [...(groups.get(k) ?? []), l]); }
+  const ordered = [...groups.entries()].sort(([a], [b]) => (a === '' ? 1 : b === '' ? -1 : a.localeCompare(b)));
+  const item = (l: ShellLang) => (
+    <Link key={l.id} href={href(l.id)} role="menuitem" className={'w-lsw-i' + (l.id === active?.id ? ' on' : '')} aria-current={l.id === active?.id ? 'true' : undefined} onClick={() => setOpen(false)}>
+      <span className="w-lsw-mark" aria-hidden>{l.name.trim()[0]?.toUpperCase()}</span><span className="lx-serif">{l.name}</span>
+    </Link>
+  );
+  return (
+    <div className={'w-pop w-lsw' + (compact ? ' compact' : '')} ref={ref}>
+      <button type="button" className={'w-lsw-btn' + (active ? '' : ' none')} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(o => !o)}
+        title={active ? `${active.name}: switch language` : 'Open a language'}>
+        <span className="w-active-mark" aria-hidden>{active ? active.name.trim()[0]?.toUpperCase() : <Icon name="languages" />}</span>
+        <span className="w-active-txt">
+          {!compact && <small>{active ? active.projectName ?? 'No project' : 'No language open'}</small>}
+          <b className={active ? 'lx-serif' : ''}>{active ? active.name : all.length ? 'Open a language' : 'Create a language'}</b>
+        </span>
+        <Icon name="chev" />
+      </button>
+      {open && (
+        <div className="w-menu w-lsw-panel" role="menu" aria-label="Languages">
+          {all.length > 6 && <div className="w-lsw-search"><Icon name="search" /><input ref={input} value={q} onChange={e => setQ(e.target.value)} placeholder="Find a language" aria-label="Find a language"
+            onKeyDown={e => { if (e.key === 'Enter' && hits[0]) { e.preventDefault(); location.assign(href(hits[0].id)); } }} /></div>}
+          <div className="w-lsw-list">
+            {recentLangs.length > 0 && <><div className="w-menu-label">Recent</div>{recentLangs.map(item)}</>}
+            {ordered.map(([p, ls]) => <div key={p || '-'}><div className="w-menu-label">{p || 'No project'}</div>{ls.map(item)}</div>)}
+            {!hits.length && <p className="w-lsw-none">{all.length ? 'No language matches.' : 'You have no languages yet.'}</p>}
+          </div>
+          <div className="w-lsw-foot">
+            <Link href="/languages" onClick={() => setOpen(false)}><Icon name="languages" />All languages</Link>
+            <Link href="/new" onClick={() => setOpen(false)}><Icon name="plus" />New language</Link>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -196,7 +260,7 @@ function BottomLink({ href, icon, cur, children }: { href: string; icon: IconNam
 const PLACES: Record<string, string> = {
   '/dashboard': 'Overview', '/projects': 'Projects', '/languages': 'Languages', '/search': 'Search', '/compare': 'Compare languages', '/sound-changes': 'Sound changes', '/docs': 'Documentation', '/settings': 'Settings', '/help': 'Help',
   '/recent': 'Recent projects', '/shared': 'Shared with me', '/starred': 'Favorites', '/archived': 'Archived', '/trash': 'Trash',
-  '/learn': 'Learning Center', '/research': 'Research notes', '/explore': 'Published work', '/projects/new': 'New project', '/languages/new': 'New language',
+  '/learn': 'Learning Center', '/research': 'Research notes', '/explore': 'Published work', '/new': 'Create',
 };
 function Crumbs({ path, active, routePage }: { path: string; active: ShellLang | null; routePage: string | null }) {
   let items: { label: string; href?: string }[];
@@ -321,8 +385,8 @@ function ProfileMenu({ user }: { user: User }) {
         <div className="w-menu right" role="menu">
           <div className="w-who"><b>{user.name}</b><small>{user.email}</small></div>
           <hr />
-          <Link role="menuitem" href="/settings#profile">Profile</Link>
-          <Link role="menuitem" href="/settings">Settings</Link>
+          <Link role="menuitem" href="/settings">Account settings</Link>
+          <Link role="menuitem" href="/docs" className="w-only-sm">Documentation</Link>
           <div className="w-menu-row" role="group" aria-label="Appearance">
             <span>Theme</span>
             <div className="w-seg">
@@ -331,12 +395,6 @@ function ProfileMenu({ user }: { user: User }) {
               ))}
             </div>
           </div>
-          <hr />
-          <div className="w-menu-label">More</div>
-          <Link role="menuitem" href="/learn">Learning Center</Link>
-          <Link role="menuitem" href="/research">Research notes</Link>
-          <Link role="menuitem" href="/explore">Published work</Link>
-          <Link role="menuitem" href="/trash">Trash</Link>
           <hr />
           <form action="/auth/signout" method="post"><button role="menuitem" className="danger">Sign out</button></form>
         </div>

@@ -30,7 +30,7 @@ Changes to language settings, inflection tables, spelling rules and sound change
 **Move to Trash** (from the menu, with a confirmation) deletes a project or language softly:
 
 - It disappears from your lists and from everyone it was shared with.
-- It is kept for **30 days**: projects in the **Trash** (in the project list, or from the profile menu), visible only to you; languages under **Deleted languages** on the **All languages** page.
+- It is kept for **30 days**: projects in the **Trash** (in the project list, or under **More** in the sidebar), visible only to you; languages under **Deleted languages** on the **All languages** page.
 - **Restore** brings it back with all its entries, members and settings.
 - After 30 days it is deleted for good. **Delete forever** (or, for projects, **Empty Trash**) does that sooner, after a confirmation; this cannot be undone.
 

@@ -16,6 +16,6 @@ export default async function MyProjects({ searchParams }: { searchParams: Promi
       projects={lib.projects.filter(p => p.mine && (id ? p.folderId === id : !p.folderId || !lib.folders.some(f => f.id === p.folderId)))}
       folders={lib.folders.filter(f => (f.parentId ?? null) === id)} allFolders={lib.folders}
       path={folderPath(lib.folders, id)} folderId={id} trashReady={lib.trashReady} archiveReady={lib.archiveReady}
-      emptyText={id ? 'This folder is empty. Drag projects here, or use Move to… on a project.' : 'No projects yet. Use New project to start one.'} />
+      emptyText={id ? 'This folder is empty. Drag projects here, or use Move to… on a project.' : 'No projects yet. Use Create on the Overview, and choose A language family or project.'} />
   );
 }

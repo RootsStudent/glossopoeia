@@ -14,7 +14,7 @@ const STEPS: Step[] = [
   { key: 'words', title: 'Add ten words', text: 'Generate words from your sounds, or type them into the dictionary with their meanings.', page: 'generate', link: 'Open the word generator' },
   { key: 'tables', title: 'Make an inflection table', text: 'A plural, a case or a tense: one table gives every noun or verb its forms.', page: 'morphology', link: 'Open Morphology' },
   { key: 'grammar', title: 'Start the grammar', text: 'Describe word order or the noun phrase, with glossed examples.', page: 'grammar', link: 'Open Grammar' },
-  { key: 'daughter', title: 'Make a daughter language', text: 'Create a second language (New language on the Overview), choose this one as its parent, then write its sound changes and derive its words.', page: 'sound-changes', link: 'Open Sound changes' },
+  { key: 'daughter', title: 'Make a daughter language', text: 'Create a second language (Create on the Overview, then A daughter language or dialect), choose this one as its parent, then write its sound changes and derive its words.', page: 'sound-changes', link: 'Open Sound changes' },
 ];
 
 export function Guide() {

@@ -5,16 +5,17 @@ This walk-through builds a small language from nothing: its sounds, a few words,
 ## 1. Create an account and a language
 
 1. Sign up with an email address and password, and confirm the email if asked.
-2. On the **Overview**, choose **New language** (or open a project and add the language there).
-3. Give it a name (for example *Old Veshari*). The name in the language, its kind (constructed, proto-language and so on) and a description are optional and can be changed later.
-4. If you have projects, choose one to keep it in, or leave it standalone. Projects group related languages, such as a family; see [Projects, languages and the workspace](concepts).
-5. Leave **Start with common parts of speech** ticked to get noun, verb, adjective and the rest.
+2. On the **Overview**, choose **Create**. The same page opens from **New language** anywhere in the app.
+3. Under **What are you creating?**, keep **A constructed language**. The other choices are a proto-language, a daughter language or dialect of one you have, a natural language, a language family or project, or a kind you name yourself.
+4. Give it a name (for example *Old Veshari*). The name in the language and a description are optional and can be changed later.
+5. If you have projects, choose one to keep it in, choose **New project…** to start one, or leave it standalone. Projects group related languages, such as a family; see [Projects, languages and the workspace](concepts).
+6. Under **How to begin**, keep **Common parts of speech** to get noun, verb, adjective and the rest, and choose **Create language**.
 
-The language opens in its **Dictionary**, which is empty. Every tool in the sidebar now works on this language. To switch to another language, go back to the **Overview** and choose it.
+The language opens in its **Dictionary**, which is empty. Every tool in the sidebar now works on this language. To switch to another language, use the **language switcher** in the sidebar (on a phone, at the top of the screen); it keeps you on the same page, so from one language's Grammar you go to the other's Grammar.
 
-> **Tip:** to look around first, choose **New project** on the Overview and, under **Start with**, pick **Examplish (starter)**: your own copy of a small language with every tool filled in. **Latin to Italian** is a larger worked example with 2,000 entries, attested sound changes and paradigms.
+> **Tip:** to look around first, choose **Create** on the Overview and, under **Or start from a finished example**, pick **Examplish**: your own copy of a small language with every tool filled in. **Latin to Italian** is a larger worked example with 2,000 entries, attested sound changes and paradigms.
 
-> **Guided set-up:** under **Start with** in **New project**, choose **Guided set-up** (an empty Overview also offers **Start with the guided set-up**). The language is created and a guide appears at the top of its pages, with five steps: its sounds, ten words, an inflection table, the grammar, and a daughter language. The first three tick themselves off as you do them; the last two you tick by hand. Fold the guide, or close it with ×.
+> **Guided set-up:** under **How to begin** on the **Create** page, choose **Guided set-up** (an empty Overview also offers it). The language is created and a guide appears at the top of its pages, with five steps: its sounds, ten words, an inflection table, the grammar, and a daughter language. The first three tick themselves off as you do them; the last two you tick by hand. Fold the guide, or close it with ×.
 
 ## 2. Choose the sounds
 

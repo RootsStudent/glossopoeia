@@ -15,7 +15,7 @@ Entries: **Language settings → Deleted entries → Restore**. A change to an e
 The dictionary needs a connection. The [studio](studio) keeps an offline copy of the projects you have opened on a device.
 
 **Does it work on a phone?**
-Yes. Every page works on a phone; wide tables become cards, and the sidebar opens from the menu button.
+Yes. Every page works on a phone; wide tables become cards, and the sidebar opens from **Menu** in the bar at the bottom.
 
 ## Dictionary
 
