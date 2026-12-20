@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Dict, Entry, Ety, FieldDef, Form, Morpheme, MorphKind, Relation, Section, Sense } from '@/lib/lexicon/types';
+import type { Dict, Entry, Ety, Example, FieldDef, Form, Morpheme, MorphKind, Relation, Section, Sense } from '@/lib/lexicon/types';
 import { MORPH_KINDS, REL_CHOICES, STATUSES, canEdit, emptyEntry, relLabel } from '@/lib/lexicon/types';
 import { applyPattern, morphLabel, segmentation } from '@/lib/lexicon/morph';
 import { addComment, addRelation, audioUrl, deleteAudioFile, deleteComment, deleteEntries, duplicateEntries, entryComments, findEntries, insertDef, loadEntry, removeAudio, removeRelation, restoreChange, saveEntry, updateComment, uploadAudio, type Comment } from '@/lib/lexicon/client';
@@ -26,7 +26,10 @@ function canon(e: Entry): string {
     et: e.ety, m: e.morph,
   });
 }
-const full = (e: Entry): Entry => ({ ...emptyEntry(), ...e, senses: e.senses?.length ? e.senses : [{}], ety: e.ety ?? null });
+/** a key for a row that lasts while the editor is open, whatever happens to its id */
+const rk = () => Math.random().toString(36).slice(2, 10);
+const keyed = <T extends { _k?: string }>(a: T[]): T[] => a.map(x => (x._k ? x : { ...x, _k: rk() }));
+const full = (e: Entry): Entry => ({ ...emptyEntry(), ...e, senses: keyed(e.senses?.length ? e.senses : [{}]), prons: keyed(e.prons ?? []), examples: keyed(e.examples ?? []), ety: e.ety ?? null });
 
 /** After a save, the server's ids for rows that were new, matched to the rows that were sent (empty rows are not stored). */
 function withIds<T extends { id?: string }>(cur: T[], sent: T[], fresh: { id?: string }[], keep: (x: T) => boolean): T[] {
@@ -189,7 +192,7 @@ export function EntryEditor({ dict, entryId }: { dict: Dict; entryId: string }) 
       {err && <p className="w-alert" role="alert">{err} {conflict && <button type="button" className="d-linkbtn" onClick={load}>Reload the entry (your unsaved changes are dropped)</button>}</p>}
 
       {editing
-        ? <EntryForm dict={dict} entry={entry} setEntry={setEntry} langId={langId} target={target} onReload={async () => { if (await saveNow()) await load(); }} />
+        ? <EntryForm dict={dict} entry={entry} setEntry={setEntry} langId={langId} target={target} state={state} onReload={async () => { if (await saveNow()) await load(); }} />
         : <EntryView dict={dict} entry={entry} langId={langId} editable={editable} editHref={editHref} onRestored={load} />}
 
       {confirmDel && <Confirm title={`Delete “${entry.headword}”?`} action="Delete entry" onClose={() => setConfirmDel(false)}
@@ -202,25 +205,25 @@ export function EntryEditor({ dict, entryId }: { dict: Dict; entryId: string }) 
   );
 }
 
-/** The editor: every section of the entry, with an index to jump between them. */
-function EntryForm({ dict, entry, setEntry, langId, target, onReload }: {
-  dict: Dict; entry: Entry; setEntry: (f: (e: Entry | null) => Entry | null) => void; langId: string; target: string | null; onReload: () => Promise<void>;
+/** The editor. The word itself (headword, pronunciation, part of speech) heads it; the other sections follow,
+ *  folded to one line while empty. An index beside the form, or a Sections menu in the word bar on narrow screens, jumps between them. */
+function EntryForm({ dict, entry, setEntry, langId, target, onReload, state }: {
+  dict: Dict; entry: Entry; setEntry: (f: (e: Entry | null) => Entry | null) => void; langId: string; target: string | null; onReload: () => Promise<void>; state: SaveState;
 }) {
   const hidden = new Set(dict.language.settings?.hidden_sections ?? []);
   const sections = ENTRY_SECTIONS.filter(s => !hidden.has(s.key));
-  // open: the sections with something in them, the word and its meanings, and the one asked for
   const [open, setOpen] = useState<Set<string>>(() => new Set(['basic', 'meaning', ...sections.filter(s => sectionFilled(s.key, entry, dict) > 0).map(s => s.key), ...(target ? [target] : [])]));
   const [current, setCurrent] = useState(target ?? 'basic');
   const set = (p: Partial<Entry>) => setEntry(e => (e ? { ...e, ...p } : e));
   const setEty = (p: Partial<Ety>) => setEntry(e => (e ? { ...e, ety: { ...(e.ety ?? {}), ...p } } : e));
   const spell = spellingFor(dict);
   const fieldsIn = (s: Section) => dict.fields.filter(f => f.section === s);
+  const title = (k: string) => ENTRY_SECTIONS.find(s => s.key === k)!.title;
   const jump = (k: string) => {
     setOpen(o => new Set([...o, k])); setCurrent(k);
-    requestAnimationFrame(() => { const el = document.getElementById('sec-' + k); el?.scrollIntoView({ behavior: 'smooth', block: 'start' }); (el?.querySelector('input, textarea, select') as HTMLElement | null)?.focus({ preventScroll: true }); });
+    requestAnimationFrame(() => { const el = document.getElementById('sec-' + k); el?.scrollIntoView({ behavior: 'smooth', block: 'start' }); if (k !== 'basic') (el?.querySelector('.lx-esec-b input, .lx-esec-b textarea, .lx-esec-b select') as HTMLElement | null)?.focus({ preventScroll: true }); });
   };
   useEffect(() => { if (target) jump(target); }, [target]); // eslint-disable-line react-hooks/exhaustive-deps
-  // the index follows the section being read
   useEffect(() => {
     const els = sections.map(s => document.getElementById('sec-' + s.key)).filter(Boolean) as HTMLElement[];
     const io = new IntersectionObserver(list => { const v = list.filter(x => x.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]; if (v) setCurrent(v.target.id.slice(4)); }, { rootMargin: '-120px 0px -60% 0px' });
@@ -228,77 +231,116 @@ function EntryForm({ dict, entry, setEntry, langId, target, onReload }: {
     return () => io.disconnect();
   }, [sections.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const count = (k: string) => sectionFilled(k, entry, dict);
   const summary = (k: string) => {
-    const n = sectionFilled(k, entry, dict);
-    if (k === 'meaning') { const c = entry.senses.filter(x => (x.definition ?? '').trim() || (x.translation ?? '').trim() || (x.gloss ?? '').trim()).length; return c ? `${c} ${c === 1 ? 'sense' : 'senses'}` : 'None yet'; }
-    if (k === 'basic') { const p = entry.prons.find(x => x.ipa.trim()); return p ? '/' + p.ipa.trim().replace(/^\/|\/$/g, '') + '/' : 'No pronunciation yet'; }
-    return n ? `${n} ${n === 1 ? 'item' : 'items'}` : 'Not recorded';
+    const n = count(k);
+    if (k === 'meaning') return n ? `${n} ${n === 1 ? 'sense' : 'senses'}` : 'None yet';
+    if (k === 'usage') { const x = entry.examples.filter(e => e.sentence.trim()).length; return n ? (x ? `${x} ${x === 1 ? 'example' : 'examples'}` : `${n} filled`) : 'None yet'; }
+    if (k === 'morphology') { const f = entry.morph?.forms.filter(x => x.form.trim()).length ?? 0, m = entry.morph?.segments.length ?? 0; return n ? [m && `${m} ${m === 1 ? 'morpheme' : 'morphemes'}`, f && `${f} ${f === 1 ? 'form' : 'forms'}`].filter(Boolean).join(', ') || `${n} links` : 'None yet'; }
+    if (k === 'relationships') return n ? `${n} ${n === 1 ? 'link' : 'links'}` : 'None yet';
+    if (k === 'metadata') return entry.tags.length ? entry.tags.map(t => dict.tags.find(x => x.id === t)?.name).filter(Boolean).join(', ') : n ? 'Notes' : 'None yet';
+    return n ? `${n} filled` : 'Not recorded';
   };
+  const toggle = (k: string) => setOpen(o => { const n = new Set(o); if (n.has(k)) n.delete(k); else n.add(k); return n; });
   const sec = (k: string, body: React.ReactNode) => hidden.has(k) ? null : (
-    <section id={'sec-' + k} className={'lx-esec' + (open.has(k) ? '' : ' closed')} aria-labelledby={'h-' + k}>
+    <section id={'sec-' + k} className={'lx-esec' + (open.has(k) ? '' : ' closed') + (count(k) ? '' : ' empty')} aria-labelledby={'h-' + k}>
       <h2 id={'h-' + k}>
-        <button type="button" aria-expanded={open.has(k)} onClick={() => setOpen(o => { const n = new Set(o); if (n.has(k)) n.delete(k); else n.add(k); return n; })}>
-          <Icon name="chev" /><span>{ENTRY_SECTIONS.find(s => s.key === k)!.title}</span><small>{summary(k)}</small>
+        <button type="button" aria-expanded={open.has(k)} onClick={() => toggle(k)}>
+          <Icon name="chev" /><span>{title(k)}</span><small>{summary(k)}</small>
         </button>
       </h2>
       {open.has(k) && <div className="lx-esec-b">{body}</div>}
     </section>
   );
+  const posName = dict.pos.find(p => p.id === entry.pos)?.name;
+  const ipa0 = entry.prons[0]?.ipa ?? '';
+  const setIpa0 = (v: string) => set({ prons: entry.prons.length ? entry.prons.map((p, i) => (i === 0 ? { ...p, ipa: v } : p)) : [{ ipa: v, label: '', _k: rk() }] });
+  const noHw = !entry.headword.trim();
 
   return (
     <div className="lx-eform">
       <nav className="lx-eindex" aria-label="Sections of the entry">
-        {sections.map(s => { const n = sectionFilled(s.key, entry, dict); return (
+        {sections.map(s => { const n = count(s.key); return (
           <button key={s.key} type="button" className={current === s.key ? 'on' : ''} aria-current={current === s.key ? 'true' : undefined} onClick={() => jump(s.key)}>
             <span>{s.title}</span>{n > 0 && <small>{n}</small>}
           </button>
         ); })}
       </nav>
       <div className="lx-form">
-        {sec('basic', <>
-          <div className="lx-grid2">
-            <label className="w-label span2">Headword<input id="f-headword" className="w-input lx-hwinput lx-serif" value={entry.headword} onChange={e => set({ headword: e.target.value })} maxLength={300} required autoCapitalize="off" autoCorrect="off" spellCheck={false} /></label>
-            <label className="w-label">Alternate spellings<input className="w-input" placeholder="Separate them with commas" value={entry.alt.join(', ')} onChange={e => set({ alt: e.target.value.split(',').map(x => x.trim()).filter((x, i, a) => x || i === a.length - 1) })} onBlur={() => set({ alt: entry.alt.filter(Boolean) })} /></label>
-            <label className="w-label">Transliteration<input className="w-input" value={entry.translit ?? ''} onChange={e => set({ translit: e.target.value })} maxLength={300} /></label>
-            <label className="w-label">Status<select className="w-select" value={entry.status} onChange={e => set({ status: e.target.value as Entry['status'] })}>{STATUSES.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}</select></label>
+        {/* narrow screens: a slim bar that keeps the word in view, with a menu of sections */}
+        <div className="lx-ebar">
+          <span className="lx-ebar-w"><b className="lx-serif">{entry.headword.trim() || 'Untitled'}</b>{ipa0.trim() && <span className="lx-ipa">/{ipa0.trim().replace(/^\/|\/$/g, '')}/</span>}{posName && <i>{posName}</i>}</span>
+          <span className={'lx-savestate s-' + state} aria-hidden>{state === 'saving' ? 'Saving…' : state === 'pending' ? 'Unsaved' : state === 'error' ? 'Not saved' : 'Saved'}</span>
+          <Popover className="lx-ebar-sec" label="Go to a section" align="right" button={<>{title(current)}<Icon name="chev" /></>}>
+            {close => <div className="lx-secmenu">
+              {sections.map(s => { const n = count(s.key); return (
+                <button key={s.key} type="button" className={current === s.key ? 'on' : ''} onClick={() => { close(); jump(s.key); }}><span>{s.title}</span><small>{n ? summary(s.key) : 'Empty'}</small></button>
+              ); })}
+              <hr />
+              <button type="button" onClick={() => { close(); setOpen(new Set(['basic'])); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><span>Fold every section</span></button>
+            </div>}
+          </Popover>
+        </div>
+
+        {/* the word itself */}
+        <section id="sec-basic" className="lx-ident" aria-label="The word">
+          <input id="f-headword" className={'lx-ident-hw lx-serif' + (noHw ? ' bad' : '')} value={entry.headword} onChange={e => set({ headword: e.target.value })} maxLength={300}
+            aria-label="Headword" aria-invalid={noHw || undefined} aria-describedby={noHw ? 'hw-err' : undefined} placeholder="Headword" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+          {noHw && <p id="hw-err" className="lx-fielderr" role="alert">The entry needs a headword before it can be saved.</p>}
+          <div className="lx-ident-row">
+            <label className="lx-if lx-if-ipa"><span>IPA</span>
+              <span className="lx-ipabox"><span aria-hidden>/</span><input className="lx-in lx-ipainput" value={ipa0} onChange={e => setIpa0(e.target.value)} placeholder="ˈompok" maxLength={300} autoCapitalize="off" autoCorrect="off" spellCheck={false} /><span aria-hidden>/</span></span>
+              {spell && entry.headword.trim() && spell(entry.headword) !== ipa0.trim() && <button type="button" className="lx-addlink" onClick={() => setIpa0(spell(entry.headword))} title="Make the IPA from the spelling rules">From spelling: /{spell(entry.headword)}/</button>}
+            </label>
+            {!hidden.has('grammar') && <label className="lx-if"><span>Part of speech</span>
+              <select className="lx-in" value={entry.pos ?? ''} onChange={e => set({ pos: e.target.value || null })}><option value="">—</option>{dict.pos.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
+            </label>}
+            {!hidden.has('grammar') && <div className="lx-if"><span>Word class</span><ClassPicker dict={dict} value={entry.cls} onChange={cls => set({ cls })} editable bare /></div>}
+            <label className="lx-if"><span>Status</span>
+              <select className="lx-in" value={entry.status} onChange={e => set({ status: e.target.value as Entry['status'] })}>{STATUSES.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}</select>
+            </label>
           </div>
-          <div className="lx-sub">Pronunciations</div>
-          <ListEditor items={entry.prons} onChange={prons => set({ prons })} blank={{ ipa: '', label: '' }} addLabel="Add a pronunciation" render={(p, put) => <>
-            <input className="w-input lx-ipainput" value={p.ipa} onChange={e => put({ ipa: e.target.value })} placeholder="IPA, e.g. ˈsuvan" aria-label="IPA" maxLength={300} autoCapitalize="off" autoCorrect="off" spellCheck={false} />
-            {spell && entry.headword.trim() && <button type="button" className="w-btn sm" title="Make the IPA from the spelling rules on the Pronunciation page" onClick={() => put({ ipa: spell(entry.headword) })}>From spelling</button>}
-            <input className="w-input" value={p.label ?? ''} onChange={e => put({ label: e.target.value })} placeholder="Label: dialect, register… (optional)" aria-label="Label" maxLength={80} />
-            <Audio lang={langId} entryId={entry.id ?? null} pron={p} editable />
-          </>} />
-          {entry.prons.length === 0 && spell && entry.headword.trim() && <button type="button" className="w-btn sm" onClick={() => set({ prons: [{ ipa: spell(entry.headword), label: '' }] })}>Add the pronunciation from the spelling: /{spell(entry.headword)}/</button>}
-          <Fields defs={fieldsIn('basic')} entry={entry} set={set} />
-        </>)}
+          <div className="lx-props lx-ident-more">
+            <Prop label="Romanization"><input className="lx-in" value={entry.translit ?? ''} onChange={e => set({ translit: e.target.value })} maxLength={300} placeholder="Transliteration or transcription" /></Prop>
+            <Prop label="Other spellings"><input className="lx-in" placeholder="Separate them with commas" value={entry.alt.join(', ')} onChange={e => set({ alt: e.target.value.split(',').map(x => x.trim()).filter((x, i, a) => x || i === a.length - 1) })} onBlur={() => set({ alt: entry.alt.filter(Boolean) })} /></Prop>
+            <FieldProps defs={fieldsIn('basic')} entry={entry} set={set} />
+          </div>
+          <PronList prons={entry.prons} onChange={prons => set({ prons })} langId={langId} entryId={entry.id ?? null} />
+        </section>
 
         {sec('meaning', <>
-          <ListEditor items={entry.senses} onChange={senses => set({ senses })} blank={{}} addLabel="Add a sense" numbered render={(s, put) => <SenseEditor s={s} put={put} />} />
-          <Fields defs={fieldsIn('meaning')} entry={entry} set={set} />
+          <ol className="lx-dl">
+            {entry.senses.map((s, i) => (
+              <SenseRow key={s._k ?? s.id ?? 'n' + i} n={i + 1} s={s} total={entry.senses.length}
+                put={p => set({ senses: entry.senses.map((x, k) => (k === i ? { ...x, ...p } : x)) })}
+                move={d => set({ senses: swap(entry.senses, i, d) })}
+                remove={() => set({ senses: entry.senses.length > 1 ? entry.senses.filter((_, k) => k !== i) : [{ _k: rk() }] })} />
+            ))}
+          </ol>
+          <button type="button" className="lx-addlink" onClick={() => set({ senses: [...entry.senses, { _k: rk() }] })}><Icon name="plus" />Add a sense</button>
+          <FieldProps defs={fieldsIn('meaning')} entry={entry} set={set} boxed />
         </>)}
 
         {sec('grammar', <>
-          <div className="lx-grid2">
-            <label className="w-label">Part of speech
-              <select className="w-select" value={entry.pos ?? ''} onChange={e => set({ pos: e.target.value || null })}><option value="">—</option>{dict.pos.map(p => <option key={p.id} value={p.id}>{p.name}{p.abbr ? ` (${p.abbr})` : ''}</option>)}</select>
-            </label>
-            <ClassPicker dict={dict} value={entry.cls} onChange={cls => set({ cls })} editable />
+          <div className="lx-props">
+            <Prop label="Part of speech"><select className="lx-in" value={entry.pos ?? ''} onChange={e => set({ pos: e.target.value || null })}><option value="">—</option>{dict.pos.map(p => <option key={p.id} value={p.id}>{p.name}{p.abbr ? ` (${p.abbr})` : ''}</option>)}</select></Prop>
+            <Prop label="Word class" div><ClassPicker dict={dict} value={entry.cls} onChange={cls => set({ cls })} editable bare /></Prop>
+            <FieldProps defs={fieldsIn('grammar')} entry={entry} set={set} />
           </div>
-          <Fields defs={fieldsIn('grammar')} entry={entry} set={set} />
-          <p className="lx-hint">Properties such as gender, noun class, animacy or countability are this language’s own fields: add them in <Link href={`/l/${langId}/settings#fields`}>Language settings</Link>, with the parts of speech. No category is assumed.</p>
+          <p className="lx-hint">No grammatical category is assumed. Gender, noun class, animacy, countability or anything this language has are its own fields: <Link href={`/l/${langId}/settings#fields`}>add them in Language settings</Link>, and they appear here.</p>
         </>)}
 
         {sec('usage', <>
-          <ListEditor items={entry.examples} onChange={examples => set({ examples })} blank={{ sentence: '' }} addLabel="Add an example" numbered render={(x, put) => (
-            <div className="lx-sense">
-              <label className="w-label">Sentence<input className="w-input lx-serif" value={x.sentence} onChange={e => put({ sentence: e.target.value })} maxLength={2000} /></label>
-              <label className="w-label">Word-by-word gloss<input className="w-input mono" value={x.gloss ?? ''} onChange={e => put({ gloss: e.target.value })} placeholder="river flow-PRS" maxLength={2000} autoCapitalize="off" /></label>
-              <label className="w-label">Translation<input className="w-input" value={x.translation ?? ''} onChange={e => put({ translation: e.target.value })} maxLength={2000} /></label>
-              <label className="w-label">Usage notes<input className="w-input" value={x.notes ?? ''} onChange={e => put({ notes: e.target.value })} maxLength={2000} /></label>
-            </div>
-          )} />
-          <Fields defs={fieldsIn('usage')} entry={entry} set={set} />
+          <ol className="lx-dl">
+            {entry.examples.map((x, i) => (
+              <ExampleRow key={x._k ?? x.id ?? 'n' + i} n={i + 1} x={x} total={entry.examples.length}
+                put={p => set({ examples: entry.examples.map((y, k) => (k === i ? { ...y, ...p } : y)) })}
+                move={d => set({ examples: swap(entry.examples, i, d) })}
+                remove={() => set({ examples: entry.examples.filter((_, k) => k !== i) })} />
+            ))}
+          </ol>
+          <button type="button" className="lx-addlink" onClick={() => set({ examples: [...entry.examples, { sentence: '', _k: rk() }] })}><Icon name="plus" />Add an example</button>
+          <FieldProps defs={fieldsIn('usage')} entry={entry} set={set} boxed />
         </>)}
 
         {sec('morphology', <>
@@ -307,113 +349,175 @@ function EntryForm({ dict, entry, setEntry, langId, target, onReload }: {
           <Relationships entry={entry} dict={dict} langId={langId} editable onChanged={onReload} only="morph" />
         </>)}
 
-        {sec('etymology', <EtymologyForm ety={entry.ety ?? {}} setEty={setEty} langId={langId} sourceHeadword={entry.source_entry_headword ?? null} />)}
+        {sec('etymology', <EtymologyForm ety={entry.ety ?? {}} setEty={setEty} langId={langId} sourceHeadword={entry.source_entry_headword ?? null} headword={entry.headword} />)}
 
         {sec('relationships', <Relationships entry={entry} dict={dict} langId={langId} editable onChanged={onReload} only="other" />)}
 
-        {sec('metadata', <>
-          <TagPicker dict={dict} value={entry.tags} onChange={tags => set({ tags })} editable />
-          <label className="w-label">Notes<textarea className="w-input" rows={3} value={entry.notes ?? ''} onChange={e => set({ notes: e.target.value })} maxLength={20000} /></label>
-          <Fields defs={fieldsIn('metadata')} entry={entry} set={set} />
-        </>)}
+        {sec('metadata', <div className="lx-props">
+          <Prop label="Tags" div><TagPicker dict={dict} value={entry.tags} onChange={tags => set({ tags })} editable /></Prop>
+          <Prop label="Notes"><AutoText className="lx-in" value={entry.notes ?? ''} onChange={v => set({ notes: v })} maxLength={20000} placeholder="Anything else about this word" /></Prop>
+          <FieldProps defs={fieldsIn('metadata')} entry={entry} set={set} />
+        </div>)}
         {hidden.size > 0 && <p className="lx-hint">Some sections are hidden for this language. <Link href={`/l/${langId}/settings#sections`}>Choose sections</Link></p>}
       </div>
     </div>
   );
 }
 
-/** One sense: the definition and translation, with the gloss, usage label and context a tap away. */
-function SenseEditor({ s, put }: { s: Sense; put: (p: Partial<Sense>) => void }) {
-  const [more, setMore] = useState(!!((s.gloss ?? '').trim() || (s.usage ?? '').trim() || (s.context ?? '').trim()));
+const swap = <T,>(a: T[], i: number, d: -1 | 1): T[] => { const j = i + d; if (j < 0 || j >= a.length) return a; const b = [...a]; [b[i], b[j]] = [b[j], b[i]]; return b; };
+
+/** a labelled row of a property sheet: the label beside the value on wide screens, above it on phones */
+function Prop({ label, children, div, hint }: { label: React.ReactNode; children: React.ReactNode; div?: boolean; hint?: string }) {
+  const body = <><span className="lx-prop-l" title={hint}>{label}</span><span className="lx-prop-v">{children}</span></>;
+  return div ? <div className="lx-prop">{body}</div> : <label className="lx-prop">{body}</label>;
+}
+
+/** a text box that grows with its text */
+function AutoText({ value, onChange, className, maxLength, placeholder, min = 1, label }: { value: string; onChange: (v: string) => void; className?: string; maxLength?: number; placeholder?: string; min?: number; label?: string }) {
+  const lines = value.split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 64)), 0);
+  return <textarea className={className} value={value} onChange={e => onChange(e.target.value)} rows={Math.min(14, Math.max(min, lines))} maxLength={maxLength} placeholder={placeholder} aria-label={label} />;
+}
+
+/** move up, move down, remove: the same three on every row */
+function RowActs({ i, total, move, remove, what }: { i: number; total: number; move: (d: -1 | 1) => void; remove: () => void; what: string }) {
   return (
-    <div className="lx-sense">
-      <label className="w-label">Definition<textarea className="w-input" rows={Math.min(6, Math.max(1, Math.ceil((s.definition ?? '').length / 70)))} value={s.definition ?? ''} onChange={e => put({ definition: e.target.value })} maxLength={4000} /></label>
-      <label className="w-label">English translation<input className="w-input" value={s.translation ?? ''} onChange={e => put({ translation: e.target.value })} maxLength={1000} placeholder="A short equivalent, e.g. river" /></label>
-      {more ? (
-        <div className="lx-grid3">
-          <label className="w-label">Gloss<input className="w-input mono" value={s.gloss ?? ''} onChange={e => put({ gloss: e.target.value })} placeholder="river.N" maxLength={200} autoCapitalize="off" /></label>
-          <label className="w-label">Usage label<input className="w-input" value={s.usage ?? ''} onChange={e => put({ usage: e.target.value })} placeholder="poetic, archaic…" maxLength={200} /></label>
-          <label className="w-label">Context<input className="w-input" value={s.context ?? ''} onChange={e => put({ context: e.target.value })} placeholder="Where or how this sense is used" maxLength={1000} /></label>
-        </div>
-      ) : <button type="button" className="d-linkbtn lx-sense-more" onClick={() => setMore(true)}>Add a gloss, usage label or context</button>}
-    </div>
+    <span className="lx-rowacts">
+      <button type="button" className="w-icon sm" disabled={i === 0} onClick={() => move(-1)} aria-label={`Move ${what} ${i + 1} up`}><span aria-hidden>↑</span></button>
+      <button type="button" className="w-icon sm" disabled={i === total - 1} onClick={() => move(1)} aria-label={`Move ${what} ${i + 1} down`}><span aria-hidden>↓</span></button>
+      <button type="button" className="w-icon sm" onClick={remove} aria-label={`Remove ${what} ${i + 1}`}><Icon name="close" /></button>
+    </span>
   );
 }
 
-/* ── repeating rows (senses, pronunciations, examples, forms) with reorder and remove ── */
-function ListEditor<T>({ items, onChange, blank, render, addLabel, numbered }: { items: T[]; onChange: (v: T[]) => void; blank: T; render: (it: T, put: (p: Partial<T>) => void) => React.ReactNode; addLabel: string; numbered?: boolean }) {
-  const put = (i: number) => (p: Partial<T>) => onChange(items.map((x, k) => (k === i ? { ...x, ...p } : x)));
-  const mv = (i: number, d: -1 | 1) => { const a = [...items]; [a[i], a[i + d]] = [a[i + d], a[i]]; onChange(a); };
+/** One sense in the definition list: the definition, its English translation, and a gloss, usage label and context once added. */
+function SenseRow({ n, s, total, put, move, remove }: { n: number; s: Sense; total: number; put: (p: Partial<Sense>) => void; move: (d: -1 | 1) => void; remove: () => void }) {
+  const filled = (k: 'gloss' | 'usage' | 'context') => !!(s[k] ?? '').trim();
+  const [shown, setShown] = useState<Set<string>>(() => new Set((['gloss', 'usage', 'context'] as const).filter(filled)));
+  const [fresh, setFresh] = useState<string | null>(null);   // the field just added: it takes the cursor as it appears
+  const show = (k: string) => { setShown(x => new Set([...x, k])); setFresh(k); };
+  const opt: [key: 'gloss' | 'usage' | 'context', label: string, ph: string, cls?: string][] = [['gloss', 'Gloss', 'river.N', 'mono'], ['usage', 'Usage label', 'poetic, archaic…'], ['context', 'Context', 'Where or how this sense is used']];
   return (
-    <div className="lx-list">
-      {items.map((it, i) => (
-        <div className="lx-li" key={i}>
-          {numbered && <span className="lx-num">{i + 1}</span>}
-          <div className="lx-li-b">{render(it, put(i))}</div>
-          <div className="lx-li-acts">
-            <button type="button" className="w-icon sm" disabled={i === 0} onClick={() => mv(i, -1)} aria-label="Move up">↑</button>
-            <button type="button" className="w-icon sm" disabled={i === items.length - 1} onClick={() => mv(i, 1)} aria-label="Move down">↓</button>
-            <button type="button" className="w-icon sm" onClick={() => onChange(items.filter((_, k) => k !== i))} aria-label="Remove"><Icon name="close" /></button>
-          </div>
+    <li className="lx-dl-i">
+      <span className="lx-dl-n" aria-hidden>{n}</span>
+      <div className="lx-dl-b">
+        <AutoText className="lx-in lx-dl-def" value={s.definition ?? ''} onChange={v => put({ definition: v })} maxLength={4000} placeholder={n === 1 ? 'Definition' : 'Another meaning'} label={`Definition ${n}`} />
+        <div className="lx-dl-props">
+          <label className="lx-mini"><span>English</span><input className="lx-in" value={s.translation ?? ''} onChange={e => put({ translation: e.target.value })} maxLength={1000} placeholder="short equivalent" /></label>
+          {opt.filter(([k]) => shown.has(k) || filled(k)).map(([k, l, ph, c]) => (
+            <label key={k} className={'lx-mini' + (k === 'context' ? ' wide' : '')}><span>{l}</span><input id={`s${n}-${k}`} autoFocus={fresh === k} className={'lx-in' + (c ? ' ' + c : '')} value={s[k] ?? ''} onChange={e => put({ [k]: e.target.value })} maxLength={k === 'context' ? 1000 : 200} placeholder={ph} /></label>
+          ))}
+          {opt.some(([k]) => !shown.has(k) && !filled(k)) && <span className="lx-dl-add">{opt.filter(([k]) => !shown.has(k) && !filled(k)).map(([k, l]) => <button key={k} type="button" className="lx-addlink sm" onClick={() => show(k)}>+ {l}</button>)}</span>}
+        </div>
+      </div>
+      <RowActs i={n - 1} total={total} move={move} remove={remove} what="sense" />
+    </li>
+  );
+}
+
+/** One example: the sentence, its word-by-word gloss and translation, and notes once added. */
+function ExampleRow({ n, x, total, put, move, remove }: { n: number; x: Example; total: number; put: (p: Partial<Example>) => void; move: (d: -1 | 1) => void; remove: () => void }) {
+  const [notes, setNotes] = useState(!!(x.notes ?? '').trim());
+  return (
+    <li className="lx-dl-i">
+      <span className="lx-dl-n" aria-hidden>{n}</span>
+      <div className="lx-dl-b">
+        <AutoText className="lx-in lx-serif lx-dl-def" value={x.sentence} onChange={v => put({ sentence: v })} maxLength={2000} placeholder="Sentence in the language" label={`Example ${n}`} />
+        <input className="lx-in mono lx-dl-line" value={x.gloss ?? ''} onChange={e => put({ gloss: e.target.value })} placeholder="word-by-word gloss: river flow-PRS" maxLength={2000} autoCapitalize="off" aria-label={`Gloss of example ${n}`} />
+        <input className="lx-in lx-dl-line" value={x.translation ?? ''} onChange={e => put({ translation: e.target.value })} placeholder="Translation" maxLength={2000} aria-label={`Translation of example ${n}`} />
+        {notes || (x.notes ?? '').trim() ? <input className="lx-in lx-dl-line" value={x.notes ?? ''} onChange={e => put({ notes: e.target.value })} placeholder="Usage notes" maxLength={2000} aria-label={`Notes on example ${n}`} autoFocus={notes && !(x.notes ?? '').trim()} />
+          : <span className="lx-dl-add"><button type="button" className="lx-addlink sm" onClick={() => setNotes(true)}>+ Notes</button></span>}
+      </div>
+      <RowActs i={n - 1} total={total} move={move} remove={remove} what="example" />
+    </li>
+  );
+}
+
+/** Pronunciations: the first is the one shown with the word (its IPA is typed in the word block); each can have a label and a recording. */
+function PronList({ prons, onChange, langId, entryId }: { prons: Entry['prons']; onChange: (p: Entry['prons']) => void; langId: string; entryId: string | null }) {
+  const put = (i: number, p: Partial<Entry['prons'][number]>) => onChange(prons.map((x, k) => (k === i ? { ...x, ...p } : x)));
+  if (!prons.length || !prons[0].ipa.trim()) return null;
+  return (
+    <div className="lx-prons">
+      {prons.map((p, i) => (
+        <div key={p._k ?? p.id ?? 'n' + i} className="lx-prow">
+          {i === 0 ? <span className="lx-prow-ipa"><span className="lx-ipa">/{p.ipa.trim().replace(/^\/|\/$/g, '')}/</span><small>main</small></span>
+            : <span className="lx-ipabox"><span aria-hidden>/</span><input className="lx-in lx-ipainput" value={p.ipa} onChange={e => put(i, { ipa: e.target.value })} placeholder="IPA" aria-label={`Pronunciation ${i + 1}`} maxLength={300} autoCapitalize="off" autoCorrect="off" spellCheck={false} /><span aria-hidden>/</span></span>}
+          <input className="lx-in lx-prow-l" value={p.label ?? ''} onChange={e => put(i, { label: e.target.value })} placeholder="Label: dialect, register…" aria-label={`Label of pronunciation ${i + 1}`} maxLength={80} />
+          <Audio lang={langId} entryId={entryId} pron={p} editable />
+          {i > 0 && <span className="lx-rowacts">
+            <button type="button" className="w-icon sm" onClick={() => onChange([p, ...prons.filter((_, k) => k !== i)])} aria-label={`Make pronunciation ${i + 1} the main one`} title="Make it the main pronunciation"><span aria-hidden>↑</span></button>
+            <button type="button" className="w-icon sm" onClick={() => onChange(prons.filter((_, k) => k !== i))} aria-label={`Remove pronunciation ${i + 1}`}><Icon name="close" /></button>
+          </span>}
         </div>
       ))}
-      <button type="button" className="w-btn sm" onClick={() => onChange([...items, { ...blank }])}><Icon name="plus" />{addLabel}</button>
+      <button type="button" className="lx-addlink" onClick={() => onChange([...prons, { ipa: '', label: '', _k: rk() }])}><Icon name="plus" />Add another pronunciation</button>
     </div>
   );
 }
 
-/* ── custom fields, rendered by kind ── */
-function Fields({ defs, entry, set }: { defs: FieldDef[]; entry: Entry; set: (p: Partial<Entry>) => void }) {
+/* ── custom fields: the language's own properties, as rows of the property sheet, by kind ── */
+function FieldProps({ defs, entry, set, boxed }: { defs: FieldDef[]; entry: Entry; set: (p: Partial<Entry>) => void; boxed?: boolean }) {
   if (!defs.length) return null;
   const put = (id: string, v: unknown) => set({ fields: { ...entry.fields, [id]: v } });
-  return (
-    <div className="lx-grid2 lx-fields">
-      {defs.map(f => {
-        const v = entry.fields[f.id];
-        const lbl = <>{f.name}{f.description && <small title={f.description}> ⓘ</small>}</>;
-        switch (f.kind) {
-          case 'longtext': return <label key={f.id} className="w-label span2">{lbl}<textarea className="w-input" rows={2} value={String(v ?? '')} onChange={e => put(f.id, e.target.value)} /></label>;
-          case 'number': return <label key={f.id} className="w-label">{lbl}<input className="w-input" type="number" value={v == null ? '' : String(v)} onChange={e => put(f.id, e.target.value === '' ? null : Number(e.target.value))} /></label>;
-          case 'choice': return <label key={f.id} className="w-label">{lbl}<select className="w-select" value={String(v ?? '')} onChange={e => put(f.id, e.target.value || null)}><option value="">—</option>{f.options.map(o => <option key={o}>{o}</option>)}</select></label>;
-          case 'multichoice': {
-            const arr = Array.isArray(v) ? (v as string[]) : [];
-            return <fieldset key={f.id} className="w-label lx-multi"><legend>{lbl}</legend>{f.options.map(o => <label key={o}><input type="checkbox" checked={arr.includes(o)} onChange={e => put(f.id, e.target.checked ? [...arr, o] : arr.filter(x => x !== o))} />{o}</label>)}</fieldset>;
-          }
-          case 'boolean': return <label key={f.id} className="w-label lx-check"><input type="checkbox" checked={v === true} onChange={e => put(f.id, e.target.checked)} />{lbl}</label>;
-          case 'date': return <label key={f.id} className="w-label">{lbl}<input className="w-input" type="date" value={String(v ?? '')} onChange={e => put(f.id, e.target.value || null)} /></label>;
-          case 'url': return <label key={f.id} className="w-label">{lbl}<input className="w-input" type="url" value={String(v ?? '')} onChange={e => put(f.id, e.target.value || null)} placeholder="https://" /></label>;
-          default: return <label key={f.id} className="w-label">{lbl}<input className="w-input" value={String(v ?? '')} onChange={e => put(f.id, e.target.value || null)} /></label>;
-        }
-      })}
-    </div>
-  );
+  const rows = defs.map(f => {
+    const v = entry.fields[f.id];
+    const lbl = <>{f.name}{f.description && <small title={f.description}> ⓘ</small>}</>;
+    switch (f.kind) {
+      case 'longtext': return <Prop key={f.id} label={lbl} hint={f.description ?? undefined}><AutoText className="lx-in" value={String(v ?? '')} onChange={x => put(f.id, x)} /></Prop>;
+      case 'number': return <Prop key={f.id} label={lbl}><input className="lx-in" type="number" inputMode="decimal" value={v == null ? '' : String(v)} onChange={e => put(f.id, e.target.value === '' ? null : Number(e.target.value))} /></Prop>;
+      case 'choice': return <Prop key={f.id} label={lbl}><select className="lx-in" value={String(v ?? '')} onChange={e => put(f.id, e.target.value || null)}><option value="">—</option>{f.options.map(o => <option key={o}>{o}</option>)}</select></Prop>;
+      case 'multichoice': {
+        const arr = Array.isArray(v) ? (v as string[]) : [];
+        return <Prop key={f.id} label={lbl} div><span className="lx-chips" role="group" aria-label={f.name}>{f.options.map(o => (
+          <button key={o} type="button" className={'lx-chip' + (arr.includes(o) ? ' on' : '')} aria-pressed={arr.includes(o)} onClick={() => put(f.id, arr.includes(o) ? arr.filter(x => x !== o) : [...arr, o])}>{o}</button>
+        ))}</span></Prop>;
+      }
+      case 'boolean': return <Prop key={f.id} label={lbl}><span className="lx-check"><input type="checkbox" checked={v === true} onChange={e => put(f.id, e.target.checked)} />{v === true ? 'Yes' : 'No'}</span></Prop>;
+      case 'date': return <Prop key={f.id} label={lbl}><input className="lx-in" type="date" value={String(v ?? '')} onChange={e => put(f.id, e.target.value || null)} /></Prop>;
+      case 'url': return <Prop key={f.id} label={lbl}><input className="lx-in" type="url" value={String(v ?? '')} onChange={e => put(f.id, e.target.value || null)} placeholder="https://" /></Prop>;
+      default: return <Prop key={f.id} label={lbl}><input className="lx-in" value={String(v ?? '')} onChange={e => put(f.id, e.target.value || null)} /></Prop>;
+    }
+  });
+  return boxed ? <div className="lx-props lx-props-after">{rows}</div> : <>{rows}</>;
 }
 
-function EtymologyForm({ ety, setEty, langId, sourceHeadword }: { ety: Ety; setEty: (p: Partial<Ety>) => void; langId: string; sourceHeadword: string | null }) {
+function EtymologyForm({ ety, setEty, langId, sourceHeadword, headword }: { ety: Ety; setEty: (p: Partial<Ety>) => void; langId: string; sourceHeadword: string | null; headword: string }) {
+  const forms = ety.forms ?? [];
+  const putForm = (i: number, p: Partial<{ form: string; label?: string }>) => setEty({ forms: forms.map((f, k) => (k === i ? { ...f, ...p } : f)) });
   return (
     <>
-      <div className="lx-grid2">
-        <label className="w-label">Original root or etymon<input className="w-input lx-serif" value={ety.origin ?? ''} onChange={e => setEty({ origin: e.target.value })} placeholder="e.g. *suba" maxLength={300} /></label>
-        <label className="w-label">Source language<input className="w-input" value={ety.source_language ?? ''} onChange={e => setEty({ source_language: e.target.value })} maxLength={120} /></label>
+      <div className="lx-props">
+        <Prop label="Root or etymon" hint="A reconstructed or older form, such as *suba"><input className="lx-in lx-serif" value={ety.origin ?? ''} onChange={e => setEty({ origin: e.target.value })} placeholder="*suba" maxLength={300} /></Prop>
+        <Prop label="Source language"><input className="lx-in" value={ety.source_language ?? ''} onChange={e => setEty({ source_language: e.target.value })} placeholder="Proto-Veshic, Old Tarn…" maxLength={120} /></Prop>
+        <Prop label="Source entry" div><EntryPick langId={langId} label="Source entry" bare value={ety.source_entry ?? null} valueLabel={sourceHeadword} onChange={id => setEty({ source_entry: id })} /></Prop>
+        <Prop label="Borrowing"><input className="lx-in" value={ety.borrowing ?? ''} onChange={e => setEty({ borrowing: e.target.value })} placeholder="From where, when and how it was borrowed" maxLength={2000} /></Prop>
       </div>
-      <EntryPick langId={langId} label="Source entry (in this language or another language of the project)" value={ety.source_entry ?? null} valueLabel={sourceHeadword}
-        onChange={(id) => setEty({ source_entry: id })} />
-      <label className="w-label">Borrowing<input className="w-input" value={ety.borrowing ?? ''} onChange={e => setEty({ borrowing: e.target.value })} placeholder="From where, when and how it was borrowed" maxLength={2000} /></label>
       <div className="lx-sub">Historical forms, oldest first</div>
-      <ListEditor items={ety.forms ?? []} onChange={forms => setEty({ forms })} blank={{ form: '', label: '' }} addLabel="Add a historical form" render={(f, put) => <>
-        <input className="w-input lx-serif" value={f.form} onChange={e => put({ form: e.target.value })} placeholder="Form" aria-label="Form" maxLength={300} />
-        <input className="w-input" value={f.label ?? ''} onChange={e => put({ label: e.target.value })} placeholder="Stage or date" aria-label="Stage" maxLength={120} />
-      </>} />
-      <label className="w-label">Sound change history<textarea className="w-input mono" rows={3} value={ety.sound_changes ?? ''} onChange={e => setEty({ sound_changes: e.target.value })} maxLength={4000} /></label>
-      <label className="w-label">Semantic development<textarea className="w-input" rows={2} value={ety.semantic ?? ''} onChange={e => setEty({ semantic: e.target.value })} maxLength={4000} /></label>
-      <label className="w-label">Notes<textarea className="w-input" rows={2} value={ety.notes ?? ''} onChange={e => setEty({ notes: e.target.value })} maxLength={4000} /></label>
-      <p className="lx-hint">Leave everything empty when the origin is unknown.</p>
+      {forms.length > 0 && (
+        <ol className="lx-hforms">
+          {forms.map((f, i) => (
+            <li key={i}>
+              <input className="lx-in lx-serif" value={f.form} onChange={e => putForm(i, { form: e.target.value })} placeholder="Form" aria-label={`Historical form ${i + 1}`} maxLength={300} />
+              <input className="lx-in" value={f.label ?? ''} onChange={e => putForm(i, { label: e.target.value })} placeholder="Stage or date" aria-label={`Stage of form ${i + 1}`} maxLength={120} />
+              <RowActs i={i} total={forms.length} move={d => setEty({ forms: swap(forms, i, d) })} remove={() => setEty({ forms: forms.filter((_, k) => k !== i) })} what="form" />
+            </li>
+          ))}
+        </ol>
+      )}
+      {forms.some(f => f.form.trim()) && <p className="lx-v-chain lx-chainprev" aria-label="Development">{forms.filter(f => f.form.trim()).map((f, i) => <span key={i}><span className="lx-serif">{f.form}</span><span className="lx-v-arrow" aria-hidden> &gt; </span></span>)}<span className="lx-serif">{headword}</span></p>}
+      <button type="button" className="lx-addlink" onClick={() => setEty({ forms: [...forms, { form: '', label: '' }] })}><Icon name="plus" />Add a historical form</button>
+      <div className="lx-props lx-props-after">
+        <Prop label="Sound changes"><AutoText className="lx-in mono" value={ety.sound_changes ?? ''} onChange={v => setEty({ sound_changes: v })} maxLength={4000} placeholder="The changes from the oldest form to this one" /></Prop>
+        <Prop label="Semantic development"><AutoText className="lx-in" value={ety.semantic ?? ''} onChange={v => setEty({ semantic: v })} maxLength={4000} placeholder="How the meaning changed" /></Prop>
+        <Prop label="Notes"><AutoText className="lx-in" value={ety.notes ?? ''} onChange={v => setEty({ notes: v })} maxLength={4000} /></Prop>
+      </div>
+      <p className="lx-hint">Leave it empty when the origin is unknown. Words derived by sound changes fill this in themselves.</p>
     </>
   );
 }
 
 /** Finds an entry by headword or definition, in this language and the other languages of its project. */
-function EntryPick({ langId, label, value, valueLabel, onChange, exclude }: { langId: string; label: string; value: string | null; valueLabel: string | null; onChange: (id: string | null, headword: string | null) => void; exclude?: string }) {
+function EntryPick({ langId, label, value, valueLabel, onChange, exclude, bare }: { langId: string; label: string; value: string | null; valueLabel: string | null; onChange: (id: string | null, headword: string | null) => void; exclude?: string; bare?: boolean }) {
   const [q, setQ] = useState('');
   const [res, setRes] = useState<Awaited<ReturnType<typeof findEntries>>>([]);
   const [chosen, setChosen] = useState<string | null>(valueLabel);
@@ -425,13 +529,13 @@ function EntryPick({ langId, label, value, valueLabel, onChange, exclude }: { la
     t.current = setTimeout(() => { findEntries(langId, q).then(r => setRes(r.filter(x => x.id !== exclude)), () => setRes([])); }, 180);
   }, [q, langId, exclude]);
   return (
-    <div className="w-label lx-pick">
-      <span>{label}</span>
+    <div className={bare ? 'lx-pick' : 'w-label lx-pick'}>
+      {!bare && <span>{label}</span>}
       {value ? (
         <span className="lx-picked"><b>{chosen ?? 'Linked entry'}</b><button type="button" className="d-linkbtn" onClick={() => { onChange(null, null); setChosen(null); }}>Remove</button></span>
       ) : (
         <>
-          <input className="w-input" value={q} onChange={e => setQ(e.target.value)} placeholder="Type to find an entry…" aria-label={label} />
+          <input className="w-input lx-in" value={q} onChange={e => setQ(e.target.value)} placeholder="Type to find an entry…" aria-label={label} />
           {res.length > 0 && (
             <ul className="lx-pick-res" role="listbox">
               {res.map(r => (
@@ -479,8 +583,8 @@ function Relationships({ entry, dict, langId, editable, onChanged, only }: { ent
         <div className="lx-reladd">
           <select className="w-select" value={kind} onChange={e => setKind(e.target.value)} aria-label="Kind of relationship">{choices.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}</select>
           {target ? <span className="lx-picked"><b>{target.h}</b><button type="button" className="d-linkbtn" onClick={() => setTarget(null)}>Change</button></span>
-            : <EntryPick langId={langId} label="Entry" value={null} valueLabel={null} exclude={entry.id} onChange={(id, h) => id && setTarget({ id, h: h ?? '' })} />}
-          <input className="w-input" value={note} onChange={e => setNote(e.target.value)} placeholder="Note (optional)" aria-label="Note" maxLength={1000} />
+            : <EntryPick langId={langId} label="Entry to link" bare value={null} valueLabel={null} exclude={entry.id} onChange={(id, h) => id && setTarget({ id, h: h ?? '' })} />}
+          <input className="w-input lx-in" value={note} onChange={e => setNote(e.target.value)} placeholder="Note (optional)" aria-label="Note" maxLength={1000} />
           <button type="button" className="w-btn primary sm" disabled={!target} onClick={async () => {
             if (!target) return;
             const [k, custom] = kind.includes(':') ? kind.split(':') : [kind, null];
@@ -495,7 +599,7 @@ function Relationships({ entry, dict, langId, editable, onChanged, only }: { ent
 }
 
 /* a word class, chosen from the language's classes or made here */
-function ClassPicker({ dict, value, onChange, editable }: { dict: Dict; value: string | null; onChange: (v: string | null) => void; editable: boolean }) {
+function ClassPicker({ dict, value, onChange, editable, bare }: { dict: Dict; value: string | null; onChange: (v: string | null) => void; editable: boolean; bare?: boolean }) {
   const { update } = useDict();
   const toast = useToast();
   const [adding, setAdding] = useState(false);
@@ -511,8 +615,8 @@ function ClassPicker({ dict, value, onChange, editable }: { dict: Dict; value: s
     } catch (x) { toast({ kind: 'error', text: (x as Error).message }); }
   }
   return (
-    <div className="w-label">
-      <span>Word class</span>
+    <div className={bare ? 'lx-classpick' : 'w-label'}>
+      {!bare && <span>Word class</span>}
       {adding ? (
         <form className="lx-row" onSubmit={e => { e.preventDefault(); void create(); }}>
           <input className="w-input" autoFocus value={name} onChange={e => setName(e.target.value)} placeholder="New word class, e.g. animate" aria-label="New word class" maxLength={60} />
@@ -520,7 +624,7 @@ function ClassPicker({ dict, value, onChange, editable }: { dict: Dict; value: s
           <button type="button" className="w-btn sm" onClick={() => { setAdding(false); setName(''); }}>Cancel</button>
         </form>
       ) : (
-        <select className="w-select" value={value ?? ''} disabled={!editable} onChange={e => { if (e.target.value === '+new') setAdding(true); else onChange(e.target.value || null); }} aria-label="Word class">
+        <select className={bare ? 'lx-in' : 'w-select'} value={value ?? ''} disabled={!editable} onChange={e => { if (e.target.value === '+new') setAdding(true); else onChange(e.target.value || null); }} aria-label="Word class">
           <option value="">—</option>
           {dict.classes.map(c => <option key={c.id} value={c.id}>{c.symbol ? c.symbol + ' ' : ''}{c.name}</option>)}
           {editable && <option value="+new">New word class…</option>}
@@ -530,30 +634,51 @@ function ClassPicker({ dict, value, onChange, editable }: { dict: Dict; value: s
   );
 }
 
+/** Tags: the entry's tags as chips; type to find one of the language's tags, or make a new one. */
 function TagPicker({ dict, value, onChange, editable }: { dict: Dict; value: string[]; onChange: (v: string[]) => void; editable: boolean }) {
   const { update } = useDict();
   const toast = useToast();
-  const [name, setName] = useState('');
+  const [q, setQ] = useState('');
+  const [open, setOpen] = useState(false);
+  const [hi, setHi] = useState(0);
+  const byId = new Map(dict.tags.map(t => [t.id, t]));
+  const term = q.trim().toLowerCase();
+  const hits = dict.tags.filter(t => !value.includes(t.id) && (!term || t.name.toLowerCase().includes(term))).slice(0, 8);
+  const exact = dict.tags.find(t => t.name.toLowerCase() === term);
+  const opts: ({ kind: 'tag'; id: string; name: string } | { kind: 'new'; name: string })[] = [...hits.map(t => ({ kind: 'tag' as const, id: t.id, name: t.name })), ...(term && !exact ? [{ kind: 'new' as const, name: q.trim() }] : [])];
+  async function pick(o: (typeof opts)[number]) {
+    if (o.kind === 'tag') onChange([...value, o.id]);
+    else {
+      try { const t = await insertDef<Dict['tags'][number]>('lx_tags', { language_id: dict.language.id, name: o.name }); update(d => ({ ...d, tags: [...d.tags, t].sort((a, b) => a.name.localeCompare(b.name)) })); onChange([...value, t.id]); }
+      catch (x) { toast({ kind: 'error', text: (x as Error).message }); return; }
+    }
+    setQ(''); setHi(0);
+  }
   return (
-    <div className="w-label">
-      <span>Tags</span>
-      <div className="lx-tagpick">
-        {dict.tags.length === 0 && <span className="lx-hint">No tags yet.</span>}
-        {dict.tags.map(t => (
-          <label key={t.id} className={'lx-tagchk' + (value.includes(t.id) ? ' on' : '')}>
-            <input type="checkbox" checked={value.includes(t.id)} onChange={e => onChange(e.target.checked ? [...value, t.id] : value.filter(x => x !== t.id))} />{t.name}
-          </label>
-        ))}
-        {editable && (
-          <form className="lx-tagnew" onSubmit={async e => {
-            e.preventDefault(); const n = name.trim(); if (!n) return;
-            try { const t = await insertDef<Dict['tags'][number]>('lx_tags', { language_id: dict.language.id, name: n }); update(d => ({ ...d, tags: [...d.tags, t].sort((a, b) => a.name.localeCompare(b.name)) })); onChange([...value, t.id]); setName(''); }
-            catch (x) { toast({ kind: 'error', text: (x as Error).message }); }
-          }}>
-            <input className="w-input sm" value={name} onChange={e => setName(e.target.value)} placeholder="New tag" aria-label="New tag" maxLength={60} />
-          </form>
-        )}
-      </div>
+    <div className="lx-tags">
+      {value.map(id => byId.get(id)).filter(Boolean).map(t => (
+        <span key={t!.id} className="lx-chip on">{t!.name}{editable && <button type="button" onClick={() => onChange(value.filter(x => x !== t!.id))} aria-label={`Remove the tag ${t!.name}`}><Icon name="close" /></button>}</span>
+      ))}
+      {editable && (
+        <span className="lx-pick lx-tagadd">
+          <input className="lx-in" value={q} placeholder={value.length ? 'Add a tag' : 'Add a tag: type to find or create'} aria-label="Add a tag" maxLength={60}
+            role="combobox" aria-expanded={open && opts.length > 0} aria-autocomplete="list"
+            onChange={e => { setQ(e.target.value); setOpen(true); setHi(0); }} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)}
+            onKeyDown={e => {
+              if (e.key === 'ArrowDown') { e.preventDefault(); setHi(h => Math.min(opts.length - 1, h + 1)); }
+              else if (e.key === 'ArrowUp') { e.preventDefault(); setHi(h => Math.max(0, h - 1)); }
+              else if (e.key === 'Enter') { e.preventDefault(); if (exact && !value.includes(exact.id)) void pick({ kind: 'tag', id: exact.id, name: exact.name }); else if (opts[hi]) void pick(opts[hi]); }
+              else if (e.key === 'Backspace' && !q && value.length) onChange(value.slice(0, -1));
+            }} />
+          {open && opts.length > 0 && (
+            <ul className="lx-pick-res" role="listbox">
+              {opts.map((o, k) => <li key={o.kind === 'tag' ? o.id : 'new'}><button type="button" role="option" aria-selected={k === hi} className={k === hi ? 'on' : ''} onMouseDown={e => e.preventDefault()} onClick={() => void pick(o)}>
+                {o.kind === 'tag' ? <b>{o.name}</b> : <span>New tag <b>“{o.name}”</b></span>}
+              </button></li>)}
+            </ul>
+          )}
+        </span>
+      )}
     </div>
   );
 }
@@ -613,7 +738,7 @@ function MorphologyForm({ dict, entry, set, editable }: { dict: Dict; entry: Ent
     }
     if (!add.length) { toast({ kind: 'ok', text: rules.length ? 'Every rule already has a form here.' : 'No rules apply to this part of speech yet.' }); return; }
     put({ forms: [...morph.forms, ...add] });
-    toast({ kind: 'ok', text: `Added ${add.length} ${add.length === 1 ? 'form' : 'forms'} from the rules. Check them, then save.` });
+    toast({ kind: 'ok', text: `Added ${add.length} ${add.length === 1 ? 'form' : 'forms'} from the rules. Check them; they save by themselves.` });
   }
   const setForm = (i: number, p: Partial<Form>) => put({ forms: morph.forms.map((f, k) => (k === i ? { ...f, ...p } : f)) });
   return (
@@ -654,23 +779,24 @@ function MorphologyForm({ dict, entry, set, editable }: { dict: Dict; entry: Ent
 
       <EntryInflections dict={dict} entry={entry} set={set} editable={editable} />
       <div className="lx-sub">Inflected and derived forms</div>
-      <div className="lx-list">
-        {morph.forms.map((f, i) => (
-          <div key={i} className="lx-li lx-formrow">
-            <div className="lx-li-b">
-              <input className="w-input" value={f.label ?? ''} onChange={e => setForm(i, { label: e.target.value })} placeholder="Label: plural, 1sg past…" aria-label="Label" maxLength={120} disabled={!editable} />
-              <input className="w-input lx-serif" value={f.form} onChange={e => setForm(i, { form: e.target.value })} placeholder="Form" aria-label="Form" maxLength={300} disabled={!editable} />
-              <input className="w-input lx-ipainput" value={f.ipa ?? ''} onChange={e => setForm(i, { ipa: e.target.value })} placeholder="IPA (optional)" aria-label="IPA" maxLength={300} disabled={!editable} />
+      {morph.forms.length > 0 && (
+        <div className="lx-ftable" role="table" aria-label="Inflected and derived forms">
+          <div className="lx-ftr lx-fth" role="row"><span role="columnheader">Label</span><span role="columnheader">Form</span><span role="columnheader">IPA</span><span /></div>
+          {morph.forms.map((f, i) => (
+            <div key={i} className="lx-ftr" role="row">
+              <input className="lx-in" value={f.label ?? ''} onChange={e => setForm(i, { label: e.target.value })} placeholder="plural, 1sg past…" aria-label={`Label of form ${i + 1}`} maxLength={120} disabled={!editable} />
+              <input className="lx-in lx-serif" value={f.form} onChange={e => setForm(i, { form: e.target.value })} placeholder="Form" aria-label={`Form ${i + 1}`} maxLength={300} disabled={!editable} />
+              <input className="lx-in lx-ipainput" value={f.ipa ?? ''} onChange={e => setForm(i, { ipa: e.target.value })} placeholder="IPA, optional" aria-label={`IPA of form ${i + 1}`} maxLength={300} disabled={!editable} />
+              {editable ? <RowActs i={i} total={morph.forms.length} move={d => put({ forms: swap(morph.forms, i, d) })} remove={() => put({ forms: morph.forms.filter((_, k) => k !== i) })} what="form" /> : <span />}
             </div>
-            {editable && <div className="lx-li-acts"><button type="button" className="w-icon sm" aria-label="Remove this form" onClick={() => put({ forms: morph.forms.filter((_, k) => k !== i) })}><Icon name="close" /></button></div>}
-          </div>
-        ))}
-        {editable && <div className="lx-row">
-          <button type="button" className="w-btn sm" onClick={() => put({ forms: [...morph.forms, { label: '', form: '' }] })}><Icon name="plus" />Add a form</button>
-          <button type="button" className="w-btn sm" onClick={fill} disabled={!entry.headword.trim()} title={rules.length ? `${rules.length} ${rules.length === 1 ? 'rule applies' : 'rules apply'}` : 'Define rules on the Morphology page'}><Icon name="spark" />Fill from rules{rules.length ? ` (${rules.length})` : ''}</button>
-          <Link href={`/l/${langId}/morphology`} className="d-linkbtn">Morphemes and rules</Link>
-        </div>}
-      </div>
+          ))}
+        </div>
+      )}
+      {editable && <div className="lx-addrow">
+        <button type="button" className="lx-addlink" onClick={() => put({ forms: [...morph.forms, { label: '', form: '' }] })}><Icon name="plus" />Add a form</button>
+        <button type="button" className="lx-addlink" onClick={fill} disabled={!entry.headword.trim()} title={rules.length ? `${rules.length} ${rules.length === 1 ? 'rule applies' : 'rules apply'}` : 'Define rules on the Morphology page'}><Icon name="spark" />Fill from rules{rules.length ? ` (${rules.length})` : ''}</button>
+        <Link href={`/l/${langId}/morphology`} className="lx-addlink">Morphemes and rules</Link>
+      </div>}
     </>
   );
 }

@@ -21,7 +21,13 @@ The arrows at the top open the previous and next entry of the dictionary list. T
 
 ## Editing an entry
 
-**Edit** (or the key <kbd>E</kbd>), or **Edit** beside a section, opens the editor. The editor lists the entry’s sections in an index: beside the form on a wide screen, as a row of buttons above it on a phone. Each shows how many items the section holds; choose one to go to it. Sections open with something in them; the others are folded to one line with a summary such as *Not recorded*, and open with a click.
+**Edit** (or the key <kbd>E</kbd>), or **Edit** beside a section, opens the editor.
+
+The editor starts with the word itself: the **headword** in large type, and under it the main pronunciation (**IPA**), **Part of speech**, **Word class** and **Status**, then **Romanization**, **Other spellings** and any further pronunciations. The other sections follow, each a heading with a one-line summary (*3 senses*, *2 forms*, *None yet*); click a heading to open or fold it. Sections open when they have something in them.
+
+On a wide screen an index of the sections stays beside the form; each shows how many items it holds, and choosing one goes to it. On a narrow screen a slim bar stays at the top instead, with the word, its pronunciation and part of speech, and a **sections menu** for going to any section (or folding them all).
+
+Fields are laid out as labelled rows rather than boxes: a field shows its outline when you point at it or type in it. Anything optional stays out of the way until you add it: a sense shows its definition and English translation, with **+ Gloss**, **+ Usage label** and **+ Context** to add the others.
 
 **Changes save by themselves** a moment after you stop typing. The state is shown beside the title (in the bar at the bottom on a phone): *Unsaved changes*, *Saving…* or *All changes saved*. <kbd>Ctrl</kbd> <kbd>S</kbd> saves at once. Changes are also saved when you choose **Done**, go to another entry or page, or switch to another app. A burst of edits is a single change in the entry’s history.
 
@@ -35,8 +41,8 @@ If a change cannot be saved, the editor says *Not saved*, with the reason and **
 
 - **Headword**: the entry’s main form (required).
 - **Status**: *Draft*, *In review*, *Approved* or *Deprecated*. Deprecated entries are left out of quizzes and published dictionaries.
-- **Alternate spellings** (separated by commas) and **Transliteration**.
-- **Pronunciations**: any number, each with its **IPA**, an optional **label** (dialect, register…) and a **recording**. **From spelling** fills in the IPA from the language’s [spelling rules](pronunciation#from-spelling-to-pronunciation); an entry with no pronunciation yet offers to add the one its spelling gives.
+- **Other spellings** (separated by commas) and **Romanization** (a transliteration or transcription).
+- **Pronunciations**: the main one is typed under the headword; **Add another pronunciation** adds more. Each has an optional **label** (dialect, register…) and a **recording**, and ↑ makes another one the main pronunciation. When the language has [spelling rules](pronunciation#from-spelling-to-pronunciation), **From spelling** under the IPA fills it in from the headword.
 
 #### Recordings
 
@@ -52,7 +58,7 @@ One or more **senses**, numbered, each with:
 - **Usage label**: *poetic*, *archaic*, *slang*…
 - **Context**: where or how this sense is used.
 
-The definition and translation are always shown; **Add a gloss, usage label or context** opens the other three (they are open already when one is filled in). **Add a sense** adds another, and the ↑ and ↓ buttons reorder them.
+The definition and translation are always shown; **+ Gloss**, **+ Usage label** and **+ Context** add the others to that sense. **Add a sense** adds another; ↑ and ↓ reorder them and × removes one (no confirmation: the change can be undone from the [history](#history)).
 
 ### Grammar
 
@@ -66,7 +72,7 @@ The definition and translation are always shown; **Add a gloss, usage label or c
 
 - **Built from**: the morphemes the word is made of, in order. Type a root or affix to find it, or create a new morpheme on the spot. See [Morphemes](morphology).
 - **Inflection tables**: every [table](inflection-tables) for the entry’s part of speech, filled in from the headword. Change any cell to correct it by hand; the correction is marked, kept with the entry, and ↺ returns to the rule’s form.
-- **Inflected and derived forms**: any other forms, each with a label (**Add a form**). **Fill from rules** adds the forms that the language’s [morphology rules](morphology#morphology-rules) make; **Morphemes and rules** opens the Morphology page.
+- **Inflected and derived forms**: a table of forms, each with a label, the form and its IPA (**Add a form**; ↑ ↓ reorder, × removes). **Fill from rules** adds the forms that the language’s [morphology rules](morphology#morphology-rules) make; **Morphemes and rules** opens the Morphology page.
 - **Roots, compounds and derivations**: the entries this word is built from. Choose the kind (*Has root*, *Compound of*, *Derived from*, or the other way round: *Root of*, *Component of*, *Derived into*), find the other entry by typing its headword or definition, and **Add**. These links are relationships, shown on both entries, and are listed here rather than under Relationships.
 
 ### Etymology
@@ -100,7 +106,7 @@ A relationship is stored once and shown on both entries. You can add your own ki
 
 ### Tags and notes
 
-**Tags** (tick existing ones, or type a new tag and press Enter), **Notes**, and the custom fields placed here.
+**Tags** appear as chips: type in **Add a tag** to find one of the language’s tags, or press <kbd>Enter</kbd> on a new name to create it; × removes a tag, and <kbd>Backspace</kbd> in the empty box removes the last. Then **Notes**, and the custom fields placed here. Custom fields with several choices are shown as chips you switch on and off.
 
 ## History
 

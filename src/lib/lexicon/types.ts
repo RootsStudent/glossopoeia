@@ -71,9 +71,10 @@ export interface Dict {
   collections?: Collection[]; morphemes?: Morpheme[]; rules?: MorphRule[]; phonemes?: Phoneme[]; phonology?: Phonology | null;
 }
 
-export interface Sense { id?: string; definition?: string | null; translation?: string | null; gloss?: string | null; context?: string | null; usage?: string | null }
-export interface Pron { id?: string; ipa: string; label?: string | null; audio?: string | null }
-export interface Example { id?: string; sentence: string; translation?: string | null; gloss?: string | null; notes?: string | null }
+/** _k: a key kept only in the editor, so a row stays the same row while it gets its id */
+export interface Sense { id?: string; _k?: string; definition?: string | null; translation?: string | null; gloss?: string | null; context?: string | null; usage?: string | null }
+export interface Pron { id?: string; _k?: string; ipa: string; label?: string | null; audio?: string | null }
+export interface Example { id?: string; _k?: string; sentence: string; translation?: string | null; gloss?: string | null; notes?: string | null }
 export interface Ety { origin?: string | null; source_language?: string | null; source_entry?: string | null; borrowing?: string | null; forms?: { form: string; label?: string }[]; sound_changes?: string | null; semantic?: string | null; notes?: string | null }
 export interface Relation { id: string; kind: string; custom_type_id: string | null; note: string | null; dir: 'out' | 'in'; other: { id: string; headword: string; language_id: string; language_name: string } }
 export interface Change { id: number; action: string; summary: string | null; at: string; user: string | null }

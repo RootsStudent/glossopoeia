@@ -301,7 +301,7 @@ label.w-sw:has(input:checked) { box-shadow: 0 0 0 2px var(--w-accent); }
 
 /* phones and tablets zoom the page in when a text box under 16px is tapped: every text box is 16px on touch screens */
 @media (max-width: 699px), (pointer: coarse) {
-  :is(textarea:not(.ph-input), select, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"])) { font-size: 16px !important; }
+  :is(textarea:not(.ph-input), select, input:not(.lx-ident-hw):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"])) { font-size: 16px !important; }
 }
 
 @media (max-width: 899px) {
